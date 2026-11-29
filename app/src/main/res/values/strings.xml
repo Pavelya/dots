@@ -425,6 +425,21 @@
     <string name="developer_ads_note">Debug builds show Google’s test ads. Ads as in the EU makes Google’s consent form treat this phone as in the EU; forget the answer, then close and open the app to see the form.</string>
     <string name="developer_ads_in_eu">Ads as in the EU</string>
     <string name="developer_ads_forget">Forget the consent answer</string>
+    <string name="developer_age">Age in US states</string>
+    <string name="developer_age_note">In some US states Google Play tells the game the player’s age range, which changes ads and Analytics. A made-up answer applies at once and is forgotten when the app closes.</string>
+    <string name="developer_age_google_play">Google Play’s own answer</string>
+    <string name="developer_age_not_in_a_state">Not in such a state</string>
+    <string name="developer_age_0_12">In such a state, 0–12</string>
+    <string name="developer_age_13_15">In such a state, 13–15</string>
+    <string name="developer_age_16_17">In such a state, 16–17</string>
+    <string name="developer_age_18_up">In such a state, 18 or over</string>
+    <string name="developer_age_not_verified">In such a state, age not verified</string>
+    <string name="developer_age_error_in_a_state">In such a state, Google Play fails</string>
+    <string name="developer_age_no_google_play">No Google Play</string>
+    <string name="developer_age_now_asking">Now: asking Google Play</string>
+    <string name="developer_age_now_no_limit">Now: ads and Analytics as usual</string>
+    <string name="developer_age_now_teen">Now: non-personalised ads only</string>
+    <string name="developer_age_now_child">Now: no ad offers, Analytics off</string>
     <string name="licences_intro">Pinfold is built with these libraries. Each may be used under the licence printed below.</string>
 
     <plurals name="preview_stars_of">

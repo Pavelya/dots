@@ -806,6 +806,8 @@ fun DotsApp(navController: NavHostController = rememberNavController()) {
                             val context = LocalContext.current
                             val scope = rememberCoroutineScope()
                             val loggedGames by app.games.loggedGames.collectAsStateWithLifecycle()
+                            val age by app.age.collectAsStateWithLifecycle()
+                            var fakeAge by remember { mutableStateOf(app.fakeAge) }
                             DeveloperScreen(
                                 onProgress = { progress -> scope.launch { app.progress.replace(progress) } },
                                 dailyAhead = appSettings?.dailyAhead ?: false,
@@ -815,6 +817,13 @@ fun DotsApp(navController: NavHostController = rememberNavController()) {
                                 adsInEu = appSettings?.adsInEu ?: false,
                                 onAdsInEu = { on -> appScope.launch { app.settings.update { it.copy(adsInEu = on) } } },
                                 onForgetConsent = { app.ads.forgetConsent() },
+                                age = age,
+                                fakeAge = fakeAge,
+                                onFakeAge = { fake ->
+                                    app.fakeAge = fake
+                                    fakeAge = fake
+                                    activity?.let(app::askAge)
+                                },
                                 loggedGames = loggedGames,
                                 onShareLog = { scope.launch { shareLog(context, app) } },
                                 onBack = back,

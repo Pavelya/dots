@@ -5,6 +5,7 @@ import dots.campaign.Campaign
 import dots.campaign.Chest
 import dots.campaign.Reward
 import dots.engine.Booster
+import io.github.pavelya.dots.age.AgeRule
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -75,9 +76,10 @@ class AdOffersTest {
     private val ads = FakeAds()
     private val log = Memory()
     private val on = MutableStateFlow<Boolean?>(true)
+    private val age = MutableStateFlow(AgeRule.NO_LIMIT)
     private var now = 1_800_000_000_000L
     private var today = 20_000L
-    private val offers = AdOffers({ ads }, log, ads.state, on, { now }, { today }, CoroutineScope(Dispatchers.Unconfined))
+    private val offers = AdOffers({ ads }, log, ads.state, on, age, { now }, { today }, CoroutineScope(Dispatchers.Unconfined))
     private val activity: Activity get() = Robolectric.buildActivity(Activity::class.java).get()
 
     /** Watches one ad to its end: on the screen, the reward, closed. Returns the rewards given. */
@@ -156,6 +158,21 @@ class AdOffersTest {
         assertFalse(offers.canOffer())
         ads.shown.value = AdsState(allowed = true, ready = true)
         assertTrue(offers.canOffer())
+    }
+
+    @Test
+    fun `no offer and no ad loaded for a player under 13, or before Google Play's age rule is known`() {
+        for (rule in listOf(AgeRule.CHILD, AgeRule.ASKING)) {
+            age.value = rule
+            assertFalse("$rule", offers.canOffer())
+            offers.prepare()
+            assertEquals("$rule: no ad loaded", 0, ads.loads)
+            assertEquals("$rule: screens are told", rule, offers.inputs.value.age)
+        }
+        for (rule in listOf(AgeRule.TEEN, AgeRule.NO_LIMIT)) {
+            age.value = rule
+            assertTrue("$rule", offers.canOffer())
+        }
     }
 
     @Test

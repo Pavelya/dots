@@ -1,19 +1,30 @@
 package io.github.pavelya.dots
 
+import android.app.Activity
 import android.app.Application
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.os.StrictMode
 import androidx.datastore.preferences.preferencesDataStoreFile
+import com.google.android.play.agesignals.AgeSignalsManager
+import com.google.android.play.agesignals.AgeSignalsManagerFactory
 import io.github.pavelya.dots.ads.AdLog
 import io.github.pavelya.dots.ads.AdMobAds
 import io.github.pavelya.dots.ads.AdOffers
 import io.github.pavelya.dots.ads.Ads
 import io.github.pavelya.dots.ads.NoAds
+import io.github.pavelya.dots.ads.RestrictedProcessing
+import io.github.pavelya.dots.age.AgeRule
+import io.github.pavelya.dots.age.FakeAge
+import io.github.pavelya.dots.age.PlayAge
 import io.github.pavelya.dots.analytics.Analytics
 import io.github.pavelya.dots.analytics.ReportingJournal
+import io.github.pavelya.dots.analytics.allowAnalytics
 import io.github.pavelya.dots.analytics.buildAnalytics
+import io.github.pavelya.dots.analytics.stopAnalytics
 import io.github.pavelya.dots.audio.AndroidAudio
 import io.github.pavelya.dots.audio.Audio
 import io.github.pavelya.dots.data.CountingJournal
@@ -44,6 +55,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
@@ -157,8 +169,82 @@ class DotsApplication : Application() {
     @Volatile
     var adsInEu = false
 
-    /** AdMob, with the developer menu's "Ads as in the EU" on debug builds. */
-    private fun admob(): Ads = AdMobAds(this, BuildConfig.REWARDED_AD_UNIT) { debugBuild && adsInEu }
+    /** AdMob, with the developer menu's "Ads as in the EU" on debug builds, and Google Play's age rule. */
+    private fun admob(): Ads = AdMobAds(this, BuildConfig.REWARDED_AD_UNIT, testRegion = { debugBuild && adsInEu }, age = { ageNow.value })
+
+    private val ageNow = MutableStateFlow(AgeRule.ASKING)
+
+    /**
+     * Google Play's age rule for this run of the app (decision 0044), asked each time the app opens
+     * ([askAge]). Kept in memory only: never in a file, and never sent anywhere.
+     */
+    val age: StateFlow<AgeRule> = ageNow.asStateFlow()
+
+    /** The developer menu's made-up answer from Google Play, used on debug builds only. In memory, so it ends with the app. */
+    @Volatile
+    var fakeAge: FakeAge? = null
+
+    /**
+     * Where the age range comes from: Google Play, the developer menu's [fakeAge], or null on a
+     * phone without Google Play, such as the tests' phone. Tests may replace it.
+     */
+    var ageSignals: () -> AgeSignalsManager? = {
+        fakeAge?.takeIf { debugBuild }?.manager() ?: if (hasPlayStore()) AgeSignalsManagerFactory.create(this) else null
+    }
+
+    private val main by lazy { Handler(Looper.getMainLooper()) }
+
+    /** Counts the questions to Google Play, so only the latest one's answer counts. */
+    private var asked = 0
+
+    /**
+     * Asks Google Play for the player's age range ([PlayAge]) and applies the answer to the ads
+     * and Analytics. An answer that hasn't come within [AGE_WAIT_MILLIS] counts as none, as when
+     * Google Play can't be reached; a late answer still applies when it comes. Main thread only.
+     */
+    fun askAge(activity: Activity) {
+        val question = ++asked
+        val manager = ageSignals() ?: return useAge(AgeRule.NO_LIMIT)
+        main.postDelayed({ if (question == asked && ageNow.value == AgeRule.ASKING) useAge(AgeRule.NO_LIMIT) }, AGE_WAIT_MILLIS)
+        PlayAge(manager).ask(activity) { rule -> if (question == asked) useAge(rule) }
+    }
+
+    /**
+     * Applies [rule] (decision 0044): restricted data processing for ads first, so no ad is asked
+     * for without it, then the offers, the loaded ad and Analytics.
+     */
+    private fun useAge(rule: AgeRule) {
+        RestrictedProcessing.set(this, rule.ads && !rule.personalisedAds)
+        ageNow.value = rule
+        adsNow.value?.ageChanged()
+        switchAnalytics()
+    }
+
+    /** True once Google's consent form has the player's answer, or has said none is needed (C-03). */
+    @Volatile
+    private var consentKnown = false
+
+    /** Google's consent form has the player's answer, or has said none is needed: Analytics may start, if the age rule allows it. */
+    fun consentAnswered() {
+        consentKnown = true
+        switchAnalytics()
+    }
+
+    /** Turns Google Analytics' collection on or off: Firebase in store builds, nothing in debug builds. Tests may replace it. */
+    var analyticsCollection: (Boolean) -> Unit = { on -> if (on) allowAnalytics(this) else stopAnalytics(this) }
+
+    /**
+     * Analytics collects only once the consent form has its answer and Google Play's age rule allows
+     * it; for a player under 13 it stops.
+     */
+    private fun switchAnalytics() {
+        val rule = ageNow.value
+        when {
+            rule == AgeRule.ASKING -> Unit
+            !rule.analytics -> analyticsCollection(false)
+            consentKnown -> analyticsCollection(true)
+        }
+    }
 
     /** The rewarded ads watched today and the last purchase, for the ad limits. Not backed up. */
     val adLog: AdLog by lazy { StoredAdLog(adsStore, progressScope) }
@@ -175,6 +261,7 @@ class DotsApplication : Application() {
             log = adLog,
             adsState = adsNow.filterNotNull().flatMapLatest { it.state }.stateIn(progressScope, SharingStarted.Eagerly, ads.state.value),
             on = settings.settings.map { it.showAdOffers }.stateIn(progressScope, SharingStarted.Eagerly, null),
+            age = age,
             now = { clock.now() },
             today = { clock.today().epochDay },
             scope = progressScope,
@@ -203,12 +290,18 @@ class DotsApplication : Application() {
 
     private var events: Analytics? = null
 
+    /** Passes each event on only while Google Play's age rule lets Analytics collect (decision 0044). */
+    private val reports = Analytics { event ->
+        if (ageNow.value.analytics) (events ?: buildAnalytics(this).also { events = it }).log(event)
+    }
+
     /**
      * Where the game reports level starts and ends, boosters and daily puzzles (decision 0033):
-     * Google Analytics in store builds, nothing in debug builds. Tests may replace it.
+     * Google Analytics in store builds, nothing in debug builds. Nothing is reported while the age
+     * rule is unknown or for a player under 13 (decision 0044). Tests may replace what is behind it.
      */
     var analytics: Analytics
-        get() = events ?: buildAnalytics(this).also { events = it }
+        get() = reports
         set(value) {
             events = value
         }
@@ -258,5 +351,8 @@ class DotsApplication : Application() {
 
         /** Google Play services (AndroidManifest.xml asks to see it). */
         const val PLAY_SERVICES = "com.google.android.gms"
+
+        /** How long the game waits for Google Play's age range before it counts as no answer. */
+        const val AGE_WAIT_MILLIS = 10_000L
     }
 }

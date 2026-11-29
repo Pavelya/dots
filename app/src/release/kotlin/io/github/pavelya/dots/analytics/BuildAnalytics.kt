@@ -25,10 +25,20 @@ fun buildAnalytics(context: Context): Analytics {
 
 /**
  * Lets Google Analytics collect, once Google's consent form has the player's answer or has said
- * none is needed (C-03). Until then this build's `AndroidManifest.xml` keeps collection off, so
- * nothing leaves the phone before the answer. Firebase remembers it for the next starts; where the
- * player declined, the consent form's answer (consent mode) still keeps analytics storage off.
+ * none is needed (C-03), and Google Play's age rule allows it (decision 0044). Until then this
+ * build's `AndroidManifest.xml` keeps collection off, so nothing leaves the phone before the
+ * answer. Firebase remembers it for the next starts; where the player declined, the consent form's
+ * answer (consent mode) still keeps analytics storage off.
  */
 fun allowAnalytics(context: Context) {
     FirebaseAnalytics.getInstance(context).setAnalyticsCollectionEnabled(true)
+}
+
+/**
+ * Stops Google Analytics from collecting: Google Play says the player is under 13 (decision 0044).
+ * Firebase remembers it, so on the next start nothing is collected before the age is known either.
+ * Crash reports are not affected.
+ */
+fun stopAnalytics(context: Context) {
+    FirebaseAnalytics.getInstance(context).setAnalyticsCollectionEnabled(false)
 }

@@ -14,3 +14,7 @@ fun buildAnalytics(context: Context): Analytics = Analytics { event -> Log.d("An
 /** Debug builds collect nothing, so the consent form's answer changes nothing here. */
 @Suppress("UNUSED_PARAMETER") // the release build's version needs the context
 fun allowAnalytics(context: Context) = Unit
+
+/** Debug builds collect nothing, so a player under 13 (decision 0044) changes nothing here either. */
+@Suppress("UNUSED_PARAMETER") // the release build's version needs the context
+fun stopAnalytics(context: Context) = Unit
