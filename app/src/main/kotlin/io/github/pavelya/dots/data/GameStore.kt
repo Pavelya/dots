@@ -59,13 +59,24 @@ interface GameJournal {
  * - `saved-<mode>.json`, one per [GameMode]: that mode's unfinished game, one [GameLogEntry] line,
  *   replaced after every move (written to a temporary file first, so a kill mid-write leaves the
  *   previous version).
- * - `game-log.txt`: one line per finished or abandoned game; testers share this file.
+ * - `game-log.txt`: one line per finished or abandoned game, the newest [logLimit] only; testers
+ *   share this file. Past the limit, the oldest line goes: the log is rewritten through a
+ *   temporary file the same way, so a kill leaves the old log or the new one, whole.
  *
  * Callers never wait for the disk: [saved] and [loggedGames] change at once, and the files are
  * read and written on [io] (one thread in the app, so writes happen in order). [directory] is
  * only called there too, since finding an app's folder may touch the disk.
  */
-class GameStore(directory: () -> File, private val appVersion: String, private val io: Executor) : GameJournal {
+class GameStore(
+    directory: () -> File,
+    private val appVersion: String,
+    private val io: Executor,
+    private val logLimit: Int = LOG_LIMIT,
+) : GameJournal {
+    init {
+        require(logLimit > 0) { "the log must keep at least one game" }
+    }
+
     private val dir by lazy(directory)
 
     private fun savedFile(mode: GameMode) = File(dir, "saved-${mode.key}.json")
@@ -98,8 +109,9 @@ class GameStore(directory: () -> File, private val appVersion: String, private v
             val onDisk = GameMode.entries.mapNotNull { mode -> readSaved(savedFile(mode))?.let { mode to it } }.toMap()
             // A game started before this read finished is newer than what is on disk.
             _saved.update { started -> onDisk + started }
-            val log = logFile
-            _loggedGames.value = if (log.exists()) log.useLines { lines -> lines.count { it.isNotBlank() } } else 0
+            // A log written before there was a limit, or under a larger one, may be longer.
+            val log = readLog()
+            if (log.size > logLimit) keepLog(log.takeLast(logLimit)) else _loggedGames.value = log.size
             _loaded.value = true
         }
     }
@@ -156,18 +168,44 @@ class GameStore(directory: () -> File, private val appVersion: String, private v
 
     private fun write(mode: GameMode, entry: GameLogEntry) {
         dir.mkdirs()
-        val file = savedFile(mode)
+        replace(savedFile(mode), entry.toJson() + "\n")
+    }
+
+    /** Writes [text] to a temporary file, then renames it to [file]: a kill leaves the old file or the new one, whole. */
+    private fun replace(file: File, text: String) {
         val temporary = File(dir, "${file.name}.tmp")
-        temporary.writeText(entry.toJson() + "\n")
+        temporary.writeText(text)
         if (!temporary.renameTo(file)) {
             file.delete()
             temporary.renameTo(file)
         }
     }
 
+    private fun readLog(): List<String> =
+        if (logFile.exists()) logFile.useLines { lines -> lines.filter { it.isNotBlank() }.toList() } else emptyList()
+
+    /** Replaces the log with [lines], oldest first. */
+    private fun keepLog(lines: List<String>) {
+        replace(logFile, lines.joinToString("") { "$it\n" })
+        _loggedGames.value = lines.size
+    }
+
     private fun append(entry: GameLogEntry) {
         dir.mkdirs()
-        logFile.appendText(entry.toJson() + "\n")
-        _loggedGames.value += 1
+        val line = entry.toJson()
+        if (_loggedGames.value < logLimit) {
+            logFile.appendText(line + "\n")
+            _loggedGames.value += 1
+        } else {
+            keepLog(readLog().takeLast(logLimit - 1) + line)
+        }
+    }
+
+    companion object {
+        /**
+         * The most games the log keeps. A line is a kilobyte or so (a few for a full 20×20 board),
+         * so the file stays within a megabyte or two.
+         */
+        const val LOG_LIMIT = 500
     }
 }

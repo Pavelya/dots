@@ -53,7 +53,7 @@ class GameStoreTest {
     fun tearDown() = Dispatchers.resetMain()
 
     /** A store on [dir], as the app opens it after a (re)start. */
-    private fun openStore(dir: File = folder.root) = GameStore({ dir }, "test-1", sameThread)
+    private fun openStore(dir: File = folder.root, logLimit: Int = GameStore.LOG_LIMIT) = GameStore({ dir }, "test-1", sameThread, logLimit)
 
     private fun newGame() = GameLogEntry.start(settings, "test", threatHighlight = false, now = 0)
 
@@ -209,5 +209,69 @@ class GameStoreTest {
         assertEquals(setOf(GameMode.TWO_PLAYERS), store.saved.value.keys)
         assertFalse(File(folder.root, "current-game.json").exists())
         assertEquals(7L, openStore().saved(GameMode.TWO_PLAYERS)?.startedAt)
+    }
+
+    /** A finished game, told apart from the others by when it started. */
+    private fun finished(startedAt: Long) = newGame().copy(startedAt = startedAt, outcome = Outcome.FINISHED)
+
+    /** When each game in the log started, oldest first; every line must read as a whole game. */
+    private fun logStarts(): List<Long> {
+        val text = File(folder.root, "game-log.txt").readText()
+        val lines = text.lines().filter { it.isNotBlank() }
+        val games = GameLogEntry.parseLog(text) { line, problem -> throw AssertionError("line $line is broken: $problem") }
+        assertEquals("every line is a game", lines.size, games.size)
+        return games.map { it.startedAt }
+    }
+
+    @Test
+    fun `past the limit the log keeps only the newest games, and the count matches the file`() {
+        val store = openStore(logLimit = 5)
+        for (game in 0L until 12L) store.finish(finished(game))
+
+        assertEquals(listOf(7L, 8L, 9L, 10L, 11L), logStarts())
+        assertEquals(5, store.loggedGames.value)
+        assertEquals(5, openStore(logLimit = 5).loggedGames.value)
+    }
+
+    @Test
+    fun `the default limit keeps the newest 500 games`() {
+        val store = openStore()
+        for (game in 0L until 503L) store.finish(finished(game))
+
+        assertEquals((3L until 503L).toList(), logStarts())
+        assertEquals(500, store.loggedGames.value)
+    }
+
+    @Test
+    fun `a log longer than the limit, from an older version, is cut to the newest games when the store opens`() {
+        File(folder.root, "game-log.txt").writeText((0L until 8L).joinToString("") { finished(it).toJson() + "\n" })
+
+        val store = openStore(logLimit = 3)
+
+        assertEquals(listOf(5L, 6L, 7L), logStarts())
+        assertEquals(3, store.loggedGames.value)
+    }
+
+    @Test
+    fun `a kill during the trim leaves the old log or the new one whole, never a broken line`() {
+        val store = openStore(logLimit = 3)
+        for (game in 0L until 3L) store.finish(finished(game))
+
+        // The new log cannot be written, as when Android kills the app before the rename.
+        val temporary = File(folder.root, "game-log.txt.tmp")
+        assertTrue(temporary.mkdir())
+        assertTrue(runCatching { store.finish(finished(3)) }.isFailure)
+        assertEquals("the old log, whole", listOf(0L, 1L, 2L), logStarts())
+        assertEquals(3, openStore(logLimit = 3).loggedGames.value)
+
+        // The kill left half a new log behind; the next trim replaces it, and the log is the new one, whole.
+        temporary.delete()
+        temporary.writeText(finished(1).toJson() + "\n" + finished(2).toJson().take(40))
+        val reopened = openStore(logLimit = 3)
+        assertEquals(listOf(0L, 1L, 2L), logStarts())
+        reopened.finish(finished(4))
+        assertEquals("the new log, whole", listOf(1L, 2L, 4L), logStarts())
+        assertEquals(3, reopened.loggedGames.value)
+        assertFalse(temporary.exists())
     }
 }
