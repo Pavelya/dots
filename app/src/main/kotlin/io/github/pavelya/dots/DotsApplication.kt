@@ -1,12 +1,10 @@
 package io.github.pavelya.dots
 
 import android.app.Application
-import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.StrictMode
-import androidx.datastore.preferences.preferencesDataStore
 import androidx.datastore.preferences.preferencesDataStoreFile
 import io.github.pavelya.dots.ads.AdLog
 import io.github.pavelya.dots.ads.AdMobAds
@@ -31,6 +29,7 @@ import io.github.pavelya.dots.data.CosmeticRule
 import io.github.pavelya.dots.data.ShopMarks
 import io.github.pavelya.dots.data.StoredAdLog
 import io.github.pavelya.dots.data.StoredPurchases
+import io.github.pavelya.dots.data.preferencesStore
 import io.github.pavelya.dots.haptics.AndroidHaptics
 import io.github.pavelya.dots.haptics.Haptics
 import io.github.pavelya.dots.shop.NoStore
@@ -54,16 +53,26 @@ import kotlinx.coroutines.launch
 import java.io.File
 import java.util.concurrent.Executors
 
-private val Context.settingsStore by preferencesDataStore(name = "settings")
-
-/** The purchases Google Play last confirmed; not in the progress store, and not backed up. */
-private val Context.purchasesStore by preferencesDataStore(name = StoredPurchases.NAME)
-
-/** The rewarded ads watched today and the last purchase, for the ad limits; not backed up. */
-private val Context.adsStore by preferencesDataStore(name = StoredAdLog.NAME)
-
 /** Holds the app-wide objects; screens reach them through the application context. */
 class DotsApplication : Application() {
+    /** Where the settings, purchases and ad log stores read and write their files. */
+    private val storeScope by lazy { CoroutineScope(SupervisorJob() + Dispatchers.IO) }
+
+    /**
+     * The store [name] in `files/datastore/`. A damaged file starts empty ([preferencesStore]): the
+     * settings go back to their defaults, Google Play brings the purchases back, and the ad limits
+     * start a new day's count.
+     */
+    private fun store(name: String) = preferencesStore(storeScope) { preferencesDataStoreFile(name) }
+
+    private val settingsStore by lazy { store("settings") }
+
+    /** The purchases Google Play last confirmed; not in the progress store, and not backed up. */
+    private val purchasesStore by lazy { store(StoredPurchases.NAME) }
+
+    /** The rewarded ads watched today and the last purchase, for the ad limits; not backed up. */
+    private val adsStore by lazy { store(StoredAdLog.NAME) }
+
     val settings: SettingsRepository by lazy { SettingsRepository(settingsStore) }
 
     private val progressScope by lazy { CoroutineScope(SupervisorJob() + Dispatchers.Default) }
