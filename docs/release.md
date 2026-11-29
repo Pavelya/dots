@@ -409,7 +409,8 @@ Shop and the ads first, then the forms that start the closed test, then the laun
 | ⬜ | US tax form and bank account for Google Play | Payments profile | you, [steps 48 and 49](#part-10-payouts-and-taxes) |
 | ⬜ | The 15% service fee tier | Play Console | you, step 50 |
 | ⬜ | AdMob's payment details, identity and US tax form. AdMob keeps a new app at "Getting ready", with few ads, until these are done. | AdMob | you, step 51 |
-| ⬜ | US state laws: app store age checks, and an opt-out of ad data for US players | decision | X-18 |
+| ⬜ | The US state regulations message, so US players can opt out of personalised ads (decision 0044): **Privacy & messaging** > **US state regulations** > **Create message**, for Pinfold, in English, with the privacy policy URL of step 44. **Publish**. Before v0.9.0. | AdMob | you |
+| ⬜ | An age rating for each of the six products, if Play Console asks for one (decision 0044): every item suits any age | Play Console | you |
 
 **3. The store forms** (wave 3; Play reviews them, then the closed test can start)
 
