@@ -82,7 +82,7 @@ class AgeAtStartTest(private val case: Case) {
     private val collection = CopyOnWriteArrayList<Boolean>()
 
     /** What happened, in order, for the failure messages. */
-    private val rules = CopyOnWriteArrayList<String>()
+    private val seen = CopyOnWriteArrayList<String>()
 
     /** Before the game opens: the ads, Google Play's answer and Analytics, all made up. */
     private val setUp = object : ExternalResource() {
@@ -90,12 +90,12 @@ class AgeAtStartTest(private val case: Case) {
             app.reviews = ReviewPrompt { }
             app.ads = ads
             app.ageSignals = {
-                rules += "ask"
+                seen += "ask"
                 case.fake.manager()
             }
             app.analytics = Analytics { events += it }
             app.analyticsCollection = { on ->
-                rules += "analytics $on at ${app.age.value}, starts ${ads.starts}"
+                seen += "analytics $on at ${app.age.value}, starts ${ads.starts}"
                 collection += on
             }
         }
@@ -125,7 +125,7 @@ class AgeAtStartTest(private val case: Case) {
 
         assertEquals("only non-personalised ads", case.rule == AgeRule.TEEN, RestrictedProcessing.isOn(app))
 
-        assertEquals("Analytics is turned on or off: $rules", listOf(case.rule.analytics), collection.toList())
+        assertEquals("Analytics is turned on or off: $seen", listOf(case.rule.analytics), collection.toList())
         app.analytics.log(Events.levelStart(Campaign.level(2, 1)))
         assertEquals("Analytics gets the game's events", case.rule.analytics, events.isNotEmpty())
     }
