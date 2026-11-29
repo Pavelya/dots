@@ -85,7 +85,10 @@ Files, in the app's private folder (`files/games/`, excluded from backups):
   its card (the Level card, or Play a game) opens it too. A damaged file is ignored rather than
   crashing the app. The one `current-game.json` of older versions becomes the saved game of its
   mode.
-- `game-log.txt`: one line per finished or abandoned game (abandoned only if it had moves).
+- `game-log.txt`: one line per finished or abandoned game (abandoned only if it had moves), the
+  newest 500 only. Past that, the oldest line goes: the log is rewritten through a temporary
+  file the same way, so a kill keeps the old log or the new one, whole. Store builds write it too,
+  though only the developer menu of a debug build shares it.
 
 `GameStore` writes both on one background thread, in order, so the main thread never waits for
 the disk. The campaign progress is kept apart, in `files/datastore/progress.preferences_pb`
