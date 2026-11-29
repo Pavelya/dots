@@ -861,17 +861,30 @@ class NavigationTest {
             Triple("In such a state, 18 or over", AgeRule.NO_LIMIT, "Now: ads and Analytics as usual"),
         )) {
             compose.onNodeWithText(choice).performScrollTo().performClick()
-            repeat(50) { if (app.age.value != rule) Thread.sleep(100).also { compose.waitForIdle() } }
-            assertEquals("$choice: fake ${app.fakeAge}, debug ${app.debugBuild}", rule, app.age.value)
+            waitForAge(choice, rule)
             compose.onNodeWithText(choice).assertIsSelected()
             compose.onNodeWithText(now).performScrollTo()
         }
         // Back to Google Play's own answer: the tests' phone has no Google Play, so no age range.
         compose.onNodeWithText("In such a state, 0–12").performScrollTo().performClick()
-        compose.waitUntil(timeoutMillis = 5_000) { app.age.value == AgeRule.CHILD }
+        waitForAge("0–12 again", AgeRule.CHILD)
         compose.onNodeWithText("Google Play’s own answer").performScrollTo().performClick()
-        compose.waitUntil(timeoutMillis = 5_000) { app.age.value == AgeRule.NO_LIMIT }
+        waitForAge("Google Play’s own answer", AgeRule.NO_LIMIT)
         assertEquals(null, app.fakeAge)
+    }
+
+    /**
+     * Waits for Google Play's made-up answer to [choice]. Its tasks answer through the main
+     * thread's queue, which waitForIdle runs; waitUntil alone did not.
+     */
+    private fun waitForAge(choice: String, rule: AgeRule) {
+        repeat(50) {
+            if (app.age.value != rule) {
+                Thread.sleep(100)
+                compose.waitForIdle()
+            }
+        }
+        assertEquals(choice, rule, app.age.value)
     }
 
     @Test

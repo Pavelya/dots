@@ -12,12 +12,8 @@ import io.github.pavelya.dots.ads.RestrictedProcessing
 import io.github.pavelya.dots.analytics.Analytics
 import io.github.pavelya.dots.analytics.AnalyticsEvent
 import io.github.pavelya.dots.analytics.Events
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -81,23 +77,14 @@ class AgeAtStartTest(private val case: Case) {
     private val events = CopyOnWriteArrayList<AnalyticsEvent>()
     private val collection = CopyOnWriteArrayList<Boolean>()
 
-    /** What happened, in order, for the failure messages. */
-    private val seen = CopyOnWriteArrayList<String>()
-
     /** Before the game opens: the ads, Google Play's answer and Analytics, all made up. */
     private val setUp = object : ExternalResource() {
         override fun before() {
             app.reviews = ReviewPrompt { }
             app.ads = ads
-            app.ageSignals = {
-                seen += "ask"
-                case.fake.manager()
-            }
+            app.ageSignals = { case.fake.manager() }
             app.analytics = Analytics { events += it }
-            app.analyticsCollection = { on ->
-                seen += "analytics $on at ${app.age.value}, starts ${ads.starts}"
-                collection += on
-            }
+            app.analyticsCollection = { on -> collection += on }
         }
     }
 
@@ -108,15 +95,13 @@ class AgeAtStartTest(private val case: Case) {
 
     @Test
     fun `the game opens with Google Play's answer applied to the ads and Analytics`() {
-        compose.waitUntil(timeoutMillis = 5_000) { app.age.value != AgeRule.ASKING }
+        // Google Play's answer comes through the main thread's queue, which waitForIdle runs.
+        waitWhile { app.age.value == AgeRule.ASKING }
         assertEquals("the rule", case.rule, app.age.value)
 
-        // MainActivity reads the settings before it starts the ads; wait until they have been read
-        // (off the main thread, where DataStore runs the screens' saves), then until it is idle.
-        val read = CoroutineScope(Dispatchers.IO).launch { app.settings.settings.first() }
-        compose.waitUntil(timeoutMillis = 5_000) { read.isCompleted }
-        if (case.rule.ads) compose.waitUntil(timeoutMillis = 5_000) { ads.starts > 0 }
-        compose.waitForIdle()
+        // MainActivity reads the settings before it starts the ads. Where the rule allows ads, wait
+        // for the start; where it doesn't, give it the same time to go wrong.
+        waitWhile { ads.starts == 0 }
         assertEquals("the ads start (the consent form, the Mobile Ads SDK)", if (case.rule.ads) 1 else 0, ads.starts)
 
         val offers = app.offers
@@ -125,8 +110,18 @@ class AgeAtStartTest(private val case: Case) {
 
         assertEquals("only non-personalised ads", case.rule == AgeRule.TEEN, RestrictedProcessing.isOn(app))
 
-        assertEquals("Analytics is turned on or off: $seen", listOf(case.rule.analytics), collection.toList())
+        assertEquals("Analytics is turned on or off, once", listOf(case.rule.analytics), collection.toList())
         app.analytics.log(Events.levelStart(Campaign.level(2, 1)))
         assertEquals("Analytics gets the game's events", case.rule.analytics, events.isNotEmpty())
+    }
+
+    /** Lets the app run while [busy] holds, for at most 3 seconds. */
+    private fun waitWhile(busy: () -> Boolean) {
+        repeat(30) {
+            if (busy()) {
+                Thread.sleep(100)
+                compose.waitForIdle()
+            }
+        }
     }
 }

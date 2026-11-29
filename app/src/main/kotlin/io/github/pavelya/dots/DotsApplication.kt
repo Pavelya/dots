@@ -233,16 +233,24 @@ class DotsApplication : Application() {
     /** Turns Google Analytics' collection on or off: Firebase in store builds, nothing in debug builds. Tests may replace it. */
     var analyticsCollection: (Boolean) -> Unit = { on -> if (on) allowAnalytics(this) else stopAnalytics(this) }
 
+    /** What [analyticsCollection] was last told, or null before the first time. */
+    private var analyticsOn: Boolean? = null
+
     /**
      * Analytics collects only once the consent form has its answer and Google Play's age rule allows
-     * it; for a player under 13 it stops.
+     * it; for a player under 13 it stops. Firebase is told only when that changes. Main thread only.
      */
     private fun switchAnalytics() {
         val rule = ageNow.value
-        when {
-            rule == AgeRule.ASKING -> Unit
-            !rule.analytics -> analyticsCollection(false)
-            consentKnown -> analyticsCollection(true)
+        val on = when {
+            rule == AgeRule.ASKING -> return
+            !rule.analytics -> false
+            consentKnown -> true
+            else -> return
+        }
+        if (on != analyticsOn) {
+            analyticsOn = on
+            analyticsCollection(on)
         }
     }
 
