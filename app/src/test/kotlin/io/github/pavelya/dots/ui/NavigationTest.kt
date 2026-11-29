@@ -861,7 +861,8 @@ class NavigationTest {
             Triple("In such a state, 18 or over", AgeRule.NO_LIMIT, "Now: ads and Analytics as usual"),
         )) {
             compose.onNodeWithText(choice).performScrollTo().performClick()
-            compose.waitUntil(timeoutMillis = 5_000) { app.age.value == rule }
+            repeat(50) { if (app.age.value != rule) Thread.sleep(100).also { compose.waitForIdle() } }
+            assertEquals("$choice: fake ${app.fakeAge}, debug ${app.debugBuild}", rule, app.age.value)
             compose.onNodeWithText(choice).assertIsSelected()
             compose.onNodeWithText(now).performScrollTo()
         }
