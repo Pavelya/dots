@@ -821,6 +821,35 @@ class NavigationTest {
     }
 
     @Test
+    fun `a store build has no developer menu, and its route goes back to Settings`() {
+        app.debugBuild = false
+        launch()
+        tap("Settings")
+        at(Routes.SETTINGS)
+        waitFor("Version", substring = true)
+        val version = compose.onNode(hasText("Version", substring = true)).performScrollTo()
+        version.assert(SemanticsMatcher.keyNotDefined(SemanticsActions.OnClick))
+        repeat(DEVELOPER_TAPS) { version.performClick() }
+        compose.waitForIdle()
+        assertEquals(Routes.SETTINGS, nav.currentDestination?.route)
+        assertTrue(Routes.DEVELOPER !in visited)
+
+        // Reached anyway, the route goes back at once, before the menu is drawn.
+        compose.runOnUiThread { nav.navigate(Routes.DEVELOPER) }
+        at(Routes.SETTINGS)
+        assertTrue(Routes.DEVELOPER in visited)
+        compose.onNodeWithText("Developer menu").assertDoesNotExist()
+    }
+
+    @Test
+    fun `a debug build opens the developer menu from seven taps on the version line`() {
+        app.debugBuild = true
+        launch()
+        openDeveloperMenu()
+        waitFor("Developer menu")
+    }
+
+    @Test
     fun `the developer menu holds the test settings and shares the game log`() {
         val finished = GameLogEntry.start(GameSettings.POC, "easy", threatHighlight = false, now = 0).copy(outcome = Outcome.FINISHED)
         app.games.finish(finished)
