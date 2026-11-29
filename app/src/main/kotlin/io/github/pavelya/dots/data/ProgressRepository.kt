@@ -1,12 +1,9 @@
 package io.github.pavelya.dots.data
 
 import androidx.datastore.core.DataStore
-import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.MutablePreferences
-import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
 import dots.campaign.Campaign
 import dots.campaign.CampaignMap
@@ -169,13 +166,10 @@ class ProgressRepository(private val store: DataStore<Preferences>, scope: Corou
 
         /**
          * The progress store in [file]. A file that cannot be read at all (damaged on the disk) is
-         * replaced by an empty one, so the app still opens; Android's backup can bring progress back.
+         * replaced by an empty one ([preferencesStore]), so the app still opens; Android's backup can
+         * bring progress back.
          */
-        fun store(scope: CoroutineScope, file: () -> File): DataStore<Preferences> = PreferenceDataStoreFactory.create(
-            corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
-            scope = scope,
-            produceFile = file,
-        )
+        fun store(scope: CoroutineScope, file: () -> File): DataStore<Preferences> = preferencesStore(scope, file)
 
         private val STARS = stringPreferencesKey("stars")
 
