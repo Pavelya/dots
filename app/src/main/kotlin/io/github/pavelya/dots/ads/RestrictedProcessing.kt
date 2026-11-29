@@ -3,6 +3,7 @@ package io.github.pavelya.dots.ads
 import android.content.Context
 import android.content.SharedPreferences
 import android.preference.PreferenceManager
+import androidx.core.content.edit
 
 /**
  * AdMob's restricted data processing (decision 0044), as Google's page "U.S. states privacy laws
@@ -20,16 +21,17 @@ object RestrictedProcessing {
     fun set(context: Context, on: Boolean) {
         val prefs = prefs(context)
         when {
-            on && prefs.getInt(KEY, 0) != 1 -> prefs.edit().putInt(KEY, 1).apply()
-            !on && prefs.contains(KEY) -> prefs.edit().remove(KEY).apply()
+            on && prefs.getInt(KEY, 0) != 1 -> prefs.edit { putInt(KEY, 1) }
+            !on && prefs.contains(KEY) -> prefs.edit { remove(KEY) }
         }
     }
 
     /** True while restricted data processing is on. */
     fun isOn(context: Context): Boolean = prefs(context).getInt(KEY, 0) == 1
 
-    // apply() changes the preferences in memory at once and writes the file afterwards; the SDK
-    // reads the same in-memory preferences, so the key is in place before the next ad request.
+    // edit { } applies: it changes the preferences in memory at once and writes the file
+    // afterwards. The SDK reads the same in-memory preferences, so the key is in place before the
+    // next ad request.
     @Suppress("DEPRECATION")
     private fun prefs(context: Context): SharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
 }
