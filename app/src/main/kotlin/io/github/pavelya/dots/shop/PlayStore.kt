@@ -194,7 +194,7 @@ class PlayStore(
         /** Room for every item at once in [paid], so a slow listener misses none. */
         private val PRODUCTS_COUNT = Cosmetic.entries.size
 
-        /** Where Google Play takes no payments (money.md, "Prices by country"): Russia and Belarus. */
+        /** Where the Shop doesn't sell (money.md, "Prices by country"; decision 0043): Russia and Belarus. */
         val NO_SALES = setOf("RU", "BY")
     }
 }

@@ -128,10 +128,12 @@ billing is unavailable to the player, when the player's Google Play country is R
 or when Google Play has none of the products on sale there. The purchases Google Play still lists
 for the player count as owned in every case, so an item bought in another country stays theirs.
 
-**Russia and Belarus.** Google Play does not take payments from players there, and AdMob does
-not show ads to players in Russia. The game is the same for them in every other way. In the Shop,
-an item they don't own shows only how to earn it, with no Buy button. An ad offer that can't load
-is not shown, as anywhere else.
+**Russia and Belarus.** Google Play takes no payments from players in Russia. For Belarus, its
+page says players "will also see an error message when they attempt to buy", so the Shop doesn't
+sell there either, to keep a Buy button that may fail out of the game (decision 0043). AdMob
+does not show ads to players in Russia. The game is the same for them in every other way. In the
+Shop, an item they don't own shows only how to earn it, with no Buy button. An ad offer that
+can't load is not shown, as anywhere else.
 
 ## Rewarded ads
 

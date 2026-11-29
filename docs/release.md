@@ -409,7 +409,6 @@ Shop and the ads first, then the forms that start the closed test, then the laun
 | ⬜ | US tax form and bank account for Google Play | Payments profile | you, [steps 48 and 49](#part-10-payouts-and-taxes) |
 | ⬜ | The 15% service fee tier | Play Console | you, step 50 |
 | ⬜ | AdMob's payment details, identity and US tax form. AdMob keeps a new app at "Getting ready", with few ads, until these are done. | AdMob | you, step 51 |
-| ⬜ | Belarus: sell, or earn only? | decision | X-17 |
 | ⬜ | US state laws: app store age checks, and an opt-out of ad data for US players | decision | X-18 |
 
 **3. The store forms** (wave 3; Play reviews them, then the closed test can start)
@@ -1199,8 +1198,8 @@ For each product:
    country, or a price of its own far from the table's "Google Play's price", type the group's
    share of what Play Console shows (70% for central Europe, 40% for the lower prices) and write
    down the country; Claude fixes the table.
-5. **Availability** (or **Countries / regions**): Russia and Belarus not available. They may be
-   unavailable already; leave them so.
+5. **Availability** (or **Countries / regions**): Russia and Belarus not available (decision
+   0043 explains Belarus). They may be unavailable already; leave them so.
 6. **Save**, then **Activate**.
 
 *Worked when:* the One-time products page lists six products, each **Active**.
