@@ -174,7 +174,7 @@ over the map or the board, which stay visible around it.
 | Theme | Theme in Settings, shown only when more than one theme can be chosen | One card per theme the player can choose, each on a small sample board drawn by that theme. The theme in use is ticked; tapping another puts it in use at once. See [Choosing a theme](#choosing-a-theme). | A-23 |
 | Pieces | Pieces in Settings, shown only when a piece style other than Standard can be chosen | One card per piece style the player can choose, Standard first, each on the Shop's small board drawn in the theme in use. The one in use is ticked; tapping another puts it in use at once. See [Choosing pieces and rings](#choosing-pieces-and-rings). | A-26 |
 | Rings | Rings in Settings, shown only when a ring effect other than Standard can be chosen | The same page for ring effects. | A-26 |
-| Developer menu | Seven taps on the version line at the bottom of Settings | The POC's difficulty picker and test-only settings. Not for players, so it is left out of the two-tap check. | A-01 |
+| Developer menu | Seven taps on the version line at the bottom of Settings, on debug builds only | The POC's difficulty picker and test-only settings. Not for players, so it is left out of the two-tap check. | A-01 |
 | Android screens | An action in the game | Not drawn by us: the share screen, the feedback email, the review prompt (A-12), Google Play purchase, a rewarded ad, the ad consent form. Closing one returns to the screen that opened it. | A-07, A-12, C-02, C-03 |
 
 ### After launch

@@ -724,7 +724,8 @@ fun DotsApp(navController: NavHostController = rememberNavController()) {
                                 onChange = { change -> appScope.launch { app.settings.update(change) } },
                                 version = BuildConfig.VERSION_NAME,
                                 onPage = { navController.navigate(Routes.settingsDetails(it)) },
-                                onDeveloperMenu = { navController.navigate(Routes.DEVELOPER) },
+                                // Debug builds only: the menu unlocks the Shop's items and wipes progress.
+                                onDeveloperMenu = { navController.navigate(Routes.DEVELOPER) }.takeIf { app.debugBuild },
                                 onReplayTutorial = playTutorial,
                                 onFeedback = { sendFeedback(context) },
                                 onBack = back,
@@ -798,22 +799,27 @@ fun DotsApp(navController: NavHostController = rememberNavController()) {
                         )
                     }
                     composable(Routes.DEVELOPER) {
-                        val context = LocalContext.current
-                        val scope = rememberCoroutineScope()
-                        val loggedGames by app.games.loggedGames.collectAsStateWithLifecycle()
-                        DeveloperScreen(
-                            onProgress = { progress -> scope.launch { app.progress.replace(progress) } },
-                            dailyAhead = appSettings?.dailyAhead ?: false,
-                            onDailyAhead = { on -> appScope.launch { app.settings.update { it.copy(dailyAhead = on) } } },
-                            onClearDaily = { appScope.launch { app.daily.clear() } },
-                            ads = app.debugBuild,
-                            adsInEu = appSettings?.adsInEu ?: false,
-                            onAdsInEu = { on -> appScope.launch { app.settings.update { it.copy(adsInEu = on) } } },
-                            onForgetConsent = { app.ads.forgetConsent() },
-                            loggedGames = loggedGames,
-                            onShareLog = { scope.launch { shareLog(context, app) } },
-                            onBack = back,
-                        )
+                        // A store build has no developer menu: reached anyway, it goes straight back.
+                        if (!app.debugBuild) {
+                            LaunchedEffect(Unit) { back() }
+                        } else {
+                            val context = LocalContext.current
+                            val scope = rememberCoroutineScope()
+                            val loggedGames by app.games.loggedGames.collectAsStateWithLifecycle()
+                            DeveloperScreen(
+                                onProgress = { progress -> scope.launch { app.progress.replace(progress) } },
+                                dailyAhead = appSettings?.dailyAhead ?: false,
+                                onDailyAhead = { on -> appScope.launch { app.settings.update { it.copy(dailyAhead = on) } } },
+                                onClearDaily = { appScope.launch { app.daily.clear() } },
+                                ads = app.debugBuild,
+                                adsInEu = appSettings?.adsInEu ?: false,
+                                onAdsInEu = { on -> appScope.launch { app.settings.update { it.copy(adsInEu = on) } } },
+                                onForgetConsent = { app.ads.forgetConsent() },
+                                loggedGames = loggedGames,
+                                onShareLog = { scope.launch { shareLog(context, app) } },
+                                onBack = back,
+                            )
+                        }
                     }
                 }
             }

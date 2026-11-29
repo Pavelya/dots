@@ -72,7 +72,8 @@ enum class SettingsPage(val key: String) {
  * licences). Send feedback goes to [onFeedback], which opens an email; the other help rows open
  * their pages through [onPage]. The Play Games backup row shows only with [playGamesBackup], which
  * the app turns on once O-02 builds it (decision 0037). Every change goes to [onChange] at once.
- * Tapping the version line [DEVELOPER_TAPS] times opens the developer menu.
+ * Tapping the version line [DEVELOPER_TAPS] times opens the developer menu through [onDeveloperMenu];
+ * without it, as on store builds, the version line takes no taps.
  */
 @Composable
 fun SettingsScreen(
@@ -80,7 +81,7 @@ fun SettingsScreen(
     onChange: (change: (AppSettings) -> AppSettings) -> Unit,
     version: String,
     onPage: (SettingsPage) -> Unit,
-    onDeveloperMenu: () -> Unit,
+    onDeveloperMenu: (() -> Unit)?,
     onReplayTutorial: () -> Unit,
     onFeedback: () -> Unit,
     onBack: () -> Unit,
@@ -143,13 +144,19 @@ fun SettingsScreen(
                 .padding(top = 16.dp)
                 .fillMaxWidth()
                 .heightIn(min = 48.dp)
-                .clickable(interactionSource = null, indication = null) {
-                    taps += 1
-                    if (taps >= DEVELOPER_TAPS) {
-                        taps = 0
-                        onDeveloperMenu()
-                    }
-                }
+                .then(
+                    if (onDeveloperMenu == null) {
+                        Modifier
+                    } else {
+                        Modifier.clickable(interactionSource = null, indication = null) {
+                            taps += 1
+                            if (taps >= DEVELOPER_TAPS) {
+                                taps = 0
+                                onDeveloperMenu()
+                            }
+                        }
+                    },
+                )
                 .wrapContentHeight(),
         )
     }
@@ -159,7 +166,7 @@ fun SettingsScreen(
  * The developer menu, hidden from players: sample campaign progress, the daily puzzle a year
  * ahead ([dailyAhead]) and its streak cleared, on debug builds ([ads]) Google's consent form as in
  * the EU ([adsInEu]) and its answer forgotten ([onForgetConsent]), and the game log to share.
- * Opens from the version line in Settings.
+ * Opens from the version line in Settings, on debug builds only.
  */
 @Composable
 fun DeveloperScreen(
