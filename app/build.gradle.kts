@@ -146,6 +146,12 @@ dependencies {
     // Room calls by reflection: v0.2.1 crashed on start (Q-09). A current WorkManager brings a Room
     // whose rules keep it. The release build's check-release-dex step watches for it.
     implementation(libs.work.runtime)
+    constraints {
+        // The game has no fragments. Google's play-services-basement, under the ads, billing and
+        // Firebase libraries, asks for fragment 1.1.0, which Play Console reports as outdated
+        // (Q-13). This only raises the version they get; it adds nothing they didn't ask for.
+        implementation(libs.fragment)
+    }
     // Crash reports (decision 0032) and analytics (decision 0033) from store builds only. Debug
     // builds, which testers of GitHub builds and the tests use, don't contain Firebase and send
     // nothing; src/debug and src/release each give the game its `buildAnalytics`.
