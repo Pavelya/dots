@@ -536,8 +536,12 @@ different, the console is right, and this page needs fixing.
   ([Billing deadlines](https://developer.android.com/google/play/billing/deprecation-faq)).
 - **Developer verification:** Play apps registered by 30 September 2026
   ([Google's blog](https://android-developers.googleblog.com/2026/06/android-developer-verification.html)).
-- **US app store age laws** (Texas in force, others coming): X-18 decides
-  ([Google's page](https://support.google.com/googleplay/android-developer/answer/16569691)).
+- **US app store age laws** (Texas in force; Alabama, California, Utah and Louisiana in 2027): in
+  those states the game reads Google Play's age range each time it opens and keeps it in memory
+  only. Under 13: no ad offers and no Analytics. 13 to 17, or an age Google Play doesn't know yet:
+  non-personalised ads only. Purchases go through Billing, where Google Play asks a parent
+  ([decision 0044](decisions/0044-us-state-laws-age-range-and-ad-opt-out.md),
+  [Google's page](https://support.google.com/googleplay/android-developer/answer/16569691)).
 
 ## What is set up
 
