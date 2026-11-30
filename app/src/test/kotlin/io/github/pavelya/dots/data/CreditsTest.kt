@@ -41,8 +41,11 @@ class CreditsTest {
     @Test
     fun `every library the app is built with is in the credits`() {
         val modules = catalogModules()
+        // A `constraints { }` block only raises the version of a library that another one brings
+        // (androidx.fragment, Q-13); it doesn't add one, so its lines are left out.
+        val build = File("build.gradle.kts").readText().replace(Regex("""constraints\s*\{[^}]*\}"""), "")
         val aliases = Regex("""^\s*implementation\(libs\.([\w.]+)\)""", RegexOption.MULTILINE)
-            .findAll(File("build.gradle.kts").readText())
+            .findAll(build)
             .map { it.groupValues[1] }
             .toList()
         assertTrue("No libraries found in app/build.gradle.kts", aliases.isNotEmpty())
