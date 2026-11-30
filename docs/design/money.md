@@ -173,11 +173,25 @@ player chooses. The reward is given once, only after the ad has finished. Declin
 ad early or an ad that fails to load never blocks play; an offer whose ad isn't ready is simply
 not shown. An ad closed early still counts toward the day's 3.
 
-**Consent and age** (decision 0041). Players in the EU, the EEA and the UK first answer Google's
-consent form, when the app opens; Settings > Privacy > Ad choices opens it again. No ad is asked
-for before the answer. The game asks no age: its audience on Google Play is teens and adults
-(R-04), and every ad is limited to content rated PG, so no player sees an ad meant for adults. The
-game sends no advertising ID.
+**Consent and age** (decisions 0041 and 0044). Players in the EU, the EEA and the UK first answer
+Google's consent form, when the app opens; Settings > Privacy > Ad choices opens it again. No ad is
+asked for before the answer. Players in US states with privacy laws can opt out of personalised ads
+in the same place: Ad choices shows for them once AdMob's US state regulations message is published
+(`docs/release.md`, "Every step, in order"). The game never asks the player's age itself: its
+audience on Google Play is teens and adults (R-04), and every ad is limited to content rated PG, so
+no player sees an ad meant for adults. The game sends no advertising ID.
+
+In US states with app store age laws, Google Play tells the game the player's age range. The game
+asks for it each time it opens, before the ads start. It keeps the answer in memory only, never in
+a file, and sends it nowhere: not to Analytics, Crashlytics or ads.
+
+| Google Play's answer | Ads | Analytics |
+| --- | --- | --- |
+| 0–12 | No ad offers: the ads never start, the same as when an ad can't load. Nothing else on screen changes. | Collects nothing |
+| 13–15 or 16–17, or the player is in such a state but Google Play doesn't know or hasn't verified the age | Non-personalised ads only (AdMob's restricted data processing) | As usual |
+| 18 or over, or no answer: not in such a state, no Google Play, an error, or nothing within 10 seconds | As usual | As usual |
+
+Crash reports never change. An answer that comes after the 10 seconds still applies.
 
 ### Not used
 

@@ -261,6 +261,7 @@ policy (with a new date at the top), this section, and, once merged, the form in
 | **Google AdMob** (`play-services-ads`) and **Google's consent form** (`user-messaging-platform`) | Approximate location (from the IP address); app interactions (ad taps, views); diagnostics (load time, hang rate); device or other IDs (the app set ID; no advertising ID, see [Ads](#ads)). | Advertising or marketing, analytics, fraud prevention | Yes, with Google: Google's page says "collected and shared". |
 | **Google Play Billing** (`billing`) | Nothing to declare. Google Play takes the payment, and the game never sees payment details: Play's FAQ says data a payment service collects itself is not declared. The purchases still reach the form, through Analytics. | | |
 | **In-App Review** (`review`) | Nothing to declare. The rating and review go to the Play Store's own process, which publishes them; the game never sees them. | | |
+| **Play Age Signals** (`age-signals`) | Nothing to declare: Google's page says the library collects no data. It asks the Play Store app on the phone for the player's age range in US states with app store age laws; the game keeps the answer in memory only and sends it nowhere (decision 0044). | | |
 | Android's and Kotlin's own (`androidx`, `org.jetbrains`) | Nothing: they work on the phone. | | |
 
 Also not declared, on purpose: Android's backup of the progress file (Android's own service; the
@@ -273,6 +274,7 @@ Where the answers come from: Google's pages for
 [automatic events](https://support.google.com/analytics/answer/9234069),
 [the Google Mobile Ads SDK](https://developers.google.com/admob/android/privacy/play-data-disclosure),
 [In-App Review](https://developer.android.com/guide/playcore/in-app-review#data-safety),
+[Play Age Signals](https://developer.android.com/google/play/age-signals/overview),
 [Firebase's retention times](https://firebase.google.com/support/privacy), and Play's guide to
 [the Data safety section](https://support.google.com/googleplay/android-developer/answer/10787469).
 The UMP consent form has no page of its own; its requests are part of AdMob's.

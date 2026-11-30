@@ -48,6 +48,7 @@ import dots.log.GameLogEntry
 import dots.log.Outcome
 import io.github.pavelya.dots.BuildConfig
 import io.github.pavelya.dots.DotsApplication
+import io.github.pavelya.dots.age.AgeRule
 import io.github.pavelya.dots.ReviewPrompt
 import java.util.TimeZone
 import java.util.concurrent.atomic.AtomicReference
@@ -847,6 +848,43 @@ class NavigationTest {
         launch()
         openDeveloperMenu()
         waitFor("Developer menu")
+    }
+
+    @Test
+    fun `the developer menu's made-up ages from Google Play apply at once`() {
+        app.debugBuild = true
+        launch()
+        openDeveloperMenu()
+        for ((choice, rule, now) in listOf(
+            Triple("In such a state, 0–12", AgeRule.CHILD, "Now: no ad offers, Analytics off"),
+            Triple("In such a state, 13–15", AgeRule.TEEN, "Now: non-personalised ads only"),
+            Triple("In such a state, 18 or over", AgeRule.NO_LIMIT, "Now: ads and Analytics as usual"),
+        )) {
+            compose.onNodeWithText(choice).performScrollTo().performClick()
+            waitForAge(choice, rule)
+            compose.onNodeWithText(choice).assertIsSelected()
+            compose.onNodeWithText(now).performScrollTo()
+        }
+        // Back to Google Play's own answer: the tests' phone has no Google Play, so no age range.
+        compose.onNodeWithText("In such a state, 0–12").performScrollTo().performClick()
+        waitForAge("0–12 again", AgeRule.CHILD)
+        compose.onNodeWithText("Google Play’s own answer").performScrollTo().performClick()
+        waitForAge("Google Play’s own answer", AgeRule.NO_LIMIT)
+        assertEquals(null, app.fakeAge)
+    }
+
+    /**
+     * Waits for Google Play's made-up answer to [choice]. Its tasks answer through the main
+     * thread's queue, which waitForIdle runs; waitUntil alone did not.
+     */
+    private fun waitForAge(choice: String, rule: AgeRule) {
+        repeat(50) {
+            if (app.age.value != rule) {
+                Thread.sleep(100)
+                compose.waitForIdle()
+            }
+        }
+        assertEquals(choice, rule, app.age.value)
     }
 
     @Test

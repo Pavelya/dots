@@ -88,6 +88,7 @@ class PrivacyPolicyTest {
             "com.google.android.ump:user-messaging-platform" to "Google's consent form",
             "com.android.billingclient:billing" to "Google Play Billing",
             "com.google.android.play:review" to "In-App Review",
+            "com.google.android.play:age-signals" to "Play Age Signals",
         )
 
         /** Groups whose libraries send nothing off the phone: Android's own (Jetpack) and Kotlin's. */

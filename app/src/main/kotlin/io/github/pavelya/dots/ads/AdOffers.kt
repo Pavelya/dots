@@ -4,6 +4,7 @@ import android.app.Activity
 import dots.campaign.Chest
 import dots.campaign.Level
 import dots.engine.Booster
+import io.github.pavelya.dots.age.AgeRule
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -68,13 +69,17 @@ object AdRules {
     }
 }
 
-/** What an offer depends on, besides the time: the [ads], the [record] and the Show ad offers switch ([on]). */
-data class AdInputs(val ads: AdsState, val record: AdRecord?, val on: Boolean?)
+/**
+ * What an offer depends on, besides the time: the [ads], the [record], the Show ad offers switch
+ * ([on]) and Google Play's [age] rule.
+ */
+data class AdInputs(val ads: AdsState, val record: AdRecord?, val on: Boolean?, val age: AgeRule)
 
 /**
  * Whether a rewarded ad may be offered now, and watching one (money.md, "Rewarded ads"). An offer
- * shows only when ads are allowed (Google's consent form), an ad is ready, the [log] is within
- * [AdRules], and the Show ad offers switch ([on], from Settings) is on. Each ad shown counts
+ * shows only when Google Play's [age] rule allows ads (none for a player under 13, decision 0044),
+ * ads are allowed (Google's consent form), an ad is ready, the [log] is within [AdRules], and the
+ * Show ad offers switch ([on], from Settings) is on. Each ad shown counts
  * toward the day's limit; its reward is given once, only after the player has watched it.
  *
  * @param ads the ads, read each time, so the tests can replace them
@@ -86,16 +91,18 @@ class AdOffers(
     private val log: AdLog,
     adsState: StateFlow<AdsState>,
     private val on: StateFlow<Boolean?>,
+    private val age: StateFlow<AgeRule>,
     private val now: () -> Long,
     private val today: () -> Long,
     private val scope: CoroutineScope,
 ) {
     /** Changes when anything but the time that an offer depends on changes; screens then ask [canOffer] again. */
-    val inputs: StateFlow<AdInputs> = combine(adsState, log.record, on, ::AdInputs)
-        .stateIn(scope, SharingStarted.Eagerly, AdInputs(adsState.value, log.record.value, on.value))
+    val inputs: StateFlow<AdInputs> = combine(adsState, log.record, on, age, ::AdInputs)
+        .stateIn(scope, SharingStarted.Eagerly, AdInputs(adsState.value, log.record.value, on.value, age.value))
 
     /** True when an offer may show now, where [AdPlaces] allows one. */
     fun canOffer(): Boolean {
+        if (!age.value.ads) return false
         val ready = ads().state.value
         val record = log.record.value ?: return false
         return ready.allowed && ready.ready && AdRules.allowed(record, today(), now(), on.value ?: false)
@@ -103,9 +110,10 @@ class AdOffers(
 
     /**
      * Gets an ad ready for an offer that may come soon: the Result of a level from World 2, or a
-     * chest of two. Nothing is loaded when the limits rule out an offer today.
+     * chest of two. Nothing is loaded when the limits or the age rule allow no offer.
      */
     fun prepare() {
+        if (!age.value.ads) return
         val record = log.record.value ?: return
         if (AdRules.allowed(record, today(), now(), on.value ?: false)) ads().load()
     }

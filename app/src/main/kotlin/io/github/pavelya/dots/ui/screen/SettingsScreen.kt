@@ -11,11 +11,13 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,11 +29,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import dots.campaign.Progress
 import io.github.pavelya.dots.R
+import io.github.pavelya.dots.age.AgeRule
+import io.github.pavelya.dots.age.FakeAge
 import io.github.pavelya.dots.data.AppSettings
 import io.github.pavelya.dots.data.PieceStyleId
 import io.github.pavelya.dots.data.PlacingMethod
@@ -165,7 +170,8 @@ fun SettingsScreen(
 /**
  * The developer menu, hidden from players: sample campaign progress, the daily puzzle a year
  * ahead ([dailyAhead]) and its streak cleared, on debug builds ([ads]) Google's consent form as in
- * the EU ([adsInEu]) and its answer forgotten ([onForgetConsent]), and the game log to share.
+ * the EU ([adsInEu]) and its answer forgotten ([onForgetConsent]) and a made-up answer from Google
+ * Play about the player's age ([fakeAge], with the [age] rule now), and the game log to share.
  * Opens from the version line in Settings, on debug builds only.
  */
 @Composable
@@ -179,6 +185,9 @@ fun DeveloperScreen(
     adsInEu: Boolean = false,
     onAdsInEu: (Boolean) -> Unit = {},
     onForgetConsent: () -> Unit = {},
+    age: AgeRule = AgeRule.ASKING,
+    fakeAge: FakeAge? = null,
+    onFakeAge: (FakeAge?) -> Unit = {},
     onShareLog: () -> Unit,
     onBack: () -> Unit,
 ) {
@@ -224,6 +233,40 @@ fun DeveloperScreen(
             OutlinedButton(onClick = onForgetConsent, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.developer_ads_forget))
             }
+
+            HorizontalDivider(Modifier.padding(vertical = 8.dp))
+            Section(R.string.developer_age)
+            Text(stringResource(R.string.developer_age_note), style = MaterialTheme.typography.bodyMedium)
+            Column(Modifier.selectableGroup()) {
+                for (choice in listOf<FakeAge?>(null) + FakeAge.entries) {
+                    val selected = choice == fakeAge
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .selectable(selected = selected, role = Role.RadioButton, onClick = { onFakeAge(choice) }),
+                    ) {
+                        RadioButton(selected = selected, onClick = null)
+                        Text(
+                            stringResource(choice?.label ?: R.string.developer_age_google_play),
+                            style = MaterialTheme.typography.bodyLarge,
+                            modifier = Modifier.padding(start = 8.dp),
+                        )
+                    }
+                }
+            }
+            Text(
+                stringResource(
+                    when (age) {
+                        AgeRule.ASKING -> R.string.developer_age_now_asking
+                        AgeRule.NO_LIMIT -> R.string.developer_age_now_no_limit
+                        AgeRule.TEEN -> R.string.developer_age_now_teen
+                        AgeRule.CHILD -> R.string.developer_age_now_child
+                    },
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+            )
         }
 
         HorizontalDivider(Modifier.padding(vertical = 8.dp))

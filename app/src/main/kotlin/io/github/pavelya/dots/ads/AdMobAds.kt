@@ -17,6 +17,7 @@ import com.google.android.ump.ConsentDebugSettings
 import com.google.android.ump.ConsentInformation
 import com.google.android.ump.ConsentRequestParameters
 import com.google.android.ump.UserMessagingPlatform
+import io.github.pavelya.dots.age.AgeRule
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -33,6 +34,10 @@ import kotlinx.coroutines.flow.asStateFlow
  *   teens and adults (R-04), and no age is asked.
  * - **An ad keeps an hour.** AdMob drops a loaded ad after an hour, so an ad older than
  *   [MAX_AGE_MILLIS] is not offered; the next [load] fetches a new one.
+ * - **Age** ([age], decision 0044). Nothing starts until Google Play's age rule allows ads: for a
+ *   player under 13 the consent form, the Mobile Ads SDK and every ad request never start. Ads that
+ *   must not be personalised are marked by [RestrictedProcessing] before they are asked for. An
+ *   ad loaded under another rule is not offered.
  *
  * [testRegion] (the developer menu, debug builds) makes Google treat the phone as in the EEA, so
  * the form can be checked from anywhere.
@@ -41,6 +46,7 @@ class AdMobAds(
     private val app: Application,
     private val unitId: String,
     private val testRegion: () -> Boolean,
+    private val age: () -> AgeRule,
 ) : Ads {
     private val shown = MutableStateFlow(AdsState())
     override val state: StateFlow<AdsState> = shown.asStateFlow()
@@ -52,15 +58,19 @@ class AdMobAds(
     private var begun = false
     private var ad: RewardedAd? = null
     private var loadedAt = 0L
+
+    /** The age rule the loaded [ad] was asked for under. */
+    private var loadedFor = AgeRule.ASKING
     private var loading = false
 
     init {
-        // An answer from an earlier start lets ads be asked for at once, before Google is asked again.
-        if (consent.canRequestAds()) begin()
         update()
     }
 
     override fun start(activity: Activity, answered: () -> Unit) {
+        if (!age().ads) return
+        // An answer from an earlier start lets ads be asked for at once, before Google is asked again.
+        if (consent.canRequestAds()) begin()
         val parameters = ConsentRequestParameters.Builder().apply {
             if (testRegion()) {
                 setConsentDebugSettings(
@@ -88,7 +98,7 @@ class AdMobAds(
 
     /** Starts the Mobile Ads SDK once, on a background thread, as Google advises. */
     private fun begin() {
-        if (begun) return
+        if (begun || !age().ads) return
         begun = true
         MobileAds.setRequestConfiguration(
             RequestConfiguration.Builder()
@@ -100,7 +110,8 @@ class AdMobAds(
 
     override fun load() {
         main.post {
-            if (!begun || loading || fresh()) return@post
+            val rule = age()
+            if (!begun || loading || fresh() || !rule.ads) return@post
             loading = true
             RewardedAd.load(
                 app,
@@ -111,6 +122,7 @@ class AdMobAds(
                         loading = false
                         ad = loaded
                         loadedAt = SystemClock.elapsedRealtime()
+                        loadedFor = rule
                         // Once too old, the ad is no longer offered.
                         main.postDelayed({ update() }, MAX_AGE_MILLIS)
                         update()
@@ -153,12 +165,17 @@ class AdMobAds(
         update()
     }
 
-    /** True while the loaded ad is younger than [MAX_AGE_MILLIS]. */
-    private fun fresh(): Boolean = ad != null && SystemClock.elapsedRealtime() - loadedAt < MAX_AGE_MILLIS
+    override fun ageChanged() {
+        if (loadedFor != age()) ad = null
+        update()
+    }
+
+    /** True while the loaded ad is younger than [MAX_AGE_MILLIS] and was asked for under the age rule in force now. */
+    private fun fresh(): Boolean = ad != null && loadedFor == age() && SystemClock.elapsedRealtime() - loadedAt < MAX_AGE_MILLIS
 
     private fun update() {
         shown.value = AdsState(
-            allowed = consent.canRequestAds(),
+            allowed = consent.canRequestAds() && age().ads,
             ready = fresh(),
             choices = consent.privacyOptionsRequirementStatus == ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED,
         )

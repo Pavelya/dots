@@ -32,10 +32,11 @@ interface Ads {
     val state: StateFlow<AdsState>
 
     /**
-     * Each time the app opens: asks Google whether this player must answer the consent form (the
-     * EU, the EEA, the UK), shows it over [activity] if so, then lets ads be asked for. [answered]
-     * runs once Google has the player's answer, or has said none is needed. It does not run when
-     * Google can't be reached; an answer from an earlier time still holds then.
+     * Each time the app opens, once Google Play's age rule allows ads: asks Google whether this
+     * player must answer the consent form (the EU, the EEA, the UK), shows it over [activity] if
+     * so, then lets ads be asked for. [answered] runs once Google has the player's answer, or has
+     * said none is needed. It does not run when Google can't be reached; an answer from an earlier
+     * time still holds then.
      */
     fun start(activity: Activity, answered: () -> Unit)
 
@@ -54,6 +55,12 @@ interface Ads {
 
     /** Forgets the consent answer, so the form shows again on the next start: the developer menu only. */
     fun forgetConsent()
+
+    /**
+     * Google Play's age rule has changed ([io.github.pavelya.dots.age.AgeRule], decision 0044). An
+     * ad loaded under the old rule is no longer offered. Called on the main thread.
+     */
+    fun ageChanged() = Unit
 }
 
 /** A phone without Google Play services, and the tests' phone: no ads, no offers. */
