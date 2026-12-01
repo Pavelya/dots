@@ -38,6 +38,7 @@ import io.github.pavelya.dots.data.GameJournal
 import io.github.pavelya.dots.data.LevelEnd
 import io.github.pavelya.dots.data.PlacingMethod
 import io.github.pavelya.dots.data.UsedBoosters
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -49,6 +50,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** Everything the game screen draws, as one immutable value. */
 data class GameUiState(
@@ -149,6 +151,14 @@ data class GameUiState(
     val adForRetry: Booster? = null,
     /** The booster a rewarded ad gave this game, if it was started with one ([LevelRecord.ad]). */
     val adInPlay: Booster? = null,
+    /**
+     * In a level, once the player has placed their last dot and the game goes on with the computer
+     * still to place 2 or more: how many it places then, a turn of two counted as two
+     * ([GameState.dotsToPlace]). The out-of-dots note says so in the tool bar's place (game-screens.md,
+     * "The computer's dots left"). It stays to the end, so the note leaves with the end of the game.
+     * Null otherwise, also when the game ends at the player's last dot.
+     */
+    val outOfDots: Int? = null,
 ) {
     /** True when Result can open: the game is over and, in a level or the daily puzzle, its end is saved. */
     val showsResult: Boolean get() = isOver && (level == null || levelEnd != null) && (daily == null || dailyEnd != null)
@@ -195,7 +205,10 @@ data class BoosterAim(
  * [computerDispatcher], never on the main thread, and its thinking is cancelled by undo, a new
  * game, or leaving the screen. It answers after at least [replyDelayMillis], so the player sees
  * their own dot land before the reply, and not before the player's capture has played out
- * ([holdFor], motion.md, rule 2).
+ * ([holdFor], motion.md, rule 2). When the player is out of dots and the computer still has
+ * several to place ([GameUiState.outOfDots]), its dots come [lastDotsMillis] apart, the first that
+ * long after the player's last dot has played out; a [hurry] brings the next one [hurriedMillis]
+ * later (motion.md, "Out of dots").
  *
  * Each dot that lands comes with a [BoardMoment] for the screen to animate.
  *
@@ -216,6 +229,8 @@ data class BoosterAim(
  *   end, as they happen (decision 0033); a finished game opened again (View result) reports
  *   nothing. Level starts are reported by the [journal].
  * @param holdFor how long the screen plays the player's move, in ms: the computer answers no sooner
+ * @param lastDotsMillis how far apart the computer's last dots land once the player is out of dots
+ * @param hurriedMillis how soon the next of those dots lands after a [hurry]
  */
 class GameViewModel(
     start: GameLogEntry,
@@ -232,6 +247,8 @@ class GameViewModel(
     private val daily: DailyJournal? = null,
     private val analytics: Analytics = Analytics.NONE,
     private val holdFor: (MoveResult) -> Long = { 0L },
+    private val lastDotsMillis: Long = 1_000,
+    private val hurriedMillis: Long = 300,
 ) : ViewModel() {
     val human: Player = Player.RED
 
@@ -288,6 +305,12 @@ class GameViewModel(
 
     /** The captured areas in the order they were captured, worked out once the game is over. */
     private var captureOrder: List<CapturedArea>? = null
+
+    /** The dots the computer places after the player's last; see [GameUiState.outOfDots]. */
+    private var outOfDots: Int? = null
+
+    /** Completed by [hurry]: the computer's next dot, while it places its last ones, then lands sooner. */
+    private var hurried: CompletableDeferred<Unit>? = null
 
     /**
      * The last moment ([BoardMoment.id] or [BoosterMoment.id]) whose sounds the screen has played.
@@ -685,6 +708,7 @@ class GameViewModel(
         edgeMarks = null
         bossDots = emptyList()
         captureOrder = null
+        outOfDots = null
         askingStop = false
         stopMoment = null
         adForRetry = null
@@ -694,15 +718,32 @@ class GameViewModel(
         _ui.value = snapshot(lastMove = null)
     }
 
-    /** The computer answers, if it is to move; [after] is the player's move, which it lets play out first. */
-    private fun letComputerMove(after: MoveResult? = null) {
+    /**
+     * The computer answers, if it is to move; [after] is the player's move, which it lets play out
+     * first. Once the player is out of dots, its last dots come [lastDotsMillis] apart, each after
+     * its [own] previous dot has played out, except the second dot of a turn of two ([secondDot]),
+     * which comes as on any boss turn.
+     */
+    private fun letComputerMove(after: MoveResult? = null, own: MoveResult? = null, secondDot: Boolean = false) {
         val ai = computer ?: return
         val position = game.state
         if (game.isOver || position.toMove == human) return
         _ui.value = _ui.value.copy(thinking = true)
-        val wait = maxOf(replyDelayMillis, after?.let(holdFor) ?: 0L)
+        val lastDots = outOfDots != null && !secondDot
+        val wait = when {
+            !lastDots -> maxOf(replyDelayMillis, after?.let(holdFor) ?: 0L)
+            // The note's 0 ms is the player's last dot played out: 200 ms after it lands, or the end of its capture.
+            after != null -> maxOf(PLAYED_OUT_MILLIS, holdFor(after)) + lastDotsMillis
+            else -> maxOf(lastDotsMillis, (own?.let(holdFor) ?: 0L) + hurriedMillis)
+        }
+        val hurry = if (lastDots) CompletableDeferred<Unit>() else null
+        hurried = hurry
         thinking = viewModelScope.launch {
-            delay(wait)
+            if (hurry == null) {
+                delay(wait)
+            } else if (withTimeoutOrNull(wait) { hurry.await() } != null) {
+                delay(hurriedMillis)
+            }
             val action = withContext(computerDispatcher) {
                 val context = coroutineContext
                 ai.choose(position) { !context.isActive }
@@ -725,8 +766,17 @@ class GameViewModel(
             } else {
                 _ui.value = snapshot(lastMove = lastPlaced(), captured = result)
             }
-            letComputerMove() // the engine skips the human's turn if they have no dots left
+            // The engine skips the human's turn if they have no dots left.
+            letComputerMove(own = result, secondDot = dot != null && position.dotsThisTurn == 2 && game.state.toMove == mover)
         }
+    }
+
+    /**
+     * A touch on the board while the computer places its last dots (motion.md, "Out of dots"): its
+     * next dot lands [hurriedMillis] later. The player can hurry the run but never skip a dot.
+     */
+    fun hurry() {
+        hurried?.complete(Unit)
     }
 
     /** Brings [entry] up to date with the game and hands it to the journal. */
@@ -925,6 +975,12 @@ class GameViewModel(
             else -> emptyList()
         }
         val usable = if (level == null || !humanTurn || aim != null) emptySet() else Booster.entries.filter { game.canUse(it) }.toSet()
+        // The player's last dot has landed and the game goes on: the computer's last dots, if 2 or more, get the note.
+        val computerDots = computer?.let { state.dotsToPlace(human.opponent) } ?: 0
+        when {
+            level == null || computer == null || state.dotsLeft(human) != 0 -> outOfDots = null
+            outOfDots == null && !over && computerDots >= 2 -> outOfDots = computerDots
+        }
         return GameUiState(
             state = state,
             lastMove = lastMove,
@@ -962,9 +1018,13 @@ class GameViewModel(
             bossDots = if (over) emptyList() else bossDots,
             adForRetry = adForRetry,
             adInPlay = (entry.record as? LevelRecord)?.ad,
+            outOfDots = outOfDots,
         )
     }
 }
+
+/** When the player's dot has played out, with no capture: its moment (motion.md, "Out of dots"). */
+private const val PLAYED_OUT_MILLIS = 200L
 
 /** Every point of the board, row by row. */
 private fun GameState.points(): List<Pos> = (0 until height).flatMap { y -> (0 until width).map { x -> Pos(x, y) } }

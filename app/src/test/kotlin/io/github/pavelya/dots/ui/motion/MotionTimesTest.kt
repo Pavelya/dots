@@ -188,6 +188,16 @@ class MotionTimesTest {
     }
 
     @Test
+    fun `out of dots, the tool bar leaves in 250 ms, the note comes up in 300 ms and its head writes in from 300 to 600 ms`() {
+        near(250f, ends { OutOfDots.toolsOut(it) })
+        near(300f, ends { OutOfDots.noteIn(it) })
+        near(300f, starts { OutOfDots.head(it) })
+        near(600f, ends { OutOfDots.head(it) })
+        assertEquals(1f, OutOfDots.head(OutOfDots.LENGTH))
+        assertEquals(1f, OutOfDots.noteIn(OutOfDots.LENGTH))
+    }
+
+    @Test
     fun `the end of Level 7, with three areas, brings the note at 1100 ms`() {
         val level7 = EndOfGame(areas = 3)
         near(250f, ends { level7.toolsOut(it) })

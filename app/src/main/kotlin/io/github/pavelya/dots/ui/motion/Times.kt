@@ -343,6 +343,29 @@ object RunningOut {
 }
 
 /**
+ * Out of dots (motion.md, "Out of dots"): the player's last dot has played out and the computer
+ * still has 2 or more dots to place. 0 ms is that moment. The tool bar slides down and away, the
+ * note slides up into its place and "Out of dots!" writes in. The computer's dots then come 1000 ms
+ * apart (the view model's pace). At the end of the game the note slides down as the tool bar would.
+ */
+object OutOfDots {
+    const val TOOLS_OUT = 250f
+    const val NOTE_IN = 300f
+    const val HEAD_FROM = 300f
+    const val HEAD_TO = 600f
+    const val LENGTH = HEAD_TO
+
+    /** The tool bar leaving, from 0 to 1. */
+    fun toolsOut(t: Float): Float = phase(t, 0f, TOOLS_OUT, Ease.IN)
+
+    /** How far the note has come up, from 0 (below the tool bar's place) to 1. */
+    fun noteIn(t: Float): Float = phase(t, 0f, NOTE_IN, Ease.OUT)
+
+    /** How much of "Out of dots!" is written, left to right. */
+    fun head(t: Float): Float = phase(t, HEAD_FROM, HEAD_TO, Ease.LINEAR)
+}
+
+/**
  * The booster effects (motion.md, "Boosters"): 0 ms is the moment the player taps Confirm. In every
  * case the booster's count drops at once and swells to 135% and back in [COUNT_SWELL] ms.
  */

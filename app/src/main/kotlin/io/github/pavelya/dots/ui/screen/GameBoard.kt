@@ -1,5 +1,8 @@
 package io.github.pavelya.dots.ui.screen
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -31,8 +34,10 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -53,6 +58,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.inset
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
@@ -96,6 +102,8 @@ import io.github.pavelya.dots.ui.motion.BoosterTimes
 import io.github.pavelya.dots.ui.motion.DoubleDotEffect
 import io.github.pavelya.dots.ui.motion.Ease
 import io.github.pavelya.dots.ui.motion.EndOfGame
+import io.github.pavelya.dots.ui.motion.LocalReduceMotion
+import io.github.pavelya.dots.ui.motion.OutOfDots
 import io.github.pavelya.dots.ui.motion.Placing
 import io.github.pavelya.dots.ui.motion.RunningOut
 import io.github.pavelya.dots.ui.motion.StopTimes
@@ -103,10 +111,12 @@ import io.github.pavelya.dots.ui.motion.Timeline
 import io.github.pavelya.dots.ui.motion.UndoEffect
 import io.github.pavelya.dots.ui.motion.capturing
 import io.github.pavelya.dots.ui.motion.phase
+import io.github.pavelya.dots.ui.motion.playOut
 import io.github.pavelya.dots.ui.motion.rememberBoosterTimeline
 import io.github.pavelya.dots.ui.motion.rememberChangeTimeline
 import io.github.pavelya.dots.ui.motion.rememberMomentTimeline
 import io.github.pavelya.dots.ui.motion.rememberStopTimeline
+import io.github.pavelya.dots.ui.motion.writeIn
 import io.github.pavelya.dots.ui.theme.BoardLook
 import io.github.pavelya.dots.ui.theme.Palette
 import kotlin.math.ceil
@@ -114,6 +124,7 @@ import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 
 /**
  * The game board as the canvas game frames lay it out (docs/design/canvas, `game-start`,
@@ -123,13 +134,18 @@ import kotlinx.coroutines.delay
  *   the mission note (right).
  * - **The opponent above the board:** against the computer, its face taped in like a photo, with a
  *   speech bubble; between two people, Blue's piece in the photo. Under it the opponent's piece,
- *   name, tally and score. On a boss level with a double move, the boss's counter sits right above
+ *   name, tally and score; in a level the line runs the screen's width, with the computer's dots
+ *   left at its right end, straight above the player's ([ComputerDotsLeft]; game-screens.md, "The
+ *   computer's dots left"). On a boss level with a double move, the boss's counter sits right above
  *   the opponent's line ([BossCounter], the wireframes' "Boss turn"); it takes its room before the
  *   photo. The boss's two dots of that turn are numbered 1 and 2 on the board until the player's
  *   next dot.
  * - **The board,** edge to edge, at the largest whole-dp spacing that fits ([boardSpacing]). Dots
  *   are placed by the [input]'s method ([PlayableBoard]).
- * - **The player below the board:** piece, name, tally and score, and the dots left.
+ * - **The player below the board:** piece, name, tally and score, and the dots left. In a level,
+ *   once the player is out of dots and the computer still has several to place
+ *   ([GameUiState.outOfDots]), the tool bar slides away and the out-of-dots note takes its place
+ *   until the game ends ([OutOfDotsNote]; motion.md, "Out of dots").
  * - **The tool bar:** the campaign's five boosters ([BoosterBar], A-05), or Undo in free play (decision 0023). Two
  *   players and the daily puzzle have none. An open-ended game (decision 0025) has Stop at the left and free play's
  *   Undo at the right, and "no limit" where the dots left would be. Stop opens Stop's note ([onStop], [StopNote]),
@@ -162,8 +178,8 @@ import kotlinx.coroutines.delay
  * Motion (docs/design/motion.md): the [moment] clock plays the last dot's moment on the board. In a
  * capture the captor's tally and score, and the mission note, take the points when the "+N" lands,
  * then swell; the opponent's face changes on its beat; a big capture shakes the board. A touch on
- * the board finishes the moment. From 5 dots left the count shows the last dots, and at 3 the
- * mission note swings once. At the end of a game the [ending] clock, when there is one, plays the
+ * the board finishes the moment, and calls [onTouch]. From 5 dots left the count shows the last
+ * dots, and at 3 the mission note swings once. At the end of a game the [ending] clock, when there is one, plays the
  * pause icon and the tool bar leaving and the captured areas lighting up, and the face keeps its
  * look until the result note comes.
  *
@@ -197,6 +213,7 @@ internal fun GameBoard(
     ending: Timeline? = null,
     boosting: Timeline = rememberBoosterTimeline(ui.booster),
     stopping: Timeline = rememberStopTimeline(ui.stopMoment),
+    onTouch: () -> Unit = {},
 ) {
     val style = Palette.current
     val boardStyle = BoardStyle.current
@@ -240,6 +257,11 @@ internal fun GameBoard(
         else -> ui.opponent
     }
     val toolsOut = { if (ending != null && ui.isOver) endTimes.toolsOut(ending.now) else if (ui.isOver) 1f else 0f }
+    // Out of dots: the tool bar slides away and the note comes up in its place (motion.md, "Out of dots").
+    val outOfDots = ui.outOfDots
+    val outClock = rememberOutOfDotsTimeline(ui, moment)
+    val barAway = { max(toolsOut(), if (outOfDots != null) OutOfDots.toolsOut(outClock.now) else 0f) }
+    val barGone by remember(outOfDots, outClock) { derivedStateOf { outOfDots != null && outClock.now >= OutOfDots.TOOLS_OUT } }
     val shownState = if (undone != null && !ownGone) undone.before else state
     val left = state.dotsLeft(if (ui.vsComputer) human else Player.RED)
     val missionOpen = ui.mission?.isDecided != true
@@ -300,17 +322,34 @@ internal fun GameBoard(
         // The boss's counter sits right above the opponent's line; with the line in the top row, above the board when it fits.
         val counter = countdown?.takeIf { !compact || room >= COUNTER + COUNTER_GAP }
         val boss = Faces.boss(ui.level)
-        val opponentLine = @Composable { inTopRow: Boolean ->
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                SideLine(above, names.of(above), shownScore(above), toMove = isToMove(ui, above), style, inTopRow, swell = { scoreSwell(above) }, onTally = { spots.tally[above] = it })
-                stoppedChip(above)
+        // In a level the computer's line runs the width, its dots left at the right end; free play keeps its line as it is.
+        val computerLeft = shownState.dotsLeft(above).takeIf { ui.level != null && ui.vsComputer }
+        val countText = computerLeft?.let { pluralStringResource(R.plurals.game_dots_left, it, it) }
+        val opponentLine = @Composable { inTopRow: Boolean, short: Boolean, place: Modifier ->
+            Row(place, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (computerLeft == null) {
+                    SideLine(above, names.of(above), shownScore(above), toMove = isToMove(ui, above), style, inTopRow, swell = { scoreSwell(above) }, onTally = { spots.tally[above] = it })
+                    stoppedChip(above)
+                } else {
+                    // In the top row the name gives way when the line and the mission note do not both fit.
+                    SideLine(
+                        above, names.of(above), shownScore(above), toMove = isToMove(ui, above), style, inTopRow,
+                        swell = { scoreSwell(above) }, onTally = { spots.tally[above] = it },
+                        modifier = Modifier.weight(1f), nameMayGo = inTopRow, extra = countText,
+                    )
+                    ComputerDotsLeft(computerLeft, short, style)
+                }
             }
         }
+        val levelLine = computerLeft != null
         Column(Modifier.fillMaxSize()) {
             val title = campaign?.title ?: stringResource(if (ui.vsComputer) R.string.play_free else R.string.play_two)
             TopRow(showPause = !toolsGone, style = style, onPause = onPause, leaving = toolsOut) {
-                if (compact) {
-                    Box(Modifier.align(Alignment.CenterStart).padding(start = 52.dp)) { opponentLine(true) }
+                if (compact && levelLine) {
+                    // The line ends short of the narrowed mission note.
+                    opponentLine(true, true, Modifier.align(Alignment.CenterStart).fillMaxWidth().padding(start = 52.dp, end = TOP_ROW_NOTE))
+                } else if (compact) {
+                    Box(Modifier.align(Alignment.CenterStart).padding(start = 52.dp)) { opponentLine(true, true, Modifier) }
                 } else {
                     Text(
                         title,
@@ -338,18 +377,19 @@ internal fun GameBoard(
                             BossCounter(counter, style.ink(above), style)
                             Spacer(Modifier.height(COUNTER_GAP))
                         }
-                        opponentLine(false)
+                        opponentLine(false, false, if (levelLine) Modifier.fillMaxWidth().padding(horizontal = 16.dp) else Modifier)
                         Spacer(Modifier.height(12.dp))
                     }
                     OpponentFit.Beside -> Box(Modifier.fillMaxWidth().height(BESIDE_ROOM)) {
                         SmallPhoto(above, look, ui.strength, boss, style, Modifier.offset(x = 16.dp, y = 6.dp))
                         // With a counter it takes the row's top and the line sits under it; without, the line is level with the photo.
-                        Column(Modifier.padding(start = 16.dp + SMALL_PHOTO + 14.dp, top = if (counter != null) 0.dp else 6.dp + (SMALL_PHOTO - 40.dp) / 2)) {
+                        val beside = Modifier.padding(start = 16.dp + SMALL_PHOTO + 14.dp, top = if (counter != null) 0.dp else 6.dp + (SMALL_PHOTO - 40.dp) / 2)
+                        Column(if (levelLine) beside.fillMaxWidth().padding(end = 16.dp) else beside) {
                             if (counter != null) {
                                 BossCounter(counter, style.ink(above), style)
                                 Spacer(Modifier.height(COUNTER_GAP))
                             }
-                            opponentLine(false)
+                            opponentLine(false, true, if (levelLine) Modifier.fillMaxWidth() else Modifier)
                         }
                     }
                     OpponentFit.TopRow -> if (counter != null) {
@@ -391,6 +431,7 @@ internal fun GameBoard(
                 onTouch = {
                     moment.finish()
                     if (used != null && BoosterTimes.tapFinishes(used.booster)) boosting.finish()
+                    onTouch()
                 },
             )
             Row(
@@ -429,27 +470,41 @@ internal fun GameBoard(
                 val tight = campaign != null || ui.openEnded
                 val side = if (tight) 12.dp else 18.dp
                 val gap = if (tight) 10.dp else 14.dp
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(TOOL_BAR)
-                        .graphicsLayer { translationY = toolsOut() * size.height }
-                        .padding(start = side, end = side, bottom = 8.dp),
-                ) {
-                    val tools = Modifier.fillMaxWidth().height(56.dp)
-                    // At the end the tools slide down and leave, and Result takes their place (motion.md, End of game).
-                    // A booster preview's note, and Stop's, covers them (canvas frames `game-undo`, `game-free-stop`).
-                    when {
-                        toolsGone || ui.aim != null || ui.askingStop -> Unit
-                        campaign != null -> Row(tools, horizontalArrangement = Arrangement.spacedBy(gap)) {
-                            CompositionLocalProvider(LocalToolMotion provides toolMotion) { campaign.boosters?.invoke(this) }
+                Box(Modifier.fillMaxWidth().height(TOOL_BAR)) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .graphicsLayer { translationY = barAway() * size.height }
+                            .padding(start = side, end = side, bottom = 8.dp),
+                    ) {
+                        val tools = Modifier.fillMaxWidth().height(56.dp)
+                        // At the end the tools slide down and leave, and Result takes their place (motion.md, End of game).
+                        // Out of dots, they leave for the out-of-dots note.
+                        // A booster preview's note, and Stop's, covers them (canvas frames `game-undo`, `game-free-stop`).
+                        when {
+                            toolsGone || barGone || ui.aim != null || ui.askingStop -> Unit
+                            campaign != null -> Row(tools, horizontalArrangement = Arrangement.spacedBy(gap)) {
+                                CompositionLocalProvider(LocalToolMotion provides toolMotion) { campaign.boosters?.invoke(this) }
+                            }
+                            ui.openEnded && state.stopper != null -> AfterStop(ui, human, names, style, stopping, gap, onUndo, onDone, onStop, tools)
+                            ui.openEnded -> OpenEndedTools(ui, enabled = true, style, gap, onUndo, onStop, tools)
+                            else -> Row(tools, horizontalArrangement = Arrangement.spacedBy(gap)) {
+                                FreeTool(stringResource(R.string.game_undo), Doodles.UNDO, ui.canUndo && !ui.thinking, style, onUndo, Modifier.weight(1f))
+                                repeat(3) { Spacer(Modifier.weight(1f)) }
+                            }
                         }
-                        ui.openEnded && state.stopper != null -> AfterStop(ui, human, names, style, stopping, gap, onUndo, onDone, onStop, tools)
-                        ui.openEnded -> OpenEndedTools(ui, enabled = true, style, gap, onUndo, onStop, tools)
-                        else -> Row(tools, horizontalArrangement = Arrangement.spacedBy(gap)) {
-                            FreeTool(stringResource(R.string.game_undo), Doodles.UNDO, ui.canUndo && !ui.thinking, style, onUndo, Modifier.weight(1f))
-                            repeat(3) { Spacer(Modifier.weight(1f)) }
-                        }
+                    }
+                    if (outOfDots != null && !toolsGone) {
+                        // It slides up into the tool bar's place, and at the end slides down as the tool bar would.
+                        OutOfDotsNote(
+                            outOfDots,
+                            style,
+                            written = { OutOfDots.head(outClock.now) },
+                            modifier = Modifier
+                                .align(Alignment.BottomCenter)
+                                .graphicsLayer { translationY = (1f - OutOfDots.noteIn(outClock.now) + toolsOut()) * size.height }
+                                .padding(start = 10.dp, end = 10.dp, bottom = 6.dp),
+                        )
                     }
                 }
             }
@@ -486,6 +541,9 @@ internal fun GameBoard(
 
 /** The top row, under the status bar. */
 private val TOP_ROW = 56.dp
+
+/** What the narrowed mission note takes at the right of the top row: 120 dp, 12 dp from the edge, and 8 dp before it. */
+private val TOP_ROW_NOTE = 120.dp + 12.dp + 8.dp
 
 /** The player's line under the board. */
 private val PLAYER_LINE = 56.dp
@@ -819,8 +877,10 @@ internal fun Tape(style: Palette, modifier: Modifier) {
 
 /**
  * A side's line: its piece, its name in its ink, its tally and its score. A pen stroke under the
- * name marks the side to move. TalkBack reads it as one sentence and announces changes. A [compact]
- * line, for the top row of a small phone, is smaller and has no tally.
+ * name marks the side to move. TalkBack reads it as one sentence, with any [extra] after it (the
+ * computer's dots left), and announces changes. A [compact] line, for the top row of a small phone,
+ * is smaller and has no tally; when [nameMayGo], the name gives way if the line is too narrow for
+ * it, and the piece and the ink still say whose line it is.
  */
 @Composable
 private fun SideLine(
@@ -832,15 +892,19 @@ private fun SideLine(
     compact: Boolean = false,
     swell: () -> Float = { 1f },
     onTally: (LayoutCoordinates) -> Unit = {},
+    modifier: Modifier = Modifier,
+    nameMayGo: Boolean = false,
+    extra: String? = null,
 ) {
     val ink = style.ink(player)
     // The pen stroke is drawn left to right under the side whose turn begins (motion.md, "Placing a dot").
     val stroke = rememberChangeTimeline(toMove, Placing.PEN_STROKE) { old, new -> !old && new }
-    val description = stringResource(if (toMove) R.string.side_to_move else R.string.side_waiting, name, score)
+    val side = stringResource(if (toMove) R.string.side_to_move else R.string.side_waiting, name, score)
+    val description = if (extra == null) side else "$side, $extra"
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 8.dp),
-        modifier = Modifier
+        modifier = modifier
             .height(40.dp)
             .clearAndSetSemantics {
                 contentDescription = description
@@ -855,7 +919,8 @@ private fun SideLine(
             fontWeight = FontWeight.Bold,
             color = ink,
             maxLines = 1,
-            modifier = if (toMove) Modifier.penStroke(ink) { phase(stroke.now, 0f, Placing.PEN_STROKE, Ease.OUT) } else Modifier,
+            modifier = (if (nameMayGo) Modifier.weight(1f, fill = false).givesWay() else Modifier)
+                .then(if (toMove) Modifier.penStroke(ink) { phase(stroke.now, 0f, Placing.PEN_STROKE, Ease.OUT) } else Modifier),
         )
         if (!compact) Tally(score, ink, Modifier.onGloballyPositioned(onTally))
         Text(
@@ -1054,3 +1119,76 @@ private fun TurnBanner(player: Player, collects: Boolean, style: Palette, modifi
         Text(text, style = HAND.copy(fontSize = 34.sp), color = ink)
     }
 }
+
+/** Drawn only if it fits whole: a text that would be cut gives way, taking no room. */
+private fun Modifier.givesWay(): Modifier = layout { measurable, constraints ->
+    if (measurable.maxIntrinsicWidth(constraints.maxHeight) > constraints.maxWidth) {
+        layout(0, 0) {}
+    } else {
+        val placeable = measurable.measure(constraints)
+        layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+    }
+}
+
+/**
+ * The clock of the out-of-dots note (motion.md, "Out of dots"): it waits for the player's last dot
+ * to play out, then runs while the tool bar leaves and the note comes up. A game already out of
+ * dots when the screen opens, and every game with animations removed, starts at the end.
+ */
+@Composable
+private fun rememberOutOfDotsTimeline(ui: GameUiState, moment: Timeline): Timeline {
+    val on = ui.outOfDots != null
+    val reduce = LocalReduceMotion.current
+    val outAtStart = remember(ui.round) { on }
+    val clock = remember(ui.round) { Animatable(if (outAtStart) OutOfDots.LENGTH else 0f) }
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(ui.round, on, reduce) {
+        when {
+            !on -> clock.snapTo(0f)
+            reduce || outAtStart -> clock.snapTo(OutOfDots.LENGTH)
+            else -> {
+                val playOut = ui.moment?.playOut ?: 0f
+                snapshotFlow { moment.now >= playOut }.first { it }
+                clock.animateTo(OutOfDots.LENGTH, tween(OutOfDots.LENGTH.toInt(), easing = LinearEasing))
+            }
+        }
+    }
+    return remember(clock) { Timeline(clock, OutOfDots.LENGTH, scope) }
+}
+
+/**
+ * The note in the tool bar's place once the player is out of dots (canvas frames `count-2-18-out`,
+ * `count-4-18-out`): "Out of dots!" in handwriting, Highlighter, writing in as far as [written]
+ * says, then the [dots] the computer still places. TalkBack reads it once.
+ */
+@Composable
+private fun OutOfDotsNote(dots: Int, style: Palette, written: () -> Float, modifier: Modifier) {
+    val head = stringResource(R.string.out_of_dots_head)
+    val line = pluralStringResource(R.plurals.out_of_dots_line, dots, dots)
+    Box(
+        modifier
+            .fillMaxWidth()
+            .height(OUT_OF_DOTS_NOTE)
+            .rotate(-0.6f)
+            .clearAndSetSemantics {
+                contentDescription = "$head $line"
+                liveRegion = LiveRegionMode.Polite
+            },
+    ) {
+        Column(
+            verticalArrangement = Arrangement.Center,
+            modifier = Modifier
+                .fillMaxSize()
+                .shadow(4.dp, RectangleShape, clip = false)
+                .background(style.card)
+                .padding(start = 14.dp, end = 14.dp, top = 3.dp, bottom = 4.dp),
+        ) {
+            Text(head, style = HAND, color = style.highlighter, maxLines = 1, modifier = Modifier.writeIn(written))
+            Text(line, style = NoteText.label.copy(fontWeight = FontWeight.Medium), color = style.pencil, maxLines = 1)
+        }
+        Tape(style, Modifier.offset(x = 22.dp, y = (-8).dp).rotate(-3f).size(width = 44.dp, height = 16.dp))
+    }
+}
+
+/** The out-of-dots note's height: the tool bar's 64 dp less 6 dp of paper under it. */
+private val OUT_OF_DOTS_NOTE = 58.dp

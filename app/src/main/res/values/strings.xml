@@ -632,4 +632,34 @@
     <string name="big_capture_many">So many at once!</string>
     <!-- In place of the dots-left count when one is left (motion.md, "Dots running out"). -->
     <string name="game_last_dot">Last dot!</string>
+    <!-- The computer's dots left beside its photo or in the top row, where "dots" gives way: "18 left" (game-screens.md, "The computer's dots left"). -->
+    <string name="game_dots_left_short">left</string>
+    <!--
+    Where the computer has more dots than the player (game-screens.md, "The computer's dots left"):
+    the level opening's line about how it starts begins with its dots. %1$d is the computer's dots,
+    always 2 or more; ahead and behind choose their form by %2$d, the head start.
+    -->
+    <plurals name="opening_has_even">
+        <item quantity="one">The computer has %1$d dot and starts level with you.</item>
+        <item quantity="other">The computer has %1$d dots and starts level with you.</item>
+    </plurals>
+    <plurals name="opening_has_ahead">
+        <item quantity="one">The computer has %1$d dots and starts %2$d dot ahead.</item>
+        <item quantity="other">The computer has %1$d dots and starts %2$d dots ahead.</item>
+    </plurals>
+    <plurals name="opening_has_behind">
+        <item quantity="one">The computer has %1$d dots and starts %2$d dot behind.</item>
+        <item quantity="other">The computer has %1$d dots and starts %2$d dots behind.</item>
+    </plurals>
+    <!-- The Level card, under the computer's head start, where it has more dots than the player: "has 28 dots". -->
+    <plurals name="level_has_dots">
+        <item quantity="one">has %1$d dot</item>
+        <item quantity="other">has %1$d dots</item>
+    </plurals>
+    <!-- The note in the tool bar's place when the player runs out of dots first (motion.md, "Out of dots"). -->
+    <string name="out_of_dots_head">Out of dots!</string>
+    <plurals name="out_of_dots_line">
+        <item quantity="one">The computer places its last dot.</item>
+        <item quantity="other">The computer places its last %1$d dots.</item>
+    </plurals>
 </resources>
