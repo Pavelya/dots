@@ -213,7 +213,7 @@ class MissionTest {
     // Win, win by N, win with fewer dots
 
     @Test
-    fun `win passes only at the end of the game, and a draw fails`() {
+    fun `win with an exposed dot passes only at the end of the game, and a draw fails`() {
         val level = level(Mission.Win, dots = 1, redCaptures)
 
         assertStatus(level, level.newGame().then("d3"), Outcome.PLAYING, null)
@@ -266,6 +266,75 @@ class MissionTest {
         assertStatus(level, afterRed.then("e1"), Outcome.PASSED, Reason.GAME_OVER)
         assertEquals(1, afterRed.dotsPlaced(Player.RED))
         assertEquals(1, afterRed.dotsPlaced(Player.BLUE))
+    }
+
+    /** Red takes the blue dot at c3 by playing d3, and every red dot is joined to the border through a3. */
+    private val redCapturesSafely = listOf(
+        "......",
+        ".RRR..",
+        "RRB...",
+        ".RRR..",
+        "......",
+        "......",
+    )
+
+    @Test
+    fun `win fails at the player's last dot when they are behind, with the computer's dots unplaced`() {
+        val level = level(Mission.WinWithFewerDots(2), dots = 4, blueCaptures)
+
+        // Blue takes c3; red still has a dot, and blue's dots are all exposed.
+        val behind = level.newGame().then("a1", "d3")
+        assertStatus(level, behind, Outcome.PLAYING, null)
+
+        // Red's last dot: red can never capture again, so 0 to 1 is final.
+        val last = behind.then("a5")
+        assertEquals(0, last.dotsToPlace(Player.RED))
+        assertEquals(3, last.dotsLeft(Player.BLUE))
+        assertFalse(last.isOver, "blue still has dots to place")
+        assertStatus(level, last, Outcome.FAILED, Reason.OUT_OF_REACH)
+    }
+
+    @Test
+    fun `win passes at the player's last dot when they lead and none of their dots can be captured`() {
+        val level = level(Mission.WinWithFewerDots(1), dots = 3, redCapturesSafely)
+
+        val last = level.newGame().then("d3")
+        assertEquals(1, level.status(last).captured)
+        assertEquals(3, last.dotsLeft(Player.BLUE))
+        assertFalse(last.isOver, "blue still has dots to place")
+        assertStatus(level, last, Outcome.PASSED, Reason.SETTLED)
+    }
+
+    @Test
+    fun `win plays on to the computer's last dot while it can still capture one of the player's`() {
+        // Red leads 1 to 0 after its last dot, but its ring round c3 is not joined to the border.
+        val level = level(Mission.WinWithFewerDots(1), dots = 3, redCaptures)
+
+        val last = level.newGame().then("d3")
+        assertStatus(level, last, Outcome.PLAYING, null)
+        assertStatus(level, last.then("e5", "e1"), Outcome.PLAYING, null)
+        val end = last.then("e5", "e1", "a1")
+        assertTrue(end.isOver)
+        assertStatus(level, end, Outcome.PASSED, Reason.GAME_OVER)
+    }
+
+    @Test
+    fun `a pass at the player's last dot earns the stars the game would have earned at its end`() {
+        val level = Level(
+            1, 1, "Test", Strength.EASY, 3, LevelMap(redCapturesSafely),
+            Mission.WinWithFewerDots(1), stars = Stars(StarMeasure.MARGIN, 2, 3),
+        )
+        val last = level.newGame().then("d3")
+        val early = level.result(last)
+
+        val end = last.then("f6", "f5", "f4")
+        assertTrue(end.isOver)
+        val late = level.result(end)
+        assertEquals(Reason.SETTLED, early.status.reason)
+        assertEquals(Reason.GAME_OVER, late.status.reason)
+        assertTrue(early.isPassed && late.isPassed)
+        assertEquals(late.starScore, early.starScore)
+        assertEquals(late.stars, early.stars)
     }
 
     // Levels

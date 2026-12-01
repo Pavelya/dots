@@ -17,8 +17,17 @@ enum class Reason {
     /** Capture: the player has placed all the dots the mission allows. */
     OUT_OF_MOVES,
 
-    /** Capture, win, win by N, win with fewer dots: even capturing every computer dot that can still be captured would not be enough. */
+    /**
+     * Capture, win, win by N, win with fewer dots: even capturing every computer dot that can still
+     * be captured would not be enough. A player who has placed all their dots can capture nothing more.
+     */
     OUT_OF_REACH,
+
+    /**
+     * Win, win by N, win with fewer dots: the player has placed all their dots, leads by enough,
+     * and the computer can capture none of their dots, so the score can no longer change.
+     */
+    SETTLED,
 
     /** Survive: the computer has placed its dots, or can capture nothing more, and the player lost none. */
     SURVIVED,
@@ -79,6 +88,9 @@ internal fun judge(mission: Mission, state: GameState, human: Player): MissionSt
         return when {
             state.isOver -> status(if (captured - lost >= margin) Outcome.PASSED else Outcome.FAILED, Reason.GAME_OVER)
             reach != null && captured + reach - lost < margin -> status(Outcome.FAILED, Reason.OUT_OF_REACH)
+            // Only then: while the computer could still capture one dot, the margin, and with it
+            // the margin stars, could still change.
+            placesNoMore(state, human) && stillCapturable(state, computer) == 0 -> status(Outcome.PASSED, Reason.SETTLED)
             else -> status(Outcome.PLAYING, null)
         }
     }
@@ -130,9 +142,17 @@ internal fun dotsWithin(moves: Int, state: GameState, player: Player): Int =
     (moves - state.movesMade(player)).coerceAtLeast(0) + if (state.toMove == player && state.extraDotToCome) 1 else 0
 
 /**
+ * True when [player] can place no more dots in normal play: none left, and not collecting after a
+ * stop. Such a player never moves again, so they can capture nothing more: only the side placing a
+ * dot captures, and a booster needs a turn of one's own. (The opponent could still stop and let
+ * them collect, but the computer never stops in a game with a dot budget.)
+ */
+private fun placesNoMore(state: GameState, player: Player): Boolean = !state.isCleanup && state.dotsToPlace(player) == 0
+
+/**
  * The most [player] can still add to their score from here on: the opponent's live dots that are
  * not safe, plus those the opponent may still place, each counted 2 if it is or may be on a bonus
- * point. Null when the opponent has no dot limit.
+ * point; 0 once [player] [placesNoMore]. Null when the opponent has no dot limit.
  */
 private fun stillCapturable(state: GameState, player: Player): Int? {
     val enemy = player.opponent
@@ -150,6 +170,7 @@ private fun stillCapturable(state: GameState, player: Player): Int? {
     return when {
         // After a stop only the collecting player moves, and the other places no more dots.
         state.isCleanup -> if (state.cleaner == player) exposed else 0
+        placesNoMore(state, player) -> 0
         else -> {
             val left = state.dotsToPlace(enemy) ?: return null
             exposed + left + min(left, freeBonus)

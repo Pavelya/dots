@@ -211,6 +211,7 @@ private fun outcome(level: Level, status: MissionStatus): String {
         Reason.CAPTURED_ENOUGH -> "You captured ${dots(status.captured)}."
         Reason.OUT_OF_MOVES -> "Out of moves: you captured ${status.captured} of ${(level.mission as Mission.Capture).dots}."
         Reason.OUT_OF_REACH -> "Too few computer dots are left to capture for the mission (score $score)."
+        Reason.SETTLED -> "Your dots are placed and none can be captured: you win $score."
         Reason.SURVIVED -> "You lost no dot."
         Reason.LOST_A_DOT -> "The computer captured your dot."
         Reason.DOT_SAFE -> "Your dot is joined to the edge and safe."

@@ -147,23 +147,42 @@ class MissionGoalTest {
         assertGoalMove(level, position(level, "h8"), goalMove = "e2", captureMove = "c5", "c8")
     }
 
+    /**
+     * Blue captures the three red dots at b5, b6 and b7 with c5, and the one at b10 with c10. Or it
+     * can play f2, which joins f3 to f6 to the border, so that no blue dot can be captured any more.
+     */
+    private val groundOrCaptureLater = listOf(
+        ".....B...",
+        ".........",
+        ".....B...",
+        "BB...B...",
+        "BR...B...",
+        "BRB..B...",
+        "BRB......",
+        "BB.......",
+        "BB.......",
+        "BR.......",
+        ".B.......",
+    )
+
     @Test
     fun `win with fewer dots - the computer puts the win out of reach rather than capture a dot`() {
-        // Blue has taken b5 and red has placed both its dots. After e2 blue is 1 up and has 1 dot
-        // left, which is all the player could still capture. Blue could take b8 with c8 instead.
-        val level = level(Mission.WinWithFewerDots(2), groundOrCapture, dots = 3)
-        assertGoalMove(level, position(level, "h8", "c5", "h2"), goalMove = "e2", captureMove = "c8")
+        // Blue has taken three dots with c5, and red has one dot left. After f2 blue is 3 up and
+        // has 2 dots left, which is all the player could still capture. After c10 blue is 4 up,
+        // but f3 to f6 are still exposed: 6 within reach.
+        val level = level(Mission.WinWithFewerDots(3), groundOrCaptureLater, dots = 4)
+        assertGoalMove(level, position(level, "i9", "c5", "i2"), goalMove = "f2", captureMove = "c10")
     }
 
     @Test
     fun `a weaker step does not see a goal away from the last dots`() {
-        // The position of the "win with fewer dots" test: e2 is three points from the last dots.
-        val level = level(Mission.WinWithFewerDots(2), groundOrCapture, dots = 3)
-        val state = position(level, "h8", "c5", "h2")
+        // The position of the "win with fewer dots" test: f2 is three points from the last dots.
+        val level = level(Mission.WinWithFewerDots(3), groundOrCaptureLater, dots = 4)
+        val state = position(level, "i9", "c5", "i2")
         for (config in AiConfig.STEPS.dropLast(1)) {
-            assertTrue("e2" !in moves(level, state, config, goal = true), "a step below HARD found e2")
+            assertTrue("f2" !in moves(level, state, config, goal = true), "a step below HARD found f2")
         }
-        assertEquals(setOf("e2"), moves(level, state, AiConfig.HARD, goal = true))
+        assertEquals(setOf("f2"), moves(level, state, AiConfig.HARD, goal = true))
     }
 
     @Test

@@ -243,7 +243,7 @@ bonus point counts 2 here as everywhere: `capture 5` asks for a score of 5.
 
 | Mission | Passes | Fails |
 |---------|--------|-------|
-| `win` | At the end of the game, with more captures than the computer. | At the end otherwise, or as soon as capturing every computer dot that is not safe would not be enough. |
+| `win` | At the end of the game, with more captures than the computer. Or earlier, at the player's last dot, if they lead and none of their dots can still be captured. | At the end otherwise, or as soon as capturing every computer dot that is not safe would not be enough. A player who has placed all their dots can capture nothing more, so a game they are not winning fails at their last dot. |
 | `win by 3` | As `win`, but 3 or more captures ahead. | As `win`. |
 | `win with 8 dots` | As `win`. The player has 8 dots to place; the computer has the level's `dots`, which must be more. | As `win`. |
 | `capture 5 in 8 moves` | On the move that captures the 5th dot, within the player's first 8 moves. | After the 8th move, or as soon as too few computer dots are left to capture. |
@@ -251,8 +251,12 @@ bonus point counts 2 here as everywhere: `capture 5` asks for a score of 5.
 | `rescue e5` | Once the player's dot at e5 is safe, or at the end of the game if it is still there. | On the move that captures it. |
 | `target e5` | On the move that captures the computer's dot at e5. | Once that dot is safe, or at the end of the game. |
 
-Capture, survive, rescue and target end the level the moment they are decided. The three win
-missions play on to the end even once won, because the margin counts for stars.
+Every mission ends the level the moment it is decided. A player who has placed all their dots
+never moves again, and only the side placing a dot captures, so from then on only the computer can
+change the score. A win mission therefore ends at the player's last dot when they are not ahead
+by enough (`OUT_OF_REACH`), or when they are and the computer can capture none of their dots
+(`SETTLED`). While the computer could still capture even one dot, the game plays on to the end,
+because the margin counts for stars.
 
 A dot is **safe** when a chain joins it to the border, stepping only up, down, left or right,
 through its side's dots and points out of play: holes, blocked points and the inside of earlier
