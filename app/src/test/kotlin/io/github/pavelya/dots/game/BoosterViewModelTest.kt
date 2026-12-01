@@ -299,8 +299,9 @@ class BoosterViewModelTest {
         vm.place(Pos(6, 6))
         assertEquals(7, vm.state.dotsPlaced(Player.RED))
         advanceUntilIdle()
-        assertEquals("the computer answers with its last dot", 6, vm.state.dotsPlaced(Player.BLUE))
-        assertTrue(vm.state.isOver)
+        // 0 to 0 and no dot left to place: the "win" fails at once, and the computer keeps its last dot.
+        assertEquals(5, vm.state.dotsPlaced(Player.BLUE))
+        assertTrue(vm.ui.value.isOver)
     }
 
     @Test
