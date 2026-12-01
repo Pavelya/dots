@@ -74,7 +74,8 @@ Their heights are the space between the status bar and the navigation bar.
 
 ### The computer's dots left
 
-Each side's dots left sit at the right end of its line, on every level. On a "Win with only N dots"
+Each side's dots left sit at the right end of its line, on every level. Free play keeps its lines
+as they are. On a "Win with only N dots"
 level the computer has more dots than the player, and places the extra ones after the player's last
 dot, with no reply: 3 on 2-18 (18 dots against 20), 10 on 4-18 (19 against 28). The two counts
 let the player plan for that: be ahead at the last dot, with every group safe from the computer's
@@ -121,8 +122,9 @@ Only where the computer has more dots than the player:
   only its answer left, which comes as any answer does, with no note. When the game ends at the
   player's last dot, because the mission can no longer change, there is no note: the end of the game
   starts at once.
-- **Where.** The player has no turn left, so the tool bar has nothing to offer: it slides away, and a
-  slim note takes its place under the player's line. "Out of dots!" in Caveat 24 sp, Highlighter, as
+- **Where.** The player has no turn left, so the tool bar has nothing to offer: a booster is used on
+  the player's own turn, and the turn never comes back to them. The tool bar slides away, and a slim
+  note takes its place under the player's line. "Out of dots!" in Caveat 24 sp, Highlighter, as
   "Last dot!" was, then "The computer places its last 3 dots." in 14 sp. The pause icon stays.
 - **The number** is the dots the computer will place, a turn of two counted as two, so it matches what
   the player is about to watch. On 2-20 the boss has 2 turns left and places 3 dots; the boss's
