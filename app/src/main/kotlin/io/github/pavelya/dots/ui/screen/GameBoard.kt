@@ -328,14 +328,14 @@ internal fun GameBoard(
         val opponentLine = @Composable { inTopRow: Boolean, short: Boolean, place: Modifier ->
             Row(place, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (computerLeft == null) {
-                    SideLine(above, names.of(above), shownScore(above), toMove = isToMove(ui, above), style, inTopRow, swell = { scoreSwell(above) }, onTally = { spots.tally[above] = it })
+                    SideLine(above, names.of(above), shownScore(above), toMove = isToMove(ui, above), style, compact = inTopRow, swell = { scoreSwell(above) }, onTally = { spots.tally[above] = it })
                     stoppedChip(above)
                 } else {
                     // In the top row the name gives way when the line and the mission note do not both fit.
                     SideLine(
-                        above, names.of(above), shownScore(above), toMove = isToMove(ui, above), style, inTopRow,
-                        swell = { scoreSwell(above) }, onTally = { spots.tally[above] = it },
-                        modifier = Modifier.weight(1f), nameMayGo = inTopRow, extra = countText,
+                        above, names.of(above), shownScore(above), toMove = isToMove(ui, above), style, Modifier.weight(1f),
+                        compact = inTopRow, swell = { scoreSwell(above) }, onTally = { spots.tally[above] = it },
+                        nameMayGo = inTopRow, extra = countText,
                     )
                     ComputerDotsLeft(computerLeft, short, style)
                 }
@@ -889,10 +889,10 @@ private fun SideLine(
     score: Int,
     toMove: Boolean,
     style: Palette,
+    modifier: Modifier = Modifier,
     compact: Boolean = false,
     swell: () -> Float = { 1f },
     onTally: (LayoutCoordinates) -> Unit = {},
-    modifier: Modifier = Modifier,
     nameMayGo: Boolean = false,
     extra: String? = null,
 ) {
