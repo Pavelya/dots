@@ -22,7 +22,8 @@ grey thumb are part of the mock-up, not the game. Each GIF also exists in the da
    the next tap back.
 2. **The computer waits for the player.** The computer's dot lands at least 500 ms after the
    player's dot, and not before the player's capture has finished. The player sees their own move
-   settle first, and has time to lift their finger.
+   settle first, and has time to lift their finger. When the player is out of dots, the computer's
+   last dots come 1000 ms apart ([Out of dots](#out-of-dots)).
 3. **The board stays solid.** On the board things grow, shrink, are drawn like a pen stroke, or
    blend from one theme colour to another. Nothing on the board turns see-through, as on the theme
    page. Notes and the dimmed background over the map may fade.
@@ -65,6 +66,8 @@ does while the animation runs.
 | [Big capture](#big-capture), 5 dots or more | the closing dot lands | 1400 ms | 0 | finishes it | as a capture, no shake or burst |
 | [Threat pulse](#threat-pulse) | 200 ms after the dot that makes the threat | 5050 ms, then still | 0 | counts as usual | still rings at once |
 | [Dots running out](#dots-running-out) | 5 dots left | 300 ms per dot | 0 | counts as usual | colour, row and "Last dot!" at once |
+| [The computer's count](#dots-running-out) | each of the computer's turns begins | 0: the number changes | 0 | – | the same |
+| [Out of dots](#out-of-dots) | the player's last dot has played out, and the computer has 2 or more dots left | 300 ms for the note, then a dot every 1000 ms | 0 | finishes the dot's move; the next dot lands 300 ms later | the note at once; the dots still 1000 ms apart |
 | [Wall](#boosters) | Confirm | 400 ms | 0 | counts as usual | the wall at once |
 | [Hint](#boosters) | Confirm | 500 ms | 0 | counts as usual | the circles at once |
 | [Bomb](#boosters) | Confirm | 450 ms; 600 ms when it breaks a ring | 0 | finishes it | the dots gone and any broken ring taken back at once |
@@ -269,7 +272,7 @@ circle. 0 ms is 200 ms after the dot that makes the threat lands, when that dot 
 
 The P-10 testers asked to see when their dots are running out. From 5 dots left, the count turns
 Highlighter, the colour that means "look here, act soon", and the last dots show as a row. Each side's
-count does this for its own dots. 0 ms is the moment a dot is placed.
+count does this for its own dots, except the computer's. 0 ms is the moment a dot is placed.
 
 <img src="motion/strip-running-out.png" width="720" alt="The count row at 6, 5, 4, 3, 2 and 1 dots left: from 5 the number is Highlighter with a row of small dots, at 1 it says Last dot!">
 
@@ -286,6 +289,31 @@ count does this for its own dots. 0 ms is the moment a dot is placed.
 
 Both the number (24 sp, extra bold) and "Last dot!" (24 sp) are large text, so their target is 3:1.
 Highlighter on paper is 4.48 in light and 9.02 in dark.
+
+**The computer's count** stays quiet ([game-screens.md](game-screens.md#the-computers-dots-left)):
+its number changes at 0 ms of the computer's move, as the first dot of its turn lands, and nothing
+moves. No colour, no row, no swell, no "Last dot!". A turn of two takes one, as the player's does.
+Graphite on paper is 6.46 in light and 6.85 in dark, above the 4.5:1 its 12 sp label needs.
+
+## Out of dots
+
+The player's last dot has played out and the computer still has 2 or more dots to place
+([game-screens.md, "Out of dots"](game-screens.md#the-computers-dots-left)). 0 ms is the moment the
+player's last dot has played out: 200 ms after it lands, or when its capture ends. This moment has
+no GIF; the canvas frames `count-2-18-out` and `count-4-18-out` show the note.
+
+| Time | What moves | Easing |
+| --- | --- | --- |
+| 0 to 250 | The tool bar slides down off the screen, as at the end of a game. | ease in |
+| 0 to 300 | The note slides up into the tool bar's place. | ease out |
+| 300 to 600 | "Out of dots!" writes in, left to right. | linear |
+| 1000 | The computer's first dot lands, as [the computer's move](#the-computers-move). | |
+| each 1000 after | The next dot lands, after the ripples of the one before (900 ms). After a capture, it lands 300 ms after the capture ends. The second dot of a turn of two comes as on any boss turn. | |
+| the end | At 0 ms of [the end of the game](#end-of-game), the note slides down in 250 ms, as the tool bar would. | ease in |
+
+A tap finishes the dot's move, or its capture, and the next dot lands 300 ms later: the player can
+hurry the run but never skip a dot. 4-18's 10 dots take about 10 seconds. With animations removed the
+note shows at once and each dot lands without ripples, still 1000 ms apart, so each can be followed.
 
 ## Boosters
 
@@ -635,6 +663,9 @@ These looks are new here. They are proposals for the owner to accept or change:
   plus, only over a target.
 - Dots running out: the Highlighter count, the row of small pieces, the mission-note nudge and
   "Last dot!".
+- The computer's count: quiet, the number changing as each of its turns begins.
+- Out of dots: the tool bar sliding away, the note in its place, the computer's last dots 1000 ms
+  apart.
 - Stop and Done: Stop asks in a note, the stopper's open dots in dashed Highlighter rings, the
   "stopped" chip, and the collector's row with Done sliding up in place of the tool bar.
 - The wall: a square in pencil, hatched.
