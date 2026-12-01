@@ -8,6 +8,7 @@ two Google Fonts):
     python3 docs/design/canvas/draw.py --only star-chart  # one theme: notebook, star-chart or neon-arcade
     python3 docs/design/canvas/draw.py --only cosmetics   # the piece styles, ring effects and Shop
     python3 docs/design/canvas/draw.py --only fit         # the face when the photo doesn't fit (D-34)
+    python3 docs/design/canvas/draw.py --only count       # the computer's dots left (D-35)
 
 Every frame is 360 x 800 dp, the size of a common Android phone, or 320 x 568 dp for a small phone,
 drawn in the light and the dark
@@ -21,6 +22,7 @@ import base64
 import math
 import os
 import random
+import re
 import subprocess
 import sys
 import tempfile
@@ -1402,19 +1404,37 @@ def level_position(name):
                 holes=marked(rows, "-"), rocks=marked(rows, "#"), pearls=marked(rows, "+"))
 
 
-FIT_LEVELS = {  # level: its title, mission, dots, face, the boss's counter, booster counts, world
-    "1-06": dict(title="Level 6", mission="Capture the circled dot", dots=4, face="opponent_moods_happy",
-                 counter=None, counts=(0, 0, 0, 0, 1), world=1),
-    "4-06": dict(title="Level 6", mission="Win", dots=26, face="opponent_moods_happy",
-                 counter=None, counts=(1, 1, 1, 1, 1), world=4),
-    "1-15": dict(title="Level 15", mission="Win", dots=18, face="boss_world_1_smug",
-                 counter="Boss: two dots in 5 turns", counts=(0, 0, 0, 0, 1), world=1),
-    "2-20": dict(title="Level 20", mission="Win with only 20 dots", dots=21, face="boss_world_2_smug",
-                 counter="Boss: two dots in 5 turns", counts=(2, 0, 0, 0, 1), world=2),
-    "3-20": dict(title="Level 20", mission="Win with only 23 dots", dots=25, face="boss_world_3_smug",
-                 counter="Boss: two dots in 4 turns", counts=(0, 0, 1, 1, 1), world=3),
-    "4-20": dict(title="Level 20", mission="Win", dots=30, face="boss_world_4_smug",
-                 counter=None, counts=(1, 1, 1, 1, 1), world=4),
+def level_dots(name):
+    """Each side's dots in a level, from its file: (the player's, the computer's). The computer has the file's
+    `dots`; the player has the same, or fewer in a "win with N dots" mission (Level.humanDots)."""
+    path = os.path.join(HERE, "..", "..", "..", "engine", "src", "main", "resources", "levels", f"{name}.level")
+    with open(path) as fh:
+        fields = dict(line.split(": ", 1) for line in fh.read().split("\nmap:")[0].splitlines() if ": " in line)
+    computer = int(fields["dots"])
+    fewer = fields["mission"].startswith("win with ")
+    return (int(fields["mission"].split()[2]) if fewer else computer), computer
+
+
+def counts_of(level, **k):
+    """A frame's level with each side's dots left, as the level opens."""
+    you, computer = level_dots(level)
+    return dict(dict(you_left=you, opp_left=computer, you=0, opp=0, to_move="red", bubble="Good luck!", overlay=None,
+                     undo_ready=False), **k)
+
+
+FIT_LEVELS = {  # level: its title, mission, face, the boss's counter, booster counts, world; each side's dots
+    "1-06": counts_of("1-06", title="Level 6", mission="Capture the circled dot", face="opponent_moods_happy",
+                      counter=None, counts=(0, 0, 0, 0, 1), world=1),
+    "4-06": counts_of("4-06", title="Level 6", mission="Win", face="opponent_moods_happy",
+                      counter=None, counts=(1, 1, 1, 1, 1), world=4),
+    "1-15": counts_of("1-15", title="Level 15", mission="Win", face="boss_world_1_smug",
+                      counter="Boss: two dots in 5 turns", counts=(0, 0, 0, 0, 1), world=1),
+    "2-20": counts_of("2-20", title="Level 20", mission="Win with only 20 dots", face="boss_world_2_smug",
+                      counter="Boss: two dots in 5 turns", counts=(2, 0, 0, 0, 1), world=2),
+    "3-20": counts_of("3-20", title="Level 20", mission="Win with only 23 dots", face="boss_world_3_smug",
+                      counter="Boss: two dots in 4 turns", counts=(0, 0, 1, 1, 1), world=3),
+    "4-20": counts_of("4-20", title="Level 20", mission="Win", face="boss_world_4_smug",
+                      counter=None, counts=(1, 1, 1, 1, 1), world=4),
 }
 
 
@@ -1426,22 +1446,126 @@ def boss_counter(t, text, top):
             f'white-space: nowrap">{text}</span></div>')
 
 
-def touches_at(t, world, w, row_top):
+def path_bottom(d):
+    """The lowest y an SVG path reaches, counting control points and an arc's radius, so never too high."""
+    sizes = dict(M=2, L=2, T=2, Q=4, S=4, C=6, A=7, H=1, V=1, Z=0)
+    tokens = re.findall(r"[A-Za-z]|-?\d*\.?\d+", d)
+    x = y = sx = sy = 0.0
+    low, i, cmd = -1e9, 0, None
+    while i < len(tokens):
+        if tokens[i].isalpha():
+            cmd, i = tokens[i], i + 1
+            if cmd in "Zz":
+                x, y = sx, sy
+                continue
+        n = sizes[cmd.upper()]
+        v = [float(a) for a in tokens[i:i + n]]
+        i += n
+        rel = cmd.islower()
+        ox, oy = (x, y) if rel else (0.0, 0.0)
+        up = cmd.upper()
+        if up == "H":
+            x = v[0] + ox
+        elif up == "V":
+            y = v[0] + oy
+            low = max(low, y)
+        elif up == "A":
+            low = max(low, y + v[1])
+            x, y = v[5] + ox, v[6] + oy
+            low = max(low, y + v[1])
+        else:
+            for j in range(1, n, 2):
+                low = max(low, v[j] + oy)
+            x, y = v[-2] + ox, v[-1] + oy
+        low = max(low, y)
+        if up == "M":
+            sx, sy = x, y
+            cmd = "l" if rel else "L"
+    return low
+
+
+def touches_at(t, world, w, row_top, floor=None):
     """A world's board touches beside the full photo, as the app places them: moved down with the photo's
-    row, the left ones kept to the left edge and the right ones to the right edge."""
+    row, the left ones kept to the left edge and the right ones to the right edge. A touch that would reach
+    below floor, the top of the opponent's line, is left out, so none crosses the computer's count (D-35)."""
     out = []
     for ink, d in TOUCHES[world]:
         for part in ("M" + p for p in d.split("M") if p.strip()):
             right = float(part[1:].split()[0]) > W / 2
             dx = w - W if right else 0
+            if floor is not None and path_bottom(part) + row_top - 92 > floor:
+                continue
             out.append(el("path", d=part, fill="none", stroke=t[ink], stroke_width=1.6, stroke_linecap="round",
                           stroke_linejoin="round", transform=f"translate({dx} {row_top - 92})"))
     return svg(w, row_top + 200, "".join(out), style="position: absolute; left: 0; top: 0")
 
 
+def small_pieces(t, side, n):
+    """A row of n small pieces, 8 dp, in the side's shape and ink, 3 dp apart (motion.md, "Dots running out")."""
+    shape = (el("circle", cx=4, cy=4, r=3.4, fill=t[side]) if side == "red" else
+             el("path", d="M4 0 L8 4 L4 8 L0 4 Z", fill=t[side]))
+    return f'<span style="display: flex; gap: 3px">{"".join(svg(8, 8, shape) for _ in range(n))}</span>'
+
+
+def dots_left(t, side, n, quiet=False, short=False):
+    """A side's dots left, at the right end of its line. The player's turns Highlighter from 5 dots left, with a
+    row of small pieces, and says "Last dot!" at 1 (motion.md, "Dots running out"). The computer's stays quiet
+    (D-35): an 18 sp number in Graphite, never Highlighter, with no row; beside the photo or in the top row
+    the word "dots" gives way."""
+    if quiet:
+        word = "left" if short else ("dot left" if n == 1 else "dots left")
+        return (f'<div style="display: flex; align-items: baseline; gap: 4px; white-space: nowrap; flex-shrink: 0">'
+                f'<span style="font-weight: 800; font-size: 18px; line-height: 24px; font-variant-numeric: tabular-nums; '
+                f'color: {t["graphite"]}">{n}</span><span style="{SMALL}; color: {t["graphite"]}">{word}</span></div>')
+    low = 1 <= n <= 5
+    row = small_pieces(t, side, n) if low else ""
+    if n == 1:
+        count = f'<span style="{HAND24}; color: {t["hi"]}">Last dot!</span>'
+    else:
+        count = (f'<span style="display: flex; align-items: baseline; gap: 6px"><span style="{SCORE}; '
+                 f'color: {t["hi"] if low else t["pencil"]}">{n}</span>'
+                 f'<span style="{LABEL}; color: {t["graphite"]}">dots left</span></span>')
+    return f'<div style="display: flex; align-items: center; gap: 6px; white-space: nowrap">{row}{count}</div>'
+
+
+def opponent_line(t, k, left, top, short=False):
+    """The opponent's line (D-35): its name, tally and score at the left, its dots left at the right, 16 dp from
+    the edge, right above the player's count below the board, so the two counts can be compared at a glance."""
+    return (f'<div style="position: absolute; left: {left}px; right: 16px; top: {top}px; height: 40px; display: flex; '
+            f'align-items: center; justify-content: space-between; gap: 12px">'
+            f'{side_row(t, "blue", "Computer", k["opp"], k["to_move"] == "blue", "flex-start")}'
+            f'{dots_left(t, "blue", k["opp_left"], quiet=True, short=short)}</div>')
+
+
+def opening_note(t, k, top):
+    """The level opening (game-screens.md): the mission big over the board, and under it how the computer starts.
+    Where the computer has more dots, the same line says so first (D-35)."""
+    return (f'<div style="position: absolute; left: 30px; right: 30px; top: {top}px; box-sizing: border-box; '
+            f'padding: 16px 18px 14px; text-align: center; {note_style(t, -1.5)}">{tape(t, 124, -9, 60, 3)}'
+            f'<div style="{LABEL}; color: {t["graphite"]}">World {k["world"]} · {k["title"]}</div>'
+            f'<div style="{DISPLAY}; color: {t["blue"]}">{k["name"]}</div>'
+            f'<div style="display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 4px">'
+            f'{icon(ICONS["target"], t["red"], 24)}<span style="{TITLE}">{k["mission"]}</span></div>'
+            f'<div style="{BODY}; color: {t["graphite"]}; margin-top: 4px">{k["start"]}</div></div>')
+
+
+def out_of_dots_note(t, n):
+    """The player's last dot has played out and the computer still has dots (D-35): a slim note in the tool bar's
+    place. The tool bar has nothing to offer now, so it slides away. The note stays until the game ends."""
+    return (f'<div role="status" style="position: absolute; left: 10px; right: 10px; bottom: 6px; height: 58px; '
+            f'box-sizing: border-box; padding: 3px 14px 4px; display: flex; flex-direction: column; justify-content: center; '
+            f'{note_style(t, -0.6)}">{tape(t, 22, -8, 44, -3)}'
+            f'<div style="{HAND24}; color: {t["hi"]}">Out of dots!</div>'
+            f'<div style="{LABEL}; font-weight: 500">The computer places its last {n} dots.</div></div>')
+
+
 def fit_frame(t, level, uid, w, h):
-    k = FIT_LEVELS[level]
-    pos = level_position(level)
+    return fitted_frame(t, FIT_LEVELS[level], level_position(level), uid, w, h)
+
+
+def fitted_frame(t, k, pos, uid, w, h):
+    """A level in the app's own height: the room above the board decides the opponent's step (D-34), and each
+    side's line ends in its dots left (D-35). k may add an overlay: the level opening, or the out-of-dots note."""
     n = pos["n"]
     sp = math.floor(min(w / n, (h - TOP_ROW - PLAYER_LINE - TOOL_BAR) / n))
     board_top = h - PLAYER_LINE - TOOL_BAR - n * sp
@@ -1449,9 +1573,9 @@ def fit_frame(t, level, uid, w, h):
     step, side = face_step(room, k["counter"] is not None)
     parts = [f'<div style="position: absolute; left: 4px; top: 4px">{icon_button(t, "pause", "Pause", isize=30)}</div>',
              f'<div style="position: absolute; left: 0; right: 0; top: 18px; text-align: center; {LABEL}; '
-             f'color: {t["graphite"]}">{k["title"]}</div>',
-             mission_note(t, k["mission"], right=12, top=6)]
-    line_box = 'height: 40px; display: flex; align-items: center'
+             f'color: {t["graphite"]}">{k["title"]}</div>']
+    if k["overlay"] != "opening":  # the opening's big note shrinks into this corner
+        parts.append(mission_note(t, k["mission"], right=12, top=6))
     if step in ("full", "smaller"):
         line_top = board_top - OPPONENT_LINE
         counter_top = line_top - COUNTER_GAP - COUNTER if k["counter"] else line_top
@@ -1459,14 +1583,14 @@ def fit_frame(t, level, uid, w, h):
         box_left = (w - 296) // 2
         photo_left = box_left + 32 + FULL_PHOTO - side          # its right edge stays put, so the bubble does too
         if step == "full":
-            parts.insert(0, touches_at(t, k["world"], w, photo_top - 8))
+            parts.insert(0, touches_at(t, k["world"], w, photo_top - 8, floor=line_top))
         # The photo keeps its 8 dp border and its tape, so the tape never covers the face; only the face shrinks.
         parts.append(f'<div style="position: absolute; left: {photo_left}px; top: {photo_top}px; width: {side}px; '
                      f'height: {side}px; box-sizing: border-box; padding: 8px; {note_style(t, -3)}">'
                      f'{tape(t, round(side * 36 / 124), -9, round(side * 52 / 124), 4)}{face_picture(t, k["face"], side - 16)}</div>')
-        parts.append(bubble(t, "Good luck!", box_left + 166, f(photo_top + side * 32 / 124)))
-        parts.append(f'<div style="position: absolute; left: 0; right: 0; top: {line_top}px; {line_box}; '
-                     f'justify-content: center">{side_row(t, "blue", "Computer", 0, False, "center")}</div>')
+        if k["bubble"]:
+            parts.append(bubble(t, k["bubble"], box_left + 166, f(photo_top + side * 32 / 124)))
+        parts.append(opponent_line(t, k, 16, line_top))
         if k["counter"]:
             parts.append(boss_counter(t, k["counter"], counter_top))
     elif step == "beside":
@@ -1482,19 +1606,96 @@ def fit_frame(t, level, uid, w, h):
             line_top = row_top + COUNTER + COUNTER_GAP
         else:
             line_top = row_top + 6 + (BESIDE_PHOTO - 40) // 2
-        parts.append(f'<div style="position: absolute; left: {column}px; top: {line_top}px; {line_box}">'
-                     f'{side_row(t, "blue", "Computer", 0, False, "flex-start")}</div>')
+        parts.append(opponent_line(t, k, column, line_top, short=True))
     else:
-        raise ValueError(f"{level} at {w} x {h}: the opponent's line goes into the top row")
+        raise ValueError(f"{k['title']} at {w} x {h}: the opponent's line goes into the top row")
     parts.append(f'<div style="position: absolute; left: {(w - n * sp) // 2}px; top: {board_top}px">'
                  f'{theme_board_svg(dict(t, style="notebook"), pos, uid, size=n * sp, sp=sp)}</div>')
     parts.append(f'<div style="position: absolute; left: 16px; right: 16px; top: {board_top + n * sp}px; height: 56px; '
                  f'display: flex; align-items: center; justify-content: space-between">'
-                 f'{side_row(t, "red", "You", 0, True, "flex-start")}'
-                 f'<div style="display: flex; align-items: baseline; gap: 6px"><span style="{SCORE}">{k["dots"]}</span>'
-                 f'<span style="{LABEL}; color: {t["graphite"]}">dots left</span></div></div>')
-    parts.append(toolbar(t, top=h - TOOL_BAR, undo_ready=False, counts=k["counts"]))
+                 f'{side_row(t, "red", "You", k["you"], k["to_move"] == "red", "flex-start")}'
+                 f'{dots_left(t, "red", k["you_left"])}</div>')
+    if k["overlay"] != "out":  # out of dots, the tool bar slides away and the note takes its place
+        parts.append(toolbar(t, top=h - TOOL_BAR, undo_ready=k["undo_ready"], counts=k["counts"]))
+    if k["overlay"] == "opening":
+        parts.append(opening_note(t, k, board_top - 70))
+    elif k["overlay"] == "out":
+        parts.append(out_of_dots_note(t, k["places"]))
     return root(t, "".join(parts), w=w, h=h)
+
+
+# ------------------------------------------------------ the computer's dots left ----
+# D-35: the computer's dots left on its line, on every level, and the note when the player runs out first.
+# The positions are real games: the computer played both sides from the level's start (scratch tool, seeds
+# in the comments), so the scores, rings and counts are the engine's. Captured dots keep their owner.
+COUNT_GAMES = {  # 2-18 seed 3, 4-18 seed 1, 2-20 seed 4, 1-11 seed 3; the player's side is SearchAi HARD
+    "2-18-mid": dict(red=[(6, 0), (6, 1), (3, 2), (5, 2), (2, 3), (4, 3), (5, 3), (7, 3), (9, 3), (10, 3), (3, 4), (4, 4), (5, 4), (8, 4), (10, 4), (4, 5), (5, 5), (9, 5), (3, 8), (7, 8), (2, 9), (8, 9)], blue=[(3, 0), (4, 0), (5, 0), (2, 1), (3, 1), (4, 1), (5, 1), (7, 1), (4, 2), (6, 2), (7, 2), (8, 2), (9, 2), (3, 3), (6, 3), (8, 3), (7, 4), (9, 4), (2, 8), (8, 8), (3, 9), (7, 9)], last=(2, 1), areas=[
+        area("red", [(9, 5), (8, 4), (9, 3), (10, 4)], [(9, 4)]),
+        area("blue", [(6, 3), (7, 2), (8, 3), (7, 4)], [(7, 3)]),
+        area("red", [(3, 4), (2, 3), (3, 2), (4, 3)], [(3, 3)]),
+    ]),
+    "2-18-last": dict(red=[(6, 0), (6, 1), (2, 2), (3, 2), (5, 2), (2, 3), (4, 3), (5, 3), (7, 3), (9, 3), (10, 3), (3, 4), (4, 4), (5, 4), (6, 4), (8, 4), (10, 4), (4, 5), (5, 5), (6, 5), (7, 5), (9, 5), (3, 8), (7, 8), (2, 9), (8, 9)], blue=[(2, 0), (3, 0), (4, 0), (5, 0), (1, 1), (2, 1), (3, 1), (4, 1), (5, 1), (7, 1), (1, 2), (4, 2), (6, 2), (7, 2), (8, 2), (9, 2), (3, 3), (6, 3), (8, 3), (7, 4), (9, 4), (2, 8), (8, 8), (3, 9), (7, 9)], last=(7, 5), areas=[
+        area("red", [(9, 5), (8, 4), (9, 3), (10, 4)], [(9, 4)]),
+        area("blue", [(6, 3), (7, 2), (8, 3), (7, 4)], [(7, 3)]),
+        area("red", [(3, 4), (2, 3), (3, 2), (4, 3)], [(3, 3)]),
+    ]),
+    "4-18-last": dict(red=[(10, 2), (3, 3), (10, 3), (4, 4), (9, 4), (8, 7), (9, 7), (4, 8), (5, 8), (7, 8), (8, 8), (9, 8), (2, 9), (4, 9), (6, 9), (7, 9), (8, 9), (9, 9), (3, 10), (5, 10), (8, 10), (10, 10), (11, 10), (12, 10), (4, 11), (6, 11), (5, 12)], blue=[(4, 3), (7, 3), (9, 3), (3, 4), (8, 4), (10, 4), (9, 5), (10, 5), (9, 6), (10, 6), (3, 7), (10, 7), (2, 8), (3, 8), (10, 8), (3, 9), (5, 9), (10, 9), (11, 9), (4, 10), (6, 10), (7, 10), (9, 10), (5, 11), (8, 11), (9, 11), (10, 11), (11, 11), (9, 12)], last=(5, 12), areas=[
+        area("red", [(4, 11), (3, 10), (4, 9), (5, 10)], [(4, 10)]),
+        area("blue", [(9, 5), (8, 4), (9, 3), (10, 4)], [(9, 4)]),
+        area("red", [(5, 8), (6, 9), (5, 10), (4, 9)], [(5, 9)]),
+        area("red", [(5, 12), (4, 11), (5, 10), (6, 11)], [(5, 11)]),
+    ]),
+    "2-20-mid": dict(red=[(8, 2), (10, 2), (1, 3), (2, 3), (4, 3), (6, 3), (7, 3), (8, 3), (9, 3), (1, 4), (3, 4), (5, 4), (8, 4), (10, 4), (3, 5), (5, 5), (6, 5), (7, 5), (8, 5), (3, 6), (4, 9), (10, 9), (3, 10), (11, 10)], blue=[(2, 2), (3, 2), (4, 2), (9, 2), (3, 3), (5, 3), (10, 3), (2, 4), (4, 4), (6, 4), (7, 4), (9, 4), (2, 5), (4, 5), (9, 5), (4, 6), (5, 6), (6, 6), (7, 6), (8, 6), (9, 6), (5, 7), (6, 7), (7, 7), (8, 7), (3, 9), (11, 9), (4, 10), (10, 10)], last=(9, 6), areas=[
+        area("blue", [(4, 2), (5, 3), (4, 4), (3, 3)], [(4, 3)]),
+        area("red", [(7, 3), (8, 4), (7, 5), (6, 5), (5, 4), (6, 3)], [(7, 4), (6, 4)]),
+    ]),
+    "1-11-mid": dict(red=[(3, 3), (5, 3), (2, 4), (4, 4), (6, 4), (3, 5), (4, 5), (5, 5), (2, 6)], blue=[(4, 2), (5, 2), (4, 3), (3, 4), (5, 4), (1, 5), (2, 5), (3, 6), (4, 6)], last=(4, 6), areas=[
+        area("red", [(3, 5), (2, 4), (3, 3), (4, 4)], [(3, 4)]),
+        area("red", [(5, 5), (4, 4), (5, 3), (6, 4)], [(5, 4)]),
+    ]),
+}
+
+
+def count_position(key):
+    level = key[:4]
+    return {**level_position(level), **COUNT_GAMES[key]}
+
+
+COUNT_LEVELS = {  # frame: the game, and what the frame shows
+    # 2-18, Few Seeds: 18 dots against 20, the level each side starts with (8 dots each).
+    "2-18-opening": ("2-18", None, counts_of(
+        "2-18", title="Level 18", name="Few Seeds", mission="Win with only 18 dots", face="opponent_moods_happy",
+        counter=None, counts=(2, 0, 0, 0, 1), world=2, overlay="opening",
+        start="The computer has 20 dots and starts level with you.")),
+    "2-18": ("2-18", "2-18-mid", counts_of(
+        "2-18", title="Level 18", mission="Win with only 18 dots", face="opponent_moods_worried", bubble="Your move…",
+        counter=None, counts=(2, 0, 0, 0, 1), world=2, you=2, opp=1, you_left=4, opp_left=6, undo_ready=True)),
+    # The player's last dot has played out, 2 to 1 up; the computer still has 3, and could still capture.
+    "2-18-out": ("2-18", "2-18-last", counts_of(
+        "2-18", title="Level 18", mission="Win with only 18 dots", face="opponent_moods_smug", bubble=None,
+        counter=None, counts=(2, 0, 0, 0, 1), world=2, you=2, opp=1, you_left=0, opp_left=3, to_move="blue",
+        overlay="out", places=3)),
+    # 4-18, Reef: 19 dots against 28, so the computer places 10 after the player's last; 3 to 1 up.
+    "4-18-out": ("4-18", "4-18-last", counts_of(
+        "4-18", title="Level 18", mission="Win with only 19 dots", face="opponent_moods_smug", bubble=None,
+        counter=None, counts=(1, 1, 1, 1, 1), world=4, you=3, opp=1, you_left=0, opp_left=10, to_move="blue",
+        overlay="out", places=10)),
+    # Boss 2-20, the Mole: 20 dots against 21 turns, two dots every fifth turn. Its count counts turns.
+    "2-20": ("2-20", "2-20-mid", counts_of(
+        "2-20", title="Level 20", mission="Win with only 20 dots", face="boss_world_2_smug", bubble="Your move…",
+        counter="Boss: two dots in 4 turns", counts=(2, 0, 0, 0, 1), world=2, you=2, opp=1, you_left=4, opp_left=5,
+        undo_ready=True)),
+    # 1-11, First Game: 10 dots each. Both run out together; only the player's count turns Highlighter.
+    "1-11": ("1-11", "1-11-mid", counts_of(
+        "1-11", title="Level 11", mission="Win", face="opponent_moods_worried", bubble="Your move…",
+        counter=None, counts=(0, 0, 0, 0, 1), world=1, you=2, opp=0, you_left=3, opp_left=3, undo_ready=True)),
+}
+
+
+def count_frame(t, key, uid, w=360, h=720):
+    level, game, k = COUNT_LEVELS[key]
+    pos = count_position(game) if game else level_position(level)
+    return fitted_frame(t, k, pos, uid, w, h)
 
 
 def boosters_frame(t, uid):
@@ -2096,12 +2297,13 @@ def map_frame(t, uid, extra="", done=3, world=1):
 
 # The level cards: Level 7, Siege; Reef, 4-18, whose board has holes (D-32); and Rocky Shore, 4-6, the first
 # level with all five boosters (D-33).
+# Where the computer has more dots than the player, `has` adds them under its head start (D-35).
 CARDS = {
     "siege": dict(world=1, level=7, name="Siege", mission="Capture 8 dots", board="opening", plays="plays sharp",
                   start="starts 6 dots ahead", dots=30, boosters=(("Wall", "wall", 2), ("Hint", "hint", 1)), holes=None,
                   stars=("Win", "Win with 8 dots to spare", "Win with 14 dots to spare")),
     "reef": dict(world=4, level=18, name="Reef", mission="Win with only 19 dots", board="reef-start", plays="plays steady",
-                 start="starts 3 dots ahead", dots=19, boosters=FIVE_BOOSTERS,
+                 start="starts 3 dots ahead", has="has 28 dots", dots=19, boosters=FIVE_BOOSTERS,
                  holes="open", stars=("Win with only 19 dots", "Win by 2 dots", "Win by 4 dots")),
     "rocky-shore": dict(world=4, level=6, name="Rocky Shore", mission="Win", board="rocky-shore", plays="plays steady",
                         start="starts level with you", dots=26, boosters=FIVE_BOOSTERS, holes=None,
@@ -2166,7 +2368,8 @@ def level_card(t, uid, card="siege", small=False):
             f'<div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">'
             f'<div style="display: flex; align-items: center; gap: {6 if small else 8}px">{face(t, "determined", 40 if small else 48)}'
             f'<div><div style="{LABEL}; color: {t["blue"]}">Computer</div>'
-            f'<div style="{SMALL}; color: {t["graphite"]}">{k["plays"]}<br>{k["start"]}</div></div></div>'
+            f'<div style="{SMALL}; color: {t["graphite"]}">{k["plays"]}<br>{k["start"]}'
+            f'{"<br>" + k["has"] if k.get("has") else ""}</div></div></div>'
             f'<div style="{SMALL}; color: {t["graphite"]}">You have {k["dots"]} dots. Boosters:</div>'
             f'{beside}</div></div>{under}'
             f'{holes}'
@@ -2327,6 +2530,15 @@ FIT_FRAMES = [  # file stem, canvas name, title, level, size
     ("fit-1-06-412x800", "Fit106At800", "1-06 at 412 x 800: the full photo", "1-06", (412, 800)),
     ("fit-1-15-412x800", "Fit115At800", "Boss 1-15 at 412 x 800: a smaller photo under the counter", "1-15", (412, 800)),
 ]
+# The computer's dots left (D-35), at 360 x 720, the height between the system bars of a common phone.
+COUNT_FRAMES = [  # file stem, canvas name, title, frame
+    ("count-2-18-opening", "Count218Opening", "2-18: the level opens, the computer has 20 dots", "2-18-opening"),
+    ("count-2-18", "Count218", "2-18 mid-game: both sides' dots left", "2-18"),
+    ("count-2-18-out", "Count218Out", "2-18: out of dots, the computer places its last 3", "2-18-out"),
+    ("count-4-18-out", "Count418Out", "4-18: out of dots, the computer places its last 10", "4-18-out"),
+    ("count-2-20", "Count220", "Boss 2-20 mid-game: the counter and the count", "2-20"),
+    ("count-1-11", "Count111", "1-11 mid-game: equal dots, both running out", "1-11"),
+]
 SHOP_FRAMES = [("shop-pieces", "ShopPieces", "Shop: piece styles", "pieces"),
                ("shop-rings", "ShopRings", "Shop: ring effects", "rings")]
 
@@ -2366,6 +2578,11 @@ def jobs(only=None):
             for version, t in THEMES.items():
                 out.append((f"{stem}-{version}", name + ("" if version == "light" else "Dark"), f"{title}, {version}",
                             lambda t, u, lv=level, sz=size: fit_frame(t, lv, u, *sz), size, t, f"{name}{version[0]}"))
+    if only in (None, "count"):
+        for stem, name, title, key in COUNT_FRAMES:
+            for version, t in THEMES.items():
+                out.append((f"{stem}-{version}", name + ("" if version == "light" else "Dark"), f"{title}, {version}",
+                            lambda t, u, key=key: count_frame(t, key, u), (360, 720), t, f"{name}{version[0]}"))
     return out
 
 

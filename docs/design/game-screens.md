@@ -72,6 +72,74 @@ Their heights are the space between the status bar and the navigation bar.
 | 360 × 720 dp | 2, 116 dp photo | 1 | 2, 88 dp photo | 2, 98 dp photo | 1 |
 | 412 × 800 dp | 1 | 1 | 2, 120 dp photo | 2, 122 dp photo | 1 |
 
+### The computer's dots left
+
+Each side's dots left sit at the right end of its line, on every level. Free play keeps its lines
+as they are. On a "Win with only N dots"
+level the computer has more dots than the player, and places the extra ones after the player's last
+dot, with no reply: 3 on 2-18 (18 dots against 20), 10 on 4-18 (19 against 28). The two counts
+let the player plan for that: be ahead at the last dot, with every group safe from the computer's
+last dots.
+
+**The computer's count**
+
+- **Where.** At the right end of the opponent's line, 16 dp from the edge, straight above the
+  player's count below the board, so the two can be compared at a glance. The opponent's line runs
+  the width of the screen, like the player's: piece, name, tally and score at the left, the count at
+  the right.
+- **Its look.** Quieter than the player's: the number in 18 sp extra bold, then "dots left" in 12 sp,
+  both Graphite ("1 dot left" at one). It never turns Highlighter, has no row of small pieces and
+  never says "Last dot!". That look asks the player to act, and only the player acts on their own
+  count. On a level with equal dots both sides run out together, and only the player's count calls
+  for attention.
+- **When there is less room.** Beside the photo (step 3), "dots" gives way: "18 left". In the top
+  row (step 4) the count stays at the end of the line as "18 left". If the line and the narrowed
+  mission note do not both fit, the name "Computer" gives way next; the piece and the ink still say
+  whose line it is.
+- **The board touches.** A touch that would reach the opponent's line is left out, so none crosses
+  the count. In each world it is the lowest touch on the right.
+- **On a boss level.** The count counts turns, as the player's does (decision 0039). It drops by one
+  as each of the boss's turns begins, a turn of two included. The boss's counter stays right above
+  the line, and the count at the line's right end. The Kraken (4-20) has no counter; its line is as on
+  any level.
+- **TalkBack** reads the count with the line: "Computer, 1 point, 6 dots left".
+
+**The level opening and the Level card**
+
+Only where the computer has more dots than the player:
+
+- The opening's line about how the computer starts begins with its dots: "The computer has 20 dots
+  and starts level with you.", or "The computer has 28 dots and starts 3 dots ahead."
+- The Level card adds "has 28 dots" under the computer's head start, right above "You have 19 dots.
+  Boosters:".
+- The mission keeps its words, "Win with only 18 dots", on the card, at the opening and in the
+  corner note. "Only" still tells the player they are short.
+
+**Out of dots**
+
+- **When.** The player's last dot has played out (its capture, if any, has finished), the game goes on,
+  and the computer still has 2 or more dots to place. On a level with equal dots the computer has
+  only its answer left, which comes as any answer does, with no note. When the game ends at the
+  player's last dot, because the mission can no longer change, there is no note: the end of the game
+  starts at once.
+- **Where.** The player has no turn left, so the tool bar has nothing to offer: a booster is used on
+  the player's own turn, and the turn never comes back to them. The tool bar slides away, and a slim
+  note takes its place under the player's line. "Out of dots!" in Caveat 24 sp, Highlighter, as
+  "Last dot!" was, then "The computer places its last 3 dots." in 14 sp. The pause icon stays.
+- **The number** is the dots the computer will place, a turn of two counted as two, so it matches what
+  the player is about to watch. On 2-20 the boss has 2 turns left and places 3 dots; the boss's
+  counter shows why.
+- **How long.** Until the game ends. It leaves with the end of the game, sliding down as the pause
+  icon slides up. TalkBack reads it once.
+- **The pace.** The computer's first dot lands 1000 ms after the note starts, and each next dot
+  1000 ms after the one before, so each can be followed. Motion and sound:
+  [motion.md, "Out of dots"](motion.md#out-of-dots), [sound.md, "Deliberate silences"](sound.md#deliberate-silences).
+
+The canvas frames `count-*` show 2-18 as it opens, mid-game and out of dots, 4-18 out of dots,
+boss 2-20 mid-game and 1-11 with equal dots, at 360 × 720 dp, light and dark
+([canvas README](canvas/README.md#the-computers-dots-left)). The `fit-*` frames show the count at
+every step.
+
 ## Fidelity
 
 The wireframes are sketches in the Notebook theme: squared paper, red and blue ink, hand-drawn
@@ -87,7 +155,7 @@ mark where art goes; the art itself comes later (D-07 and phase 5).
 | Loading | The app icon on paper, its red ring drawing itself as the game loads, a one-line tip. No buttons. On the very first start it leads straight into Level 1; the map first appears after Level 1's result. | Brand (B-04); B11 |
 | Map (home) | The world's path through a doodled landscape. Finished stops with stars, the next stop circled twice and marked "next", near the thumb; tapping it opens its card. The boss fortress, a chest every 10 levels. Today's puzzle as a sticky note. Small icons: play a game, How to play, Stats, Shop, Settings. The player's title and stars. | P01, P06, P07, P03; mood boards 4 and 7 |
 | Map: a world opens | After the last star needed: the next world's page turns and the path continues. | P02, P06 |
-| Level card | A page torn from the notebook, over the map: the mission in one line, the board picture, the opponent's face and head start, the boosters allowed with how many are left for the level (a used one never comes back, decision 0040; tap one to see what it does; one or two sit beside the board picture, three to five share one row under it), the star targets. One button: Start. | U01, P04 |
+| Level card | A page torn from the notebook, over the map: the mission in one line, the board picture, the opponent's face and head start (and its dots, where it has more than the player), the boosters allowed with how many are left for the level (a used one never comes back, decision 0040; tap one to see what it does; one or two sit beside the board picture, three to five share one row under it), the star targets. One button: Start. | U01, P04 |
 | Boss card | The level card with the boss's name, face and rule as a banner. | U01, M07 |
 | Chest | Every 10 levels: one or two rewards, each a booster the next levels allow. Pick one of two, or keep the only one. | U04 |
 | Play a game | A small sheet from the map: against the computer, or with a friend on one phone. One tap starts with the defaults. | U05, U07, U09 |
@@ -97,8 +165,8 @@ mark where art goes; the art itself comes later (D-07 and phase 5).
 
 | Frame | What it shows | From |
 | --- | --- | --- |
-| Game board: the parts | Opponent above the board (face, tally, boss counter), the board edge to edge, the player below (tally, the tool bar). The mission as a note in a corner. | B01, M08, M09; mood board 1 |
-| Level opening | The mission shows big over the board, with the boss rule if any, then shrinks into the corner note. No tap needed. | B10, M07 |
+| Game board: the parts | Opponent above the board (face, tally, boss counter, its dots left), the board edge to edge, the player below (tally, dots left, the tool bar). The mission as a note in a corner. | B01, M08, M09; mood board 1 |
+| Level opening | The mission shows big over the board, with how the computer starts, the boss rule if any, and the computer's dots where it has more, then shrinks into the corner note. No tap needed. | B10, M07 |
 | Threat | Highlighter rings around a group in danger, the closing point; the opponent's face reacts. | Investigation section 3; D-03 |
 | Placing | The preview ring, then the dot with its last-move pinhole. | B01, B09; D-04 |
 | Capture 1: the ring closes | The pen stroke runs around the area. | M01; mood board 2 |
@@ -107,7 +175,7 @@ mark where art goes; the art itself comes later (D-07 and phase 5).
 | Big capture | A stronger version: a short shake, the opponent's face falls. | Investigation section 3 |
 | Boss turn | The counter reaches zero; the board shows where the boss will place two dots. | M07, M08 |
 | Booster aimed | One line on what it does, the points it can be used on, Confirm. | M10 |
-| Last moves | Few dots left: the tally and the mission note get the player's eye. | M08 |
+| Last moves | Few dots left: the tally and the mission note get the player's eye. When the player runs out first, a note in the tool bar's place says how many dots the computer still places. | M08 |
 | Win | The captured areas light up in turn and the score counts up; then a taped note with stars over the final board: Next, and a small Retry. | M04, M05, M06; mood board 6 |
 | Loss | "Missed by one capture" on the note; Retry is the big action. After a third try, a hint or booster. | M06; investigation section 4 |
 | Tutorial level | A few dots placed, one sentence, a hand pointing at the point to tap. | B11 |

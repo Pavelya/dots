@@ -46,7 +46,7 @@ one frame shows them turned on in Settings.
 | **Game: World 3's board touches.** The threat, with Night sky's pencil doodles beside the opponent: a crescent moon, a star, a comet and a twinkle. The board itself is the same in every world. | <img src="game-world-3-light.png" width="180" alt="Light: a game in World 3"> | <img src="game-world-3-dark.png" width="180" alt="Dark: a game in World 3"> |
 | **Game: World 4's board touches.** The threat, with Sea's pencil doodles beside the opponent: a fish, a shell, a boat and a wave. The board itself is the same in every world. | <img src="game-world-4-light.png" width="180" alt="Light: a game in World 4"> | <img src="game-world-4-dark.png" width="180" alt="Dark: a game in World 4"> |
 | **Game: Reef, holes, rocks and pearls.** Not Level 7: Reef (4-18), a 14 x 14 board at 25 dp with open holes, mid-game. Red's ring at the top right goes round a single hole and the blue dot beside it; its small ring in the middle took a blue dot on a pearl, which counts 2; blue's ring on the left goes over a rock. A red dot sits live on a pearl. The [theme page](../theme-notebook.md#holes-rocks-and-pearls) gives the rules. | <img src="game-reef-light.png" width="180" alt="Light: Reef mid-game with holes, rocks and pearls"> | <img src="game-reef-dark.png" width="180" alt="Dark: Reef mid-game with holes, rocks and pearls"> |
-| **Level card: a board with holes.** Reef's card over the World 4 map: the board picture shows the holes, rocks and pearls, the five boosters sit in one row under the picture, and one line under them says the holes are open, before the star targets. | <img src="level-card-holes-light.png" width="180" alt="Light: Reef's level card with the line Holes are open"> | <img src="level-card-holes-dark.png" width="180" alt="Dark: Reef's level card with the line Holes are open"> |
+| **Level card: a board with holes.** Reef's card over the World 4 map: the board picture shows the holes, rocks and pearls, the five boosters sit in one row under the picture, and one line under them says the holes are open, before the star targets. The computer has 28 dots to the player's 19, so its lines end "has 28 dots". | <img src="level-card-holes-light.png" width="180" alt="Light: Reef's level card with the line Holes are open"> | <img src="level-card-holes-dark.png" width="180" alt="Dark: Reef's level card with the line Holes are open"> |
 | **Level card: five boosters.** Rocky Shore (4-6), the first level that allows all five. Three or more chips leave the column beside the picture and share one row under it, in the tool bar's order, each about 55 dp wide; the picture sits level with the computer and the dots line. The card is about 50 dp taller than Level 7's. | <img src="level-card-five-light.png" width="180" alt="Light: Rocky Shore's level card with five boosters in one row"> | <img src="level-card-five-dark.png" width="180" alt="Dark: Rocky Shore's level card with five boosters in one row"> |
 | **Small phone: Level card, five boosters.** The same card at 320 x 568: a 96 dp picture, a 40 dp face, 10 dp between the parts, and five chips of about 49 dp. The map's top still shows. | <img src="small-level-card-five-light.png" width="160" alt="Light: the five-booster level card on a small phone"> | <img src="small-level-card-five-dark.png" width="160" alt="Dark: the five-booster level card on a small phone"> |
 | **Small phone: Reef's card.** The tallest card: five boosters and the holes line. The frame draws it on the whole 568 dp screen. In the app the card gets about 532 dp, under the status and gesture bars, so this card scrolls by about 25 dp; the owner chose that over a smaller holes line (A-29). | <img src="small-level-card-holes-light.png" width="160" alt="Light: Reef's level card on a small phone"> | <img src="small-level-card-holes-dark.png" width="160" alt="Dark: Reef's level card on a small phone"> |
@@ -76,8 +76,9 @@ How the opponent keeps its face when the full photo does not fit above the board
 Unlike the other frames, these are the app's own height, the space between the status bar and the
 navigation bar, and use the app's sizes: a 56 dp top row, the board at the largest whole-dp spacing
 that fits the width, a 56 dp player line and a 64 dp tool bar. Each shows a level as it opens, its
-board from the level file, and the face is the app's own picture, not a doodle. They sit at the end
-of the two Notebook rows on the canvas.
+board and each side's dots from the level file, and the face is the app's own picture, not a doodle.
+Each side's line ends in its dots left ([The computer's dots left](#the-computers-dots-left)). They
+sit at the end of the two Notebook rows on the canvas.
 
 | Frame | Light | Dark |
 | --- | --- | --- |
@@ -91,6 +92,23 @@ of the two Notebook rows on the canvas.
 | **Boss 4-20, the Kraken, at 360 x 720: the full photo.** The Kraken has no counter, so its 194 dp holds the full photo and the board touches. | <img src="fit-4-20-360x720-light.png" width="160" alt="Light: Boss 4-20, the Kraken, at 360 x 720: the full photo"> | <img src="fit-4-20-360x720-dark.png" width="160" alt="Dark: Boss 4-20, the Kraken, at 360 x 720: the full photo"> |
 | **1-06 at 412 x 800: the full photo.** 216 dp of room: the full photo, with the board touches kept to the screen's edges. | <img src="fit-1-06-412x800-light.png" width="160" alt="Light: 1-06 at 412 x 800: the full photo"> | <img src="fit-1-06-412x800-dark.png" width="160" alt="Dark: 1-06 at 412 x 800: the full photo"> |
 | **Boss 1-15 at 412 x 800: almost full.** 216 dp less the counter: a 120 dp photo, the bubble, no board touches. | <img src="fit-1-15-412x800-light.png" width="160" alt="Light: Boss 1-15 at 412 x 800: almost full"> | <img src="fit-1-15-412x800-dark.png" width="160" alt="Dark: Boss 1-15 at 412 x 800: almost full"> |
+
+## The computer's dots left
+
+The computer's dots left at the right end of its line, and the note when the player runs out first
+([game-screens.md, "The computer's dots left"](../game-screens.md#the-computers-dots-left)). Like the
+`fit-*` frames, these are 360 x 720 dp, the app's height between the system bars, with the app's
+faces. Their positions are real games: the computer played both sides from the level's start, so
+the scores, rings and counts are the engine's. They sit after the `fit-*` frames on the canvas.
+
+| Frame | Light | Dark |
+| --- | --- | --- |
+| **2-18 as it opens.** The opening's line starts with the computer's dots: "The computer has 20 dots and starts level with you." The mission keeps its words. | <img src="count-2-18-opening-light.png" width="160" alt="Light: 2-18 as it opens."> | <img src="count-2-18-opening-dark.png" width="160" alt="Dark: 2-18 as it opens."> |
+| **2-18 mid-game: both counts.** The player has 4 dots left, in Highlighter with a row of small dots; the computer has 6, quiet in Graphite, straight above. World 2's tulip, the lowest touch on the right, is left out so it does not cross the count. | <img src="count-2-18-light.png" width="160" alt="Light: 2-18 mid-game: both counts."> | <img src="count-2-18-dark.png" width="160" alt="Dark: 2-18 mid-game: both counts."> |
+| **2-18: out of dots.** The player's last dot has played out, 2 to 1 up. The tool bar has gone; the note in its place says the computer places its last 3 dots, and they could still capture. | <img src="count-2-18-out-light.png" width="160" alt="Light: 2-18: out of dots."> | <img src="count-2-18-out-dark.png" width="160" alt="Dark: 2-18: out of dots."> |
+| **4-18: out of dots, 10 to come.** Reef: 19 dots against 28, so the computer places 10 after the player's last, 1000 ms apart. | <img src="count-4-18-out-light.png" width="160" alt="Light: 4-18: out of dots, 10 to come."> | <img src="count-4-18-out-dark.png" width="160" alt="Dark: 4-18: out of dots, 10 to come."> |
+| **Boss 2-20 mid-game: the counter and the count.** The counter stays right above the computer's line; the count, 5, sits at its right end and counts turns. | <img src="count-2-20-light.png" width="160" alt="Light: Boss 2-20 mid-game: the counter and the count."> | <img src="count-2-20-dark.png" width="160" alt="Dark: Boss 2-20 mid-game: the counter and the count."> |
+| **1-11: equal dots.** Both sides have 3 left. Only the player's count turns Highlighter, so the two do not compete. | <img src="count-1-11-light.png" width="160" alt="Light: 1-11: equal dots."> | <img src="count-1-11-dark.png" width="160" alt="Dark: 1-11: equal dots."> |
 
 ## Star chart
 
@@ -237,11 +255,12 @@ python3 docs/design/canvas/draw.py --canvas DIR     # also the canvas files, in 
 python3 docs/design/canvas/draw.py --only neon-arcade   # one theme: notebook, star-chart or neon-arcade
 python3 docs/design/canvas/draw.py --only cosmetics     # the piece styles, ring effects and Shop
 python3 docs/design/canvas/draw.py --only fit           # the face when the photo doesn't fit
+python3 docs/design/canvas/draw.py --only count         # the computer's dots left
 ```
 
 It needs Python 3, Google Chrome and a network connection (the fonts come from Google Fonts). The
-`fit-*` frames take their faces from the app's pictures in `app/src/main/res/drawable-nodpi/`. The
-canvas does not take pictures written into a page, so before the `fit-*` canvas files go up, each
+`fit-*` and `count-*` frames take their faces from the app's pictures in `app/src/main/res/drawable-nodpi/`. The
+canvas does not take pictures written into a page, so before those canvas files go up, each
 face is uploaded to the canvas and its `data:` address in the file is replaced by the upload's
 address. The
 Reef and Rocky Shore frames take their board from the level files,

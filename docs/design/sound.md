@@ -134,6 +134,8 @@ These moments have no sound on purpose:
 | Threat rings around the opponent's groups | Threats come often on a crowded board; only danger to the player's own dots is worth a sound. |
 | The threat pulse's three beats, and faint rings | One sound as the rings draw in is enough. |
 | The mission note's nudge at 3 dots left, and "Last dot!" | `sfx_dots_low` already warned once; a sound every turn near the end would nag. |
+| The computer's count, at every number | Its own dot sound marks each of its turns. The count is for the player to read, not a warning, so `sfx_dots_low` is for the player's count only. |
+| The out-of-dots note, and the tool bar leaving for it | The computer's last dots start a second later, each with its own sound. A sound for the note would crowd the player's last dot and the computer's first. |
 | A tap where a dot cannot go | The tap simply does nothing; a buzz would scold. |
 | The level opening | The level's music starting is enough. |
 | The booster count dropping | The booster's own sound covers it. |
@@ -162,7 +164,8 @@ Every moment on the [motion page](motion.md) has a sound or a deliberate silence
 | Capture | `sfx_ring_draw` 150 ms, `sfx_ring_close` or `sfx_captured` 550 ms; the cuts, +N and the score silent |
 | Big capture | `sfx_ring_draw` at 80% speed 150 ms, `sfx_capture_big` 650 ms; the rest silent |
 | Threat pulse | `sfx_threat` at 0 ms when the player's own group is in danger; otherwise, and the pulses, silent |
-| Dots running out | `sfx_dots_low` at 5 left; the nudge and "Last dot!" silent |
+| Dots running out | `sfx_dots_low` at 5 left; the nudge and "Last dot!" silent; the computer's count silent |
+| Out of dots | silent; then each of the computer's last dots as the computer's move, `sfx_place_*` at 85% speed, and its captures as usual |
 | Wall | `sfx_ring_draw` |
 | Hint | `sfx_ring_draw` twice at 160% speed |
 | Bomb | `sfx_bomb`; a ring it breaks is taken back in silence |
