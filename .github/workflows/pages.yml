@@ -1,8 +1,9 @@
 name: pages
 
 # Publishes the folder site/ to GitHub Pages, at https://pavelya.github.io/dots/: the privacy policy
-# (site/privacy/) that Google Play, AdMob and the game link to. Runs when site/ changes on main,
-# or by hand (Actions > pages > Run workflow). docs/release.md, "Privacy", has the details.
+# (site/privacy/) that Google Play, AdMob and the game link to, and the terms of service
+# (site/terms/) that Google Play's trader declaration links to. Runs when site/ changes on main, or
+# by hand (Actions > pages > Run workflow). docs/release.md, "Privacy" and "Terms", has the details.
 
 on:
   push:
