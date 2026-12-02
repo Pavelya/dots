@@ -43,9 +43,11 @@ usually tries again, now knowing where the computer runs.
 ./gradlew :cli:installDist
 cli/build/install/cli/bin/cli bench levels 200            # every level; about 10 minutes on 8 cores
 cli/build/install/cli/bin/cli bench levels 200 3-20 4-20  # only these levels
+cli/build/install/cli/bin/cli bench spare 200             # the levels with stars for moves or dots to spare; about 5 minutes
 ```
 
-It prints the table, the charts below and the checks, as Markdown for this page.
+`bench levels` prints the table, the charts below and the checks, as Markdown for this page.
+`bench spare` prints the table in "Stars for moves to spare".
 
 ## The checks
 
@@ -114,7 +116,7 @@ puzzles (every level that is not a whole game):
   steps between the hard puzzles.
 
 **Stars.** In a puzzle, a stand-in that passes nearly always finds the shortest answer, so it
-earns three stars; a person will often take a longer way. In whole games the average stand-in
+earns three stars; a person will often take a longer way ("Stars for moves to spare"). In whole games the average stand-in
 earns 0.2 to 1.6 stars a game, and the strong one 0.5 to 2.5; the bosses give the fewest.
 
 ## Outliers
@@ -146,6 +148,103 @@ earns 0.2 to 1.6 stars a game, and the strong one 0.5 to 2.5; the bosses give th
   1-12. On a 9x9 board with 10 dots each, many games end level, and a draw does not pass.
 - **1-4 Door** is passed by the weak stand-in in only 12% of games. The check is for the average
   stand-in, which passes it every time.
+
+## Stars for moves to spare
+
+40 levels give stars for moves or dots to spare (`stars: moves`). The 22 "capture N in M moves"
+levels count the moves left of M. The 5 rescue and 13 target levels count the dots the player has
+not placed. Each asks for 1 to spare for two stars and 2 for three, except 1-3 (4 and 6).
+
+The columns, from `cli bench spare 200`:
+
+- **Moves:** what the mission allows: M in "capture N in M moves", else the player's dots.
+- **2 stars, 3 stars:** the most moves a pass may use to earn them.
+- **Shortest:** the fewest moves that pass against the best defence (`check-levels`). The solver
+  reads 5 moves, so 1-3 (8 moves) has none.
+- **First moves:** how many first moves pass against the best defence: at all, within the
+  two-star moves and within the three-star moves. "3+" means at least 3 within the 5 moves the
+  solver reads.
+- **Weak 2, Weak 3, Average 2, Average 3:** the share of games in which the weak and the average
+  stand-in earn exactly two and exactly three stars, against the level's own computer.
+- **Average uses:** the moves the average stand-in's passes use most often.
+- **Plain 1 star:** the share of games passed with one star by someone who plays like the normal
+  step, as the average stand-in does, but never reads the mission: a player who plays good Dots
+  without knowing what the mission asks.
+
+| Level | Name | Mission | Moves | 2 stars | 3 stars | Shortest | First moves | Within 2 stars | Within 3 stars | Weak 2 | Weak 3 | Average 2 | Average 3 | Average uses | Plain 1 star |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1-1 | First Dot | capture 1 in 3 moves | 3 | 2 | 1 | 1 | 1 | 1 | 1 | 0% | 100% | 0% | 100% | 1 | 0% |
+| 1-2 | Two Rings | capture 1 in 4 moves | 4 | 3 | 2 | 2 | 3 | 1 | 1 | 0% | 100% | 0% | 100% | 2 | 0% |
+| 1-3 | First Capture | capture 1 in 8 moves | 8 | 4 | 2 | - | - | - | - | 2% | 96% | 29% | 48% | 2 | 19% |
+| 1-4 | Door | capture 2 in 4 moves | 4 | 3 | 2 | 2 | 1 | 1 | 1 | 0% | 12% | 0% | 100% | 2 | 0% |
+| 1-5 | Edge | capture 2 in 5 moves | 5 | 4 | 3 | 3 | 1 | 1 | 1 | 0% | 100% | 0% | 100% | 3 | 0% |
+| 1-6 | Marked Dot | target d4 | 4 | 3 | 2 | 2 | 1 | 1 | 1 | 0% | 100% | 0% | 100% | 2 | 1% |
+| 1-7 | Chase | capture 2 in 5 moves | 5 | 4 | 3 | 3 | 1 | 1 | 1 | 4% | 72% | 0% | 99% | 3 | 3% |
+| 1-8 | Cut | target d5 | 5 | 4 | 3 | 3 | 1 | 1 | 1 | 6% | 84% | 0% | 100% | 2 | 2% |
+| 1-9 | Three in a Row | capture 3 in 5 moves | 5 | 4 | 3 | 3 | 1 | 1 | 1 | 3% | 66% | 0% | 71% | 3 | 6% |
+| 1-10 | Long Chase | target f4 | 6 | 5 | 4 | 4 | 3+ | 3 | 1 | 5% | 89% | 4% | 74% | 3 | 1% |
+| 2-2 | Path Home | rescue b4 | 3 | 2 | 1 | 1 | 1 | 1 | 1 | 0% | 100% | 0% | 100% | 1 | 0% |
+| 2-4 | Ladybug | target e4 | 4 | 3 | 2 | 2 | 1 | 1 | 1 | 0% | 7% | 0% | 100% | 2 | 0% |
+| 2-5 | Fence Line | rescue c3 | 5 | 4 | 3 | 3 | 1 | 1 | 1 | 0% | 100% | 0% | 100% | 2 | 80% |
+| 2-8 | Seedling | capture 1 in 4 moves | 4 | 3 | 2 | 2 | 1 | 1 | 1 | 51% | 9% | 0% | 100% | 2 | 4% |
+| 2-9 | Side Step | rescue d5 | 5 | 4 | 3 | 3 | 1 | 1 | 1 | 14% | 39% | 0% | 100% | 3 | 100% |
+| 2-10 | Rose Bush | target d4 | 5 | 4 | 3 | 3 | 1 | 1 | 1 | 0% | 0% | 8% | 0% | 4 | 0% |
+| 2-13 | Greenhouse | target g6 | 5 | 4 | 3 | 3 | 1 | 1 | 1 | 6% | 17% | 7% | 17% | 3 | 1% |
+| 2-14 | Stepping Stone | rescue c4 | 5 | 4 | 3 | 3 | 1 | 1 | 1 | 0% | 100% | 0% | 100% | 2 | 59% |
+| 2-16 | Tulips | target e6 | 5 | 4 | 3 | 3 | 1 | 1 | 1 | 2% | 93% | 0% | 86% | 3 | 1% |
+| 2-17 | Garden Gate | rescue d3 | 5 | 4 | 3 | 3 | 1 | 1 | 1 | 0% | 100% | 0% | 100% | 2 | 79% |
+| 3-2 | Shoreline | target e3 | 5 | 4 | 3 | 3 | 1 | 1 | 1 | 0% | 100% | 0% | 100% | 3 | 29% |
+| 3-4 | Crescent | capture 2 in 4 moves | 4 | 3 | 2 | 2 | 1 | 1 | 1 | 0% | 100% | 0% | 100% | 2 | 0% |
+| 3-8 | Owl | target f6 | 5 | 4 | 3 | 3 | 1 | 1 | 1 | 0% | 0% | 1% | 45% | 3 | 2% |
+| 3-9 | Crater Rim | capture 2 in 5 moves | 5 | 4 | 3 | 3 | 1 | 1 | 1 | 0% | 16% | 0% | 100% | 3 | 2% |
+| 3-10 | Telescope | capture 1 in 4 moves | 4 | 3 | 2 | 2 | 1 | 1 | 1 | 0% | 9% | 0% | 100% | 2 | 14% |
+| 3-13 | Reflection | target f3 | 5 | 4 | 3 | 3 | 1 | 1 | 1 | 0% | 0% | 0% | 0% | - | 0% |
+| 3-14 | Pole Star | capture 1 in 4 moves | 4 | 3 | 2 | 2 | 1 | 1 | 1 | 54% | 12% | 0% | 100% | 2 | 1% |
+| 3-17 | Dusk | target d4 | 5 | 4 | 3 | 3 | 1 | 1 | 1 | 0% | 0% | 0% | 28% | 3 | 2% |
+| 3-19 | Stargazer | capture 1 in 4 moves | 4 | 3 | 2 | 2 | 1 | 1 | 1 | 0% | 100% | 0% | 100% | 2 | 0% |
+| 4-1 | Rocks | capture 1 in 4 moves | 4 | 3 | 2 | 2 | 1 | 1 | 1 | 34% | 0% | 0% | 100% | 2 | 5% |
+| 4-2 | Oyster | capture 3 in 4 moves | 4 | 3 | 2 | 2 | 1 | 1 | 1 | 0% | 6% | 0% | 100% | 2 | 23% |
+| 4-4 | Anchor | target c5 | 5 | 4 | 3 | 3 | 1 | 1 | 1 | 0% | 48% | 0% | 50% | 3 | 2% |
+| 4-5 | Rock Pool | capture 2 in 5 moves | 5 | 4 | 3 | 3 | 1 | 1 | 1 | 0% | 14% | 0% | 41% | 3 | 1% |
+| 4-8 | Coral | capture 2 in 4 moves | 4 | 3 | 2 | 2 | 1 | 1 | 1 | 0% | 27% | 0% | 100% | 2 | 0% |
+| 4-9 | Shipwreck | capture 2 in 5 moves | 5 | 4 | 3 | 3 | 1 | 1 | 1 | 0% | 21% | 0% | 100% | 3 | 0% |
+| 4-10 | Harbour | capture 1 in 4 moves | 4 | 3 | 2 | 2 | 1 | 1 | 1 | 0% | 100% | 0% | 100% | 2 | 0% |
+| 4-13 | Starfish | capture 1 in 4 moves | 4 | 3 | 2 | 2 | 1 | 1 | 1 | 0% | 28% | 0% | 100% | 2 | 0% |
+| 4-15 | Whirlpool | capture 1 in 5 moves | 5 | 4 | 3 | 3 | 1 | 1 | 1 | 0% | 2% | 1% | 18% | 3 | 2% |
+| 4-17 | Driftwood | target e6 | 5 | 4 | 3 | 3 | 1 | 1 | 1 | 0% | 0% | 0% | 38% | 3 | 7% |
+| 4-19 | Cove | capture 1 in 5 moves | 5 | 4 | 3 | 3 | 1 | 1 | 1 | 0% | 14% | 0% | 49% | 3 | 0% |
+
+**Three stars are the shortest answer.** On every level the solver reads, the three-star limit is
+the shortest pass against the best defence, and two stars allow one move more. No target is out of
+reach.
+
+**One first move.** On 37 of the 39 levels the solver reads, only one first move passes against the
+best defence; 1-2 and 1-10 have 3 or more. Against that defence a wrong first move fails the level
+rather than costing a star.
+
+**The stand-ins earn three stars or none.** They read the mission, so once they see the pass they
+play the quickest one. The average stand-in earns two stars in at most 8% of the games on any
+level. The weak one earns two stars in more games on three capture levels:
+2-8 Seedling (51%), 3-14 Pole Star (54%) and 4-1 Rocks (34%).
+
+**On five levels the level's own computer gives way a move early.** Its passes use fewer moves
+than the shortest answer: 1-8 Cut, 1-10 Long Chase, and the rescues 2-5 Fence Line, 2-14 Stepping
+Stone and 2-17 Garden Gate. In those three rescues the dot is saved with 2 dots, not 3.
+
+**A rescue also passes when the dots run out.** The mission passes if the circled dot has not been
+captured when both sides have placed all their dots, and such a pass has no dots to spare: one
+star. A player who keeps the dot alive without joining it to the edge by a straight line of dots
+earns just that. Plain play passes 2-5, 2-9, 2-14 and 2-17 with one star in 59% to 100% of games
+and with two stars in at most 11% (2-14; `cli bench stars 200 normal 2-5 2-9 2-14 2-17`). 2-2 Path Home does not show it: its only way to stop the capture
+is the point on the edge.
+
+**2-5 Fence Line.** Every first move but b3 loses at once: the computer plays b3 and closes the
+ring round c3. After b3 the level's computer plays d2, not a3 (30 tries of 30), so a3 joins the dot to the edge:
+three stars with 3 dots to spare. Against the best defence (a3), only b2 earns three stars. b2
+threatens both a2 and b1. a2 and b1, which head straight for the corner, earn one star: the
+computer cuts at b2, the dot can no longer reach the edge, and the level passes only when the dots
+run out. A player who has not learned that a dot is saved by a straight line of dots to the edge
+passes 2-5 with one star.
 
 ## Limits
 
