@@ -589,13 +589,13 @@ from what really exists.
 | Internal testers | Email list `Pinfold internal`: the owner's Google account. Testers join through the link on the Testers tab. |
 | Users and permissions | The owner (account owner). The service account below, with one app permission on Pinfold: **Release apps to testing tracks**. Nothing else. |
 | Payments profile | The owner's, personal ([step 34](#part-8-the-shops-products)). Its US tax form and bank account: [Part 10](#part-10-payouts-and-taxes). |
-| Public details | Developer account > About you: the payments profile's name and address, shown on Google Play ([Your public details](#your-public-details-and-trader-status)). EU trader status: **non-trader**. |
+| Public details | Manage account > Account details > About you: the payments profile's name and address, shown on Google Play ([Your public details](#your-public-details-and-trader-status)). EU trader status: **trader**, self-certified, with a contact phone and the terms link `https://pavelya.github.io/dots/terms/` ([Terms](#terms)). From 1 March 2027 Google Play shows the phone, the address and the terms link to players everywhere. |
 | Developer verification | Pinfold registered, as Play Console's Home page shows. |
 | One-time products | Six, one per cosmetic of `docs/design/money.md`: `star_chart`, `neon_arcade`, `hearts_and_clubs`, `flame_and_frost`, `lasso`, `rubber_stamp`. Each has one purchase option, `buy`, at the base price ($2.99 for a theme, $0.99 for the others) with the prices of money.md's two lower-price groups set by hand, and is not sold in Russia or Belarus. Any age rating Play Console asks for: all ages (decision 0044). The game finds them by these IDs (`Cosmetic.productId`). |
 | License testing | The owner's Google account, so its purchases use Google's test cards and cost nothing. |
 | App content: Privacy policy | `https://pavelya.github.io/dots/privacy/`. |
 | App content: Data safety | The answers of [Privacy](#privacy): six data types, all required, encrypted in transit; no accounts; no deletion requests. |
-| App content: the other declarations | Contains ads. Content rating from the IARC questionnaire, one certificate for every region. Target audience 13–15, 16–17, 18 and over; not designed for children. The rest as [App content: the short answers](#app-content-the-short-answers). |
+| App content: the other declarations | Contains ads. Content rating from the IARC questionnaire, one certificate for every region. Target audience 13–15, 16–17, 18 and over; not designed for children. The rest as [App content: the short answers](#app-content-the-short-answers). Trader status confirmed for Pinfold, with the terms link. |
 | Main store listing | English only. Name, short and full description, icon, feature graphic, eight phone screenshots with alt texts, all from `docs/store/README.md`, and the video's YouTube URL. |
 | Store settings | App type Game, category Board, tags from `docs/store/README.md`; the owner's contact email; website `https://pavelya.github.io/dots/`. |
 
