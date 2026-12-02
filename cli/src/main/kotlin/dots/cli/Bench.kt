@@ -39,6 +39,7 @@ internal object Bench {
                 val (codes, names) = args.drop(2).partition { LEVEL_CODE.matches(it) }
                 stars(games, names.map { it.uppercase() }.ifEmpty { listOf("EASY", "NORMAL", "HARD", "EXPERT") }, codes)
             }
+            "spare" -> SpareStars.run(games, args.drop(2).ifEmpty { null }?.let(::pick) ?: SpareStars.levels)
             "duel" -> duel(args.drop(1))
             "variety" -> variety(
                 args.getOrNull(1)?.uppercase() ?: "HARD",
@@ -52,7 +53,8 @@ internal object Bench {
             )
             else -> exitWith(
                 "usage: bench tiers [games] [size] [dots each] | bench steps [games] [size] [dots each] |\n" +
-                    "       bench levels [games] [stand-in] [level...] | bench stars [games] [stand-in...] [level...] | bench variants [games] |\n" +
+                    "       bench levels [games] [stand-in] [level...] | bench stars [games] [stand-in...] [level...] | bench spare [games] [level...] |\n" +
+                    "       bench variants [games] |\n" +
                     "       bench variety [tier] [margin] | bench balance [games] [attack weights] [danger weights] |\n" +
                     "       $DUEL_USAGE",
             )

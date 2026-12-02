@@ -37,6 +37,8 @@ private const val USAGE = """Dots - terminal prototype
   bench levels [games] [level...]       the difficulty curve: weak, average and strong stand-ins play
                                         every level (or the given ones), then the curve's checks
   bench levels [games] stand-in [level...]  one stand-in (weak, average, strong, a tier, or border)
+  bench spare [games] [level...]        levels with stars for moves or dots to spare: shortest pass,
+                                        first moves within each star limit, stand-ins' 2 and 3 stars
   bench duel ...                        two custom configurations play each other (run it for help)
   bench variants [games]                how much happens in each game format (draws, captures, ...)
   bench variety [tier] [margin]         how often a tier answers the same position differently

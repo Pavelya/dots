@@ -71,6 +71,7 @@ cli/build/install/cli/bin/cli bench tiers 40 10 24      # every tier against eve
 cli/build/install/cli/bin/cli bench levels 200         # the difficulty curve (docs/design/difficulty.md); [level...]
 cli/build/install/cli/bin/cli bench levels 40 normal    # one stand-in plays each level: weak, average, strong, a tier, or "border"
 cli/build/install/cli/bin/cli bench stars 200           # stars earned on each level by four stand-ins; [stand-in...] [level...]
+cli/build/install/cli/bin/cli bench spare 200           # the levels with stars for moves or dots to spare (docs/design/difficulty.md); [level...]
 cli/build/install/cli/bin/cli bench duel                # two custom configurations; prints its arguments
 cli/build/install/cli/bin/cli bench variety hard        # how often a tier answers the same position differently
 cli/build/install/cli/bin/cli bench balance 40          # how often each tier attacks or defends

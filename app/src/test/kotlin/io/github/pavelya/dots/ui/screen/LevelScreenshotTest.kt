@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performSemanticsAction
@@ -36,6 +37,7 @@ import dots.engine.Booster
 import dots.engine.GameSettings
 import dots.engine.GameState
 import dots.engine.Opening
+import dots.engine.Notation
 import dots.engine.Pos
 import io.github.pavelya.dots.data.CampaignJournal
 import io.github.pavelya.dots.data.LevelEnd
@@ -412,4 +414,61 @@ class LevelScreenshotTest {
 
     @Test
     fun resultFreePlayNeonArcade() = freePlay("result_free_play_neon_arcade", GameTheme.NEON_ARCADE)
+
+    // A level whose stars count the dots to spare (G-40): 2-5 Fence Line, rescue c3 with 5 dots.
+
+    /** The computer's dots, in order: a level game against a fixed line of play. */
+    private class Script(vararg moves: String) : Ai {
+        private val left = ArrayDeque(moves.map { Notation.parse(it)!! })
+
+        override fun choose(state: GameState): Action = Action.Place(left.removeFirst())
+    }
+
+    private fun fenceLine(vararg replies: String): GameViewModel {
+        val level = Campaign.level(2, 5)
+        val script = Script(*replies)
+        return GameViewModel(
+            start = levelGame(level, threatHighlight = false, now = 0),
+            nextGame = { levelGame(level, threatHighlight = false, now = 0) },
+            computerFor = { script },
+            campaign = CampaignJournal { _: Level, result: LevelResult -> LevelEnd(result, CampaignMap.Opened.NOTHING, 0, null) },
+            computerDispatcher = Dispatchers.Unconfined,
+            replyDelayMillis = 0,
+        )
+    }
+
+    @Test
+    fun levelCardDotsToSpare() {
+        card(Campaign.level(2, 5))
+        compose.onNodeWithContentDescription("2 of 3 stars: With 1 dot to spare").assertExists()
+        capture("level_card_dots_to_spare")
+    }
+
+    /** During play the mission note says only the mission: nothing shows the dots left for a star. */
+    @Test
+    fun rescueMissionNote() {
+        val vm = fenceLine("a3")
+        show { GameScreen(vm, onToMap = {}, onRules = {}) }
+        play(vm, Notation.parse("b3")!!)
+        compose.waitUntil(timeoutMillis = 5_000) {
+            compose.onAllNodes(hasContentDescription("Mission. Save the circled dot", substring = true)).fetchSemanticsNodes().isNotEmpty()
+        }
+        capture("game_rescue_mission_note")
+    }
+
+    /**
+     * 2-5 passed because the dots ran out: a2 touches the edge only diagonally, the computer cuts
+     * at b2, and the circled dot is never joined to the edge. No dots to spare, one star.
+     */
+    @Test
+    fun resultRescueWhenTheDotsRunOut() {
+        val vm = fenceLine("a3", "b2", "g7", "f7", "e7")
+        show { GameScreen(vm, onToMap = {}, onRules = {}) }
+        for (move in listOf("b3", "a2", "g1", "f1", "e1")) play(vm, Notation.parse(move)!!)
+        waitFor("You won!")
+        compose.onNodeWithContentDescription("1 of 3 stars").assertExists()
+        compose.onNodeWithText("0 captured · 0 dots to spare").assertExists()
+        compose.onNodeWithText("Two stars need 1 dot to spare").assertExists()
+        capture("result_rescue_dots_ran_out")
+    }
 }
