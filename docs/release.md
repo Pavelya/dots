@@ -14,6 +14,7 @@ This page has:
 - [Ads](#ads): the rewarded ads, Google's consent form, and checking them on a phone.
 - [Privacy](#privacy): the privacy policy page, what the store build sends, and the Data safety
   answers.
+- [Terms](#terms): the terms of service page, and where its link goes.
 - [The money setup](#the-money-setup): **start here for anything about money.** How the money
   reaches you, every console step for the Shop, the ads, payouts, taxes and the store forms, in
   order, with what is set up and what is left.
@@ -331,6 +332,30 @@ in transit; no way to request deletion. Then **Save**.
 (if Managed publishing is off, the changes go to review by themselves). *Worked when:* App content
 lists Privacy policy and Data safety under **Actioned**, with no message from Play.
 
+## Terms
+
+The terms of service are the page `site/terms/index.html`, at
+[pavelya.github.io/dots/terms/](https://pavelya.github.io/dots/terms/), published by the same
+`pages` workflow as the privacy policy, with the same look. The two pages link to each other.
+Google Play's trader declaration asks for this link
+([Your public details](#your-public-details-and-trader-status)); from 1 March 2027 Google Play
+shows it to players.
+
+**What the page must keep saying,** because the game is built that way: the Shop sells looks only,
+and every item can also be earned; Google Play takes the payment and handles refunds; a purchase
+belongs to the Google account and comes back with Restore purchases; boosters are never sold; ads
+are the player's choice and can be turned off; there are no accounts and no online play; and the
+consumer rights of the player's own country always apply. There is no choice-of-law clause on
+purpose: each player's own law applies. A task that changes any of these changes the page in the
+same pull request, with a new date at the top.
+
+**Where the link goes,** once you declare yourself a trader:
+
+1. Play Console > **Manage account** > **Account details** > **About you**: the trader
+   declaration, with the terms link if it asks for one.
+2. Pinfold > **Policy and programs** > **App content**: the app's trader confirmation, with
+   `https://pavelya.github.io/dots/terms/` as its terms of service.
+
 ## The money setup
 
 Pinfold earns money in two ways. The **Shop** sells six cosmetics through Google Play
@@ -379,7 +404,7 @@ your address when the balance reaches $10. [Part 10](#part-10-payouts-and-taxes)
 | **Payments profile** | Who Google Play pays: your name and address, bank account, US tax form. Opened from Play Console > Settings > Payments profile. | [pay.google.com](https://pay.google.com/) |
 | **AdMob** | The ads, Google's consent form, and AdMob's own payments: identity, address PIN, bank, US tax form. | [admob.google.com](https://admob.google.com/) |
 | **Firebase and Google Analytics** | No money. They appear on the Data safety form. | [console.firebase.google.com](https://console.firebase.google.com/) |
-| **GitHub Pages** | The privacy policy page ([Privacy](#privacy)) and the `app-ads.txt` file AdMob checks (C-07). | `pavelya.github.io` |
+| **GitHub Pages** | The privacy policy page ([Privacy](#privacy)), the terms of service page ([Terms](#terms)) and the `app-ads.txt` file AdMob checks (C-07). | `pavelya.github.io` |
 
 Play Console's and AdMob's payment settings are separate: fill in both.
 
@@ -491,11 +516,12 @@ or commercial basis", but it says it can't decide for you. Ads count the same as
 | Can sell items and show ads | yes | yes |
 | Players in the EU and UK are told | their consumer protection rights don't apply to deals with you | you are a trader, with your self-certification |
 | Shown to players | name, country, email (plus the address of rule 1) | from 1 March 2027 also your phone and address, to players everywhere |
-| Needs | nothing more | a link to terms of service for each app |
+| Needs | nothing more | a link to terms of service for each app: [Terms](#terms) |
 | Risk | if Google thinks you are a trader, it asks you to confirm; a false non-trader answer can get the apps removed everywhere | |
 
 Every developer answers by 1 February 2027, and the answer can change at any time: Play Console >
-Developer account > About you. A game that sells and shows ads every day looks like a trader's.
+**Manage account** > **Account details** > **About you**; a trader also confirms it for each app
+under App content ([Terms](#terms)). A game that sells and shows ads every day looks like a trader's.
 If you are unsure, ask a local accountant or lawyer. Never enter an address that isn't yours.
 
 **Keeping a home address private** means registering a business with its own address, opening an
@@ -641,7 +667,7 @@ Online play (O-01) uses this project too, and adds rows here.
 | --- | --- |
 | Workflow | `store release`, `.github/workflows/release.yml`, started by a `v*` tag on `main`. The upload itself: `.github/scripts/play-upload.sh`. |
 | CI check | The `test` workflow's `release-build` job builds the shrunk release on every pull request. |
-| Pages | Settings > Pages, source **GitHub Actions**. The workflow `pages`, `.github/workflows/pages.yml`, publishes the folder `site/` to `https://pavelya.github.io/dots/` when it changes on `main`, or when run by hand from Actions. Today the site holds only the privacy policy, so the address `/dots/` itself shows GitHub's 404 page. |
+| Pages | Settings > Pages, source **GitHub Actions**. The workflow `pages`, `.github/workflows/pages.yml`, publishes the folder `site/` to `https://pavelya.github.io/dots/` when it changes on `main`, or when run by hand from Actions. Today the site holds the privacy policy and the terms of service, so the address `/dots/` itself shows GitHub's 404 page. |
 | Site root | The public repository `Pavelya/pavelya.github.io`, Settings > Pages from the branch `main`, root. It serves the top of the address, `https://pavelya.github.io/`, and holds only `app-ads.txt` (step 54) and a README. Changes go through a pull request there. The `/dots/` site above is separate and unaffected. |
 | Secrets | `UPLOAD_KEYSTORE_BASE64`, `UPLOAD_KEYSTORE_PASSWORD`, `PLAY_SERVICE_ACCOUNT_JSON`, and the POC test key's two. See [Keys and secrets](#keys-and-secrets). |
 
