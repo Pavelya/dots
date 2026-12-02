@@ -404,7 +404,7 @@ your address when the balance reaches $10. [Part 10](#part-10-payouts-and-taxes)
 | **Payments profile** | Who Google Play pays: your name and address, bank account, US tax form. Opened from Play Console > Settings > Payments profile. | [pay.google.com](https://pay.google.com/) |
 | **AdMob** | The ads, Google's consent form, and AdMob's own payments: identity, address PIN, bank, US tax form. | [admob.google.com](https://admob.google.com/) |
 | **Firebase and Google Analytics** | No money. They appear on the Data safety form. | [console.firebase.google.com](https://console.firebase.google.com/) |
-| **GitHub Pages** | The privacy policy page ([Privacy](#privacy)), the terms of service page ([Terms](#terms)) and the `app-ads.txt` file AdMob checks (C-07). | `pavelya.github.io` |
+| **GitHub Pages** | The home page that the store listing names as Pinfold's website, the privacy policy page ([Privacy](#privacy)), the terms of service page ([Terms](#terms)) and the `app-ads.txt` file AdMob checks (C-07). | `pavelya.github.io` |
 
 Play Console's and AdMob's payment settings are separate: fill in both.
 
@@ -589,6 +589,7 @@ from what really exists.
 | Internal testers | Email list `Pinfold internal`: the owner's Google account. Testers join through the link on the Testers tab. |
 | Users and permissions | The owner (account owner). The service account below, with one app permission on Pinfold: **Release apps to testing tracks**. Nothing else. |
 | Payments profile | The owner's, personal ([step 34](#part-8-the-shops-products)). Its US tax form and bank account: [Part 10](#part-10-payouts-and-taxes). |
+| Store settings: Website | `https://pavelya.github.io/dots/`, the home page `site/index.html` ([GitHub](#github)). AdMob looks for `app-ads.txt` at the root of this address ([step 54](#part-11-after-the-launch-admob-sees-the-store)). |
 
 **Not set up yet: the Shop's side.** [Part 8](#part-8-the-shops-products) adds two rows here
 once it is done:
@@ -612,7 +613,7 @@ adds two rows here once Play has accepted them:
 | What | How it will be set |
 | --- | --- |
 | Main store listing | English only. Name, short and full description, icon, feature graphic, eight phone screenshots with alt texts, all from `docs/store/README.md`; the video URL once it exists. |
-| Store settings | App type Game, category Board, tags from `docs/store/README.md`; the owner's contact email; website `https://pavelya.github.io/dots/`. |
+| Store settings | App type Game, category Board, tags from `docs/store/README.md`; the owner's contact email. The website is set (above). |
 
 Anything else in Play Console (app content declarations, closed testing, production, Play Games)
 is set up by the task that needs it, which then adds a row here.
@@ -682,7 +683,7 @@ Online play (O-01) uses this project too, and adds rows here.
 | --- | --- |
 | Workflow | `store release`, `.github/workflows/release.yml`, started by a `v*` tag on `main`. The upload itself: `.github/scripts/play-upload.sh`. |
 | CI check | The `test` workflow's `release-build` job builds the shrunk release on every pull request. |
-| Pages | Settings > Pages, source **GitHub Actions**. The workflow `pages`, `.github/workflows/pages.yml`, publishes the folder `site/` to `https://pavelya.github.io/dots/` when it changes on `main`, or when run by hand from Actions. Today the site holds the privacy policy and the terms of service, so the address `/dots/` itself shows GitHub's 404 page. |
+| Pages | Settings > Pages, source **GitHub Actions**. The workflow `pages`, `.github/workflows/pages.yml`, publishes the folder `site/` to `https://pavelya.github.io/dots/` when it changes on `main`, or when run by hand from Actions. The site holds the home page (`site/index.html`, with the icon `site/icon.svg`), the privacy policy and the terms of service. The home page is the listing's website: the game's name and what it is, a link to the Play listing, links to the two other pages and the contact email, in the same look. |
 | Site root | The public repository `Pavelya/pavelya.github.io`, Settings > Pages from the branch `main`, root. It serves the top of the address, `https://pavelya.github.io/`, and holds only `app-ads.txt` (step 54) and a README. Changes go through a pull request there. The `/dots/` site above is separate and unaffected. |
 | Secrets | `UPLOAD_KEYSTORE_BASE64`, `UPLOAD_KEYSTORE_PASSWORD`, `PLAY_SERVICE_ACCOUNT_JSON`, and the POC test key's two. See [Keys and secrets](#keys-and-secrets). |
 
