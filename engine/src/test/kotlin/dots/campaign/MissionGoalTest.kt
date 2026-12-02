@@ -225,4 +225,20 @@ class MissionGoalTest {
         val target = level(Mission.Target(Notation.parse("c3")!!), targetOrThree)
         assertEquals(false, target.goal.reached(position(target, "g7", "h7", "c4")), "red took the target")
     }
+
+    /**
+     * In the rescues of World 2 the player's first move brings the dot one step from the edge. The
+     * computer of the level, which weighs only its 4 most obvious moves, still blocks that step:
+     * it would otherwise pass the level at once (G-41).
+     */
+    @Test
+    fun `rescue - the computer blocks the point that joins the dot to the border`() {
+        for ((code, first, block) in listOf(Triple("2-5", "b3", "a3"), Triple("2-14", "c5", "a5"), Triple("2-17", "d2", "d1"))) {
+            val level = Campaign.levels.first { it.code == code }
+            val state = position(level, first)
+            assertEquals(listOf(block), level.goal.decisive(state).map { Notation.name(it) }, code)
+            val played = (1..20).map { seed -> Notation.name(level.computer(Random(seed)).chooseMove(state)!!) }.toSet()
+            assertEquals(setOf(block), played, "$code after $first")
+        }
+    }
 }

@@ -64,6 +64,59 @@ object Grounding {
         return reached.filterTo(HashSet()) { isLive(state, player, it.x, it.y) }
     }
 
+    /**
+     * The empty points where one more dot of [player] would make the dot at [pos] [safe]: next to
+     * the straight chain that holds it, up, down, left or right, and either on the border or next
+     * to a straight chain that reaches the border. Empty if [pos] is not one of [player]'s live
+     * dots, or is already safe. Captures the new dot might make are not counted.
+     */
+    fun joiningPoints(state: GameState, player: Player, pos: Pos): List<Pos> {
+        if (!isLive(state, player, pos.x, pos.y)) return emptyList()
+        val grounded = BooleanArray(state.width * state.height)
+        val fromBorder = ArrayList<Pos>()
+        for (y in 0 until state.height) {
+            for (x in 0 until state.width) if (state.isBorder(x, y) && isLink(state, player, x, y)) fromBorder += Pos(x, y)
+        }
+        flood(state, player, fromBorder, grounded)
+        if (grounded[pos.y * state.width + pos.x]) return emptyList()
+        val chain = BooleanArray(state.width * state.height)
+        flood(state, player, listOf(pos), chain)
+
+        val result = LinkedHashSet<Pos>()
+        for (i in chain.indices) {
+            if (!chain[i]) continue
+            for ((dx, dy) in STRAIGHT) {
+                val x = i % state.width + dx
+                val y = i / state.width + dy
+                if (!state.inBounds(x, y) || state.ownerAt(x, y) != null || state.isDead(x, y)) continue
+                val joins = state.isBorder(x, y) || STRAIGHT.any { (ex, ey) ->
+                    state.inBounds(x + ex, y + ey) && grounded[(y + ey) * state.width + x + ex]
+                }
+                if (joins) result += Pos(x, y)
+            }
+        }
+        return result.toList()
+    }
+
+    /** Marks in [reached] every link of [player] joined to [starts] by straight steps through links. */
+    private fun flood(state: GameState, player: Player, starts: List<Pos>, reached: BooleanArray) {
+        val stack = ArrayDeque<Pos>()
+        for (start in starts) {
+            reached[start.y * state.width + start.x] = true
+            stack.addLast(start)
+        }
+        while (stack.isNotEmpty()) {
+            val (x, y) = stack.removeLast()
+            for ((dx, dy) in STRAIGHT) {
+                val nx = x + dx
+                val ny = y + dy
+                if (!state.inBounds(nx, ny) || reached[ny * state.width + nx] || !isLink(state, player, nx, ny)) continue
+                reached[ny * state.width + nx] = true
+                stack.addLast(Pos(nx, ny))
+            }
+        }
+    }
+
     /** How many of [player]'s dots are live (not captured). */
     fun liveCount(state: GameState, player: Player): Int {
         var count = 0

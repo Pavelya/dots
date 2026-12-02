@@ -6,7 +6,7 @@ import dots.engine.Pos
 
 /**
  * What a computer plays for when captures are not the whole story: the mission of a level, seen
- * from [player]'s side. [SearchAi] uses it in four ways:
+ * from [player]'s side. [SearchAi] uses it in five ways:
  *
  * - **The end.** A position where [reached] is decided ends the search there, as a win or a loss
  *   worth more than any number of captures. A quicker win is preferred, and a later loss.
@@ -17,6 +17,9 @@ import dots.engine.Pos
  *   whether it is under attack or in danger.
  * - **Moves left.** A group that would take more dots to wall in than its attacker may still
  *   place for the goal ([movesLeft]) is no threat at all.
+ * - **Points that decide it.** The [decisive] points it is looking at are always searched, for
+ *   both sides, however few moves the search keeps: one side would end the goal there, the other
+ *   must block it.
  *
  * The search's limits apply to the goal as to everything else: a computer that thinks one move
  * ahead sees a goal decided only on its own move, and one that looks only near the last dots does
@@ -43,6 +46,12 @@ interface Goal {
      * when there is no limit.
      */
     fun movesLeft(state: GameState, attacker: Player): Int? = null
+
+    /**
+     * Points where one dot may decide the goal at once, such as those that join a dot to be
+     * rescued to the border. Captures are not among them: threats already find those.
+     */
+    fun decisive(state: GameState): Collection<Pos> = emptyList()
 
     companion object {
         /** What the group holding the [marked] dot counts, in dots. */
