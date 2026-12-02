@@ -106,7 +106,8 @@ class SpareStarsTest {
         val result = journal.results.single()
         assertEquals(level.code, Stars.MAX, result.stars)
         assertEquals(level.code, budget - placed, result.starScore)
-        compose.onNode(hasContentDescription("Mission done", substring = true)).assertExists()
+        // The mission note (the board's description ends "Mission done." too).
+        compose.onNode(hasContentDescription("Mission done. ", substring = true)).assertExists()
     }
 
     @Test
