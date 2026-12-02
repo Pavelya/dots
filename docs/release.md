@@ -420,7 +420,7 @@ Shop and the ads first, then the forms that start the closed test, then the laun
 | --- | --- | --- | --- |
 | ✅ | Developer account, identity checked | Play Console | R-01 |
 | ✅ | The app Pinfold, Play App Signing, the internal testing track | Play Console | R-02, [Parts 1 to 5](#setting-it-up-from-nothing) |
-| ⬜ | Pinfold registered for Android developer verification: Play Console's Home page shows each app's state. Google registered almost every Play app by itself; if Pinfold is not, register it there. | Play Console | you, one look |
+| ✅ | Pinfold registered for Android developer verification: Play Console's Home page shows each app's state. | Play Console | you, one look |
 | ✅ | Crash reports and analytics | Firebase | [Parts 6 and 7](#part-6-crash-reports) |
 | ✅ | AdMob account, the app, the rewarded ad unit `Booster`, ads up to PG, the EU and UK consent form | AdMob | C-03, [Part 9](#part-9-ads) |
 
@@ -428,16 +428,16 @@ Shop and the ads first, then the forms that start the closed test, then the laun
 
 | | Step | Where | Who, how |
 | --- | --- | --- | --- |
-| ⬜ | Tag a release that holds the Shop (any after 24 November 2026). Play Console allows products only once it has seen a build that can sell. | GitHub | you, [Make a release](#make-a-release) |
+| ✅ | Tag a release that holds the Shop (any after 24 November 2026). Play Console allows products only once it has seen a build that can sell. | GitHub | you, [Make a release](#make-a-release) |
 | ✅ | Payments profile | Play Console | you, [step 34](#part-8-the-shops-products) |
-| ⬜ | License testers, so your test purchases cost nothing | Play Console | you, step 35 |
-| ⬜ | The six products and their prices by country | Play Console | you, step 36 |
-| ⬜ | Buy, decline, pending, restore and refund on the phone | phone, Play Console | you, steps 37 and 38 |
+| ✅ | License testers, so your test purchases cost nothing | Play Console | you, step 35 |
+| ✅ | The six products and their prices by country | Play Console | you, step 36 |
+| ✅ | Buy, decline, pending, restore and refund on the phone | phone, Play Console | you, steps 37 and 38 |
 | ⬜ | US tax form and bank account for Google Play | Payments profile | you, [steps 48 and 49](#part-10-payouts-and-taxes) |
 | ⬜ | The 15% service fee tier | Play Console | you, step 50 |
 | ⬜ | AdMob's payment details, identity and US tax form. AdMob keeps a new app at "Getting ready", with few ads, until these are done. | AdMob | you, step 51 |
-| ⬜ | The US state regulations message, so US players can opt out of personalised ads (decision 0044): **Privacy & messaging** > **US state regulations** > **Create message**, for Pinfold, in English, with the privacy policy URL of step 44. **Publish**. Before v0.9.0. | AdMob | you |
-| ⬜ | An age rating for each of the six products, if Play Console asks for one (decision 0044): every item suits any age | Play Console | you |
+| ✅ | The US state regulations message, so US players can opt out of personalised ads (decision 0044): **Privacy & messaging** > **US state regulations** > **Create message**, for Pinfold, in English, with the privacy policy URL of step 44. **Publish**. Before the closed-test build. | AdMob | you |
+| ✅ | An age rating for each of the six products, if Play Console asks for one (decision 0044): every item suits any age | Play Console | you |
 
 **3. The store forms** (wave 3; Play reviews them, then the closed test can start)
 
@@ -446,14 +446,14 @@ box finds it). Play shows a list of what is missing on the Dashboard.
 
 | | Step | Who, how |
 | --- | --- | --- |
-| ⬜ | **Privacy policy**: the page is up ([Privacy](#privacy)); its URL goes in App content. | you, [Filling in the forms](#filling-in-the-forms), step 1 |
-| ⬜ | **Data safety**: what the game and its libraries collect, every answer written out. | you, [Filling in the forms](#filling-in-the-forms), step 2 |
-| ⬜ | **Ads**: Yes, the app contains ads. | R-04 |
-| ⬜ | **Content rating**: the IARC questionnaire. It asks about violence, gambling, user chat, purchases; the certificate covers every country. | R-04 |
-| ⬜ | **Target audience and content**: 13–15, 16–17 and 18 and over; not designed for children. | R-04 |
-| ⬜ | **The short questions**: see [App content: the short answers](#app-content-the-short-answers). | R-04 |
-| ⬜ | **Store listing** in English: name, short and full description, icon, feature graphic, screenshots, video ([`docs/store/`](store/README.md)). Store settings: category Games > Board, contact email, website `https://pavelya.github.io/dots/` (C-07 needs it). | R-05 |
-| ⬜ | **Your public details and trader status**: your address becomes public once Pinfold sells, and the trader question is separate. Read [Your public details](#your-public-details-and-trader-status) before step 34. | you, Play Console > Developer account > About you |
+| ✅ | **Privacy policy**: the page is up ([Privacy](#privacy)); its URL goes in App content. | you, [Filling in the forms](#filling-in-the-forms), step 1 |
+| ✅ | **Data safety**: what the game and its libraries collect, every answer written out. | you, [Filling in the forms](#filling-in-the-forms), step 2 |
+| ✅ | **Ads**: Yes, the app contains ads. | R-04 |
+| ✅ | **Content rating**: the IARC questionnaire. It asks about violence, gambling, user chat, purchases; the certificate covers every country. | R-04 |
+| ✅ | **Target audience and content**: 13–15, 16–17 and 18 and over; not designed for children. | R-04 |
+| ✅ | **The short questions**: see [App content: the short answers](#app-content-the-short-answers). | R-04 |
+| ✅ | **Store listing** in English: name, short and full description, icon, feature graphic, screenshots, video ([`docs/store/`](store/README.md)). Store settings: category Games > Board, contact email, website `https://pavelya.github.io/dots/` (C-07 needs it). | R-05 |
+| ✅ | **Your public details and trader status**: your address becomes public once Pinfold sells, and the trader question is separate. Read [Your public details](#your-public-details-and-trader-status) before step 34. | you, Play Console > Developer account > About you |
 
 **4. The closed test** (wave 4)
 
@@ -589,33 +589,17 @@ from what really exists.
 | Internal testers | Email list `Pinfold internal`: the owner's Google account. Testers join through the link on the Testers tab. |
 | Users and permissions | The owner (account owner). The service account below, with one app permission on Pinfold: **Release apps to testing tracks**. Nothing else. |
 | Payments profile | The owner's, personal ([step 34](#part-8-the-shops-products)). Its US tax form and bank account: [Part 10](#part-10-payouts-and-taxes). |
-| Store settings: Website | `https://pavelya.github.io/dots/`, the home page `site/index.html` ([GitHub](#github)). AdMob looks for `app-ads.txt` at the root of this address ([step 54](#part-11-after-the-launch-admob-sees-the-store)). |
-
-**Not set up yet: the Shop's side.** [Part 8](#part-8-the-shops-products) adds two rows here
-once it is done:
-
-| What | How it will be set |
-| --- | --- |
-| One-time products | Six, one per cosmetic of `docs/design/money.md`: `star_chart`, `neon_arcade`, `hearts_and_clubs`, `flame_and_frost`, `lasso`, `rubber_stamp`. Each has one purchase option, `buy`, at the base price ($2.99 for a theme, $0.99 for the others) with the prices of money.md's two lower-price groups set by hand, and is not sold in Russia or Belarus. The game finds them by these IDs (`Cosmetic.productId`). |
+| Public details | Manage account > Account details > About you: the payments profile's name and address, shown on Google Play ([Your public details](#your-public-details-and-trader-status)). EU trader status: **trader**, self-certified, with a contact phone and the terms link `https://pavelya.github.io/dots/terms/` ([Terms](#terms)). From 1 March 2027 Google Play shows the phone, the address and the terms link to players everywhere. |
+| Developer verification | Pinfold registered, as Play Console's Home page shows. |
+| One-time products | Six, one per cosmetic of `docs/design/money.md`: `star_chart`, `neon_arcade`, `hearts_and_clubs`, `flame_and_frost`, `lasso`, `rubber_stamp`. Each has one purchase option, `buy`, at the base price ($2.99 for a theme, $0.99 for the others) with the prices of money.md's two lower-price groups set by hand, and is not sold in Russia or Belarus. Any age rating Play Console asks for: all ages (decision 0044). The game finds them by these IDs (`Cosmetic.productId`). |
 | License testing | The owner's Google account, so its purchases use Google's test cards and cost nothing. |
-
-**Not set up yet: the privacy policy and Data safety.** [Filling in the forms](#filling-in-the-forms)
-adds two rows here once Play has accepted them:
-
-| What | How it will be set |
-| --- | --- |
 | App content: Privacy policy | `https://pavelya.github.io/dots/privacy/`. |
 | App content: Data safety | The answers of [Privacy](#privacy): six data types, all required, encrypted in transit; no accounts; no deletion requests. |
+| App content: the other declarations | Contains ads. Content rating from the IARC questionnaire, one certificate for every region. Target audience 13–15, 16–17, 18 and over; not designed for children. The rest as [App content: the short answers](#app-content-the-short-answers). Trader status confirmed for Pinfold, with the terms link. |
+| Main store listing | English only. Name, short and full description, icon, feature graphic, eight phone screenshots with alt texts, all from `docs/store/README.md`, and the video's YouTube URL. |
+| Store settings | App type Game, category Board, tags from `docs/store/README.md`; the owner's contact email; website `https://pavelya.github.io/dots/`, the home page `site/index.html` ([GitHub](#github)). AdMob looks for `app-ads.txt` at the root of this address ([step 54](#part-11-after-the-launch-admob-sees-the-store)). |
 
-**Not set up yet: the store listing.** R-05 adds these rows once the owner has saved the listing
-([`docs/store/`](store/README.md), "Putting it in Play Console"):
-
-| What | How it will be set |
-| --- | --- |
-| Main store listing | English only. Name, short and full description, icon, feature graphic, eight phone screenshots with alt texts, all from `docs/store/README.md`; the video URL once it exists. |
-| Store settings | App type Game, category Board, tags from `docs/store/README.md`; the owner's contact email. The website is set (above). |
-
-Anything else in Play Console (app content declarations, closed testing, production, Play Games)
+Anything else in Play Console (closed testing, production, Play Games)
 is set up by the task that needs it, which then adds a row here.
 
 ### Google Cloud
@@ -671,7 +655,7 @@ Online play (O-01) uses this project too, and adds rows here.
 | App | **Pinfold**, Android, added as not on an app store yet (no store details), user metrics off. App ID `ca-app-pub-3639439691153326~3889232280`, in `app/build.gradle.kts` for every build. Once Pinfold is public on Google Play, its app settings > **Add app store details** links the listing; until AdMob has reviewed it, few real ads are served. |
 | Ad unit | `Booster`, Rewarded, reward 1 `booster`, no server-side verification. ID `ca-app-pub-3639439691153326/6766356268`, used by store builds; debug builds use Google's test unit. |
 | Blocking controls | Maximum ad content rating PG. |
-| Privacy & messaging | A published European regulations (GDPR) message for Pinfold, in English, with the privacy policy URL `https://pavelya.github.io/dots/privacy/` ([Privacy](#privacy)). |
+| Privacy & messaging | Two published messages for Pinfold, in English, with the privacy policy URL `https://pavelya.github.io/dots/privacy/` ([Privacy](#privacy)): European regulations (GDPR), and US state regulations, so US players can opt out of personalised ads (decision 0044). |
 | Links | None: no Firebase or Google Analytics link (decision 0033). |
 | Payments | Not set up yet: [step 51](#part-10-payouts-and-taxes). |
 | app-ads.txt | At `https://pavelya.github.io/app-ads.txt`, from the repository `Pavelya/pavelya.github.io` ([GitHub](#github)). AdMob verifies it once the store listing is linked. |
