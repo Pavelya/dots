@@ -278,7 +278,10 @@ private fun HolesLine(level: Level, style: Palette) {
     )
 }
 
-/** The computer's face for its strength, its name, how it plays and its head start; a boss's name in red. */
+/**
+ * The computer's face for its strength, its name, how it plays and its head start, and where it has
+ * more dots than the player, how many; a boss's name in red.
+ */
 @Composable
 private fun Opponent(level: Level, style: Palette, small: Boolean) {
     val boss = level.rule != null
@@ -287,10 +290,13 @@ private fun Opponent(level: Level, style: Palette, small: Boolean) {
     val face = Faces.of(if (boss) Mood.SMUG else Mood.DETERMINED, level.strength, Faces.boss(level))
     val strength = strengthText(level.strength)
     val headStart = headStartText(level)
+    // Where the computer has more dots than the player, how many (game-screens.md, "The computer's dots left").
+    val has = computerDotsText(level)
+    val description = listOfNotNull(name, strength, headStart, has).joinToString(", ")
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(if (small) 6.dp else 8.dp),
-        modifier = Modifier.clearAndSetSemantics { contentDescription = "$name, $strength, $headStart" },
+        modifier = Modifier.clearAndSetSemantics { contentDescription = description },
     ) {
         // The level card is a note on the map, which stays Notebook's in every theme (decision 0028).
         // On a small phone a 40 dp face leaves the head start room for one line.
@@ -299,6 +305,7 @@ private fun Opponent(level: Level, style: Palette, small: Boolean) {
             Text(name, style = NoteText.label, color = if (boss) style.red else style.blue)
             Text(strength, style = NoteText.small, color = style.graphite)
             Text(headStart, style = NoteText.small, color = style.graphite)
+            has?.let { Text(it, style = NoteText.small, color = style.graphite) }
         }
     }
 }

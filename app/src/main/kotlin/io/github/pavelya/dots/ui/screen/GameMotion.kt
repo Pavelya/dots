@@ -250,3 +250,26 @@ internal fun DotsLeft(left: Int, player: Player, style: Palette) {
         }
     }
 }
+
+/**
+ * The computer's dots left, at the right end of its line in a level (game-screens.md, "The
+ * computer's dots left"): quieter than the player's [DotsLeft], the number in 18 sp extra bold and
+ * "dots left" in 12 sp, both Graphite. It never turns Highlighter, has no row of small pieces and
+ * never says "Last dot!": only the player acts on their own count. Its number just changes as each
+ * of the computer's turns begins. Beside the photo and in the top row it is [short]: "18 left".
+ * TalkBack reads it with the computer's line, so it has no description of its own.
+ */
+@Composable
+internal fun ComputerDotsLeft(left: Int, short: Boolean, style: Palette, modifier: Modifier = Modifier) {
+    val label = if (short) stringResource(R.string.game_dots_left_short) else pluralStringResource(R.plurals.game_dots_left_label, left)
+    Row(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = modifier.clearAndSetSemantics {}) {
+        Text(
+            left.toString(),
+            style = NoteText.score.copy(fontSize = 18.sp, lineHeight = 24.sp),
+            color = style.graphite,
+            maxLines = 1,
+            modifier = Modifier.alignByBaseline(),
+        )
+        Text(label, style = NoteText.small, color = style.graphite, maxLines = 1, modifier = Modifier.alignByBaseline())
+    }
+}

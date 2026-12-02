@@ -23,6 +23,11 @@ import io.github.pavelya.dots.ui.theme.Palette
  * The paths are the canvas's (docs/design/canvas/draw.py, `TOUCHES`), in dp on its 360 dp frame,
  * where the photo's row starts [ROW_TOP] dp down. The left ones keep to the screen's left edge
  * and the right ones to its right edge, so on a narrow phone they stay clear of the photo.
+ *
+ * In a level the opponent's line runs the screen's width, its dots left at the right end, so no
+ * touch reaches down to it ([LINE_TOP]). The canvas leaves out the touch that would: in each world
+ * the lowest one on the right, World 1's spiral, World 2's tulip, World 3's plus and World 4's wave
+ * (game-screens.md, "The computer's dots left").
  */
 object BoardTouches {
     /** One ink's doodles on one side of the screen, as path data on the canvas's frame. */
@@ -36,13 +41,16 @@ object BoardTouches {
     /** The canvas's width, from whose right edge the right touches are measured. */
     const val FRAME_WIDTH = 360f
 
+    /** Where the opponent's line starts on the canvas's frame, under the full photo: 8 dp of tape, the 124 dp photo and 8 dp of paper below the row's top. */
+    const val LINE_TOP = ROW_TOP + 8f + 124f + 8f
+
     private val TOUCHES: Map<Int, List<Touch>> = mapOf(
-        // A wave and a star; a spiral and a paper plane.
+        // A wave and a star; a paper plane.
         1 to listOf(
             Touch("M12 132 q8 -10 16 0 q8 10 16 0 M26 186 l4 9 9 1 -7 6 2 9 -8 -5 -8 5 2 -9 -7 -6 9 -1z", red = false, right = false),
-            Touch("M326 236 a10 10 0 1 1 -3 -7 M296 196 l26 -8 -8 26 -5 -11z M296 196 l13 7", red = false, right = true),
+            Touch("M296 196 l26 -8 -8 26 -5 -11z M296 196 l13 7", red = false, right = true),
         ),
-        // A flower and a leaf; a butterfly and a tulip.
+        // A flower and a leaf; a butterfly.
         2 to listOf(
             Touch(
                 "M31 128 a3 3 0 1 0 -6 0 a3 3 0 1 0 6 0 M36.71 132.15 a3 3 0 1 0 -6 0 a3 3 0 1 0 6 0 " +
@@ -51,31 +59,26 @@ object BoardTouches {
                 red = true, right = false,
             ),
             Touch("M28 142 v16 M28 152 q6 -8 12 -6 q-4 8 -12 6 M20 214 q2 -18 20 -20 q0 18 -20 20 M20 214 l12 -12", red = false, right = false),
-            Touch("M318 252 v-14 M312 238 q-1 -9 2 -10 l3 4 l1 -5 l1 5 l3 -4 q3 1 2 10 z", red = false, right = true),
             Touch(
                 "M312 204 v8 M312 207 c-5 -9 -14 -6 -11 1 c2 4 7 2 11 -1 M312 207 c5 -9 14 -6 11 1 c-2 4 -7 2 -11 -1 " +
                     "M312 209 c-4 2 -7 7 -3 7 c2 0 3 -4 3 -7 M312 209 c4 2 7 7 3 7 c-2 0 -3 -4 -3 -7",
                 red = true, right = true,
             ),
         ),
-        // A crescent moon and a star; a comet and a twinkle.
+        // A crescent moon and a star; a comet.
         3 to listOf(
             Touch(
                 "M34 122 a16 16 0 1 0 0 32 a22 22 0 0 1 0 -32 z M30 191 L32.38 196.72 L38.56 197.22 L33.85 201.25 " +
                     "L35.29 207.28 L30 204.05 L24.71 207.28 L26.15 201.25 L21.44 197.22 L27.62 196.72 Z",
                 red = false, right = false,
             ),
-            Touch("M318 228 v18 M309 237 h18", red = false, right = true),
             Touch("M318 190 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 M318 193 l-20 12 M320 196 l-14 14 M317 190 l-22 4", red = true, right = true),
         ),
-        // A fish and a shell; a boat and a wave.
+        // A fish and a shell; a boat.
         4 to listOf(
             Touch("M14 138 q13 -11 26 0 q-13 11 -26 0 z M40 138 l7 -5 v10 z", red = false, right = false),
             Touch("M18 212 q12 -26 24 0 z M30 212 v-13 M24 212 l3 -12 M36 212 l-3 -12", red = true, right = false),
-            Touch(
-                "M296 212 h28 l-5 7 h-18 z M310 212 V190 M310 193 l11 15 h-11 M300 240 q4 -5 8 0 q4 5 8 0 q4 -5 8 0",
-                red = false, right = true,
-            ),
+            Touch("M296 212 h28 l-5 7 h-18 z M310 212 V190 M310 193 l11 15 h-11", red = false, right = true),
         ),
     )
 

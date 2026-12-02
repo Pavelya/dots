@@ -269,6 +269,8 @@ fun GameScreen(
             ending = ending,
             boosting = boosting,
             stopping = stopping,
+            // While the computer places its last dots, a touch brings the next one sooner (motion.md, "Out of dots").
+            onTouch = viewModel::hurry,
         )
         if (ui.isOver && !ended) {
             Box(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { ending.finish() } })

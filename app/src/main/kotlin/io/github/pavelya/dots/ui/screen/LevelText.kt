@@ -64,16 +64,31 @@ fun headStartText(level: Level): String {
     }
 }
 
-/** The head start as a sentence, for the level opening: "The computer starts 6 dots ahead." */
+/**
+ * The head start as a sentence, for the level opening: "The computer starts 6 dots ahead." Where
+ * the computer has more dots than the player ([computerDots]), the sentence starts with them: "The
+ * computer has 20 dots and starts level with you." (game-screens.md, "The computer's dots left").
+ */
 @Composable
 fun headStartSentence(level: Level): String {
     val n = level.headStart
+    val dots = computerDots(level)
     return when {
+        dots != null && n > 0 -> pluralStringResource(R.plurals.opening_has_ahead, n, dots, n)
+        dots != null && n < 0 -> pluralStringResource(R.plurals.opening_has_behind, -n, dots, -n)
+        dots != null -> pluralStringResource(R.plurals.opening_has_even, dots, dots)
         n > 0 -> pluralStringResource(R.plurals.opening_ahead, n, n)
         n < 0 -> pluralStringResource(R.plurals.opening_behind, -n, -n)
         else -> stringResource(R.string.opening_even)
     }
 }
+
+/** The computer's dots where it has more than the player ("Win with only 18 dots"); null where both have the same. */
+fun computerDots(level: Level): Int? = level.dotsPerPlayer.takeIf { it > level.humanDots }
+
+/** On the Level card, under the computer's head start, where it has more dots than the player: "has 28 dots". */
+@Composable
+fun computerDotsText(level: Level): String? = computerDots(level)?.let { pluralStringResource(R.plurals.level_has_dots, it, it) }
 
 /** A boss's rule as a sentence. */
 @Composable
