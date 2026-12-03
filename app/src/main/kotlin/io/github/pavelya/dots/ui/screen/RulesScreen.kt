@@ -82,11 +82,25 @@ object RulePictures {
         .....
         """,
     )
+
+    /**
+     * Rocks and pearls: the sixth red dot closes a ring that passes over a rock and captures a blue
+     * dot on a pearl, which counts as 2 dots.
+     */
+    val rocksAndPearls: GameState = GameState.fromAscii(
+        """
+        .....
+        .RR..
+        R#Q..
+        .RR..
+        .....
+        """,
+    ).play(Pos(3, 2)).state
 }
 
 /**
- * How to play (the wireframes' "Rules"): placing, capturing, empty rings, the border and how a game
- * ends, each with a small board picture, and Play the tutorial ([onPlayTutorial]) as the one big
+ * How to play (the wireframes' "Rules"): placing, capturing, empty rings, the border, how a game
+ * ends, and rocks and pearls, each with a small board picture, and Play the tutorial ([onPlayTutorial]) as the one big
  * button, always in reach below the list.
  */
 @Composable
@@ -108,6 +122,7 @@ fun RulesScreen(onBack: () -> Unit, onPlayTutorial: () -> Unit) {
             Rule(RulePictures.emptyRing, null, R.string.rules_empty, R.string.rules_empty_text, R.string.rules_empty_picture, style, boardStyle)
             Rule(RulePictures.border, Pos(1, 2), R.string.rules_border, R.string.rules_border_text, R.string.rules_border_picture, style, boardStyle)
             Rule(RulePictures.end, null, R.string.rules_end, R.string.rules_end_text, R.string.rules_end_picture, style, boardStyle)
+            Rule(RulePictures.rocksAndPearls, Pos(3, 2), R.string.rules_rocks_and_pearls, R.string.rules_rocks_and_pearls_text, R.string.rules_rocks_and_pearls_picture, style, boardStyle)
         }
         BigButton(stringResource(R.string.play_tutorial), style, onPlayTutorial, Modifier.fillMaxWidth().padding(horizontal = 16.dp))
     }

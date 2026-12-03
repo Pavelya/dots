@@ -8,7 +8,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
 import dots.ai.Ai
@@ -51,9 +53,9 @@ class TutorialScreenshotTest(private val case: ThemeCase) {
     val compose = createComposeRule()
 
     /** Draws [content] as the phone would: 24 dp of status bar at the top, 12 dp of gesture bar at the bottom. */
-    private fun show(content: @Composable () -> Unit) {
+    private fun show(dark: Boolean = false, content: @Composable () -> Unit) {
         compose.setContent {
-            DotsTheme(case.theme, dark = false) {
+            DotsTheme(case.theme, dark = dark) {
                 Surface { Box(Modifier.fillMaxSize().padding(top = 24.dp, bottom = 12.dp)) { content() } }
             }
         }
@@ -135,5 +137,19 @@ class TutorialScreenshotTest(private val case: ThemeCase) {
         assumeTrue("How to play is not the game screen", case.isNotebook)
         show { RulesScreen(onBack = {}, onPlayTutorial = {}) }
         capture("rules_screen")
+    }
+
+    /** How to play scrolled to its end, rocks and pearls last, as the frames `pearls-rules-*` show it (D-37). */
+    @Test
+    fun rulesEnd() = rulesEnd("rules_screen_end", dark = false)
+
+    @Test
+    fun rulesEndDark() = rulesEnd("rules_screen_end_dark", dark = true)
+
+    private fun rulesEnd(name: String, dark: Boolean) {
+        assumeTrue("How to play is not the game screen", case.isNotebook)
+        show(dark) { RulesScreen(onBack = {}, onPlayTutorial = {}) }
+        compose.onNodeWithText("whoever captures it.", substring = true).performScrollTo()
+        capture(name)
     }
 }
