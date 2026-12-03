@@ -211,9 +211,9 @@ data class BoosterAim(
  * long after the player's last dot has played out; a [hurry] brings the next one [hurriedMillis]
  * later (motion.md, "Out of dots").
  *
- * While the level note is open the game waits ([hold]): the board takes no touches, and a computer
- * move that comes due waits, then lands [afterHoldMillis] after the hold ends, so the player sees
- * the board before it changes (game-screens.md, "The level note").
+ * While Pause or the level note is open the game waits ([hold]): the board takes no touches, and a
+ * computer move that comes due waits, then lands [afterHoldMillis] after the hold ends, so the
+ * player sees the board before it changes (game-screens.md, "The level note").
  *
  * Each dot that lands comes with a [BoardMoment] for the screen to animate.
  *
@@ -319,7 +319,7 @@ class GameViewModel(
     /** Completed by [hurry]: the computer's next dot, while it places its last ones, then lands sooner. */
     private var hurried: CompletableDeferred<Unit>? = null
 
-    /** True while the game waits for the level note ([hold]). */
+    /** True while the game waits for Pause or the level note ([hold]). */
     private val held = MutableStateFlow(false)
 
     /** Runs for [afterHoldMillis] once a [hold] ends; the computer's move lands after it. */
@@ -786,9 +786,9 @@ class GameViewModel(
     }
 
     /**
-     * Makes the game wait while [on] (the level note is open, game-screens.md): the board takes no
-     * touches and the computer's move does not land. When the wait ends, a move that came due lands
-     * [afterHoldMillis] later. Nothing is saved: the wait is not part of the game.
+     * Makes the game wait while [on] (Pause or the level note is open, game-screens.md): the board
+     * takes no touches and the computer's move does not land. When the wait ends, a move that came
+     * due lands [afterHoldMillis] later. Nothing is saved: the wait is not part of the game.
      */
     fun hold(on: Boolean) {
         if (held.value == on) return
