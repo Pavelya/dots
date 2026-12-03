@@ -167,17 +167,18 @@ level note's frames, and sit after them on the canvas. The board is the level fi
 How the game teaches World 4's rocks and pearls
 ([Teaching rocks and pearls](../rocks-and-pearls.md)): a step on the first turn of 4-1 and of
 4-2, the capture on a pearl, the Level card's lines and How to play's new entry. In these frames
-an empty pearl shows a 2 in place of its shine. 4-1 is its level file,
-[`4-01.level`](../../../engine/src/main/resources/levels/4-01.level); 4-2 is a sketch of the
-rebuilt level, whose computer dot starts on a pearl. The game frames are 360 x 720 dp like the
+an empty pearl shows a 2 in place of its shine. 4-1 and 4-2 are their level files,
+[`4-01.level`](../../../engine/src/main/resources/levels/4-01.level) and
+[`4-02.level`](../../../engine/src/main/resources/levels/4-02.level), whose computer dot at d8
+starts on a pearl. The game frames are 360 x 720 dp like the
 level note's, the card and How to play 360 x 800. They sit after the level note's step on the
 canvas.
 
 | Frame | Light | Dark |
 | --- | --- | --- |
-| **4-1: the step on rocks.** The opening has shrunk into the mission note: "Capture 1 dot in 4 moves". The tutorial's hand points up at the rock at d6, which shuts the way out. The step note: "New · Rocks", "No dot can go on a rock, but a ring can pass over one.", Skip. | <img src="pearls-rock-step-light.png" width="160" alt="Light: 4-1 on the first turn, the hand under a rock, the step note at the bottom"> | <img src="pearls-rock-step-dark.png" width="160" alt="Dark: 4-1 on the first turn, the hand under a rock"> |
-| **4-2: the step on pearls.** "Capture 3 dots in 4 moves" against two blue dots, the lower one on a pearl. Empty pearls show their 2. The hand points at the dot on the pearl, nothing circled. "New · Pearls", "This dot is on a pearl: capture it and it counts as 2 dots." | <img src="pearls-pearl-step-light.png" width="160" alt="Light: 4-2 on the first turn, the hand under the blue dot on a pearl"> | <img src="pearls-pearl-step-dark.png" width="160" alt="Dark: 4-2 on the first turn, the hand under the blue dot on a pearl"> |
-| **4-2: the capture on a pearl, at 850 ms.** d9 closes the ring round both dots. The pearl under the lower dot is swollen in red; +3 and "A pearl counts double!" sit below right of the area. The face is surprised; the score and the boxes take the 3 at 1100 ms. | <img src="pearls-capture-light.png" width="160" alt="Light: the red ring, the swollen pearl, +3 and the words"> | <img src="pearls-capture-dark.png" width="160" alt="Dark: the red ring, the swollen pearl, +3 and the words"> |
+| **4-1: the step on rocks.** The opening has shrunk into the mission note: "Capture 1 dot in 4 moves". The tutorial's hand points up at the rock at d6, which shuts the blue dot's way out to the left and which the answer's ring passes over; the hand stands a little right of the rock, so it does not hide the red dot under it. The step note: "New · Rocks", "No dot can go on a rock, but a ring can pass over one.", Skip. | <img src="pearls-rock-step-light.png" width="160" alt="Light: 4-1 on the first turn, the hand under a rock, the step note at the bottom"> | <img src="pearls-rock-step-dark.png" width="160" alt="Dark: 4-1 on the first turn, the hand under a rock"> |
+| **4-2: the step on pearls.** "Capture 3 dots in 3 moves" against two blue dots, the lower one on a pearl. Empty pearls show their 2. The hand points at the dot on the pearl, nothing circled. "New · Pearls", "This dot is on a pearl: capture it and it counts as 2 dots." | <img src="pearls-pearl-step-light.png" width="160" alt="Light: 4-2 on the first turn, the hand under the blue dot on a pearl"> | <img src="pearls-pearl-step-dark.png" width="160" alt="Dark: 4-2 on the first turn, the hand under the blue dot on a pearl"> |
+| **4-2: the capture on a pearl, at 850 ms.** d9 closes the ring round both dots. The pearl under the lower dot is swollen in red; +3 and "A pearl counts double!" sit below right of the area. The move used the one move the three stars allow, so the star counter shows no piece. The face is surprised; the score and the boxes take the 3 at 1100 ms. | <img src="pearls-capture-light.png" width="160" alt="Light: the red ring, the swollen pearl, +3 and the words"> | <img src="pearls-capture-dark.png" width="160" alt="Dark: the red ring, the swollen pearl, +3 and the words"> |
 | **4-2's Level card.** Under the picture, a line for rocks and one for pearls, each after its mark. | <img src="pearls-card-light.png" width="160" alt="Light: Oyster's Level card with a Rocks line and a Pearls line"> | <img src="pearls-card-dark.png" width="160" alt="Dark: Oyster's Level card with a Rocks line and a Pearls line"> |
 | **How to play, scrolled to its end.** The border, How a game ends, then Rocks and pearls: a red ring passing over a rock round a blue dot on a pearl. | <img src="pearls-rules-light.png" width="160" alt="Light: How to play ending with Rocks and pearls"> | <img src="pearls-rules-dark.png" width="160" alt="Dark: How to play ending with Rocks and pearls"> |
 | **Small phone: the step on pearls.** At 320 x 532 the narrowed mission note hangs over the board's top rows; the hand and the step note keep their places. | <img src="small-pearls-pearl-step-light.png" width="160" alt="Light: the step on pearls on a small phone"> | <img src="small-pearls-pearl-step-dark.png" width="160" alt="Dark: the step on pearls on a small phone"> |
@@ -357,6 +358,7 @@ Reef and Rocky Shore frames take their board from the level files,
 [`4-18.level`](../../../engine/src/main/resources/levels/4-18.level) and
 [`4-06.level`](../../../engine/src/main/resources/levels/4-06.level), and the `stars-*` frames from
 [`2-05.level`](../../../engine/src/main/resources/levels/2-05.level), the `level-note-step*` frames from
-[`1-04.level`](../../../engine/src/main/resources/levels/1-04.level), and the `pearls-rock-step`
-frames from [`4-01.level`](../../../engine/src/main/resources/levels/4-01.level). A
+[`1-04.level`](../../../engine/src/main/resources/levels/1-04.level), and the `pearls-*` game and card
+frames from [`4-01.level`](../../../engine/src/main/resources/levels/4-01.level) and
+[`4-02.level`](../../../engine/src/main/resources/levels/4-02.level). A
 change made by hand on the canvas does not reach the script, so change the script and redraw.

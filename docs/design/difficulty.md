@@ -98,7 +98,7 @@ puzzles (every level that is not a whole game):
 | 1 | 10 | 84.9% | 94.4% | 99.6% |
 | 2 | 16 | 80.8% | 89.3% | 100.0% |
 | 3 | 16 | 69.1% | 85.9% | 100.0% |
-| 4 | 16 | 54.9% | 81.9% | 100.0% |
+| 4 | 16 | 60.8% | 81.9% | 100.0% |
 
 - **The climb comes from the hard puzzles,** and each world has more of them: for the average
   stand-in, 2-10 and 2-13 in World 2; 3-8, 3-13 and 3-17 in World 3; 4-4, 4-5, 4-15, 4-17
@@ -202,8 +202,8 @@ The columns, from `cli bench spare 200`:
 | 3-14 | Pole Star | capture 1 in 4 moves | 4 | 3 | 2 | 2 | 1 | 1 | 1 | 54% | 12% | 0% | 100% | 2 | 1% |
 | 3-17 | Dusk | target d4 | 5 | 4 | 3 | 3 | 1 | 1 | 1 | 0% | 0% | 0% | 28% | 3 | 2% |
 | 3-19 | Stargazer | capture 1 in 4 moves | 4 | 3 | 2 | 2 | 1 | 1 | 1 | 0% | 100% | 0% | 100% | 2 | 0% |
-| 4-1 | Rocks | capture 1 in 4 moves | 4 | 3 | 2 | 2 | 1 | 1 | 1 | 34% | 0% | 0% | 100% | 2 | 5% |
-| 4-2 | Oyster | capture 3 in 4 moves | 4 | 3 | 2 | 2 | 1 | 1 | 1 | 0% | 6% | 0% | 100% | 2 | 23% |
+| 4-1 | Rocks | capture 1 in 4 moves | 4 | 3 | 2 | 2 | 1 | 1 | 1 | 0% | 100% | 0% | 100% | 2 | 0% |
+| 4-2 | Oyster | capture 3 in 3 moves | 3 | 2 | 1 | 1 | 1 | 1 | 1 | 0% | 100% | 0% | 100% | 1 | 0% |
 | 4-4 | Anchor | target c5 | 5 | 4 | 3 | 3 | 1 | 1 | 1 | 0% | 48% | 0% | 50% | 3 | 2% |
 | 4-5 | Rock Pool | capture 2 in 5 moves | 5 | 4 | 3 | 3 | 1 | 1 | 1 | 0% | 14% | 0% | 41% | 3 | 1% |
 | 4-8 | Coral | capture 2 in 4 moves | 4 | 3 | 2 | 2 | 1 | 1 | 1 | 0% | 27% | 0% | 100% | 2 | 0% |
@@ -224,8 +224,8 @@ rather than costing a star.
 
 **The stand-ins earn three stars or none.** They read the mission, so once they see the pass they
 play the quickest one. The average stand-in earns two stars in at most 8% of the games on any
-level. The weak one earns two stars in more games on three capture levels, 2-8 Seedling (51%),
-3-14 Pole Star (54%) and 4-1 Rocks (34%), and on two rescues, 2-5 Fence Line (54%) and 2-17
+level. The weak one earns two stars in more games on two capture levels, 2-8 Seedling (51%)
+and 3-14 Pole Star (54%), and on two rescues, 2-5 Fence Line (54%) and 2-17
 Garden Gate (32%). It reads one move ahead, so once the computer has blocked the first way to
 the edge it does not see the move that threatens two ways out at once.
 
@@ -357,7 +357,7 @@ xychart-beta
     title "World 4: games passed (%)"
     x-axis ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20"]
     y-axis "passed (%)" 0 --> 100
-    line [100, 6, 100, 49, 21, 27, 100, 33, 22, 100, 100, 22, 33, 100, 2, 100, 0, 26, 14, 8]
+    line [100, 100, 100, 49, 21, 27, 100, 33, 22, 100, 100, 22, 33, 100, 2, 100, 0, 26, 14, 8]
     line [100, 100, 100, 50, 42, 65, 100, 100, 100, 100, 100, 59, 100, 100, 33, 100, 38, 26, 49, 14]
     line [100, 100, 100, 100, 100, 93, 100, 100, 100, 100, 100, 91, 100, 100, 100, 100, 100, 56, 100, 32]
     line [20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20]
@@ -369,7 +369,7 @@ xychart-beta
     title "World 4: average stars per game"
     x-axis ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20"]
     y-axis "stars" 0 --> 3
-    line [1.34, 0.18, 3.00, 1.45, 0.49, 0.46, 3.00, 0.86, 0.64, 3.00, 3.00, 0.33, 0.88, 3.00, 0.05, 3.00, 0.00, 0.51, 0.41, 0.11]
+    line [3.00, 3.00, 3.00, 1.45, 0.49, 0.46, 3.00, 0.86, 0.64, 3.00, 3.00, 0.33, 0.88, 3.00, 0.05, 3.00, 0.00, 0.51, 0.41, 0.11]
     line [3.00, 3.00, 3.00, 1.50, 1.24, 1.03, 3.00, 3.00, 3.00, 3.00, 3.00, 0.83, 3.00, 3.00, 0.70, 3.00, 1.14, 0.44, 1.46, 0.17]
     line [3.00, 3.00, 3.00, 3.00, 3.00, 2.04, 3.00, 3.00, 3.00, 3.00, 3.00, 1.86, 3.00, 3.00, 3.00, 3.00, 3.00, 1.20, 3.00, 0.49]
 ```
@@ -436,8 +436,8 @@ Stars: the average stars per game, a failed game counting 0.
 | 3-18 | Twin Stars | win with 19 dots | steady | 21% | 54% | 80% | 0.3 | 0.9 | 1.8 |
 | 3-19 | Stargazer | capture 1 in 4 moves | steady | 100% | 100% | 100% | 3.0 | 3.0 | 3.0 |
 | 3-20 | Comet | win with 23 dots | steady | 17% | 23% | 53% | 0.3 | 0.4 | 1.0 |
-| 4-1 | Rocks | capture 1 in 4 moves | steady | 100% | 100% | 100% | 1.3 | 3.0 | 3.0 |
-| 4-2 | Oyster | capture 3 in 4 moves | steady | 6% | 100% | 100% | 0.2 | 3.0 | 3.0 |
+| 4-1 | Rocks | capture 1 in 4 moves | steady | 100% | 100% | 100% | 3.0 | 3.0 | 3.0 |
+| 4-2 | Oyster | capture 3 in 3 moves | steady | 100% | 100% | 100% | 3.0 | 3.0 | 3.0 |
 | 4-3 | Tide Pool | survive 4 moves | steady | 100% | 100% | 100% | 3.0 | 3.0 | 3.0 |
 | 4-4 | Anchor | target c5 | steady | 49% | 50% | 100% | 1.5 | 1.5 | 3.0 |
 | 4-5 | Rock Pool | capture 2 in 5 moves | steady | 21% | 42% | 100% | 0.5 | 1.2 | 3.0 |

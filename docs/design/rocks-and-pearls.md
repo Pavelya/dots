@@ -120,10 +120,9 @@ player's first turn, the way 1-4 teaches the tap on the mission note
 - **Each level teaches one idea, and needs it.** 4-1's answer uses both halves of the rock's
   sentence: a rock shuts a way out, and the ring closes over a rock. 4-2 has nothing to do with
   rocks. It starts with a computer dot on a pearl, and its mission asks for one dot more than the
-  computer's dots on the board, so only the pearl passes it: "Capture 3 dots in 4 moves" against
-  two dots. The answer may be short, one or two moves: the level teaches, and World 4's difficulty
-  comes back at 4-3. This needs level maps that can start a dot on a pearl, and both levels
-  rebuilt (G-43, G-44).
+  computer's dots on the board, so only the pearl passes it: "Capture 3 dots in 3 moves" against
+  two dots. The answer is one move, as in 1-1: the level teaches, and World 4's difficulty comes
+  back at 4-3. Both levels are on [World 4](world-4.md#4-1-rocks).
 - **The step.** The tutorial's step note, with its label, the sentence in handwriting and Skip,
   lies over the player's line and the tool bar, as on 1-4. The tutorial's hand points up at the
   point, its fingertip just under the mark. Nothing is circled: a circle round a pearl is the
@@ -206,8 +205,8 @@ How to play ends with one more entry, after "How a game ends":
 ## Frames
 
 The canvas frames `pearls-*` show each new moment, light and dark
-([canvas README](canvas/README.md#teaching-rocks-and-pearls)). 4-1 is drawn from its level file;
-4-2 is a sketch of the rebuilt level, since level files cannot start a dot on a pearl yet.
+([canvas README](canvas/README.md#teaching-rocks-and-pearls)), drawn from the level files of 4-1
+and 4-2.
 
 | Moment | Light | Dark |
 | --- | --- | --- |

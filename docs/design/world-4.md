@@ -13,7 +13,7 @@ for special points are in the
 
 | Levels | What the player meets |
 | --- | --- |
-| 1 and 2 | Rocks block a way out; a ring passes over a rock, and a dot caught on a pearl counts 2. |
+| 1 and 2 | One idea each: a rock shuts a way out and a ring passes over it (4-1); a dot captured on a pearl counts as 2 dots (4-2). |
 | 3 to 5 | A survive between rocks, a target that closes beyond a rock, a capture round a rock. |
 | 6 | Rocky Shore, the first whole game with rocks, and every booster. |
 | 7 to 11 | Survive and capture puzzles on boards with rocks and pearls. |
@@ -47,7 +47,7 @@ gap next to the dot that does not hold, or a fight elsewhere that draws the eye.
   kept only when the solver proved them and found one or two winning first moves. Their names
   and notes were written by hand.
 - **Boosters:** survive levels give a wall and a bomb, captures a hint and a double dot, targets a wall and a hint. Whole games give all four. Every level also gives one Undo.
-- **Pearls in puzzles.** A level map cannot start a dot on a pearl, so a pearl counts in a puzzle when the computer runs onto one and is captured there (4-2, 4-13).
+- **Pearls in puzzles.** A level map can start a computer dot on a pearl (`Q`). 4-2 does, and asks for one dot more than the computer has on the board, so only the pearl passes it. In 4-13 the computer runs onto a pearl and is captured there.
 
 ## How hard it is
 
@@ -84,7 +84,7 @@ cli/build/install/cli/bin/cli check-levels # the puzzle answers
 
 ## The levels
 
-Boards as in the level files: `R` the player's dots, `B` the computer's, `.` an empty point, `-` a hole, `#` a rock (blocked point), `+` a pearl (bonus point).
+Boards as in the level files: `R` the player's dots, `B` the computer's, `.` an empty point, `-` a hole, `#` a rock (blocked point), `+` a pearl (bonus point), `Q` a computer dot on a pearl.
 Columns are letters from the left, rows numbers from the top. Puzzle answers show the
 computer's replies in brackets, as `check-levels` prints them.
 
@@ -92,28 +92,36 @@ computer's replies in brackets, as `check-levels` prints them.
 
 `capture 1 in 4 moves` · computer: steady · 4 dots each · boosters: `hint 1, double-dot 1, undo 1` · stars: `moves 1 2`
 
-*Rocks: nobody can place a dot on #. The rock at d6 blocks the way out, so d5 closes one side and d3 then shuts d4 in.*
+*Rocks: nobody can place a dot on #, but a ring can pass over one. The rock at d6 shuts the dot's way out to the left, so d5 closes the ring over it; when the dot runs down to e7, e8 shuts it in.*
+
+The answer uses both halves of the rock's rule: the rock at d6 is a way out the dot at e6 cannot
+take, and the ring that captures it passes over that rock.
 
 ```
     a b c d e f g h i
   1 . . . . . . . . .
   2 . . . . . . . . .
-  3 . . # . R . . . .
-  4 . . R B R # . . .
-  5 . R B . B R . . .
-  6 . . . # . . . . .
-  7 . . B . R . # . .
+  3 . . # . . . . . .
+  4 . . . . . # . . .
+  5 . . B . R . . . .
+  6 . . R # B R . . .
+  7 . . . R . R # . .
   8 . . . . . . . . .
   9 . . . . . . . . .
 ```
 
-`check-levels`: passes in 2 moves: d5 (c6) d3; 1 first move passes: d5.
+`check-levels`: passes in 2 moves: d5 (e7) e8; 1 first move passes: d5.
 
 ### 4-2 Oyster
 
-`capture 3 in 4 moves` · computer: steady · 4 dots each · boosters: `hint 1, double-dot 1, undo 1` · stars: `moves 1 2`
+`capture 3 in 3 moves` · computer: steady · 3 dots each · boosters: `hint 1, double-dot 1, undo 1` · stars: `moves 1 2`
 
-*A ring passes over a rock, and a dot on a pearl counts 2. Close above over the rock; if the computer runs onto the pearl, close below it.*
+*Pearls: a dot captured on a pearl counts as 2 dots, whoever captures it. Two computer dots, one on the pearl at d8: d9 closes the ring round both, and they count as 3.*
+
+The mission asks for one dot more than the computer has on the board, so only the pearl passes
+it: with the same dot on a plain point, the computer can stop every try (`RocksAndPearlsLevelsTest`).
+The answer is one move, as in 1-1: the level teaches, and the difficulty comes back at 4-3. No rock
+is inside the ring.
 
 ```
     a b c d e f g h i j
@@ -122,14 +130,14 @@ computer's replies in brackets, as `check-levels` prints them.
   3 . . . # . . + . . .
   4 . . . . . . . . . .
   5 . . + . . . . # . .
-  6 . R # R . . . + . .
-  7 R B B B R . . . . .
-  8 . R R + R . # . . .
+  6 . . # R . . . + . .
+  7 . . R B R . . . . .
+  8 . . R Q R . # . . .
   9 . . . . . . . . . .
  10 . . . . . . . . . .
 ```
 
-`check-levels`: passes in 2 moves: c5 (d8) d9; 1 first move passes: c5.
+`check-levels`: passes in 1 move: d9; 1 first move passes: d9.
 
 ### 4-3 Tide Pool
 
