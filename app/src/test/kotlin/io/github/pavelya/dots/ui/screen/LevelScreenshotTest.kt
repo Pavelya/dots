@@ -5,6 +5,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -14,6 +17,7 @@ import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -23,6 +27,7 @@ import dots.ai.Ai
 import dots.campaign.Campaign
 import dots.campaign.CampaignMap
 import dots.campaign.Cosmetic
+import dots.campaign.Holes
 import dots.campaign.Level
 import dots.campaign.LevelMap
 import dots.campaign.LevelRecord
@@ -184,12 +189,65 @@ class LevelScreenshotTest {
         capture("level_card_holes_safe")
     }
 
-    /** Reef (4-18): open holes, rocks and pearls; the card says holes are open. */
+    /**
+     * Reef (4-18): open holes, rocks and pearls, a line for each after its mark, in that order
+     * (canvas frame `level-card-holes`). TalkBack reads each line as one, its mark part of it.
+     */
     @Test
     fun cardWithOpenHoles() {
         card(Campaign.level(4, 18))
-        compose.onNodeWithText("Holes are open: a ring can go round a hole, so a dot next to one can be captured.").assertExists()
+        val lines = listOf(
+            "Holes are open: a ring can go round a hole, so a dot next to one can be captured.",
+            "Rocks: no dot can go on a rock, but a ring can pass over one.",
+            "Pearls: a dot captured on a pearl counts as 2 dots, whoever captures it.",
+        )
+        val tops = lines.map { compose.onNodeWithText(it).assertExists().fetchSemanticsNode().boundsInRoot.top }
+        assertEquals("holes, then rocks, then pearls", tops.sorted(), tops)
         capture("level_card_holes_open")
+    }
+
+    /** Oyster (4-2): rocks and pearls, no holes (canvas frame `pearls-card`). */
+    @Test
+    fun cardWithRocksAndPearls() {
+        card(Campaign.level(4, 2))
+        compose.onNodeWithText("Holes", substring = true).assertDoesNotExist()
+        compose.onNodeWithText("Rocks: no dot can go on a rock, but a ring can pass over one.").assertExists()
+        compose.onNodeWithText("Pearls: a dot captured on a pearl counts as 2 dots, whoever captures it.").assertExists()
+        capture("level_card_pearls")
+    }
+
+    @Test
+    fun cardWithRocksAndPearlsDark() {
+        card(Campaign.level(4, 2), dark = true)
+        capture("level_card_pearls_dark")
+    }
+
+    /**
+     * Every level's card has a line for each kind of special point its board has, and none for a
+     * kind it lacks; a plain board has none at all.
+     */
+    @Test
+    fun everyCardNamesItsSpecialPoints() {
+        val shown = mutableStateOf(Campaign.levels.first())
+        show { key(shown.value) { LevelCard(shown.value, saved = false, onStart = {}, onBooster = {}, onClose = {}) } }
+        for (level in Campaign.levels) {
+            compose.runOnUiThread {
+                shown.value = level
+                Snapshot.sendApplyNotifications()
+            }
+            compose.waitForIdle()
+            val expected = mapOf(
+                "Holes are" to (level.holes != Holes.NONE),
+                "Rocks:" to level.map.points(LevelMap.BLOCKED).isNotEmpty(),
+                "Pearls:" to level.map.bonusPoints().isNotEmpty(),
+            )
+            for ((label, has) in expected) {
+                val found = compose.onAllNodesWithText(label, substring = true).fetchSemanticsNodes().size
+                assertEquals("${level.code}: lines starting \"$label\"", if (has) 1 else 0, found)
+            }
+        }
+        val world4 = Campaign.levels.filter { it.world == 4 }
+        assertTrue("World 4 has rocks and pearls", world4.any { it.map.points(LevelMap.BLOCKED).isNotEmpty() } && world4.any { it.map.bonusPoints().isNotEmpty() })
     }
 
     @Test
@@ -226,9 +284,10 @@ class LevelScreenshotTest {
     }
 
     /**
-     * Reef (4-18), the tallest card: five boosters and the holes line. A small phone's card gets about
-     * 532 dp, under the status and gesture bars, so it scrolls a little: the owner chose that over a
-     * smaller holes line (A-29). It must stay under 30 dp.
+     * Reef (4-18), the tallest card: five boosters and the lines for holes, rocks and pearls. A small
+     * phone's card gets about 532 dp, under the status and gesture bars, so it scrolls: the owner
+     * chose that over a smaller holes line (A-29), and the rocks and pearls lines add to it
+     * (rocks-and-pearls.md, "The Level card"). It must stay under 200 dp.
      */
     @Test
     @Config(qualifiers = "w320dp-h568dp-xhdpi")
@@ -237,7 +296,7 @@ class LevelScreenshotTest {
         capture("level_card_holes_open_small_phone")
         val scroll = compose.onNode(hasScrollAction() and hasAnyDescendant(hasText("Start"))).fetchSemanticsNode()
         val scrollsBy = scroll.config[SemanticsProperties.VerticalScrollAxisRange].maxValue() / compose.density.density
-        assertTrue("Reef's card scrolls by $scrollsBy dp", scrollsBy < 30f)
+        assertTrue("Reef's card scrolls by $scrollsBy dp", scrollsBy < 200f)
     }
 
     /** The computer places on the first free point, the top row, far from the ring of Level 1-1. */

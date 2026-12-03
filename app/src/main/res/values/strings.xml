@@ -257,7 +257,7 @@
     <string name="level_rocks_label">Rocks:</string>
     <string name="level_rocks">no dot can go on a rock, but a ring can pass over one.</string>
     <string name="level_pearls_label">Pearls:</string>
-    <string name="level_pearls">a dot captured on a pearl counts 2.</string>
+    <string name="level_pearls">a dot captured on a pearl counts as 2 dots, whoever captures it.</string>
     <string name="target_lead">Lead by %1$s</string>
     <string name="target_saved">Keep %1$s safe</string>
     <string name="target_boosters">With %1$s unused</string>
