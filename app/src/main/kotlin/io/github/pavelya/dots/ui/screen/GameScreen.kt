@@ -207,7 +207,11 @@ fun GameScreen(
     // Opened or skipped here: the step ends at once, before the saved setting comes back.
     var noteSeen by rememberSaveable { mutableStateOf(false) }
     var skippedHere by rememberSaveable { mutableStateOf(false) }
+    // The step was up when the note opened: the speech bubble waits until the note has gone (game-screens.md, "The tap").
+    val stepUp = remember { BooleanArray(1) }
+    var stepTapped by rememberSaveable(ui.round) { mutableStateOf(false) }
     val openNote = {
+        if (stepUp[0]) stepTapped = true
         noteOpen = true
         noteSeen = true
         if (!levelNoteOpened) onLevelNoteOpened()
@@ -236,6 +240,7 @@ fun GameScreen(
     val stepOn = level != null && stepTeachesLevelNote(level, knowsNote, skipped) && ui.vsComputer && !ui.practice &&
         !opening && !stepEnded && !placedDot && !ui.isOver && !noteShown && ui.state.toMove == viewModel.human
     val stepping = rememberNoteMotion(stepOn)
+    stepUp[0] = stepOn
     val guide = ui.guide?.takeIf { guided && !opening }
     val mission = ui.mission
     val campaign = when {
@@ -313,6 +318,7 @@ fun GameScreen(
                 onSkipGuides()
             },
             levelStep = stepping.takeIf { level != null },
+            noBubble = stepTapped && !noting.gone,
             onSkipStep = {
                 skippedHere = true
                 viewModel.skipGuides()

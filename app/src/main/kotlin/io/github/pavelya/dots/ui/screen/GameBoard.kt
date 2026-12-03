@@ -170,7 +170,7 @@ import kotlinx.coroutines.flow.first
  * - **The level note's step** (A-38; game-screens.md, "The step that teaches the tap"): while
  *   [levelStep] is up, the tutorial's step note lies over the player's line and the tool bar, which
  *   slides away under it as for "Out of dots!", and the tutorial's hand points at the mission note
- *   ([PointingHand]). The speech bubble waits until it has gone. Skip calls [onSkipStep].
+ *   ([PointingHand]). The speech bubble waits until it has gone, and while [noBubble]. Skip calls [onSkipStep].
  *
  * The board draws the links between touching dots of one side when [links] is on (the player's
  * setting), and always in the tutorial's linking level while its steps are guided: that level
@@ -224,6 +224,7 @@ internal fun GameBoard(
     onSkipGuide: () -> Unit = {},
     levelStep: NoteMotion? = null,
     onSkipStep: () -> Unit = {},
+    noBubble: Boolean = false,
     links: Boolean = false,
     moment: Timeline = rememberMomentTimeline(ui.moment),
     ending: Timeline? = null,
@@ -397,7 +398,7 @@ internal fun GameBoard(
                         // The world's board touches sit in the paper beside the full photo; they are the first to go.
                         val touches = if (fit.full) Modifier.boardTouches(campaign?.world, style) else Modifier
                         Box(Modifier.fillMaxWidth().then(touches), contentAlignment = Alignment.TopCenter) {
-                            Photo(fit.photo, above, if (stepShown) look?.copy(bubble = null) else look, ui.strength, boss, style, noteBottom.takeIf { bubbleUnderNote })
+                            Photo(fit.photo, above, if (stepShown || noBubble) look?.copy(bubble = null) else look, ui.strength, boss, style, noteBottom.takeIf { bubbleUnderNote })
                         }
                         Spacer(Modifier.height(8.dp))
                         if (counter != null) {
