@@ -3,6 +3,7 @@ package io.github.pavelya.dots.ui.screen
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -112,22 +113,28 @@ class LevelNoteTest {
         Espresso.pressBack()
         gone(hasText("Paused"))
 
-        // A tap on the board around it closes it and places no dot.
+        // A tap on the board around it, on its top row above the note, closes it and places no dot.
         openNote()
+        val noteTop = compose.onNodeWithText("Fence Line").fetchSemanticsNode().boundsInRoot.top
+        assertTrue("the point is above the note", pointAt(board, 4, 0).y < noteTop - 20f)
         val placed = vm.ui.value.state.moveCount
-        tapAt(board, 4, 4)
+        tapAt(board, 4, 0)
         gone(resume)
         assertEquals("no dot placed", placed, vm.ui.value.state.moveCount)
         assertNull("nothing chosen", vm.ui.value.preview)
-        tapAt(board, 4, 4)
+        tapAt(board, 4, 0)
         compose.waitUntil(timeoutMillis = 5_000) { vm.ui.value.preview != null }
     }
 
     /** Taps the board's point ([x], [y]) where the board lies on the screen, whatever covers it. */
     private fun tapAt(board: Rect, x: Int, y: Int) {
-        val geometry = BoardGeometry(fenceLine.map.width, fenceLine.map.height, board.width, board.height)
-        compose.onRoot().performTouchInput { click(board.topLeft + geometry.center(x, y)) }
+        val point = pointAt(board, x, y)
+        compose.onRoot().performTouchInput { click(point) }
     }
+
+    /** Where the board's point ([x], [y]) is on the screen. */
+    private fun pointAt(board: Rect, x: Int, y: Int): Offset =
+        board.topLeft + BoardGeometry(fenceLine.map.width, fenceLine.map.height, board.width, board.height).center(x, y)
 
     @Test
     fun `TalkBack reads the mission note as a button that shows the level's rules, and the note as a pane`() {
