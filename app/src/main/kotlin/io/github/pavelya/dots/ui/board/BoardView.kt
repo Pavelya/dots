@@ -30,6 +30,11 @@ import androidx.compose.ui.semantics.SemanticsPropertyKey
 import androidx.compose.ui.semantics.SemanticsPropertyReceiver
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import dots.ai.Danger
 import dots.engine.Area
@@ -62,6 +67,7 @@ import io.github.pavelya.dots.ui.motion.Threat
 import io.github.pavelya.dots.ui.motion.Twinkle
 import io.github.pavelya.dots.ui.theme.BoardLook
 import io.github.pavelya.dots.ui.theme.CaptureMotion
+import io.github.pavelya.dots.ui.theme.GameTheme
 import io.github.pavelya.dots.ui.theme.PieceShape
 import io.github.pavelya.dots.ui.theme.RingEffect
 import kotlin.math.PI
@@ -95,8 +101,9 @@ import kotlin.random.Random
  * nothing circled, as the steps that teach rocks and pearls show it (A-40); the board tells tests
  * where it points ([HandAt]). A level's board may have holes, where no grid line reaches, so the
  * board can have an odd outline and gaps inside. Blocked points, a wall booster's among them, carry
- * the wall's mark, and bonus points a pearl's; [marks] adds the booster preview and the Hint's
- * circle (A-05).
+ * the wall's mark, and bonus points a pearl's: an empty pearl in play shows its 2 ([pearlTwos]; off
+ * on the Level card's small picture, where no digit can be read); [marks] adds the booster preview
+ * and the Hint's circle (A-05).
  *
  * Motion (docs/design/motion.md): the [moment] of the dot that has just landed plays as [time]
  * runs from 0 ms: the dot grows and settles, its links grow, the pinhole moves, an announced dot
@@ -132,7 +139,9 @@ fun BoardView(
     glow: AreaGlow? = null,
     booster: BoosterMoment? = null,
     boosterTime: () -> Float = { Float.MAX_VALUE },
+    pearlTwos: Boolean = true,
 ) {
+    val two = rememberPearlTwo()
     val areas = remember(state) { state.areas() }
     val regions = remember(areas) { areas.map { it.region.toHashSet() } }
     val undone = remember(booster, state) { UndoneParts.of(booster, state, areas, regions) }
@@ -150,7 +159,7 @@ fun BoardView(
         val geometry = BoardGeometry(state.width, state.height, size.width, size.height)
         val bt = if (booster == null) Float.MAX_VALUE else boosterTime()
         val frame = Frame.of(moment, if (moment == null) Float.MAX_VALUE else time(), areas, regions, edgeMarks, glow, booster, bt, undone)
-        drawPosition(state, areas, geometry, style, lastMove, preview, showLinks, dangers, marked, marks, guided, frame, if (guided != null) guideReach() else 1f)
+        drawPosition(state, areas, geometry, style, lastMove, preview, showLinks, dangers, marked, marks, guided, frame, if (guided != null) guideReach() else 1f, two.takeIf { pearlTwos })
         pointer?.let { drawPointer(geometry.center(it), geometry, style) }
         hand?.let { drawBoardHand(it, geometry, style) }
     }
@@ -488,6 +497,7 @@ private fun DrawScope.drawPosition(
     guided: Pos?,
     frame: Frame,
     guideReach: Float,
+    two: PearlTwo?,
 ) {
     drawRect(style.paper)
     val strokes = areas.map { ringStroke(it, geometry, style.look) }
@@ -533,7 +543,7 @@ private fun DrawScope.drawPosition(
     val boosting = frame.boosting
     val wallGoingUp = boosting?.point?.takeIf { boosting.booster == Booster.WALL }
     drawWalls(state, geometry, style, skip = wallGoingUp)
-    drawBonusPoints(state, geometry, style)
+    drawBonusPoints(state, geometry, style, two)
     wallGoingUp?.let { drawWallGoingUp(geometry.center(it), geometry, style, WallEffect.square(frame.bt), WallEffect.hatch(frame.bt)) }
     // Undo gives back a wall used in the turn: it stays until it flies back to its button.
     val givenBack = undoing?.givenBack?.takeIf { frame.bt < UndoEffect.FLIGHT_FROM }
@@ -914,10 +924,13 @@ private fun DrawScope.drawWalls(state: GameState, geometry: BoardGeometry, style
 
 /**
  * Every bonus point with its mark, a pearl: a circle in Pencil, 0.7 of the spacing across like the
- * wall's square and in the same line, with a short shine in Graphite inside its upper left. A dot
- * placed there sits inside the circle, so a dot captured on it still shows it counted 2.
+ * wall's square and in the same line. Inside an empty pearl in play, what it is worth: its [two]
+ * (rocks-and-pearls.md, "The pearl shows its 2"). A pearl under a piece, or empty inside a captured
+ * area, where it counts nothing, keeps the circle alone; the piece sits inside it, so a dot captured
+ * on it still shows it counted 2. Without a [two] (the Level card's small picture), every pearl
+ * keeps the short Graphite shine inside its upper left instead.
  */
-private fun DrawScope.drawBonusPoints(state: GameState, geometry: BoardGeometry, style: BoardStyle) {
+private fun DrawScope.drawBonusPoints(state: GameState, geometry: BoardGeometry, style: BoardStyle, two: PearlTwo?) {
     val radius = geometry.spacing * 0.35f
     val width = max(geometry.spacing * 0.075f, 1.5.dp.toPx())
     val shine = geometry.spacing * 0.2f
@@ -925,12 +938,37 @@ private fun DrawScope.drawBonusPoints(state: GameState, geometry: BoardGeometry,
         if (!state.isBonus(x, y) || state.isHole(x, y)) continue
         val at = geometry.center(x, y)
         drawCircle(style.pencil, radius, at, style = Stroke(width))
-        drawArc(
-            style.graphite, startAngle = 195f, sweepAngle = 60f, useCenter = false,
-            topLeft = Offset(at.x - shine, at.y - shine), size = Size(2 * shine, 2 * shine),
-            style = Stroke(width * 0.8f, cap = StrokeCap.Round),
-        )
+        if (two == null) {
+            drawArc(
+                style.graphite, startAngle = 195f, sweepAngle = 60f, useCenter = false,
+                topLeft = Offset(at.x - shine, at.y - shine), size = Size(2 * shine, 2 * shine),
+                style = Stroke(width * 0.8f, cap = StrokeCap.Round),
+            )
+        } else if (state.ownerAt(x, y) == null && !state.isDead(x, y)) {
+            two.draw(this, at, geometry.spacing, style.graphite)
+        }
     }
+}
+
+/**
+ * A pearl's 2 (rocks-and-pearls.md, "The pearl shows its 2"; draw.py, `pearl_mark`): the theme's
+ * score style (Nunito 800), its font 0.42 of the spacing (10 dp at 24 dp), centred across the
+ * point, its baseline 0.15 of the spacing below it. The board and the 20 dp marks of the special
+ * points' lines draw it alike.
+ */
+internal class PearlTwo(private val measurer: TextMeasurer, private val text: TextStyle) {
+    fun draw(scope: DrawScope, at: Offset, spacing: Float, ink: Color) = with(scope) {
+        val layout = measurer.measure("2", text.copy(color = ink, fontSize = (0.42f * spacing).toSp(), lineHeight = TextUnit.Unspecified))
+        drawText(layout, topLeft = Offset(at.x - layout.size.width / 2f, at.y + 0.15f * spacing - layout.firstBaseline))
+    }
+}
+
+/** A [PearlTwo] in the theme's score style. */
+@Composable
+internal fun rememberPearlTwo(): PearlTwo {
+    val measurer = rememberTextMeasurer()
+    val text = GameTheme.current.type.score
+    return remember(measurer, text) { PearlTwo(measurer, text) }
 }
 
 /**

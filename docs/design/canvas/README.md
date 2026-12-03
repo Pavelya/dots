@@ -45,7 +45,7 @@ one frame shows them turned on in Settings.
 | **Game: World 2's board touches.** The threat, with Garden's pencil doodles beside the opponent: a flower, a leaf, a butterfly and a tulip. The board itself is the same in every world. | <img src="game-world-2-light.png" width="180" alt="Light: a game in World 2"> | <img src="game-world-2-dark.png" width="180" alt="Dark: a game in World 2"> |
 | **Game: World 3's board touches.** The threat, with Night sky's pencil doodles beside the opponent: a crescent moon, a star, a comet and a twinkle. The board itself is the same in every world. | <img src="game-world-3-light.png" width="180" alt="Light: a game in World 3"> | <img src="game-world-3-dark.png" width="180" alt="Dark: a game in World 3"> |
 | **Game: World 4's board touches.** The threat, with Sea's pencil doodles beside the opponent: a fish, a shell, a boat and a wave. The board itself is the same in every world. | <img src="game-world-4-light.png" width="180" alt="Light: a game in World 4"> | <img src="game-world-4-dark.png" width="180" alt="Dark: a game in World 4"> |
-| **Game: Reef, holes, rocks and pearls.** Not Level 7: Reef (4-18), a 14 x 14 board at 25 dp with open holes, mid-game. Red's ring at the top right goes round a single hole and the blue dot beside it; its small ring in the middle took a blue dot on a pearl, which counts 2; blue's ring on the left goes over a rock. A red dot sits live on a pearl. The [theme page](../theme-notebook.md#holes-rocks-and-pearls) gives the rules. | <img src="game-reef-light.png" width="180" alt="Light: Reef mid-game with holes, rocks and pearls"> | <img src="game-reef-dark.png" width="180" alt="Dark: Reef mid-game with holes, rocks and pearls"> |
+| **Game: Reef, holes, rocks and pearls.** Not Level 7: Reef (4-18), a 14 x 14 board at 25 dp with open holes, mid-game. Red's ring at the top right goes round a single hole and the blue dot beside it; its small ring in the middle took a blue dot on a pearl, which counts 2; blue's ring on the left goes over a rock. A red dot sits live on a pearl, and the two empty pearls show their 2. The [theme page](../theme-notebook.md#holes-rocks-and-pearls) gives the rules. | <img src="game-reef-light.png" width="180" alt="Light: Reef mid-game with holes, rocks and pearls"> | <img src="game-reef-dark.png" width="180" alt="Dark: Reef mid-game with holes, rocks and pearls"> |
 | **Level card: a board with holes.** Reef's card over the World 4 map: the board picture shows the holes, rocks and pearls, the five boosters sit in one row under the picture, and one line under them says the holes are open, before the star targets. The computer has 28 dots to the player's 19, so its lines end "has 28 dots". | <img src="level-card-holes-light.png" width="180" alt="Light: Reef's level card with the line Holes are open"> | <img src="level-card-holes-dark.png" width="180" alt="Dark: Reef's level card with the line Holes are open"> |
 | **Level card: five boosters.** Rocky Shore (4-6), the first level that allows all five. Three or more chips leave the column beside the picture and share one row under it, in the tool bar's order, each about 55 dp wide; the picture sits level with the computer and the dots line. The card is about 50 dp taller than Level 7's. | <img src="level-card-five-light.png" width="180" alt="Light: Rocky Shore's level card with five boosters in one row"> | <img src="level-card-five-dark.png" width="180" alt="Dark: Rocky Shore's level card with five boosters in one row"> |
 | **Small phone: Level card, five boosters.** The same card at 320 x 568: a 96 dp picture, a 40 dp face, 10 dp between the parts, and five chips of about 49 dp. The map's top still shows. | <img src="small-level-card-five-light.png" width="160" alt="Light: the five-booster level card on a small phone"> | <img src="small-level-card-five-dark.png" width="160" alt="Dark: the five-booster level card on a small phone"> |
@@ -166,8 +166,8 @@ level note's frames, and sit after them on the canvas. The board is the level fi
 
 How the game teaches World 4's rocks and pearls
 ([Teaching rocks and pearls](../rocks-and-pearls.md)): a step on the first turn of 4-1 and of
-4-2, the capture on a pearl, the Level card's lines and How to play's new entry. In these frames
-an empty pearl shows a 2 in place of its shine. 4-1 and 4-2 are their level files,
+4-2, the capture on a pearl, the Level card's lines and How to play's new entry. As in every frame,
+an empty pearl in play shows its 2. 4-1 and 4-2 are their level files,
 [`4-01.level`](../../../engine/src/main/resources/levels/4-01.level) and
 [`4-02.level`](../../../engine/src/main/resources/levels/4-02.level), whose computer dot at d8
 starts on a pearl. The game frames are 360 x 720 dp like the
@@ -184,7 +184,7 @@ canvas.
 | **Small phone: the step on pearls.** At 320 x 532 the narrowed mission note hangs over the board's top rows; the hand and the step note keep their places. | <img src="small-pearls-pearl-step-light.png" width="160" alt="Light: the step on pearls on a small phone"> | <img src="small-pearls-pearl-step-dark.png" width="160" alt="Dark: the step on pearls on a small phone"> |
 
 The Level card frames of Reef and Rocky Shore and the level note's Reef frames carry the special
-points' lines and words too; their pearls keep the shine until the 2 reaches every frame (V-31).
+points' lines and words too, the pearl's mark with its 2.
 
 ## The Settings icon
 

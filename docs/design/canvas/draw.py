@@ -329,21 +329,35 @@ def wall_mark(t, x, y, sp, dashed=False):
     return "".join(out)
 
 
-def pearl_mark(t, x, y, sp, worth=False):
-    """A pearl, the mark of a bonus point: a circle in Pencil, 0.7 of the spacing across, in the wall's line,
-    with a short Graphite shine inside its upper left, 0.2 of the spacing from the point, from 195° to 255°.
-    With worth (D-37), what it is worth in place of the shine: a 2 in Nunito 800, Graphite, its font 0.42 of the
-    spacing (10 dp at 24 dp), centred on the point."""
+def pearl_mark(t, x, y, sp, worth=True):
+    """A pearl, the mark of a bonus point: a circle in Pencil, 0.7 of the spacing across, in the wall's line, with
+    what it is worth inside (rocks-and-pearls.md, "The pearl shows its 2"): a 2 in Nunito 800, Graphite, its font
+    0.42 of the spacing (10 dp at 24 dp), centred on the point. Without worth, a pearl under a piece or out of play,
+    the circle alone. The level card's small picture keeps the circle with a short Graphite shine inside its upper
+    left, 0.2 of the spacing from the point, from 195° to 255° (shine), as no digit can be read there."""
     r, s = 0.35 * sp, 0.2 * sp
     w = max(0.075 * sp, 1.5)
-    if worth:
-        return (el("circle", cx=f(x), cy=f(y), r=f(r), fill="none", stroke=t["pencil"], stroke_width=f(w)) +
-                f'<text x="{f(x)}" y="{f(y + 0.15 * sp)}" text-anchor="middle" font-family="Nunito, sans-serif" '
-                f'font-weight="800" font-size="{f(0.42 * sp)}" fill="{t["graphite"]}">2</text>')
-    a, b = math.radians(195), math.radians(255)
-    shine = f"M{f(x + s * math.cos(a))} {f(y + s * math.sin(a))} A{f(s)} {f(s)} 0 0 1 {f(x + s * math.cos(b))} {f(y + s * math.sin(b))}"
-    return (el("circle", cx=f(x), cy=f(y), r=f(r), fill="none", stroke=t["pencil"], stroke_width=f(w)) +
-            el("path", d=shine, fill="none", stroke=t["graphite"], stroke_width=f(w * 0.8), stroke_linecap="round"))
+    circle = el("circle", cx=f(x), cy=f(y), r=f(r), fill="none", stroke=t["pencil"], stroke_width=f(w))
+    if worth == "shine":
+        a, b = math.radians(195), math.radians(255)
+        shine = f"M{f(x + s * math.cos(a))} {f(y + s * math.sin(a))} A{f(s)} {f(s)} 0 0 1 {f(x + s * math.cos(b))} {f(y + s * math.sin(b))}"
+        return circle + el("path", d=shine, fill="none", stroke=t["graphite"], stroke_width=f(w * 0.8), stroke_linecap="round")
+    if not worth:
+        return circle
+    return (circle + f'<text x="{f(x)}" y="{f(y + 0.15 * sp)}" text-anchor="middle" font-family="Nunito, sans-serif" '
+            f'font-weight="800" font-size="{f(0.42 * sp)}" fill="{t["graphite"]}">2</text>')
+
+
+def inside_ring(p, ring):
+    """Whether point p lies inside the ring's polygon (not on it): an empty point in a captured area."""
+    x, y = p
+    if p in ring:
+        return False
+    odd = False
+    for (x1, y1), (x2, y2) in zip(ring, ring[1:] + ring[:1]):
+        if (y1 > y) != (y2 > y) and x < x1 + (y - y1) * (x2 - x1) / (y2 - y1):
+            odd = not odd
+    return odd
 
 
 def holed_grid(t, pos, c, n, line=1.0, edge=1.5):
@@ -861,7 +875,11 @@ def theme_board_svg(t, key, uid, size=360, sp=24.0, links=False, contrast=False,
                  for i in range(n) for j in range(n) if (i, j) not in holes]
     # Rocks and pearls lie on the grid, under the links, the rings and the pieces.
     grid += [wall_mark(t, *c(p), sp) for p in pos.get("rocks", ())]
-    grid += [pearl_mark(t, *c(p), sp, worth=pos.get("pearl_worth", False) and not mini) for p in pos.get("pearls", ())]
+    # An empty pearl in play shows its 2; one under a piece or inside a captured area shows the circle alone.
+    pieces_at = set(pos["red"]) | set(pos["blue"])
+    out_of_play = lambda p: any(inside_ring(p, a["ring"]) for a in pos["areas"])  # noqa: E731
+    grid += [pearl_mark(t, *c(p), sp, worth="shine" if mini else p not in pieces_at and not out_of_play(p))
+             for p in pos.get("pearls", ())]
     link_lines = []
     if links:
         for side in ("red", "blue"):
@@ -1923,13 +1941,13 @@ def teach_line(t):
             f'{SMALL}; color: {t["graphite"]}">{icon(ICONS["info"], t["graphite"], 14, 2)}{TEACH_LINE}</div>')
 
 
-def point_mark(t, kind, worth=False):
+def point_mark(t, kind):
     """The mark a special point has on the board, 20 dp: a hole's gap in the grid, a rock's hatched square, a pearl
-    (with worth, D-37's pearl with its 2)."""
+    with its 2."""
     if kind == "rocks":
         body = wall_mark(t, 10, 10, 24)
     elif kind == "pearls":
-        body = pearl_mark(t, 10, 10, 24, worth)
+        body = pearl_mark(t, 10, 10, 24)
     else:  # a hole: a scrap of grid whose middle lines stop at a square gap, outlined like the board's edge
         g = dict(stroke=t["graphite"], stroke_width=1)
         body = "".join(el("line", x1=a, y1=0, x2=a, y2=20, **g) + el("line", x1=0, y1=a, x2=20, y2=a, **g) for a in (2, 18))
@@ -1939,11 +1957,11 @@ def point_mark(t, kind, worth=False):
     return svg(20, 20, body, style="flex-shrink: 0; margin-top: 2px")
 
 
-def point_lines(t, kinds, worth=False):
+def point_lines(t, kinds):
     """One line for each kind of special point on the board, after its mark: the level note's and, since D-37, the
     Level card's, in the order holes, rocks, pearls."""
     lines = "".join(
-        f'<div style="display: flex; align-items: flex-start; gap: 8px">{point_mark(t, kind, worth)}'
+        f'<div style="display: flex; align-items: flex-start; gap: 8px">{point_mark(t, kind)}'
         f'<div style="{BODY}"><b style="font-weight: 700">{POINT_LINES[kind][0]}</b> {POINT_LINES[kind][1]}</div></div>'
         for kind in kinds)
     return f'<div style="display: flex; flex-direction: column; gap: 4px">{lines}</div>' if lines else ""
@@ -1963,7 +1981,7 @@ def level_note(t, k, small=False):
     special points, the star targets, then Resume. A small phone keeps every part, with less room between them."""
     gap = 8 if small else 10
     rule = boss_banner(t, k["rule"]) if k.get("rule") else ""
-    points = point_lines(t, k.get("points", ()), k.get("worth", False))
+    points = point_lines(t, k.get("points", ()))
     side = 12 if small else 16
     return (f'<div role="dialog" aria-label="{k["name"]}, the level\'s rules" style="position: absolute; left: {side}px; '
             f'right: {side}px; bottom: {14 if small else 18}px; box-sizing: border-box; padding: {14 if small else 18}px 16px 16px; '
@@ -2099,8 +2117,7 @@ NOTE_FRAMES_GAMES["step-open"] = (level_position("1-04"), door(overlay="level-no
 # ------------------------------------------------------ teaching rocks and pearls ----
 # D-37 (docs/design/rocks-and-pearls.md): the first level with rocks, 4-1, and the first with pearls, 4-2, each
 # teach their idea on the board the way the tutorial does, with one sentence and a hand; a capture that takes a dot
-# on a pearl says why it counts 2; the Level card and How to play say what rocks and pearls do. The pearl carries a
-# 2 in place of its shine in these frames. Both levels are drawn from their level files (G-44).
+# on a pearl says why it counts 2; the Level card and How to play say what rocks and pearls do. Both levels are drawn from their level files (G-44).
 
 PEARL_WORDS = "A pearl counts double!"
 ROCK_STEP = ("New · Rocks", "No dot can go on a rock, but a ring can pass over one.")
@@ -2108,7 +2125,7 @@ PEARL_STEP = ("New · Pearls", "This dot is on a pearl: capture it and it counts
 OYSTER_MISSION = "Capture 3 dots in 3 moves"
 # 4-2: World 4's 10 x 10 board, a blue pair whose lower dot starts on the pearl at d8, and red all round it but
 # d9. Two dots, worth 3: only the pearl passes.
-POSITIONS["oyster-start"] = dict(level_position("4-02"), pearl_worth=True)
+POSITIONS["oyster-start"] = level_position("4-02")
 assert POSITIONS["oyster-start"]["blue"] == [(3, 6), (3, 7)] and (3, 7) in POSITIONS["oyster-start"]["pearls"]
 OYSTER_CAPTURE = dict(POSITIONS["oyster-start"], red=POSITIONS["oyster-start"]["red"] + [(3, 8)], last=(3, 8),
                       swell=[((3, 7), "red")],
@@ -2165,7 +2182,7 @@ RULE_PICTURES = {  # 5 x 5 boards, 72 dp, links shown, as RulePictures draws the
     "end": dict(red=[(1, 1), (3, 3)], blue=[(3, 1), (1, 3)], areas=[], last=None, n=5),
     "rocks-and-pearls": dict(red=[(1, 1), (2, 1), (3, 2), (2, 3), (1, 3), (0, 2)], blue=[(2, 2)], n=5, last=(3, 2),
                              areas=[area("red", [(1, 1), (2, 1), (3, 2), (2, 3), (1, 3), (0, 2)], [(2, 2)])],
-                             rocks=[(1, 2)], pearls=[(2, 2)], pearl_worth=True),
+                             rocks=[(1, 2)], pearls=[(2, 2)]),
 }
 RULES = [  # picture, title, text: the last three entries of How to play
     ("border", "The border", "Dots on the edge of the board can never be captured, because no ring can go round them."),
@@ -2819,11 +2836,11 @@ HOLES_LINES = {
     "border": ("Holes are safe:", "a dot next to a hole can never be captured."),
     "open": ("Holes are open:", "a ring can go round a hole, so a dot next to one can be captured."),
 }
-# D-37: 4-2 Oyster, the first level with pearls, from its level file (G-44); its lines show the pearl with its 2.
+# D-37: 4-2 Oyster, the first level with pearls, from its level file (G-44).
 CARDS["oyster"] = dict(world=4, level=2, name="Oyster", mission=OYSTER_MISSION, board="oyster-start",
                        plays="plays steady", start="starts 3 dots behind", dots=3,
                        boosters=(("Hint", "hint", 1), ("Double dot", None, 1), ("Undo", "undo", 1)), holes=None,
-                       points=("rocks", "pearls"), worth=True,
+                       points=("rocks", "pearls"),
                        stars=(OYSTER_MISSION, "In 2 moves or fewer", "In 1 move"))
 # Up to this many chips sit in one row beside the board picture. More go in one row of their own under
 # the picture and the computer, sharing the card's width like the game's tool bar (D-33).
@@ -2861,7 +2878,7 @@ def level_card(t, uid, card="siege", small=False):
                if "holes" in pos else board_svg(t, k["board"], uid + "m", size=px, sp=px / n, mini=True))
     holes = ""
     if k.get("points"):  # D-37: a line for each kind of special point, after its mark, as in the level note
-        holes = point_lines(t, k["points"], k.get("worth", False))
+        holes = point_lines(t, k["points"])
     elif k["holes"]:
         bold, rest = HOLES_LINES[k["holes"]]
         holes = f'<div style="{BODY}"><b style="font-weight: 700">{bold}</b> {rest}</div>'

@@ -217,7 +217,10 @@ internal fun CloseButton(style: Palette, onClose: () -> Unit) {
     }
 }
 
-/** The board at the start, small, with its grid, the dots on it and any dot the mission is about. */
+/**
+ * The board at the start, small, with its grid, the dots on it and any dot the mission is about.
+ * Its pearls keep the circle and its shine, with no 2: at about 8.6 dp spacing a digit could not be read.
+ */
 @Composable
 internal fun BoardPicture(level: Level, modifier: Modifier) {
     val boardStyle = BoardStyle.current
@@ -234,6 +237,7 @@ internal fun BoardPicture(level: Level, modifier: Modifier) {
         modifier = modifier.border(1.dp, boardStyle.grid),
         showLinks = false,
         marked = marked,
+        pearlTwos = false,
     )
 }
 

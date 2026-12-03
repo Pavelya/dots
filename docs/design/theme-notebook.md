@@ -63,7 +63,7 @@ smaller or larger spacing.
 | Board edge (outermost grid lines, and the lines round each hole) | 1.5 dp | always 1.5 dp | Grid |
 | Hole (a place with no point) | no grid line reaches it; plain paper | always the same | Paper |
 | Rock (blocked point): the wall's mark | a 16.8 dp square round the point, 1.8 dp line; five hatch lines rising to the right, 1.08 dp | square 0.7 of the spacing; line 0.075 of the spacing, at least 1.5 dp; hatch lines 0.6 of the line | Square: Pencil; hatching: Graphite |
-| Pearl (bonus point) | a circle 16.8 dp across, 1.8 dp line; a shine inside its upper left, an arc 9.6 dp across from 195° to 255°, 1.44 dp, round ends | circle 0.7 of the spacing, line as the rock's; shine 0.4 of the spacing across, 0.8 of the line | Circle: Pencil; shine: Graphite |
+| Pearl (bonus point) | a circle 16.8 dp across, 1.8 dp line; on an empty pearl in play, a 2 inside: Nunito 800, 10 dp, centred on the point, its baseline 3.6 dp below it | circle 0.7 of the spacing, line as the rock's; the 2's font 0.42 of the spacing, its baseline 0.15 of the spacing below the point | Circle: Pencil; 2: Graphite |
 | Dot size (red dot across) | 12 dp | half the spacing, at least 9 dp, at most 20 dp | Red ink |
 | Blue diamond, corner to corner | 14 dp | 7/6 of the dot size | Blue ink |
 | Ring (capture outline) | 2 dp | 1/12 of the spacing, at least 1.5 dp, at most 3 dp | Ink of the side that captured |
@@ -125,10 +125,11 @@ show them, each in the dark version too.
 - **A rock carries the wall's mark,** the square a wall booster leaves. A rock and a wall play the
   same, so they look the same. A ring passes over a rock, and a rock inside a captured area stays
   drawn on the wash.
-- **A pearl is a Pencil circle** with a short Graphite shine, the same size and line as the rock's
-  square. A piece placed on a pearl sits inside the circle, clear of its line, and the circle
-  stays round a captured piece, so the player sees it counted 2. An empty pearl inside a captured area
-  stays drawn; it is out of play.
+- **A pearl is a Pencil circle** with a Graphite **2** inside, what a dot captured there counts. The
+  circle has the same size and line as the rock's square. A piece placed on a pearl sits inside the
+  circle, clear of its line, and covers the 2; the circle stays round a captured piece, so the
+  player sees it counted 2. An empty pearl inside a captured area is out of play and counts
+  nothing: it loses its 2 and keeps the circle.
 - **In Pencil, under the pieces.** Rocks and pearls belong to neither side, so they take Pencil,
   as the booster guides do. They lie on the grid and under the links, the rings and the pieces.
 - **Not taken for other marks.** A threat ring is Highlighter, 0.84 of the spacing across, and
@@ -136,7 +137,9 @@ show them, each in the dark version too.
   the side to move, and the closing point is a third of the spacing.
 - **The level card's picture** draws holes, rocks and pearls by the same rules at its own spacing.
   The rock's and the pearl's line stays at least 1.5 dp, so at about 8.6 dp spacing they show as
-  small dark marks.
+  small dark marks. A digit cannot be read at that size, so its pearls have no 2: each keeps a
+  short Graphite shine inside its upper left, an arc 0.4 of the spacing across from 195° to 255°,
+  0.8 of the line, with round ends.
 
 **The special points' lines on the level card.** A level whose board has holes, rocks or pearls
 adds one line for each kind under the row with the board picture, above the star targets, in the
@@ -149,13 +152,15 @@ lines. The level note draws the same lines.
 - **Rocks:** no dot can go on a rock, but a ring can pass over one.
 - **Pearls:** a dot captured on a pearl counts as 2 dots, whoever captures it.
 
-A level without special points has no line. How the game teaches rocks and pearls, and the
-pearl's 2 that replaces its shine, are on [Teaching rocks and pearls](rocks-and-pearls.md).
+The pearl's 20 dp mark carries its 2. A level without special points has no line. How the game
+teaches rocks and pearls is on [Teaching rocks and pearls](rocks-and-pearls.md).
 
 **Contrast.** The square's and the circle's Pencil outline carries each mark: 12.80 light and 14.10
 dark on paper, at least 10.43 and 11.83 on either wash, and at least 8.15 and 8.22 where it crosses
-a hatch line. The Graphite hatching and shine are detail inside the outline: 6.46 and 6.85 on
-paper, at least 5.26 and 5.75 on a wash. The hole's edge is Grid, a quiet 1.27 and 1.45 on paper:
+a hatch line. The Graphite hatching is detail inside the outline: 6.46 and 6.85 on paper, at
+least 5.26 and 5.75 on a wash. The pearl's 2 is text, so it needs 4.5: Graphite is 6.46 light and
+6.85 dark on paper, the only ground it lies on, since an empty pearl inside a captured area has no
+2, and 5.08 and 4.70 where it crosses a grid line. The hole's edge is Grid, a quiet 1.27 and 1.45 on paper:
 the gap in the grid shows the hole, not its line.
 
 ## Drag's guides

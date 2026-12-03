@@ -10,7 +10,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
@@ -21,6 +20,8 @@ import dots.campaign.Holes
 import dots.campaign.Level
 import dots.campaign.LevelMap
 import io.github.pavelya.dots.R
+import io.github.pavelya.dots.ui.board.PearlTwo
+import io.github.pavelya.dots.ui.board.rememberPearlTwo
 import io.github.pavelya.dots.ui.theme.Palette
 
 /** The kinds of special point a board can have, each with its own line on the Level card and in the level note. */
@@ -57,16 +58,17 @@ internal fun SpecialPoints(level: Level, style: Palette) {
 
 /**
  * A special point's mark, 20 dp, as the board draws it at 24 dp spacing (draw.py, `point_mark`): a
- * hole's gap in a scrap of grid, a rock's hatched square (the wall's mark), a pearl's circle.
+ * hole's gap in a scrap of grid, a rock's hatched square (the wall's mark), a pearl with its 2.
  */
 @Composable
 private fun PointMark(kind: SpecialPoint, style: Palette, modifier: Modifier) {
+    val two = rememberPearlTwo()
     Canvas(modifier) {
         val u = size.width / 20f
         when (kind) {
             SpecialPoint.HOLE -> hole(u, style)
             SpecialPoint.ROCK -> rock(u, style)
-            SpecialPoint.PEARL -> pearl(u, style)
+            SpecialPoint.PEARL -> pearl(u, style, two)
         }
     }
 }
@@ -100,17 +102,11 @@ private fun DrawScope.rock(u: Float, style: Palette) {
     drawRect(style.pencil, Offset(left, top), Size(2 * half, 2 * half), style = Stroke(width))
 }
 
-/** A pearl (BoardView, `drawBonusPoints`): a circle in Pencil with a short Graphite shine in its upper left. */
-private fun DrawScope.pearl(u: Float, style: Palette) {
+/** An empty pearl (BoardView, `drawBonusPoints`): a circle in Pencil with its 2 in Graphite. */
+private fun DrawScope.pearl(u: Float, style: Palette, two: PearlTwo) {
     val at = Offset(10f * u, 10f * u)
-    val width = WIDTH * u
-    val shine = 0.2f * SPACING * u
-    drawCircle(style.pencil, 0.35f * SPACING * u, at, style = Stroke(width))
-    drawArc(
-        style.graphite, startAngle = 195f, sweepAngle = 60f, useCenter = false,
-        topLeft = Offset(at.x - shine, at.y - shine), size = Size(2 * shine, 2 * shine),
-        style = Stroke(width * 0.8f, cap = StrokeCap.Round),
-    )
+    drawCircle(style.pencil, 0.35f * SPACING * u, at, style = Stroke(WIDTH * u))
+    two.draw(this, at, SPACING * u, style.graphite)
 }
 
 /** The board spacing the marks are drawn at, and their line there (0.075 of it), in dp. */
