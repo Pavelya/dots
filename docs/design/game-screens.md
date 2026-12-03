@@ -305,11 +305,12 @@ on the play screen (B12). None of the sources found says whether tapping the goa
 - **The (i).** The mission note's first row ends in a 14 dp (i) in Graphite, right of "Mission",
   on every level, in the corner and in the top row. It says the note opens; the note itself is the
   target. It is not the "?" of How to play, which is about the game, not the level.
-- **The opening's line.** From 1-4, the first level after the tutorial, the level opening ends
+- **The opening's line.** For a player who skipped the guided steps, the level opening ends
   with one line in Small, Graphite, after the same (i): "Tap the mission note to see this again."
   The opening then shrinks into the note, so the player sees where "this" goes. The line shows on
-  every opening until the player first opens the level note, then never again. The tutorial
-  levels keep their own notes.
+  every opening from 1-4 until the player first opens the level note, then never again. Every
+  other player learns the tap from [the step](#the-step-that-teaches-the-tap) instead. The
+  tutorial levels keep their own notes.
 - **TalkBack** reads the mission note as a button, with "Show the level's rules" as its action.
   The level note opens as a pane, "Fence Line, the level's rules", read from top to bottom; each
   special point's mark is part of its line, not read alone.
@@ -332,6 +333,65 @@ The canvas frames `level-note-*` show the note on 2-5, Reef and the Mole, at 360
 320 x 532 dp, the app's height on a 320 x 568 phone, with the (i) and the opening's line, light and
 dark ([canvas README](canvas/README.md#the-level-note)). Motion:
 [motion.md, "Level opening, notes and cards"](motion.md#level-opening-notes-and-cards).
+
+#### The step that teaches the tap
+
+The first levels teach the tap the way levels 1 to 3 teach placing, linking and capturing: one
+sentence, a hand, and the player does it (principle 7). The opening's line alone is easy to miss:
+it shows for 1200 ms, at the end of a note full of words.
+
+**Where: 1-4 Door, the first level after the tutorial.** Three places were weighed:
+
+| Place | Verdict |
+| --- | --- |
+| The end of the tutorial, in 1-3 | No. While a step shows, the tutorial's levels hide the mission note: the step note takes its place. 1-3 ends with the capture and then Result, so no turn is left to teach on, and its level note would only repeat "Capture 1 dot in 8 moves". |
+| 1-4, the first level after it | **Chosen.** The player has just spent three levels following a hand, so one more step reads as part of the same lessons. 1-4 is also the first level whose note says something the board does not: its stars count moves, and the mission note shows only the stars and a dot for each move left, not the words "In 2 moves or fewer". Its opening has just shown them, so "again" is true. |
+| The first level with a rule the board can't show at all | No. In World 1 that is 1-11, the first whole game, whose stars count a lead. Seven levels go by without the player knowing the note opens, and the step would interrupt the first real game. |
+
+**When.** On the player's first turn of a level, once the opening has shrunk into the mission
+note, from 1-4 on, until the player has opened the level note once. Most players see it once, at
+1-4. A player who places a dot instead ends the step for that level, and it comes back on the next
+level's first turn. A player who reaches a later level without ever opening the note gets it
+there. Never in the daily puzzle, free play or two players.
+
+**What it shows.**
+
+- **The tutorial's step note**, with the label "One more step · The rules", the sentence "Tap the
+  mission note to see the rules again." in handwriting, and Skip. Opening the note is a tap
+  whichever way dots are placed, so one sentence serves both.
+- **The tutorial's hand**, 48 x 56 dp, pointing up at the mission note, its fingertip on the
+  note's lower edge a little left of the middle, so the hand stays under the note. Nothing on the
+  board is circled: the note is the target.
+- **No speech bubble** while the step shows: the step says what to do now, and the hand stands
+  where the bubble sits under the note.
+
+**Where the note sits.** Over the player's line and the tool bar, 10 dp from the sides and 6 dp
+from the bottom, at least 110 dp tall, so it covers both whole. The tool bar slides away under it,
+as it does for "Out of dots!", and comes back when the step ends. The tutorial puts its note above
+the board, but it keeps that room for the whole level. This step lasts one tap: taking that room
+would shrink the face and move the board, and on a 320 x 532 phone there is no room above the
+board at all (the narrowed mission note already hangs over its top rows). At the bottom, the board,
+the face and the mission note stay where the opening left them, and Skip is near the thumb.
+Nothing is lost: on the first turn Undo still waits, and the step ends at the first dot.
+
+**The tap.** The level note grows out of the mission note as always (A-36); the step's note slides
+down and the hand fades as it grows. It is the level note every level has, with nothing added: on
+1-4 its name, "Capture 2 dots in 4 moves" and the three star rows. Resume, Back or a tap around it
+closes it, and the step is done for good: opening the note is what is saved, as in A-36. The tool
+bar and the speech bubble come back, and the player plays.
+
+**Skip** hides the step and is the tutorial's Skip: the same saved choice, which hides every
+guided step until the tutorial is replayed. A player who skipped the tutorial's steps never sees
+this one. Those players get the opening's line (above) instead, until they
+open the note.
+
+**The board** takes taps while the step shows, as in the tutorial: the step asks, it does not
+force. Pause opens over it as usual. **TalkBack** reads the step's sentence when it appears, as for
+the tutorial's steps; the mission note is already a button, "Show the level's rules".
+
+The canvas frames `level-note-step` and `level-note-step-open` show the step on 1-4's first turn
+and the note it opens, at 360 x 720 and 320 x 532 dp, light and dark
+([canvas README](canvas/README.md#the-level-notes-step)).
 
 ## Fidelity
 
@@ -359,7 +419,7 @@ mark where art goes; the art itself comes later (D-07 and phase 5).
 | Frame | What it shows | From |
 | --- | --- | --- |
 | Game board: the parts | Opponent above the board (face, tally, boss counter, its dots left), the board edge to edge, the player below (tally, dots left, the tool bar). The mission as a note in a corner. | B01, M08, M09; mood board 1 |
-| Level opening | The mission shows big over the board, with how the computer starts, the boss rule if any, and the computer's dots where it has more, then shrinks into the corner note. No tap needed. Until the player first opens the level note, its last line says the note brings it back. | B10, M07 |
+| Level opening | The mission shows big over the board, with how the computer starts, the boss rule if any, and the computer's dots where it has more, then shrinks into the corner note. No tap needed. For a player who skipped the guided steps, until they first open the level note, its last line says the note brings it back. | B10, M07 |
 | Threat | Highlighter rings around a group in danger, the closing point; the opponent's face reacts. | Investigation section 3; D-03 |
 | Placing | The preview ring, then the dot with its last-move pinhole. | B01, B09; D-04 |
 | Capture 1: the ring closes | The pen stroke runs around the area. | M01; mood board 2 |
@@ -371,7 +431,7 @@ mark where art goes; the art itself comes later (D-07 and phase 5).
 | Last moves | Few dots left: the tally and the mission note get the player's eye. When the player runs out first, a note in the tool bar's place says how many dots the computer still places. | M08 |
 | Win | The captured areas light up in turn and the score counts up; then a taped note with stars over the final board: Next, and a small Retry. | M04, M05, M06; mood board 6 |
 | Loss | "Missed by one capture" on the note; Retry is the big action. After a third try, a hint or booster. | M06; investigation section 4 |
-| Tutorial level | A few dots placed, one sentence, a hand pointing at the point to tap. | B11 |
+| Tutorial level | A few dots placed, one sentence, a hand pointing at the point to tap. From 1-4, until the level note is first opened, one more step on the first turn: the hand points at the mission note. | B11 |
 | Two players | Both names in their inks; a turn banner at each change. | U09 |
 | Pause | A note over the board: Resume, Restart, To the map; small icons for sound and How to play. | U04 |
 | Level note | A tap on the mission note: the level's rules over the board, as on the Level card, without the board picture or Start. Resume. | B12, B13, M08 |
