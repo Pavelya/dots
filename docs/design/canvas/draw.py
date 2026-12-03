@@ -10,7 +10,7 @@ two Google Fonts):
     python3 docs/design/canvas/draw.py --only fit         # the face when the photo doesn't fit (D-34)
     python3 docs/design/canvas/draw.py --only count       # the computer's dots left (D-35)
     python3 docs/design/canvas/draw.py --only stars       # star targets and the star counter (D-44)
-    python3 docs/design/canvas/draw.py --only level-note  # the level's rules during play (D-38)
+    python3 docs/design/canvas/draw.py --only level-note  # the level's rules during play (D-38) and the step that teaches them (D-45)
 
 Every frame is 360 x 800 dp, the size of a common Android phone, or 320 x 568 dp for a small phone,
 drawn in the light and the dark
@@ -1647,12 +1647,14 @@ def fitted_frame(t, k, pos, uid, w, h):
                      f'display: flex; align-items: center; justify-content: space-between">'
                      f'{side_row(t, "red", "You", k["you"], k["to_move"] == "red", "flex-start")}'
                      f'{dots_left(t, "red", k["you_left"])}</div>')
-    if k["overlay"] not in ("out", "result"):  # out of dots, the tool bar slides away and the note takes its place
+    if k["overlay"] not in ("out", "result", "step"):  # out of dots, the tool bar slides away and the note takes its place
         parts.append(toolbar(t, top=h - TOOL_BAR, undo_ready=k["undo_ready"], counts=k["counts"]))
     if k["overlay"] == "opening":
         parts.append(opening_note(t, k, board_top - 70))
     elif k["overlay"] == "out":
         parts.append(out_of_dots_note(t, k["places"]))
+    elif k["overlay"] == "step":
+        parts.append(step_note(t))
     elif k["overlay"] == "level-note":
         parts.append(f'<div aria-hidden="true" style="position: absolute; inset: 0; background: {t["scrim"]}"></div>')
         parts.append(level_note(t, k["level_note"], small=w < 360))
@@ -1977,6 +1979,86 @@ NOTE_FRAMES_GAMES = {  # frame: the position, and what the frame shows
 def level_note_frame(t, key, uid, w=360, h=720):
     pos, k = NOTE_FRAMES_GAMES[key]
     return fitted_frame(t, k, pos, uid, w, h)
+
+
+# ------------------------------------------------------- the level note's step ----
+# D-45: the first levels teach the tap on the mission note as the tutorial teaches everything else: one sentence
+# and a hand, and the player does it. On the player's first turn of a level from 1-4, until the player has opened
+# the level note once, the tutorial's step note lies in the tool bar's place and the tutorial's hand points at the
+# mission note. Drawn on 1-4 Door, the first level after the tutorial, at 360 x 720 and at 320 x 532.
+
+STEP_LABEL = "One more step · The rules"
+STEP_SENTENCE = "Tap the mission note to see the rules again."
+DOOR_MISSION = "Capture 2 dots in 4 moves"
+# The tutorial's hand (BoardView.kt, HAND): pointing up with its first finger, in a 48 x 56 box, its fingertip
+# at about (17.5, 1.75). Paper inside, a Pencil outline.
+HAND_D = ("M14 4 q4 -3 7 0 l0 22 l2 -10 q4 -3 7 0 l0 10 l2 -6 q4 -3 7 0 l0 8 l1 -3 q4 -2 6 1 l0 14 "
+          "q0 14 -14 14 l-6 0 q-8 0 -13 -8 l-9 -14 q-1 -5 4 -5 l6 6 z")
+HAND_TIP = (17.5, 1.75)
+
+
+def pointing_hand(t, style=""):
+    """The tutorial's hand, 48 x 56 dp, as the board draws it at the point to tap."""
+    return svg(48, 56, el("path", d=HAND_D, fill=t["paper"], stroke=t["pencil"], stroke_width=1.6,
+                          stroke_linejoin="round"), style=style)
+
+
+def boxes_row(t, n, done=0):
+    """A capture mission's boxes, one per dot, ticked as they fall (mission_note)."""
+    out = []
+    for i in range(n):
+        tick = el("path", d="M2.5 6.5 l2.5 2.5 l5 -6", fill="none", stroke=t["paper"], stroke_width=1.8,
+                  stroke_linecap="round", stroke_linejoin="round") if i < done else ""
+        out.append(svg(12, 12, el("rect", x=0.75, y=0.75, width=10.5, height=10.5, rx=2.5,
+                                  fill=t["red"] if i < done else "none", stroke=t["red"] if i < done else t["graphite"],
+                                  stroke_width=1.5) + tick))
+    return f'<div style="display: flex; gap: 3px; margin-top: 3px">{"".join(out)}</div>'
+
+
+def door_note(t, width=136, hand=False):
+    """1-4's mission note on the first turn (LevelOnBoard.kt, MissionNoteContent): "Mission" and the (i), the
+    mission, a box per dot, the moves left, and the star counter: three stars in reach, two more moves for them.
+    With hand, the tutorial's hand under it, its fingertip on the note's lower edge, a little left of the middle
+    so the hand stays under the note."""
+    counter = (f'<div style="display: flex; align-items: center; gap: 6px; margin-top: 5px">{stars_of(t, 3, 14)}'
+               f'<span style="display: flex; gap: 3px">{pip(t)}{pip(t)}</span></div>')
+    pointer = (pointing_hand(t, style=f"position: absolute; left: calc(45% - {HAND_TIP[0]}px); "
+                                      f"top: calc(100% - {HAND_TIP[1] + 3}px); transform: rotate(-2deg)") if hand else "")
+    # z-index: in the top row of a small phone the note hangs over the board's top rows, and the app draws it on top.
+    return (f'<div style="position: absolute; right: 12px; top: 6px; width: {width}px; box-sizing: border-box; '
+            f'padding: 8px 10px 9px; z-index: 2; {note_style(t, 2)}">{tape(t, 44, -8, 44, -4)}'
+            f'{note_head(t, "Mission", True)}<div style="{LABEL}">{DOOR_MISSION}</div>{boxes_row(t, 2)}'
+            f'<div style="{SMALL}; color: {t["graphite"]}">4 moves left</div>{counter}{pointer}</div>')
+
+
+def step_note(t):
+    """The tutorial's step note (TutorialNote.kt): its label in small capitals, one sentence in handwriting, and
+    Skip. Here it lies over the player's line and the tool bar, as a booster preview's note does, and covers both
+    whole: the board, the face and the mission note stay where the opening left them, and Skip is near the thumb."""
+    return (f'<div role="status" style="position: absolute; left: 10px; right: 10px; bottom: 6px; '
+            f'min-height: {PLAYER_LINE + TOOL_BAR - 10}px; box-sizing: border-box; '
+            f'padding: 10px 6px 10px 14px; display: flex; align-items: center; gap: 8px; {note_style(t, -1)}">'
+            f'<div style="flex: 1; display: flex; flex-direction: column; gap: 2px">'
+            f'<div style="font-weight: 800; font-size: 11px; line-height: 14px; letter-spacing: 0.06em; '
+            f'text-transform: uppercase; color: {t["graphite"]}">{STEP_LABEL}</div>'
+            f'<div style="{HAND24}; color: {t["pencil"]}">{STEP_SENTENCE}</div></div>'
+            f'<button type="button" style="min-width: 48px; min-height: 48px; padding: 0 10px; border: none; '
+            f'background: transparent; font-family: inherit; {LABEL}; color: {t["graphite"]}; '
+            f'text-decoration: underline">Skip</button></div>')
+
+
+def door(**k):
+    """1-4 Door on the player's first turn, after the opening. No speech bubble while the step shows: the step's
+    note says what to do now, and the hand stands where the bubble would sit under the note."""
+    base = dict(title="Level 4", name="Door", mission=DOOR_MISSION, face="opponent_moods_happy", counter=None,
+                counts=(0, 0, 0, 0, 1), world=1, bubble=None)
+    return counts_of("1-04", **{**base, **k})
+
+
+NOTE_LEVELS["1-04"] = dict(world=1, number=4, name="Door", mission=DOOR_MISSION,
+                           stars=(DOOR_MISSION, "In 3 moves or fewer", "In 2 moves or fewer"))
+NOTE_FRAMES_GAMES["step"] = (level_position("1-04"), door(overlay="step", note=lambda t, **w: door_note(t, hand=True, **w)))
+NOTE_FRAMES_GAMES["step-open"] = (level_position("1-04"), door(overlay="level-note", level_note=NOTE_LEVELS["1-04"]))
 
 
 def boosters_frame(t, uid):
@@ -2846,6 +2928,11 @@ NOTE_FRAMES = [  # file stem, canvas name, title, frame, size
     ("level-note-tap", "LevelNoteTap", "2-5 in play: the (i) on the mission note", "tap", (360, 720)),
     ("small-level-note-tap", "SmallLevelNoteTap", "2-5 in play on a small phone: the narrowed note and its (i)", "tap", (320, 532)),
     ("level-note-opening", "LevelNoteOpening", "2-5 opens: the line on where it goes", "opening", (360, 720)),
+    # D-45: the step that teaches the tap, on 1-4's first turn, and the level note it opens.
+    ("level-note-step", "LevelNoteStep", "1-4, the first turn: the step and the hand on the mission note", "step", (360, 720)),
+    ("level-note-step-open", "LevelNoteStepOpen", "1-4: the tap opens the level note; Resume ends the step", "step-open", (360, 720)),
+    ("small-level-note-step", "SmallLevelNoteStep", "1-4 on a small phone: the step and the hand", "step", (320, 532)),
+    ("small-level-note-step-open", "SmallLevelNoteStepOpen", "1-4 on a small phone: the level note the step opens", "step-open", (320, 532)),
 ]
 SHOP_FRAMES = [("shop-pieces", "ShopPieces", "Shop: piece styles", "pieces"),
                ("shop-rings", "ShopRings", "Shop: ring effects", "rings")]

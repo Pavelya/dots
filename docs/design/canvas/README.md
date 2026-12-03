@@ -145,7 +145,22 @@ opponent's line moves into the top row. The positions are those of the `stars-2-
 | **Small phone: the Mole.** The counter sits right above the board, as in the top-row step. | <img src="small-level-note-2-20-light.png" width="160" alt="Light: the level note over the Mole's board on a small phone"> | <img src="small-level-note-2-20-dark.png" width="160" alt="Dark: the level note over the Mole's board on a small phone"> |
 | **The (i).** Before the tap: the mission note's first row ends in a small (i) in Graphite. | <img src="level-note-tap-light.png" width="160" alt="Light: the mission note with its (i)"> | <img src="level-note-tap-dark.png" width="160" alt="Dark: the mission note with its (i)"> |
 | **Small phone: the (i).** The narrowed note in the top row keeps the (i). | <img src="small-level-note-tap-light.png" width="160" alt="Light: the narrowed mission note with its (i) on a small phone"> | <img src="small-level-note-tap-dark.png" width="160" alt="Dark: the narrowed mission note with its (i) on a small phone"> |
-| **The opening's line.** Until the player first opens the level note, the opening ends with "Tap the mission note to see this again.", after the same (i). | <img src="level-note-opening-light.png" width="160" alt="Light: 2-5 as it opens, with the line on the mission note"> | <img src="level-note-opening-dark.png" width="160" alt="Dark: 2-5 as it opens, with the line on the mission note"> |
+| **The opening's line.** For a player who skipped the guided steps, until they first open the level note, the opening ends with "Tap the mission note to see this again.", after the same (i). | <img src="level-note-opening-light.png" width="160" alt="Light: 2-5 as it opens, with the line on the mission note"> | <img src="level-note-opening-dark.png" width="160" alt="Dark: 2-5 as it opens, with the line on the mission note"> |
+
+## The level note's step
+
+From 1-4, the first level after the tutorial, a guided step teaches the tap on the mission note
+([game-screens.md, "The step that teaches the tap"](../game-screens.md#the-step-that-teaches-the-tap)).
+The frames show 1-4 Door on the player's first turn, at 360 x 720 and 320 x 532 dp, like the
+level note's frames, and sit after them on the canvas. The board is the level file's,
+[`1-04.level`](../../../engine/src/main/resources/levels/1-04.level).
+
+| Frame | Light | Dark |
+| --- | --- | --- |
+| **1-4: the step.** The opening has shrunk into the mission note: "Capture 2 dots in 4 moves", two boxes, 4 moves left, three stars in reach with two moves for them. The tutorial's hand points up at the note. The tutorial's step note lies over the player's line and the tool bar: "One more step · The rules", "Tap the mission note to see the rules again.", Skip. No speech bubble while the step shows. | <img src="level-note-step-light.png" width="160" alt="Light: 1-4 on the first turn, the hand pointing at the mission note, the step note at the bottom"> | <img src="level-note-step-dark.png" width="160" alt="Dark: 1-4 on the first turn, the hand pointing at the mission note, the step note at the bottom"> |
+| **1-4: the tap.** The level note, as on every level: World 1 · Level 4, Door, the mission and the three star rows, "In 3 moves or fewer" and "In 2 moves or fewer". Resume ends the step for good. | <img src="level-note-step-open-light.png" width="160" alt="Light: the level note over 1-4"> | <img src="level-note-step-open-dark.png" width="160" alt="Dark: the level note over 1-4"> |
+| **Small phone: the step.** The narrowed note in the top row hangs over the board's top rows, and the hand stands on the board's empty corner under it. The step note keeps its place and its two lines. | <img src="small-level-note-step-light.png" width="160" alt="Light: 1-4 on a small phone, the hand under the narrowed mission note"> | <img src="small-level-note-step-dark.png" width="160" alt="Dark: 1-4 on a small phone, the hand under the narrowed mission note"> |
+| **Small phone: the tap.** The level note over 1-4 at 320 x 532 dp. | <img src="small-level-note-step-open-light.png" width="160" alt="Light: the level note over 1-4 on a small phone"> | <img src="small-level-note-step-open-dark.png" width="160" alt="Dark: the level note over 1-4 on a small phone"> |
 
 ## The Settings icon
 
@@ -306,7 +321,7 @@ python3 docs/design/canvas/draw.py --only cosmetics     # the piece styles, ring
 python3 docs/design/canvas/draw.py --only fit           # the face when the photo doesn't fit
 python3 docs/design/canvas/draw.py --only count         # the computer's dots left
 python3 docs/design/canvas/draw.py --only stars         # star targets and the star counter
-python3 docs/design/canvas/draw.py --only level-note    # the level note
+python3 docs/design/canvas/draw.py --only level-note    # the level note and its step
 ```
 
 It needs Python 3, Google Chrome and a network connection (the fonts come from Google Fonts). The
@@ -317,5 +332,6 @@ address. The
 Reef and Rocky Shore frames take their board from the level files,
 [`4-18.level`](../../../engine/src/main/resources/levels/4-18.level) and
 [`4-06.level`](../../../engine/src/main/resources/levels/4-06.level), and the `stars-*` frames from
-[`2-05.level`](../../../engine/src/main/resources/levels/2-05.level). A
+[`2-05.level`](../../../engine/src/main/resources/levels/2-05.level), and the `level-note-step*` frames from
+[`1-04.level`](../../../engine/src/main/resources/levels/1-04.level). A
 change made by hand on the canvas does not reach the script, so change the script and redraw.

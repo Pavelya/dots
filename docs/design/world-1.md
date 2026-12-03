@@ -38,7 +38,9 @@ does:
 6. Otherwise: start a ring, at the dot after which a second one captures.
 
 Level 1 also says that two taps can be chosen in Settings, when the player places dots by drag, the
-default.
+default. From 1-4, one more step on a level's first turn points the hand at the mission note, until
+the player first opens the level note
+([game-screens.md, "The step that teaches the tap"](game-screens.md#the-step-that-teaches-the-tap)).
 Skip hides the steps in the tutorial's levels until the tutorial is replayed. Play the tutorial
 (How to play) and Replay the tutorial (Settings) play levels 1 to 3 as practice: Next goes from
 one to the next, and nothing is saved to the campaign.

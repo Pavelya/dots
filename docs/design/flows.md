@@ -166,7 +166,7 @@ over the map or the board, which stay visible around it.
 | Level note | A tap on the mission note, campaign and daily puzzle | Over the board, anchored at the bottom: the level's rules as the Level card gives them, in its order: the level's name, a boss's rule, the mission and how a rescue is won, a line for each kind of special point on the board (holes, rocks, pearls), the star targets. No board picture, computer or boosters: the board shows them. One button: Resume. Back or a tap around it also closes it. The game waits while it is open. See [game-screens.md, "The level note"](game-screens.md#the-level-note). | A-36 |
 | Pause | Pause icon or Back on the board | Over the board: Resume, Restart (asks first, where the mode allows it) and To the map. Small icons for sound on or off and How to play. | A-01 |
 | Result | The end of a game, View result on Today's puzzle | Over the final board: the captured areas light up and the score counts up, then a note with the outcome, score, stars, below three stars the next star's target in the Level card's words, and anything newly unlocked. Campaign win: Next, with a small Retry. Campaign failure: Retry, with a small Map, and from World 2 an ad offer of one booster for the retry ([`money.md`](money.md)). Daily: Share, or Retry after a failed attempt, with a small Map. Free play and two players: Play again, with a small Map. | A-03, A-07, A-08, C-03 |
-| Tutorial | Levels 1 to 3 of World 1, Play tutorial on Rules, Replay tutorial in Settings | The game board with a few dots placed and one sentence at a time: placing, linking, capturing. Threat highlights are on. Hints can be skipped. A replay is practice and does not change campaign progress. | A-06 |
+| Tutorial | Levels 1 to 3 of World 1, Play tutorial on Rules, Replay tutorial in Settings | The game board with a few dots placed and one sentence at a time: placing, linking, capturing. Threat highlights are on. Hints can be skipped. A replay is practice and does not change campaign progress. From 1-4, until the player first opens the level note, one more step on a level's first turn: "Tap the mission note to see the rules again.", with the hand on the mission note ([game-screens.md, "The step that teaches the tap"](game-screens.md#the-step-that-teaches-the-tap)). | A-06, A-38 |
 | Today's puzzle | The puzzle's note on the map | Over the map: the date, the mission, the streak, whether a freeze is left this week, and the time to the next puzzle. Play, Resume or View result. | A-07 |
 | Play a game | Play a game on the map | Over the map: two big cards, Free play (against the computer) and Two players (two people on one phone). A card starts a game at once with the defaults, or resumes the saved one. A small link opens the setup in the same note: board size and game length; then a card starts a new game, asking first if one is saved. The computer plays at the strength reached in the campaign; two players use the pure rules. | A-08 |
 | Rules | How to play on the map or in Pause | Placing, capturing, empty rings, the border and how a game ends, with small board pictures. Play tutorial. | A-06 |
@@ -361,6 +361,11 @@ The first tap a new player makes is a move on the board.
    fly to Level 1, and the Level card of Level 2 opens. Retry plays Level 1 again.
 4. Until Level 1 is finished, the app opens straight into it, where the player left off. To the
    map in Pause shows the map early; Level 1 is circled there.
+5. Level 4, the first after the tutorial, adds one more step on its first turn: the hand points at
+   the mission note, and the player taps it to see the level's rules again in the level note.
+   Resume ends the step. A player who places a dot instead sees the step again on the next
+   level's first turn, until they open the note once; Skip hides it, as it hides the tutorial's
+   steps.
 
 ## Returning player
 
@@ -387,8 +392,9 @@ The first tap a new player makes is a move on the board.
   ([`money.md`](money.md)).
 - **Starting a level.** Every level starts from its Level card. The board then shows the mission,
   and any boss rule, big for a moment before it shrinks into the corner note. No tap is needed.
-  A tap on the corner note brings the level's rules back, in the level note; until the player has
-  done that once, the opening's last line says so.
+  A tap on the corner note brings the level's rules back, in the level note. Until the player has
+  done that once, a step on the level's first turn points at the note (from 1-4), or, for a player
+  who skipped the guided steps, the opening's last line says so.
 - **Boss levels.** The boss rule shows on the Level card and on the board before the first move.
   The boss's face sits above the board, with a countdown to its special turn (G-05).
 - **Chests.** After every 10th level, Next opens a chest over the map. It holds one or two
