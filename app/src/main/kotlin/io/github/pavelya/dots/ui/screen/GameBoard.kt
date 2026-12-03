@@ -227,9 +227,11 @@ internal fun GameBoard(
     // On a level whose stars count the dots or moves used, the mission note has a star counter and is a row
     // taller: the speech bubble sits 10 dp under it (game-screens.md, "Star targets", Room).
     var noteBottom by remember { mutableFloatStateOf(0f) }
-    val bubbleUnderNote = ui.level?.starBudget != null
     // What the moment holds back until its beat: the points, the mission note and the face.
     val pointsIn by remember(landed, moment) { derivedStateOf { capture == null || moment.now >= capture.score } }
+    // The mission note's content: it ticks its boxes when a capture's points land. The tutorial's note shows in its place.
+    val note = if (guide != null) null else if (pointsIn) campaign?.mission else campaign?.missionBefore ?: campaign?.mission
+    val bubbleUnderNote = note != null && ui.level?.starBudget != null
     val faceIn by remember(landed, moment) { derivedStateOf { capture == null || moment.now >= capture.face } }
     val endTimes = remember(ui.captureOrder) { EndOfGame(ui.captureOrder.size) }
     val toolsGone by remember(ui.isOver, ending) { derivedStateOf { ui.isOver && (ending == null || ending.now >= EndOfGame.TOOLS_OUT) } }
@@ -519,8 +521,7 @@ internal fun GameBoard(
         if (guide == null) {
             // The note ticks its boxes when the capture's points land, then swells; at 3 dots left it swings once.
             // As the level opening shrinks into it, it shows through.
-            val content = if (pointsIn) campaign?.mission else campaign?.missionBefore ?: campaign?.mission
-            content?.let {
+            note?.let {
                 val swing = Modifier.graphicsLayer {
                     val size = if (capture != null) capture.noteScale(moment.now) else 1f
                     scaleX = size
