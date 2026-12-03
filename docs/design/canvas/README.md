@@ -127,6 +127,17 @@ frames. The games are real (`cli play 2-5`). They sit after the `count-*` frames
 | **Result: two stars.** b3, b4, b2, a2. The next target, "Three stars: using 3 dots or fewer", and the rescue tip. | <img src="stars-2-05-two-light.png" width="160" alt="Light: Result, two stars."> | <img src="stars-2-05-two-dark.png" width="160" alt="Dark: Result, two stars."> |
 | **Result: one star, the dots ran out.** The computer cut at b2; the circled dot was never captured, but never reached the edge. "Two stars: join it to the edge using 4 dots or fewer", and the tip. | <img src="stars-2-05-one-light.png" width="160" alt="Light: Result, one star."> | <img src="stars-2-05-one-dark.png" width="160" alt="Dark: Result, one star."> |
 
+## The Settings icon
+
+The map's Settings icon is a cog of eight teeth, drawn by hand, with a hole like the Pause icon's
+loose circle. It was a sun before, which testers took for a light and dark switch. The owner
+picked it from four cogs on the sheet below (V-30). Each column shows one option large, at the
+map's real size, and beside the map's other icons. Light is World 1; dark is World 2, whose
+sunflowers sit beside the old sun. The path is `ICONS["settings"]` in `draw.py` and
+`Doodles.SETTINGS` in the app, the same in both.
+
+<img src="settings-icon-options.png" width="900" alt="The sheet: today's sun and four cogs, A to D, each large, in the top of the map and beside Shop, Stats, Rules and the calendar, light and dark.">
+
 ## Star chart
 
 Gold stars for you, ice-blue comets for the computer, on a chart with a small point at every
