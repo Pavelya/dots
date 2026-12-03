@@ -431,6 +431,7 @@ private fun render(state: GameState, last: Pos?): String = buildString {
                     else -> "."
                 }
                 state.isCaptured(x, y) -> paint(owner.symbol.lowercase(), owner, dim = true)
+                state.isBonus(x, y) -> paint(owner.bonusSymbol.toString(), owner, highlight = Pos(x, y) == last)
                 else -> paint(owner.symbol.toString(), owner, highlight = Pos(x, y) == last)
             }
             append(symbol).append(" ".repeat(cell - 1))
@@ -442,7 +443,8 @@ private fun render(state: GameState, last: Pos?): String = buildString {
     }
     append("\n    $left\n")
     if (state.isCleanup) append("    ${state.stopper} has stopped: ${state.cleaner} is collecting\n")
-    append("    (r/b = captured, ',' = out of play, '#' = blocked, '+' = bonus point: a dot captured there counts 2)\n\n")
+    append("    (r/b = captured, ',' = out of play, '#' = blocked, '+' = bonus point: a dot captured there counts 2,\n")
+    append("     P/Q = a red/blue dot on a bonus point)\n\n")
 }
 
 internal fun exitWith(message: String): Nothing {

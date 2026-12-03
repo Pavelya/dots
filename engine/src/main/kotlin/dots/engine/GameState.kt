@@ -490,7 +490,7 @@ class GameState private constructor(
 
     /**
      * One row per line: `.` empty, `+` an empty bonus point, `,` out of play, `#` a blocked point,
-     * `-` a hole, `R`/`B` dots, `r`/`b` captured dots.
+     * `-` a hole, `R`/`B` dots, `P`/`Q` red and blue dots on a bonus point, `r`/`b` captured dots.
      */
     fun toAscii(): String = buildString {
         for (y in 0 until height) {
@@ -508,6 +508,7 @@ class GameState private constructor(
                             else -> '.'
                         }
                         captured[i] -> player.symbol.lowercaseChar()
+                        bonus[i] -> player.bonusSymbol
                         else -> player.symbol
                     },
                 )
@@ -828,7 +829,8 @@ class GameState private constructor(
          *
          * The board's shape and special points: [holes] have no point (and [holesAreBorder] says
          * whether their edge counts as border), nobody may place a dot on [blocked] points, and a
-         * dot captured on a [bonus] point is worth 2. None of them may hold a starting dot.
+         * dot captured on a [bonus] point is worth 2. A starting dot may sit on a bonus point, but
+         * not on a hole or a blocked point.
          *
          * [extraSecondDot] false plays the old rule, where both dots of a two-dot turn came out of
          * the budget; it is only for replaying records from before decision 0039.
@@ -901,7 +903,7 @@ class GameState private constructor(
                 require(state.inBounds(pos.x, pos.y)) { "Starting dot $pos is off the board" }
                 val i = pos.y * width + pos.x
                 require(state.owner[i] == EMPTY) { "Two starting dots on $pos" }
-                require(!dead[i] && !bonusCells[i]) { "Starting dot $pos is on a hole, a blocked point or a bonus point" }
+                require(!dead[i]) { "Starting dot $pos is on a hole or a blocked point" }
                 state.owner[i] = player.code
                 state.liveDots[player.ordinal]++
                 state.playableCells--
@@ -915,7 +917,7 @@ class GameState private constructor(
 
         /**
          * Builds a start position from a map: `.` empty, `R`/`B` dots, `-` a hole, `#` a blocked
-         * point, `+` a bonus point; whitespace is ignored.
+         * point, `+` a bonus point, `P`/`Q` red and blue dots on a bonus point; whitespace is ignored.
          */
         fun fromAscii(
             ascii: String,
@@ -937,6 +939,10 @@ class GameState private constructor(
                         '.' -> Unit
                         Player.RED.symbol -> dots[Pos(x, y)] = Player.RED
                         Player.BLUE.symbol -> dots[Pos(x, y)] = Player.BLUE
+                        Player.RED.bonusSymbol, Player.BLUE.bonusSymbol -> {
+                            dots[Pos(x, y)] = if (ch == Player.RED.bonusSymbol) Player.RED else Player.BLUE
+                            bonus += Pos(x, y)
+                        }
                         '-' -> holes += Pos(x, y)
                         '#' -> blocked += Pos(x, y)
                         '+' -> bonus += Pos(x, y)

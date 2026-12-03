@@ -365,6 +365,23 @@ class MissionTest {
     }
 
     @Test
+    fun `a computer dot that starts on a bonus point counts 2 toward a capture mission`() {
+        val map = listOf(
+            ".......",
+            "...R...",
+            "..RQ...",
+            "...R...",
+            ".......",
+        )
+        val level = level(Mission.Capture(dots = 2, moves = 1), 3, map)
+        val end = level.newGame().then("e3")
+
+        assertStatus(level, end, Outcome.PASSED, Reason.CAPTURED_ENOUGH, movesLeft = 0)
+        assertEquals(2, level.status(end).captured)
+        assertEquals(2, end.score(Player.RED))
+    }
+
+    @Test
     fun `what is still within reach counts the bonus points the computer may yet step on`() {
         val withBonus = listOf(
             ".....",

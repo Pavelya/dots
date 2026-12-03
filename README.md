@@ -228,7 +228,7 @@ map:
 | `stars` | What earns two and three stars: what is counted, then the score for two stars and for three, `margin 2 5`. See [Stars](#stars). |
 | `holes` | Whether the edge of the map's holes counts as border: `border` or `open`, or `none` for a map without holes. See [Board shapes and special points](#board-shapes-and-special-points). |
 | `note` | One line for designers: what the level teaches or why it is there. Players never see it. `none` for no note; every campaign level has one, and a test checks it. A note that starts with `Wall:` marks a deliberate wall, a level much harder than its neighbours ([difficulty curve](docs/design/difficulty.md)). |
-| `map` | The board, one row per line from the top. `.` empty point, `R` your dot, `B` a computer dot, `-` a hole (no point; shapes the board), `#` a blocked point, `+` a bonus point. The `R` and `B` dots are the opening; extra `B` dots are the computer's head start. |
+| `map` | The board, one row per line from the top. `.` empty point, `R` your dot, `B` a computer dot, `-` a hole (no point; shapes the board), `#` a blocked point, `+` a bonus point, `P` your dot on a bonus point, `Q` a computer dot on a bonus point. The `R`, `B`, `P` and `Q` dots are the opening; the computer's extra dots are its head start. |
 
 A file that cannot be read gives an error with the line, for example
 `1-03.level, line 4: unknown computer strength 'medium' (beginner, easy, steady, normal, hard, expert)`. The files
@@ -283,7 +283,7 @@ play.
 |-------|----------------|------|
 | `margin` | Margin of victory: the player's captures minus the computer's, a dot on a bonus point counting 2. | Every mission. In the win missions, the two-star score must ask for more than passing does: more than 1 in `win`, more than 3 in `win by 3`. |
 | `moves` | Moves to spare: in `capture 5 in 8 moves`, the moves left of the 8; in `rescue` and `target`, the dots the player has not placed. | Capture, rescue and target, the missions that end the moment they pass. |
-| `saved` | Dots saved: the player's dots on the map at the start (`R`) that are not captured. | Every mission but survive, where losing a dot fails. At most the number of `R` dots. |
+| `saved` | Dots saved: the player's dots on the map at the start (`R` and `P`) that are not captured. | Every mission but survive, where losing a dot fails. At most the number of those dots. |
 | `boosters` | Boosters unused: the level's full allowance, all kinds together, Undo included, less the level's own boosters used in this game. Those used on earlier attempts never count. | Levels with boosters, up to as many as they allow. |
 
 Both scores are 1 or more, and the three-star score is higher. Targets that do not fit the level
@@ -393,6 +393,7 @@ replays all play them by the same rules.
 | `-` | Hole | No point here, so never a dot. Holes shape the board: along the map's edge they give it an odd outline. What a hole's edge is depends on the level's `holes` line, below. |
 | `#` | Blocked point | Nobody may place a dot here. A ring passes over it as over an empty point and may enclose it, as with the wall booster. A dot next to it can be captured. |
 | `+` | Bonus point | Either side may place a dot here. A dot captured on it counts 2 instead of 1: in the result, the missions and the stars. An empty bonus point inside a capture adds nothing and is out of play. |
+| `P`, `Q` | Bonus point with a starting dot | Your dot (`P`) or a computer dot (`Q`) on a bonus point at the start. It plays as an `R` or `B` dot, and whoever captures it gets 2. A puzzle can start a computer dot here so that only capturing it passes the mission. |
 
 **Hole edges.** A level with holes says on its `holes` line whether their edge is border:
 
@@ -408,6 +409,9 @@ the board, since no ring can go round it. So an odd outline plays the same with 
 can be captured either way: a ring may cut across the hole's corner.
 
 A map without holes says `holes: none`, and a map with holes must say `border` or `open`.
+
+A starting dot may sit on a bonus point (`P`, `Q`), but never on a hole or a blocked point. The
+terminal game shows a dot on a bonus point as `P` or `Q` too, and a captured one as `r` or `b`.
 
 `GameState.isBorder` says which points are on the border: the outer edge of the grid, and the
 holes outside the board and the points next to them. The computer counts a dot on a bonus point

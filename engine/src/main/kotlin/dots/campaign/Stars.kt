@@ -2,6 +2,7 @@ package dots.campaign
 
 import dots.engine.Booster
 import dots.engine.GameState
+import dots.engine.Player
 
 /**
  * What a level's stars count, when the level ends. Higher is better for each. [Stars.problem]
@@ -78,7 +79,7 @@ data class Stars(val measure: StarMeasure, val two: Int, val three: Int) {
                 if (three > most) "at most $most moves can be left to spare, fewer than the $three that $what ask for" else null
             }
             StarMeasure.SAVED -> {
-                val dots = map.points(LevelMap.HUMAN).size
+                val dots = map.dots(Player.RED).size
                 when {
                     mission is Mission.Survive -> "$what do not fit '${mission.text}': losing a dot fails it, so every pass saves them all"
                     three > dots -> "the map has $dots of the player's dots, fewer than the $three that $what ask for"
@@ -118,7 +119,7 @@ internal fun count(stars: Stars, level: Level, state: GameState, ad: Booster?, s
         is Mission.Capture -> (mission.moves - state.movesMade(level.human)).coerceAtLeast(0)
         else -> state.dotsLeft(level.human) ?: 0
     }
-    StarMeasure.SAVED -> level.map.points(LevelMap.HUMAN).count { !state.isCaptured(it) }
+    StarMeasure.SAVED -> level.map.dots(Player.RED).count { !state.isCaptured(it) }
     // Of each kind, the game had the level's own left after earlier attempts and the ad's, used
     // after any gift or brought ones: what it has fewer of now is what this game used of them.
     // Using the ad's as well as all the level's own of its kind takes one off the other kinds.

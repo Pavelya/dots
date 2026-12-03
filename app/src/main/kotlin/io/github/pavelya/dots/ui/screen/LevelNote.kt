@@ -175,7 +175,7 @@ private enum class SpecialPoint { HOLE, ROCK, PEARL }
 private fun SpecialPoints(level: Level, style: Palette) {
     val holes = holesLine(level)
     val rocks = level.map.points(LevelMap.BLOCKED).isNotEmpty()
-    val pearls = level.map.points(LevelMap.BONUS).isNotEmpty()
+    val pearls = level.map.bonusPoints().isNotEmpty()
     if (holes == null && !rocks && !pearls) return
     val rockWords = stringResource(R.string.level_rocks_label) to stringResource(R.string.level_rocks)
     val pearlWords = stringResource(R.string.level_pearls_label) to stringResource(R.string.level_pearls)

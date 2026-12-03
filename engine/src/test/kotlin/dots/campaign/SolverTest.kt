@@ -48,6 +48,23 @@ class SolverTest {
     }
 
     @Test
+    fun `capture two in one, only because the blue dot starts on a bonus point`() {
+        val map = listOf(
+            ".....",
+            "..R..",
+            ".RQ..",
+            "..R..",
+            ".....",
+        )
+        val solution = Solver().solve(level(Mission.Capture(dots = 2, moves = 1), map))
+
+        assertEquals(Verdict.SOLVED, solution.verdict)
+        assertEquals(points("d3"), solution.winningFirstMoves)
+        val plain = Solver().solve(level(Mission.Capture(dots = 2, moves = 1), map.map { it.replace('Q', 'B') }))
+        assertEquals(Verdict.UNSOLVABLE, plain.verdict)
+    }
+
+    @Test
     fun `capture in two, blue blocks the second closing point`() {
         // Red needs both d3 and c4; whichever it takes, blue takes the other.
         val level = level(

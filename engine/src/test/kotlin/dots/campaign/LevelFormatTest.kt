@@ -1,6 +1,8 @@
 package dots.campaign
 
 import dots.engine.Booster
+import dots.engine.Notation
+import dots.engine.Player
 import dots.engine.Pos
 import java.io.File
 import kotlin.test.Test
@@ -117,8 +119,8 @@ class LevelFormatTest {
             Triple("level: 7", "level: 100", "line 2: 100 is not between 1 and 99"),
             Triple("name: Long Night", "name:", "line 3: the name is empty"),
             Triple("mission: win", "mission: win big", "line 6: unknown mission 'win big'"),
-            Triple("mission: win", "mission: rescue d3", "line 6: d3 must hold a human dot ('R' on the map)"),
-            Triple("mission: win", "mission: target z9", "line 6: z9 must hold a computer dot ('B' on the map)"),
+            Triple("mission: win", "mission: rescue d3", "line 6: d3 must hold a human dot ('R' or 'P' on the map)"),
+            Triple("mission: win", "mission: target z9", "line 6: z9 must hold a computer dot ('B' or 'Q' on the map)"),
             Triple("mission: win", "mission: target 9", "line 6: '9' is not a point like e5"),
             Triple("mission: win", "mission: win with fewer dots", "line 6: 'fewer' is not a whole number"),
             Triple(
@@ -194,6 +196,25 @@ class LevelFormatTest {
         assertTrue(game.isBonus(4, 2) && !game.isDead(4, 2) && game.isLegal(4, 2))
         assertEquals("-...#\n.R...\n..RB+\n..B..\n.....", game.toAscii())
         assertTrue(LevelFormat.parse(text.replace("holes: open", "holes: border")).newGame().holesAreBorder)
+    }
+
+    @Test
+    fun `a map can start a dot of either side on a bonus point`() {
+        val text = sample.replace(".....\n.R...\n..RB.", "..+..\n.P...\n..RQ.")
+        val level = LevelFormat.parse(text)
+        val game = level.newGame()
+
+        assertEquals(Player.RED, game.ownerAt(Pos(1, 1)))
+        assertEquals(Player.BLUE, game.ownerAt(Pos(3, 2)))
+        assertTrue(listOf(Pos(2, 0), Pos(1, 1), Pos(3, 2)).all { game.isBonus(it) })
+        assertEquals(listOf(Pos(2, 0), Pos(1, 1), Pos(3, 2)), level.map.bonusPoints())
+        assertEquals(listOf(Pos(1, 1), Pos(2, 2)), level.map.dots(Player.RED))
+        assertEquals(listOf(Pos(3, 2), Pos(2, 3)), level.map.dots(Player.BLUE))
+        assertEquals(0, level.headStart)
+        assertEquals("..+..\n.P...\n..RQ.\n..B..\n.....", game.toAscii())
+        assertEquals(text, LevelFormat.write(level))
+        assertEquals(Notation.parse("b2"), LevelFormat.parse(text.replace("mission: win", "mission: rescue b2")).mission.let { (it as Mission.Rescue).dot })
+        assertEquals(Notation.parse("d3"), LevelFormat.parse(text.replace("mission: win", "mission: target d3")).mission.let { (it as Mission.Target).dot })
     }
 
     @Test

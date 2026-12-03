@@ -80,13 +80,13 @@ data class Level(
     val humanDots: Int get() = (mission as? Mission.WinWithFewerDots)?.dots ?: dotsPerPlayer
 
     /** How many more dots than the human the computer starts with. */
-    val headStart: Int get() = map.points(LevelMap.COMPUTER).size - map.points(LevelMap.HUMAN).size
+    val headStart: Int get() = map.dots(Player.BLUE).size - map.dots(Player.RED).size
 
     /**
      * The computer's dots that make up its fortress, for the app to draw: empty unless the [rule]
      * is a [SpecialRule.Fortress].
      */
-    val fortress: List<Pos> get() = if (rule is SpecialRule.Fortress) map.groups(LevelMap.COMPUTER).first() else emptyList()
+    val fortress: List<Pos> get() = if (rule is SpecialRule.Fortress) map.groups(Player.BLUE).first() else emptyList()
 
     /**
      * A new game of this level; [gift] gives the player boosters on top of the level's own, and
@@ -220,12 +220,12 @@ data class Level(
             is Mission.Survive -> require(mission.moves <= dotsPerPlayer) {
                 "$what has more moves than the $dotsPerPlayer dots the computer may place"
             }
-            is Mission.Rescue -> require(map[mission.dot] == LevelMap.HUMAN) {
-                "${Notation.name(mission.dot)} must hold a human dot ('R' on the map) for $what"
+            is Mission.Rescue -> require(map.owner(mission.dot) == Player.RED) {
+                "${Notation.name(mission.dot)} must hold a human dot ('R' or 'P' on the map) for $what"
             }
             is Mission.Target -> {
-                require(map[mission.dot] == LevelMap.COMPUTER) {
-                    "${Notation.name(mission.dot)} must hold a computer dot ('B' on the map) for $what"
+                require(map.owner(mission.dot) == Player.BLUE) {
+                    "${Notation.name(mission.dot)} must hold a computer dot ('B' or 'Q' on the map) for $what"
                 }
                 // A bomb would remove the target instead of capturing it.
                 require(Booster.BOMB !in boosters) { "$what cannot allow the bomb, which would remove the target" }
@@ -291,7 +291,8 @@ enum class Strength(val config: AiConfig) {
 /**
  * The board of a level, one character per point, rows from the top:
  * `.` an empty point, `R` a human (red) dot, `B` a computer (blue) dot, `-` a hole (no point there,
- * which shapes the board), `#` a blocked point, `+` a bonus point.
+ * which shapes the board), `#` a blocked point, `+` a bonus point, and `P` and `Q` a human and a
+ * computer dot on a bonus point.
  */
 data class LevelMap(val rows: List<String>) {
     init {
@@ -309,8 +310,22 @@ data class LevelMap(val rows: List<String>) {
     fun points(symbol: Char): List<Pos> =
         rows.flatMapIndexed { y, row -> row.indices.filter { row[it] == symbol }.map { Pos(it, y) } }
 
-    fun startDots(): Map<Pos, Player> =
-        points(HUMAN).associateWith { Player.RED } + points(COMPUTER).associateWith { Player.BLUE }
+    /** Who owns the starting dot on [pos], or null for none. */
+    fun owner(pos: Pos): Player? = when (this[pos]) {
+        HUMAN, HUMAN_ON_BONUS -> Player.RED
+        COMPUTER, COMPUTER_ON_BONUS -> Player.BLUE
+        else -> null
+    }
+
+    /** [player]'s starting dots, row by row, on bonus points too. */
+    fun dots(player: Player): List<Pos> =
+        rows.flatMapIndexed { y, row -> row.indices.map { Pos(it, y) } }.filter { owner(it) == player }
+
+    /** The bonus points, row by row, with or without a starting dot on them. */
+    fun bonusPoints(): List<Pos> =
+        rows.flatMapIndexed { y, row -> row.indices.filter { row[it] in BONUS_SYMBOLS }.map { Pos(it, y) } }
+
+    fun startDots(): Map<Pos, Player> = Player.entries.flatMap { player -> dots(player).map { it to player } }.toMap()
 
     /**
      * A game on this board: its shape, special points and starting dots, with [holes] saying
@@ -327,15 +342,15 @@ data class LevelMap(val rows: List<String>) {
     ): GameState = GameState.start(
         width, height, dotsPerPlayer, first, startDots(), dotsFor, boosters, turnRules,
         holes = points(HOLE).toSet(), holesAreBorder = holes != Holes.OPEN,
-        blocked = points(BLOCKED).toSet(), bonus = points(BONUS).toSet(), extraSecondDot = extraSecondDot,
+        blocked = points(BLOCKED).toSet(), bonus = bonusPoints().toSet(), extraSecondDot = extraSecondDot,
     )
 
     /**
-     * The groups of [symbol]'s dots, biggest first: dots joined up, down, left, right or
+     * The groups of [player]'s starting dots, biggest first: dots joined up, down, left, right or
      * diagonally, as the links of a chain are. Each group lists its dots row by row.
      */
-    fun groups(symbol: Char): List<List<Pos>> {
-        val left = points(symbol).toMutableSet()
+    fun groups(player: Player): List<List<Pos>> {
+        val left = dots(player).toMutableSet()
         val groups = ArrayList<List<Pos>>()
         while (left.isNotEmpty()) {
             val first = left.first()
@@ -361,7 +376,10 @@ data class LevelMap(val rows: List<String>) {
         const val HOLE = '-'
         const val BLOCKED = '#'
         const val BONUS = '+'
-        const val SYMBOLS = "$EMPTY$HUMAN$COMPUTER$HOLE$BLOCKED$BONUS"
+        val HUMAN_ON_BONUS = Player.RED.bonusSymbol
+        val COMPUTER_ON_BONUS = Player.BLUE.bonusSymbol
+        val BONUS_SYMBOLS = "$BONUS$HUMAN_ON_BONUS$COMPUTER_ON_BONUS"
+        val SYMBOLS = "$EMPTY$HUMAN$COMPUTER$HOLE$BLOCKED$BONUS$HUMAN_ON_BONUS$COMPUTER_ON_BONUS"
         val SIZES = 3..99
     }
 }
@@ -484,7 +502,7 @@ sealed interface SpecialRule {
         override val text get() = "fortress of $dots dots"
 
         override fun problem(map: LevelMap, dotsPerPlayer: Int): String? {
-            val sizes = map.groups(LevelMap.COMPUTER).map { it.size }
+            val sizes = map.groups(Player.BLUE).map { it.size }
             val biggest = sizes.firstOrNull() ?: 0
             return when {
                 biggest != dots -> "the fortress has $dots dots, but the biggest group of computer dots on the map has $biggest"
