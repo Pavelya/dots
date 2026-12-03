@@ -79,7 +79,7 @@ board.
 | Chart point (at every crossing) | 2 dp across | always 2 dp | Chart point |
 | Hole (a place with no point) | no grid line and no chart point; plain paper | always the same | Paper |
 | Rock (blocked point): the wall's mark | a 16.8 dp square round the point, 1.8 dp line; five hatch lines rising to the right, 1.08 dp | square 0.7 of the spacing; line 0.075 of the spacing, at least 1.5 dp; hatch lines 0.6 of the line | Square: Starlight; hatching: Dust |
-| Pearl (bonus point) | a circle 16.8 dp across, 1.8 dp line; a shine inside its upper left, an arc 9.6 dp across from 195° to 255°, 1.44 dp, round ends | circle 0.7 of the spacing, line as the rock's; shine 0.4 of the spacing across, 0.8 of the line | Circle: Starlight; shine: Dust |
+| Pearl (bonus point) | a circle 16.8 dp across, 1.8 dp line; on an empty pearl in play, a 2 inside: Nunito 800, 10 dp, centred on the point, its baseline 3.6 dp below it | circle 0.7 of the spacing, line as the rock's; the 2's font 0.42 of the spacing, its baseline 0.15 of the spacing below the point | Circle: Starlight; 2: Dust |
 | Dot size | 12 dp | half the spacing, at least 9 dp, at most 20 dp | (sets the pieces' sizes) |
 | Gold star | 16.8 dp across its points | 1.4 dot sizes | Gold ink |
 | Ice comet | head 9 dp across; tail to 16.8 dp from the head's centre | see [The pieces](#the-pieces) | Ice ink |
@@ -115,7 +115,9 @@ Notebook uses Pencil and Graphite. A hole has no chart point either. A gold star
 the circle's line with its points, and a comet's tail runs out past it; the piece lies on top, and
 the circle still reads round the star or the comet's head. The Starlight outline is at least 3:1
 everywhere it can lie: 14.29 light and 14.67 dark on paper, at least 12.42 and 11.57 on either haze,
-and at least 9.48 and 5.44 on a hatch line. The Dust hatching and shine are detail inside it.
+and at least 9.48 and 5.44 on a hatch line. The Dust hatching is detail inside it.
+The pearl's 2 in Dust is 6.09 light and 7.44 dark on paper, and 4.73 and 5.29 where it crosses a
+grid line; it covers the chart point at its crossing.
 
 <img src="canvas/game-reef-star-chart-light.png" width="180" alt="Star chart, light: Reef mid-game with holes, rocks and pearls"> <img src="canvas/game-reef-star-chart-dark.png" width="180" alt="Star chart, dark: the same moment">
 

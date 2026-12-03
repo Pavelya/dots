@@ -151,7 +151,7 @@ circle: at about 8.6 dp spacing a digit cannot be read.
   after a break, as the owner did in 4-15, sees the rule on the board without opening anything.
 - **Out of play.** An empty pearl inside a captured area counts nothing: it loses its 2 and keeps
   the circle.
-- **Contrast.** Graphite on paper is 6.46 light and 6.85 dark, the shine's colour today.
+- **Contrast.** Graphite on paper is 6.46 light and 6.85 dark; each theme page gives its figures.
 - **Themes.** Star chart and Neon arcade draw their own pearl; each gets the 2 in its Graphite, by
   the same rule.
 
@@ -220,8 +220,7 @@ and 4-2.
 | Small phone: the step on pearls | <img src="canvas/small-pearls-pearl-step-light.png" width="160" alt="Light: the step on pearls at 320 x 532"> | <img src="canvas/small-pearls-pearl-step-dark.png" width="160" alt="Dark: the same"> |
 
 The Level card frames of Reef and Rocky Shore and the level note's Reef frames are drawn with the
-new lines and words too. Frames drawn before this page keep the pearl's shine until V-31 redraws
-them with the 2.
+new lines and words too. Every frame with an empty pearl in play shows its 2.
 
 ## Follow-up tasks
 
