@@ -13,7 +13,7 @@ their rules.
 
 | Group | Entries | Question it answers |
 | --- | ---: | --- |
-| [Board](#board) | 11 | Can I read dots, turns, boundaries and a crowded board? Can a level teach a rule? |
+| [Board](#board) | 14 | Can I read dots, turns, boundaries and a crowded board? Can a level teach a rule? |
 | [Map](#map) | 6 | Can I find my next level, or replay an earlier one? |
 | [Moment](#moment) | 11 | Do I see what changed and why? Captures, bosses, boosters, results. |
 | [Menus](#menus) | 8 | Can I start a level or a game with a friend, change settings, read a result? |
@@ -24,7 +24,7 @@ Where to look first:
 | Topic | Entries |
 | --- | --- |
 | The board | B01, B02, B03, B09, F01, F03 |
-| Teaching a new idea | B10, B11 |
+| Teaching a new idea | B10, B11, B14, B15, B16 |
 | The capture | M01, M03, M04 |
 | World map | P01, P02, P03, P06, P07 |
 | Level card | U01 |
@@ -164,6 +164,43 @@ playing a level", with a picture of where.
 
 **For Pinfold:** the goal sits at the top while the player plays, where the eye returns between
 moves. Pinfold's mission note does the same in its corner, and opens the rest of the rules.
+
+### B14 Two Dots: a tutorial level where the new piece is the way through
+
+[Source page](https://www.levelwinner.com/?p=153) ·
+No screenshot · a player's walkthrough of the early levels
+
+**Shows:** the walkthrough calls level 13 "just a tutorial level": "you'll be given a bomb once
+your moves are up – that's what you will need to bring the two anchors down."
+
+**For Pinfold:** the first level with a new special point is built so the player must use it to
+pass. 4-2 starts a computer dot on a pearl and asks for one dot more than the board has
+([Teaching rocks and pearls](rocks-and-pearls.md)).
+
+### B15 Two Dots: one new obstacle for each world
+
+[Source page](https://www.gamezebo.com/reviews/twodots-review-brother-can-you-spare-a-dot/) ·
+No screenshot · a review
+
+**Shows:** "Every 20 levels a new obstacle-dot is introduced that matches the current theme,
+including anchors, ice blocks, and fire-dots."
+
+**For Pinfold:** one or two new ideas per world, each matching the world (rocks and pearls for
+the Sea), each met first on its own.
+
+### B16 Game Developer: tutorials built into the levels
+
+[Source page](https://www.gamedeveloper.com/design/examining-organic-tutorials) ·
+No screenshot · an article by Josh Bycer, 2015
+
+**Shows:** an "organic tutorial" builds the learning "directly into the level design itself".
+A new idea is first shown "in an open area without any obstacles or enemies to worry about",
+then repeated, then tested where failing costs more; and it is explained "during the actual
+gameplay", not by stopping the game. The article names abstract strategy games as the hardest
+case.
+
+**For Pinfold:** meet each special point in a short level that needs it, then let the next levels
+use it in harder ways. Teach with one sentence on the board, not a screen before it.
 
 ## Map
 
