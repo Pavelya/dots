@@ -42,6 +42,7 @@ import dots.engine.GameState
 import dots.engine.Player
 import io.github.pavelya.dots.R
 import io.github.pavelya.dots.audio.Effect
+import io.github.pavelya.dots.data.FirstMeeting
 import io.github.pavelya.dots.data.LevelEnd
 import io.github.pavelya.dots.data.PlacingMethod
 import io.github.pavelya.dots.game.BoosterAim
@@ -158,6 +159,13 @@ private fun rememberEndTimeline(ui: GameUiState, moment: Timeline): Timeline {
  * step note and hand point at the mission note. Its Skip is the tutorial's ([onSkipGuides]). A
  * player who [guidesSkipped] gets a line at the end of the level's opening instead.
  *
+ * The first level with rocks, 4-1, and the first with pearls, 4-2, teach them with the same step
+ * on the first turn (A-40; rocks-and-pearls.md, "First meeting"): one sentence, and the hand on the
+ * rock or on the computer's dot on the pearl. It shows on every attempt until the level is
+ * [levelPassed], also to a player who skipped the tutorial's steps, unless that step is in
+ * [meetingsSkipped]; its Skip calls [onSkipMeeting], which saves that. While it is due, the tap's
+ * step waits for a later level.
+ *
  * The daily puzzle (A-07) opens with its mission, as a level does, and has no tool bar and no
  * Restart in Pause: a failed attempt has Retry on Result. Its Result shows the streak and the time
  * to the next puzzle ([toNextPuzzle]), and Share hands the share text to [onShare].
@@ -184,6 +192,9 @@ fun GameScreen(
     onWatchAd: () -> Unit = {},
     levelNoteOpened: Boolean = true,
     onLevelNoteOpened: () -> Unit = {},
+    levelPassed: Boolean = true,
+    meetingsSkipped: Set<FirstMeeting> = emptySet(),
+    onSkipMeeting: (FirstMeeting) -> Unit = {},
 ) {
     val ui by viewModel.ui.collectAsStateWithLifecycle()
     val levelResult by rememberUpdatedState(onLevelResult)
@@ -241,10 +252,19 @@ fun GameScreen(
     val placedDot = ui.state.dotsPlaced(viewModel.human) > 0
     var stepEnded by rememberSaveable(ui.round) { mutableStateOf(false) }
     LaunchedEffect(ui.round, placedDot) { if (placedDot) stepEnded = true }
-    val stepOn = level != null && stepTeachesLevelNote(level, knowsNote, skipped) && ui.vsComputer && !ui.practice &&
-        !opening && !stepEnded && !placedDot && !ui.isOver && !noteShown && ui.state.toMove == viewModel.human
+    // The step that teaches rocks or pearls takes the first turn of 4-1 and 4-2; skipped here, it ends at once,
+    // and the tap's step still waits for a level without one.
+    var meetingSkippedHere by rememberSaveable(level?.code) { mutableStateOf(false) }
+    val meeting = level?.let { meetingDue(it, levelPassed, meetingsSkipped) }?.takeUnless { meetingSkippedHere }
+    val firstTurn = ui.vsComputer && !ui.practice && !opening && !stepEnded && !placedDot && !ui.isOver && !noteShown &&
+        ui.state.toMove == viewModel.human
+    val stepOn = level != null && firstTurn &&
+        (meeting != null || (!meetingSkippedHere && stepTeachesLevelNote(level, knowsNote, skipped)))
     val stepping = rememberNoteMotion(stepOn)
     stepUp[0] = stepOn
+    // The step's note keeps what it says while it slides down.
+    val lastMeeting = remember { arrayOfNulls<FirstMeeting>(1) }
+    if (stepOn) lastMeeting[0] = meeting
     val guide = ui.guide?.takeIf { guided && !opening }
     val mission = ui.mission
     val campaign = when {
@@ -322,11 +342,18 @@ fun GameScreen(
                 onSkipGuides()
             },
             levelStep = stepping.takeIf { level != null },
+            meeting = lastMeeting[0],
             noBubble = stepTapped && !noting.gone,
             onSkipStep = {
-                skippedHere = true
-                viewModel.skipGuides()
-                onSkipGuides()
+                val skippedMeeting = lastMeeting[0]
+                if (skippedMeeting != null) {
+                    meetingSkippedHere = true
+                    onSkipMeeting(skippedMeeting)
+                } else {
+                    skippedHere = true
+                    viewModel.skipGuides()
+                    onSkipGuides()
+                }
             },
             links = links,
             moment = moment,

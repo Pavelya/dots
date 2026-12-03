@@ -248,6 +248,11 @@
     <!-- The step that teaches the tap on the mission note, from 1-4 (A-38) -->
     <string name="level_note_step_label">One more step · The rules</string>
     <string name="level_note_step">Tap the mission note to see the rules again.</string>
+    <!-- The steps that teach rocks on 4-1 and pearls on 4-2 (A-40) -->
+    <string name="meeting_rocks_label">New · Rocks</string>
+    <string name="meeting_rocks">No dot can go on a rock, but a ring can pass over one.</string>
+    <string name="meeting_pearls_label">New · Pearls</string>
+    <string name="meeting_pearls">This dot is on a pearl: capture it and it counts as 2 dots.</string>
     <string name="level_note_title">%1$s, the level’s rules</string>
     <string name="level_rocks_label">Rocks:</string>
     <string name="level_rocks">no dot can go on a rock, but a ring can pass over one.</string>

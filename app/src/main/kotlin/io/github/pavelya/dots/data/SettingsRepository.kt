@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -31,6 +32,7 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
             prefs.remove(OLD_PLACING)
             prefs[TUTORIAL_SKIPPED] = next.tutorialSkipped
             prefs[LEVEL_NOTE_OPENED] = next.levelNoteOpened
+            prefs[MEETINGS_SKIPPED] = next.meetingsSkipped.map { it.name }.toSet()
             prefs[DAILY_AHEAD] = next.dailyAhead
             prefs[SHOW_AD_OFFERS] = next.showAdOffers
             prefs[ADS_IN_EU] = next.adsInEu
@@ -66,6 +68,7 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
             placing = enumOrNull<PlacingMethod>(prefs[PLACING]) ?: defaults.placing,
             tutorialSkipped = prefs[TUTORIAL_SKIPPED] ?: defaults.tutorialSkipped,
             levelNoteOpened = prefs[LEVEL_NOTE_OPENED] ?: defaults.levelNoteOpened,
+            meetingsSkipped = prefs[MEETINGS_SKIPPED]?.mapNotNull { enumOrNull<FirstMeeting>(it) }?.toSet() ?: defaults.meetingsSkipped,
             dailyAhead = prefs[DAILY_AHEAD] ?: defaults.dailyAhead,
             showAdOffers = prefs[SHOW_AD_OFFERS] ?: defaults.showAdOffers,
             adsInEu = prefs[ADS_IN_EU] ?: defaults.adsInEu,
@@ -96,6 +99,7 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
         val OLD_PLACING = stringPreferencesKey("placing")
         val TUTORIAL_SKIPPED = booleanPreferencesKey("tutorial_skipped")
         val LEVEL_NOTE_OPENED = booleanPreferencesKey("level_note_opened")
+        val MEETINGS_SKIPPED = stringSetPreferencesKey("meetings_skipped")
         val DAILY_AHEAD = booleanPreferencesKey("developer_daily_ahead")
         val SHOW_AD_OFFERS = booleanPreferencesKey("show_ad_offers")
         val ADS_IN_EU = booleanPreferencesKey("developer_ads_in_eu")

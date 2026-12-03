@@ -36,6 +36,7 @@ import dots.campaign.Tutorial
 import dots.campaign.Tutorial.Lesson
 import dots.campaign.Tutorial.Prompt
 import io.github.pavelya.dots.R
+import io.github.pavelya.dots.data.FirstMeeting
 import io.github.pavelya.dots.data.PlacingMethod
 import io.github.pavelya.dots.ui.theme.Palette
 
@@ -67,6 +68,26 @@ internal fun LevelNoteStep(style: Palette, onSkip: () -> Unit, modifier: Modifie
     StepNote(
         label = stringResource(R.string.level_note_step_label),
         sentence = stringResource(R.string.level_note_step),
+        style = style,
+        onSkip = onSkip,
+        modifier = modifier.heightIn(min = LEVEL_STEP_HEIGHT),
+    )
+}
+
+/**
+ * The step that teaches rocks on 4-1 or pearls on 4-2 (A-40; rocks-and-pearls.md, "First meeting"):
+ * the tutorial's step note, labelled "New · Rocks" or "New · Pearls", with one sentence. It lies
+ * where the level note's step lies, over the player's line and the tool bar.
+ */
+@Composable
+internal fun MeetingStep(meeting: FirstMeeting, style: Palette, onSkip: () -> Unit, modifier: Modifier = Modifier) {
+    val (label, sentence) = when (meeting) {
+        FirstMeeting.ROCKS -> R.string.meeting_rocks_label to R.string.meeting_rocks
+        FirstMeeting.PEARLS -> R.string.meeting_pearls_label to R.string.meeting_pearls
+    }
+    StepNote(
+        label = stringResource(label),
+        sentence = stringResource(sentence),
         style = style,
         onSkip = onSkip,
         modifier = modifier.heightIn(min = LEVEL_STEP_HEIGHT),
