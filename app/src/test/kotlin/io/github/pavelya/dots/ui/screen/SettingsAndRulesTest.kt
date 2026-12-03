@@ -21,6 +21,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
+import dots.engine.Player
 import io.github.pavelya.dots.data.AppSettings
 import io.github.pavelya.dots.data.Credits
 import io.github.pavelya.dots.data.PlacingMethod
@@ -211,12 +212,12 @@ class SettingsAndRulesTest {
     }
 
     @Test
-    fun `How to play shows the five rules with their pictures, and Play the tutorial`() {
+    fun `How to play shows the six rules with their pictures, and Play the tutorial`() {
         // The pictures teach the rules, so they show links whatever the player chose (A-20).
         var played = 0
         compose.setContent { DotsTheme { RulesScreen(onBack = {}, onPlayTutorial = { played++ }) } }
 
-        for (title in listOf("Placing", "Capturing", "Empty rings", "The border", "How a game ends")) {
+        for (title in listOf("Placing", "Capturing", "Empty rings", "The border", "How a game ends", "Rocks and pearls")) {
             compose.onNodeWithText(title).assertExists()
         }
         // How a game ends covers both endings: the dot budget and an open-ended game (A-19).
@@ -226,11 +227,24 @@ class SettingsAndRulesTest {
         compose.onNodeWithContentDescription("A red ring of four dots has captured a blue dot.").assertExists()
         compose.onNodeWithContentDescription("A red ring of four dots around an empty point.").assertExists()
         compose.onNodeWithContentDescription("A blue dot on the edge, with red dots around it, is safe.").assertExists()
+        // Rocks and pearls uses the words of the Level card and the level note (D-37).
+        compose.onNodeWithText("No dot can go on a rock, but a ring can pass over one.", substring = true).assertExists()
+        compose.onNodeWithText("A dot captured on a pearl counts as 2 dots, whoever captures it.", substring = true).assertExists()
+        compose.onNodeWithContentDescription(
+            "A red ring of six dots passes over a rock and captures a blue dot on a pearl, which counts as 2 dots.",
+        ).assertExists()
         val pictures = compose.onAllNodes(SemanticsMatcher.keyIsDefined(LinksShown)).fetchSemanticsNodes()
-        assertEquals(5, pictures.size)
+        assertEquals(6, pictures.size)
         assertTrue(pictures.all { it.config[LinksShown] })
 
         compose.onNodeWithText("Play the tutorial").assertIsDisplayed().performClick()
         assertEquals(1, played)
+    }
+
+    @Test
+    fun `the rocks and pearls picture captures one dot on a pearl, worth 2`() {
+        val picture = RulePictures.rocksAndPearls
+        assertEquals("the ring's dot on a pearl counts as 2 dots", 2, picture.score(Player.RED))
+        assertEquals(0, picture.score(Player.BLUE))
     }
 }

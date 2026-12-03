@@ -315,6 +315,9 @@
     <string name="rules_end">How a game ends</string>
     <string name="rules_end_text">Both sides have the same number of dots to place, and the game ends when all are placed. In an open-ended game there is no limit: a player taps Stop when the dots they keep are safe, and the other side captures what is left, then taps Done. Either way, whoever captured more dots wins.</string>
     <string name="rules_end_picture">Two red dots and two blue dots.</string>
+    <string name="rules_rocks_and_pearls">Rocks and pearls</string>
+    <string name="rules_rocks_and_pearls_text">Some boards have rocks and pearls. No dot can go on a rock, but a ring can pass over one. A dot captured on a pearl counts as 2 dots, whoever captures it.</string>
+    <string name="rules_rocks_and_pearls_picture">A red ring of six dots passes over a rock and captures a blue dot on a pearl, which counts as 2 dots.</string>
     <string name="play_tutorial">Play the tutorial</string>
 
     <!-- The tutorial's guided steps (A-06) -->
