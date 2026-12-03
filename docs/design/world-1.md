@@ -277,6 +277,13 @@ The marked dot d5 hangs on a diagonal link to c4, and that group can reach the l
 
 `check-levels`: passes in 3 moves: d4 (e5) f5 (e4) f4; 1 first move passes: d4.
 
+**Against the level's own computer the pass is often a move shorter.** The easy computer reads
+one move ahead and guards a group only when it sees it one dot from capture, and it still counts
+d5 with c4's group after the cut (G-42). So in about 3 games of 4 it does not play e5, and red e5
+closes the ring at once. That is fine here: the cut is the lesson, and two moves or three both
+earn three stars. A computer that blocked e5 every time would be a stronger step than the one
+World 1 plays.
+
 ### 1-9 Three in a Row
 
 `capture 3 in 5 moves` · computer: easy · 5 dots each · boosters: `undo 1` · stars: `moves 1 2`
@@ -320,6 +327,13 @@ Three blue dots in a row inside a loose net. **Answer:** h5 closes the far end. 
 The marked dot f4 in a group of three, with an open side to the right and below. **Answers:** g2, g3 or h3. In the shortest line: g3, then blue e5, red e6; blue f5, red f6; blue d5, red c5. Four moves, each one answering the last run.
 
 `check-levels`: passes in 4 moves: g3 (e5) e6 (f5) f6 (d5) c5; 3 first moves pass: g2 g3 h3.
+
+**Against the level's own computer the pass is usually a move shorter.** The easy computer
+guards its group only when it sees it one dot from capture, so it does not run as in the shortest
+line: after red g3 or e5 it nearly always plays g2, next to the red dots at the top, and the ring
+closes in three moves. That is fine here: three moves or four both earn three stars, and the
+first move still has to be found (a start at d5 fails in most games). A computer that ran the
+right way every time would be a stronger step than the one World 1 plays.
 
 ### 1-11 First Game
 

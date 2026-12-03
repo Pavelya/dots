@@ -179,12 +179,16 @@ class SearchAi(
         false -> -GOAL_WON - depth * GOAL_SOONER
     }
 
-    /** The mover's best [limit] moves, most promising first, each already played out. */
+    /**
+     * The mover's best [limit] moves, most promising first, each already played out, and after
+     * them any of the [aim]'s decisive points ([Goal.decisive]) the limit left out.
+     */
     private fun expand(state: GameState, me: Player, limit: Int): List<Node> {
         val mover = state.toMove
         val sign = if (mover == me) 1 else -1
         val bonus = threatBonus(state, mover)
-        return movesToTry(state, bonus)
+        val decisive = decisivePoints(state)
+        val nodes = movesToTry(state, bonus, decisive)
             .map { pos ->
                 val child = state.play(pos).state
                 val local = neighbourhood(state, pos, mover) + (bonus?.get(pos.y * state.width + pos.x) ?: 0)
@@ -197,7 +201,16 @@ class SearchAi(
                 Node(pos, child, sign * value + local, local, end)
             }
             .sortedByDescending { it.key }
-            .take(limit)
+        if (decisive.isEmpty()) return nodes.take(limit)
+        return nodes.take(limit) + nodes.drop(limit).filter { it.pos in decisive }
+    }
+
+    /** The [aim]'s decisive points ([Goal.decisive]) the mover may play and is looking at. */
+    private fun decisivePoints(state: GameState): Set<Pos> {
+        val points = aim?.decisive(state) ?: return emptySet()
+        if (points.isEmpty()) return emptySet()
+        val focus = focusPoints(state)
+        return points.filterTo(HashSet()) { state.isLegal(it) && inFocus(it.x, it.y, focus) }
     }
 
     /**
@@ -259,13 +272,14 @@ class SearchAi(
 
     /**
      * Without threat guidance every cell near a dot; with it the threat cells plus the busiest few.
-     * With a [AiConfig.focus], only threat cells the computer is looking at.
+     * With a [AiConfig.focus], only threat cells the computer is looking at. The [decisive] points
+     * are always among them.
      */
-    private fun movesToTry(state: GameState, bonus: IntArray?): List<Pos> {
+    private fun movesToTry(state: GameState, bonus: IntArray?, decisive: Set<Pos>): List<Pos> {
         val near = candidates(state)
-        if (bonus == null) return near
+        if (bonus == null) return if (decisive.isEmpty()) near else (near + decisive).distinct()
         val mover = state.toMove
-        val chosen = LinkedHashSet<Pos>()
+        val chosen = LinkedHashSet<Pos>(decisive)
         near.sortedByDescending { neighbourhood(state, it, mover) }.take(config.breadth + EXTRA_NEIGHBOURS).forEach { chosen += it }
         val focus = focusPoints(state)
         for (i in bonus.indices) {

@@ -55,4 +55,40 @@ class GroundingTest {
         assertEquals(setOf(setOf(p("c3")), setOf(p("e4"), p("e5"), p("f5"))), exposed)
         assertEquals(listOf(listOf(p("g7"))), Grounding.exposed(state, Player.BLUE))
     }
+
+    @Test
+    fun `joining points are where one more dot joins a dot to the border`() {
+        // b3 and c3 are joined by a straight step, and a3 next to b3 is on the border. b2 is not
+        // a joining point: a dot there would still be a step from the border.
+        val state = GameState.fromAscii(
+            """
+            ......R
+            ..B....
+            .RRB...
+            ..B....
+            .......
+            """,
+        )
+
+        assertEquals(listOf(p("a3")), Grounding.joiningPoints(state, Player.RED, p("c3")))
+        assertEquals(listOf(p("a3")), Grounding.joiningPoints(state, Player.RED, p("b3")), "the same chain")
+        assertEquals(emptyList(), Grounding.joiningPoints(state, Player.RED, p("g1")), "already safe")
+        assertEquals(emptyList(), Grounding.joiningPoints(state, Player.RED, p("c2")), "not a red dot")
+        assertEquals(emptyList(), Grounding.joiningPoints(state, Player.RED, p("d4")), "an empty point")
+    }
+
+    @Test
+    fun `a joining point may join a dot to a chain that reaches the border`() {
+        // f1 is on the border: f2 joins e2 to it, and e1 joins e2 to the border itself.
+        val state = GameState.fromAscii(
+            """
+            .....R.
+            ....R..
+            ...RB..
+            .......
+            """,
+        )
+
+        assertEquals(setOf(p("e1"), p("f2")), Grounding.joiningPoints(state, Player.RED, p("e2")).toSet())
+    }
 }

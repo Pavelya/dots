@@ -2,6 +2,7 @@ package dots.campaign
 
 import dots.ai.Goal
 import dots.engine.GameState
+import dots.engine.Grounding
 import dots.engine.Player
 import dots.engine.Pos
 import kotlin.math.min
@@ -19,7 +20,9 @@ import kotlin.math.min
  * - **Survive M moves.** Its captures count double and its losses half, and a ring it cannot
  *   close within its moves left is no chance.
  * - **Rescue** and **target.** The group holding the marked dot counts as [Goal.MARKED_WORTH] dots
- *   (to capture in "rescue", to guard in "target").
+ *   (to capture in "rescue", to guard in "target"). In "rescue" the points where one more of the
+ *   player's dots would join the marked dot to the border are [Goal.decisive]: the computer has to
+ *   block them, however little else it reads.
  * - **Win**, **win by N** and **win with fewer dots.** Captures count as in the plain game, whose
  *   aim is the mission's: the end of the mission is what the goal adds, such as a margin that is
  *   out of the player's reach.
@@ -57,6 +60,9 @@ internal class MissionGoal(private val level: Level, override val player: Player
         is Mission.Target -> mission.dot
         else -> null
     }
+
+    override fun decisive(state: GameState): Collection<Pos> =
+        if (mission is Mission.Rescue) Grounding.joiningPoints(state, level.human, mission.dot) else emptyList()
 
     /** The dots [attacker] can still place, or fewer moves in "capture" for the player and in "survive" for the computer. */
     override fun movesLeft(state: GameState, attacker: Player): Int? {

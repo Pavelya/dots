@@ -179,6 +179,8 @@ computer's replies in brackets, as `check-levels` prints them.
   7 . . . . . . .
 ```
 
+**Answer:** b3; any other move lets the computer close the ring at b3. The computer blocks a3, the step to the edge. b2 then threatens both a2 and b1, and the computer can block only one.
+
 `check-levels`: passes in 3 moves: b3 (a3) b2 (a2) b1; 1 first move passes: b3.
 
 ### 2-6 Flower Beds
@@ -366,6 +368,8 @@ computer's replies in brackets, as `check-levels` prints them.
   7 . . . . . . .
 ```
 
+**Answer:** c5, which joins c4 to your dot at b5. The computer blocks a5, the step to the edge. b6 then threatens both a6 and b7, and the computer can block only one.
+
 `check-levels`: passes in 3 moves: c5 (a5) b6 (a6) b7; 1 first move passes: c5.
 
 ### 2-15 Thorns
@@ -427,6 +431,8 @@ computer's replies in brackets, as `check-levels` prints them.
   6 . . . . . . .
   7 . . . . . . .
 ```
+
+**Answer:** d2. The computer blocks d1, the step to the edge. e2 then threatens both e1 and f2, which joins it to f1, and the computer can block only one.
 
 `check-levels`: passes in 3 moves: d2 (d1) e2 (e1) f2; 1 first move passes: d2.
 

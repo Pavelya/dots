@@ -725,7 +725,7 @@ Some weaknesses that sound human made no measurable difference, so no step relie
 ### Playing for the mission
 
 In a level, the computer plays for the player to fail the mission, not only for captures
-(`Level.computer`, `MissionGoal`). The search uses the mission in four ways:
+(`Level.computer`, `MissionGoal`). The search uses the mission in five ways:
 
 - **The end.** A position where the mission is decided ends the search there: a failed mission
   is a win for the computer and a passed one a loss, worth more than any number of captures. A win
@@ -736,12 +736,16 @@ In a level, the computer plays for the player to fail the mission, not only for 
 - **Moves left.** A ring that needs more dots than its attacker may still place is no threat: in
   "capture" the player's moves left, in "survive" the computer's, and otherwise the dots each side
   can still place, a boss's extra dots included (`GameState.dotsToPlace`).
+- **Points that decide it.** In "rescue", the points where one more of the player's dots would
+  join the marked dot to the edge (`Grounding.joiningPoints`) are always searched, for both
+  sides, however few moves a step weighs. Such a point rarely looks promising, and a step that
+  weighs only its few most obvious moves would otherwise let the player take it.
 
 | Mission | The computer's captures count | Its losses count | Also |
 |---------|------------------------------:|-----------------:|------|
 | `capture 5 in 8 moves` | in full | double | a ring the player cannot close in the moves left is no danger |
 | `survive 6 moves` | double | half | a ring the computer cannot close in its moves left is no chance |
-| `rescue e5` | in full | in full | the group holding e5 counts as 10 dots, to capture |
+| `rescue e5` | in full | in full | the group holding e5 counts as 10 dots, to capture; the points that join it to the edge are always searched |
 | `target e5` | in full | in full | the group holding e5 counts as 10 dots, to guard |
 | `win`, `win by 3`, `win with 8 dots` | in full | in full | |
 

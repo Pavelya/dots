@@ -185,14 +185,14 @@ The columns, from `cli bench spare 200`:
 | 1-10 | Long Chase | target f4 | 6 | 5 | 4 | 4 | 3+ | 3 | 1 | 5% | 89% | 4% | 74% | 3 | 1% |
 | 2-2 | Path Home | rescue b4 | 3 | 2 | 1 | 1 | 1 | 1 | 1 | 0% | 100% | 0% | 100% | 1 | 0% |
 | 2-4 | Ladybug | target e4 | 4 | 3 | 2 | 2 | 1 | 1 | 1 | 0% | 7% | 0% | 100% | 2 | 0% |
-| 2-5 | Fence Line | rescue c3 | 5 | 4 | 3 | 3 | 1 | 1 | 1 | 0% | 100% | 0% | 100% | 2 | 80% |
+| 2-5 | Fence Line | rescue c3 | 5 | 4 | 3 | 3 | 1 | 1 | 1 | 54% | 0% | 0% | 100% | 3 | 62% |
 | 2-8 | Seedling | capture 1 in 4 moves | 4 | 3 | 2 | 2 | 1 | 1 | 1 | 51% | 9% | 0% | 100% | 2 | 4% |
-| 2-9 | Side Step | rescue d5 | 5 | 4 | 3 | 3 | 1 | 1 | 1 | 14% | 39% | 0% | 100% | 3 | 100% |
+| 2-9 | Side Step | rescue d5 | 5 | 4 | 3 | 3 | 1 | 1 | 1 | 13% | 28% | 0% | 100% | 3 | 100% |
 | 2-10 | Rose Bush | target d4 | 5 | 4 | 3 | 3 | 1 | 1 | 1 | 0% | 0% | 8% | 0% | 4 | 0% |
 | 2-13 | Greenhouse | target g6 | 5 | 4 | 3 | 3 | 1 | 1 | 1 | 6% | 17% | 7% | 17% | 3 | 1% |
-| 2-14 | Stepping Stone | rescue c4 | 5 | 4 | 3 | 3 | 1 | 1 | 1 | 0% | 100% | 0% | 100% | 2 | 59% |
+| 2-14 | Stepping Stone | rescue c4 | 5 | 4 | 3 | 3 | 1 | 1 | 1 | 12% | 28% | 0% | 100% | 3 | 100% |
 | 2-16 | Tulips | target e6 | 5 | 4 | 3 | 3 | 1 | 1 | 1 | 2% | 93% | 0% | 86% | 3 | 1% |
-| 2-17 | Garden Gate | rescue d3 | 5 | 4 | 3 | 3 | 1 | 1 | 1 | 0% | 100% | 0% | 100% | 2 | 79% |
+| 2-17 | Garden Gate | rescue d3 | 5 | 4 | 3 | 3 | 1 | 1 | 1 | 32% | 0% | 0% | 100% | 3 | 93% |
 | 3-2 | Shoreline | target e3 | 5 | 4 | 3 | 3 | 1 | 1 | 1 | 0% | 100% | 0% | 100% | 3 | 29% |
 | 3-4 | Crescent | capture 2 in 4 moves | 4 | 3 | 2 | 2 | 1 | 1 | 1 | 0% | 100% | 0% | 100% | 2 | 0% |
 | 3-8 | Owl | target f6 | 5 | 4 | 3 | 3 | 1 | 1 | 1 | 0% | 0% | 1% | 45% | 3 | 2% |
@@ -224,27 +224,31 @@ rather than costing a star.
 
 **The stand-ins earn three stars or none.** They read the mission, so once they see the pass they
 play the quickest one. The average stand-in earns two stars in at most 8% of the games on any
-level. The weak one earns two stars in more games on three capture levels:
-2-8 Seedling (51%), 3-14 Pole Star (54%) and 4-1 Rocks (34%).
+level. The weak one earns two stars in more games on three capture levels, 2-8 Seedling (51%),
+3-14 Pole Star (54%) and 4-1 Rocks (34%), and on two rescues, 2-5 Fence Line (54%) and 2-17
+Garden Gate (32%). It reads one move ahead, so once the computer has blocked the first way to
+the edge it does not see the move that threatens two ways out at once.
 
-**On five levels the level's own computer gives way a move early.** Its passes use fewer moves
-than the shortest answer: 1-8 Cut, 1-10 Long Chase, and the rescues 2-5 Fence Line, 2-14 Stepping
-Stone and 2-17 Garden Gate. In those three rescues the dot is saved with 2 dots, not 3.
+**On two levels the level's own computer gives way a move early:** 1-8 Cut and 1-10 Long Chase,
+whose passes use 2 and 3 moves, one fewer than the shortest answer. Both are played by the easy
+computer of World 1, which reads one move ahead; `world-1.md` says why that is fine there. In a
+rescue the computer always weighs the points where one more dot would join the dot to the edge
+(`Goal.decisive`), and blocks them, so the rescues' passes use the shortest answer's moves.
 
 **A rescue also passes when the dots run out.** The mission passes if the circled dot has not been
 captured when both sides have placed all their dots, and such a pass has no dots to spare: one
 star. A player who keeps the dot alive without joining it to the edge by a straight line of dots
-earns just that. Plain play passes 2-5, 2-9, 2-14 and 2-17 with one star in 59% to 100% of games
-and with two stars in at most 11% (2-14; `cli bench stars 200 normal 2-5 2-9 2-14 2-17`). 2-2 Path Home does not show it: its only way to stop the capture
-is the point on the edge.
+earns just that. Plain play passes 2-9 and 2-14 with one star in every game, 2-17 in 93% and 2-5
+in 62%, the rest with two stars, and never with three (`cli bench stars 200 normal 2-5 2-9 2-14
+2-17`). 2-2 Path Home does not show it: its only way to stop the capture is the point on the edge.
 
 **2-5 Fence Line.** Every first move but b3 loses at once: the computer plays b3 and closes the
-ring round c3. After b3 the level's computer plays d2, not a3 (30 tries of 30), so a3 joins the dot to the edge:
-three stars with 3 dots to spare. Against the best defence (a3), only b2 earns three stars. b2
-threatens both a2 and b1. a2 and b1, which head straight for the corner, earn one star: the
-computer cuts at b2, the dot can no longer reach the edge, and the level passes only when the dots
-run out. A player who has not learned that a dot is saved by a straight line of dots to the edge
-passes 2-5 with one star.
+ring round c3. After b3 the computer blocks a3, which would join the dot to the edge. Then only
+b2 earns three stars: it threatens both a2 and b1, the computer can block only one, and the other
+saves the dot with 2 dots to spare. a2 and b1, which head straight for the corner, earn one star:
+the computer cuts at b2, the dot can no longer reach the edge, and the level passes only when the
+dots run out. A player who has not learned that a dot is saved by a straight line of dots to the
+edge passes 2-5 with one or two stars.
 
 ## Limits
 
@@ -315,9 +319,9 @@ xychart-beta
     title "World 2: average stars per game"
     x-axis ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20"]
     y-axis "stars" 0 --> 3
-    line [3.00, 3.00, 2.99, 0.23, 3.00, 0.83, 3.00, 1.32, 1.91, 0.01, 3.00, 0.73, 0.66, 3.00, 2.99, 2.82, 3.00, 0.48, 3.00, 0.32]
-    line [3.00, 3.00, 3.00, 3.00, 3.00, 1.25, 3.00, 3.00, 3.00, 0.18, 3.00, 1.03, 0.74, 3.00, 3.00, 2.58, 3.00, 0.61, 3.00, 0.40]
-    line [3.00, 3.00, 3.00, 3.00, 3.00, 2.49, 3.00, 3.00, 3.00, 3.00, 3.00, 1.99, 3.00, 3.00, 3.00, 3.00, 3.00, 1.57, 3.00, 0.90]
+    line [3.00, 3.00, 2.99, 0.23, 1.54, 0.83, 3.00, 1.32, 1.68, 0.01, 3.00, 0.73, 0.66, 1.67, 2.99, 2.82, 1.32, 0.48, 3.00, 0.32]
+    line [3.00, 3.00, 3.00, 3.00, 3.00, 1.24, 3.00, 3.00, 3.00, 0.18, 3.00, 1.03, 0.74, 3.00, 3.00, 2.58, 3.00, 0.61, 3.00, 0.40]
+    line [3.00, 3.00, 3.00, 3.00, 3.00, 2.49, 3.00, 3.00, 3.00, 3.00, 3.00, 1.99, 3.00, 3.00, 3.00, 3.00, 3.00, 1.57, 3.00, 0.89]
 ```
 
 ### World 3
@@ -330,7 +334,7 @@ xychart-beta
     y-axis "passed (%)" 0 --> 100
     line [100, 100, 100, 100, 100, 38, 100, 2, 24, 16, 100, 28, 0, 66, 100, 100, 0, 21, 100, 17]
     line [100, 100, 100, 100, 100, 71, 100, 46, 100, 100, 100, 42, 0, 100, 100, 100, 29, 54, 100, 23]
-    line [100, 100, 100, 100, 100, 97, 100, 100, 100, 100, 100, 73, 100, 100, 100, 100, 100, 80, 100, 53]
+    line [100, 100, 100, 100, 100, 97, 100, 100, 100, 100, 100, 74, 100, 100, 100, 100, 100, 80, 100, 53]
     line [20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20]
 ```
 
@@ -342,7 +346,7 @@ xychart-beta
     y-axis "stars" 0 --> 3
     line [3.00, 3.00, 3.00, 3.00, 3.00, 0.63, 3.00, 0.02, 0.55, 0.34, 3.00, 0.50, 0.00, 1.42, 3.00, 3.00, 0.00, 0.35, 3.00, 0.34]
     line [3.00, 3.00, 3.00, 3.00, 3.00, 1.22, 3.00, 1.36, 3.00, 3.00, 3.00, 0.58, 0.00, 3.00, 3.00, 3.00, 0.85, 0.95, 3.00, 0.38]
-    line [3.00, 3.00, 3.00, 3.00, 3.00, 2.23, 3.00, 3.00, 3.00, 3.00, 3.00, 1.55, 3.00, 3.00, 3.00, 3.00, 3.00, 1.83, 3.00, 1.00]
+    line [3.00, 3.00, 3.00, 3.00, 3.00, 2.23, 3.00, 3.00, 3.00, 3.00, 3.00, 1.56, 3.00, 3.00, 3.00, 3.00, 3.00, 1.83, 3.00, 1.00]
 ```
 
 ### World 4
@@ -396,19 +400,19 @@ Stars: the average stars per game, a failed game counting 0.
 | 2-2 | Path Home | rescue b4 | steady | 100% | 100% | 100% | 3.0 | 3.0 | 3.0 |
 | 2-3 | Snail | survive 4 moves | steady | 100% | 100% | 100% | 3.0 | 3.0 | 3.0 |
 | 2-4 | Ladybug | target e4 | steady | 9% | 100% | 100% | 0.2 | 3.0 | 3.0 |
-| 2-5 | Fence Line | rescue c3 | steady | 100% | 100% | 100% | 3.0 | 3.0 | 3.0 |
+| 2-5 | Fence Line | rescue c3 | steady | 100% | 100% | 100% | 1.5 | 3.0 | 3.0 |
 | 2-6 | Flower Beds | win | steady | 46% | 76% | 99% | 0.8 | 1.2 | 2.5 |
 | 2-7 | Bramble | survive 3 moves | steady | 100% | 100% | 100% | 3.0 | 3.0 | 3.0 |
 | 2-8 | Seedling | capture 1 in 4 moves | steady | 64% | 100% | 100% | 1.3 | 3.0 | 3.0 |
-| 2-9 | Side Step | rescue d5 | steady | 100% | 100% | 100% | 1.9 | 3.0 | 3.0 |
+| 2-9 | Side Step | rescue d5 | steady | 100% | 100% | 100% | 1.7 | 3.0 | 3.0 |
 | 2-10 | Rose Bush | target d4 | steady | 1% | 10% | 100% | 0.0 | 0.2 | 3.0 |
 | 2-11 | Watering Can | survive 3 moves | steady | 100% | 100% | 100% | 3.0 | 3.0 | 3.0 |
 | 2-12 | Hedge | win | steady | 39% | 65% | 92% | 0.7 | 1.0 | 2.0 |
 | 2-13 | Greenhouse | target g6 | steady | 26% | 33% | 100% | 0.7 | 0.7 | 3.0 |
-| 2-14 | Stepping Stone | rescue c4 | steady | 100% | 100% | 100% | 3.0 | 3.0 | 3.0 |
+| 2-14 | Stepping Stone | rescue c4 | steady | 100% | 100% | 100% | 1.7 | 3.0 | 3.0 |
 | 2-15 | Thorns | survive 4 moves | steady | 100% | 100% | 100% | 3.0 | 3.0 | 3.0 |
 | 2-16 | Tulips | target e6 | steady | 95% | 86% | 100% | 2.8 | 2.6 | 3.0 |
-| 2-17 | Garden Gate | rescue d3 | steady | 100% | 100% | 100% | 3.0 | 3.0 | 3.0 |
+| 2-17 | Garden Gate | rescue d3 | steady | 100% | 100% | 100% | 1.3 | 3.0 | 3.0 |
 | 2-18 | Few Seeds | win with 18 dots | steady | 28% | 41% | 74% | 0.5 | 0.6 | 1.6 |
 | 2-19 | Trellis | survive 3 moves | steady | 100% | 100% | 100% | 3.0 | 3.0 | 3.0 |
 | 2-20 | Mole | win with 20 dots | steady | 21% | 28% | 52% | 0.3 | 0.4 | 0.9 |
@@ -423,7 +427,7 @@ Stars: the average stars per game, a failed game counting 0.
 | 3-9 | Crater Rim | capture 2 in 5 moves | steady | 24% | 100% | 100% | 0.5 | 3.0 | 3.0 |
 | 3-10 | Telescope | capture 1 in 4 moves | steady | 16% | 100% | 100% | 0.3 | 3.0 | 3.0 |
 | 3-11 | Shooting Star | survive 4 moves | steady | 100% | 100% | 100% | 3.0 | 3.0 | 3.0 |
-| 3-12 | Crater | win with 20 dots | steady | 28% | 42% | 73% | 0.5 | 0.6 | 1.6 |
+| 3-12 | Crater | win with 20 dots | steady | 28% | 42% | 74% | 0.5 | 0.6 | 1.6 |
 | 3-13 | Reflection | target f3 | steady | 0% | 0% | 100% | 0.0 | 0.0 | 3.0 |
 | 3-14 | Pole Star | capture 1 in 4 moves | steady | 66% | 100% | 100% | 1.4 | 3.0 | 3.0 |
 | 3-15 | Black Pool | survive 4 moves | steady | 100% | 100% | 100% | 3.0 | 3.0 | 3.0 |
