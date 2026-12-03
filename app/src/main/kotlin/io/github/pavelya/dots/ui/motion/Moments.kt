@@ -10,6 +10,12 @@ import kotlin.math.max
 val BoardMoment.capturing: Capturing? get() = if (captures.isEmpty()) null else Capturing.of(captured)
 
 /**
+ * True when the capture took a dot on a pearl, which counts 2 (rocks-and-pearls.md, "The capture
+ * says why"): its points are more than its dots.
+ */
+val BoardMoment.onPearl: Boolean get() = points > captured
+
+/**
  * How long the dot's own moment plays: placing, the computer's ripples, any capture, and after a
  * booster the sparks of a double dot or a Hint's circles shrinking away. The computer answers no
  * sooner, and the end of a game starts after it (motion.md, rule 2 and "End of game").

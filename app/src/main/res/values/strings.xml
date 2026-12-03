@@ -694,6 +694,9 @@
         <item>Twelve at once!</item>
     </string-array>
     <string name="big_capture_many">So many at once!</string>
+    <!-- A capture that took a dot on a pearl, under its +N (rocks-and-pearls.md, "The capture says why"); TalkBack reads the second with the captor's score. -->
+    <string name="capture_pearl_words">A pearl counts double!</string>
+    <string name="capture_pearl_description">A pearl counts double</string>
     <!-- In place of the dots-left count when one is left (motion.md, "Dots running out"). -->
     <string name="game_last_dot">Last dot!</string>
     <!-- The computer's dots left beside its photo or in the top row, where "dots" gives way: "18 left" (game-screens.md, "The computer's dots left"). -->

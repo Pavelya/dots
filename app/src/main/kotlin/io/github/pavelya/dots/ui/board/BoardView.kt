@@ -249,6 +249,12 @@ private class Frame(
      */
     fun cutOn(pos: Pos): Float = cuts[pos] ?: if (undoing != null && pos in undone.recut) UndoEffect.growBack(bt) else 1f
 
+    /**
+     * How far the pearl under [pos] has turned to the captor's ink and swollen: from 0 to 1 while
+     * the moment captures the dot on it (motion.md, "Capture on a pearl"); 0 for any other point.
+     */
+    fun pearl(pos: Pos): Float = if (timing == null || pos !in cuts) 0f else timing.pearl(t)
+
     /** How far a capture an Undo gives back has come back in: from 0 to 1 while the turn's own part is rubbed out; 1 otherwise. */
     fun cameBack(area: Int): Float = if (undoing != null && area in undone.returning) UndoEffect.growBack(bt) else 1f
 
@@ -543,7 +549,7 @@ private fun DrawScope.drawPosition(
     val boosting = frame.boosting
     val wallGoingUp = boosting?.point?.takeIf { boosting.booster == Booster.WALL }
     drawWalls(state, geometry, style, skip = wallGoingUp)
-    drawBonusPoints(state, geometry, style, two)
+    drawBonusPoints(state, geometry, style, two, frame)
     wallGoingUp?.let { drawWallGoingUp(geometry.center(it), geometry, style, WallEffect.square(frame.bt), WallEffect.hatch(frame.bt)) }
     // Undo gives back a wall used in the turn: it stays until it flies back to its button.
     val givenBack = undoing?.givenBack?.takeIf { frame.bt < UndoEffect.FLIGHT_FROM }
@@ -928,15 +934,24 @@ private fun DrawScope.drawWalls(state: GameState, geometry: BoardGeometry, style
  * (rocks-and-pearls.md, "The pearl shows its 2"). A pearl under a piece, or empty inside a captured
  * area, where it counts nothing, keeps the circle alone; the piece sits inside it, so a dot captured
  * on it still shows it counted 2. Without a [two] (the Level card's small picture), every pearl
- * keeps the short Graphite shine inside its upper left instead.
+ * keeps the short Graphite shine inside its upper left instead. While a capture takes the dot on
+ * a pearl, its circle turns to the captor's ink and swells to 140%, line and all, then goes back
+ * (motion.md, "Capture on a pearl").
  */
-private fun DrawScope.drawBonusPoints(state: GameState, geometry: BoardGeometry, style: BoardStyle, two: PearlTwo?) {
+private fun DrawScope.drawBonusPoints(state: GameState, geometry: BoardGeometry, style: BoardStyle, two: PearlTwo?, frame: Frame) {
     val radius = geometry.spacing * 0.35f
     val width = max(geometry.spacing * 0.075f, 1.5.dp.toPx())
     val shine = geometry.spacing * 0.2f
+    val captor = frame.moment?.by
     for (y in 0 until state.height) for (x in 0 until state.width) {
         if (!state.isBonus(x, y) || state.isHole(x, y)) continue
         val at = geometry.center(x, y)
+        val swollen = frame.pearl(Pos(x, y))
+        if (swollen > 0f && captor != null) {
+            val size = 1f + (Capturing.PEARL_PEAK - 1f) * swollen
+            drawCircle(fade(style.pencil, style.color(captor), swollen), radius * size, at, style = Stroke(width * size))
+            continue
+        }
         drawCircle(style.pencil, radius, at, style = Stroke(width))
         if (two == null) {
             drawArc(

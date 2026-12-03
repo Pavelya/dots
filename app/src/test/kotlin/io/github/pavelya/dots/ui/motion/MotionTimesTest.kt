@@ -95,6 +95,53 @@ class MotionTimesTest {
         assertNull(capture.burst(700f))
     }
 
+    /** motion.md, "Capture on a pearl". */
+    @Test
+    fun `a capture on a pearl swells the pearl to 140 percent from 650 to 850 ms, back by 1050 ms, and fades its words from 1100 to 1250 ms`() {
+        val capture = Capturing(big = false)
+        assertEquals(1f, capture.pearlScale(0f))
+        near(650f, starts { capture.pearl(it) })
+        near(850f, ends { capture.pearl(it) })
+        assertEquals(1.4f, capture.pearlScale(850f), 0.0001f)
+        near(1050f, starts(from = 850f) { if (capture.pearl(it) == 0f) 1f else 0f })
+        assertEquals("exactly Pencil and 100% after", 1f, capture.pearlScale(1_050f))
+        near(700f, starts { capture.pearlWords(it) })
+        near(850f, ends { capture.pearlWords(it) })
+        assertEquals("the words stay while +N flies", 1f, capture.pearlWords(1_000f))
+        assertEquals(1f, capture.pearlWordsInk(1_100f))
+        near(1100f, starts { 1f - capture.pearlWordsInk(it) })
+        near(1250f, ends { 1f - capture.pearlWordsInk(it) })
+        assertEquals("no longer than a capture", 1250f, capture.length)
+        near(1000f, Capturing.PEARL_WORDS_HELD)
+    }
+
+    /** motion.md, "Capture on a pearl": a big capture keeps "Six at once!", and its pearls still swell before its +N shows. */
+    @Test
+    fun `a big capture on a pearl has no pearl words, and its pearl swells as its +N grows in`() {
+        val big = Capturing.of(6)
+        assertTrue((0..1400).all { big.pearlWords(it.toFloat()) == 0f })
+        near(1000f, ends { big.pearl(it) })
+        assertEquals(1.4f, big.pearlScale(1_000f), 0.0001f)
+        assertEquals(0f, big.pearl(1_400f))
+    }
+
+    @Test
+    fun `a capture is on a pearl when its points are more than its dots`() {
+        val state = GameState.fromAscii("""
+            .....
+            ..R..
+            .RQR.
+            .....
+            .....
+        """)
+        val move = state.play(Pos(2, 3))
+        val moment = BoardMoment(1, Pos(2, 3), Player.RED, announced = false, captures = move.captures)
+        assertEquals(2, moment.points)
+        assertTrue(moment.onPearl)
+        val plain = BoardMoment(2, Pos(2, 3), Player.RED, announced = false, captures = listOf(Capture(Player.RED, listOf(Pos(2, 2)), listOf(Pos(2, 2)), Pos(2, 3))))
+        assertFalse(plain.onPearl)
+    }
+
     @Test
     fun `a big capture of 5 dots draws its ring until 650 ms, shakes and bursts, and ends at 1400 ms`() {
         assertEquals(false, Capturing.of(4).big)
