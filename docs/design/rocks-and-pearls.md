@@ -18,6 +18,7 @@ play have none. In the order a player meets them:
 | --- | --- | --- |
 | The map, World 4 | A shell with a pearl among the doodles. It is decoration and says nothing. | <img src="../../app/src/test/screenshots/map_world_4_page.png" width="140" alt="World 4's map page"> |
 | The Level card | The board picture draws each pearl as a small dark circle. Holes have a line under the picture; rocks and pearls have none. | <img src="../../app/src/test/screenshots/level_card_holes_open.png" width="140" alt="Reef's Level card: a line for holes, none for rocks or pearls"> |
+| The first level with pearls, 4-2 Oyster | A computer dot starts on a pearl, and the mission asks for 3 dots against the computer's 2: only capturing that dot passes it ([World 4](world-4.md#4-2-oyster)). Nothing on the screen says so yet. | |
 | The level opening | The mission and the star targets. Nothing about the board's points. | <img src="../../app/src/test/screenshots/level_note_opening.png" width="140" alt="A level opening"> |
 | The board | An empty Pencil circle with a small shine. Nothing on the board says what it is. | <img src="../../app/src/test/screenshots/game_reef.png" width="140" alt="Reef: four empty circles on the board"> |
 | The level note | "**Pearls:** a dot captured on a pearl counts 2." The only place in the game that says it. The player has to tap the mission note to see it, on purpose, and nothing points them there. | <img src="../../app/src/test/screenshots/level_note_4_18.png" width="140" alt="Reef's level note with a line each for holes, rocks and pearls"> |
@@ -26,7 +27,7 @@ play have none. In the order a player meets them:
 | The score and the mission note | The tally and the score take the 3; a capture mission's note ticks 3 boxes. | |
 | Result | The stars count a pearl as 2 in a lead ("Win by 4 dots"). Nothing says it. | |
 | How to play | Placing, capturing, empty rings, the border and how a game ends. No rocks or pearls. | <img src="../../app/src/test/screenshots/rules_screen.png" width="140" alt="How to play"> |
-| The level file's `note` | "A dot on a pearl counts 2" (4-2), "it counts 2" (4-13), "for both sides" (4-12). Players never see these notes: they hold the answers. | |
+| The level file's `note` | "A dot captured on a pearl counts as 2 dots, whoever captures it" (4-2), "it counts 2" (4-13), "for both sides" (4-12). Players never see these notes: they hold the answers. | |
 
 ## Why pearls are unclear
 
@@ -35,12 +36,12 @@ Ranked, the strongest cause first:
 1. **The game never says it where the player looks.** The rule is written only in the level
    note, which a player opens on purpose. The Level card has a line for holes but none for
    pearls, and no first meeting teaches them, as the tutorial teaches placing and capturing.
-2. **No puzzle needs a pearl.** A level map cannot start a dot on a pearl, so a puzzle counts
-   one only when the computer runs onto it. In 4-2 the computer often plays elsewhere: its three
-   plain dots pass the mission ("capture 3") on their own. In 4-13 it runs onto the pearl, but the
-   mission asks for 1, so the extra point changes nothing. A rule that never decides a level can be
-   ignored, and an ignored rule is not learned (Game Developer, B16 in the
-   [references](references.md)).
+2. **One puzzle needs a pearl.** 4-2 starts a computer dot on a pearl and passes only when the
+   player captures it. Elsewhere a puzzle counts a pearl only when the computer runs onto one: in
+   4-13 it does, but the mission asks for 1, so the extra point changes nothing. A rule that seldom
+   decides a level can be ignored, and an ignored rule is not learned (Game Developer, B16 in the
+   [references](references.md)). Once 4-2 has taught it, the pearl's 2 on the board and the
+   capture's words have to carry it (V-31, V-32).
 3. **The empty circle already means something else.** The tutorial's first sentence is "Drag to
    the circled point": a circle round a point means "play here". A threat ring, a closing point
    and the preview are circles too. So the owner, playing 4-15 Whirlpool, read the pearls as
@@ -68,8 +69,9 @@ The same check for rocks, which are on every World 4 level:
 Ranked causes:
 
 1. **The half that matters is said nowhere a player looks.** "No dot can go here" teaches itself,
-   but "a ring can pass over a rock" does not, and three answers rest on it: 4-2, and the hard
-   4-4 Anchor and 4-19 Cove, whose first move closes a ring beyond a rock.
+   but "a ring can pass over a rock" does not, and three answers rest on it: 4-1 Rocks, whose ring
+   closes over the rock at d6, and the hard 4-4 Anchor and 4-19 Cove, whose first move closes a
+   ring beyond a rock.
 2. **The wall suggests the opposite.** The rock carries the wall's mark, and the booster is
    called Wall, whose line says "blocks one empty point". A wall sounds like something a ring
    cannot cross.
@@ -120,10 +122,9 @@ player's first turn, the way 1-4 teaches the tap on the mission note
 - **Each level teaches one idea, and needs it.** 4-1's answer uses both halves of the rock's
   sentence: a rock shuts a way out, and the ring closes over a rock. 4-2 has nothing to do with
   rocks. It starts with a computer dot on a pearl, and its mission asks for one dot more than the
-  computer's dots on the board, so only the pearl passes it: "Capture 3 dots in 4 moves" against
-  two dots. The answer may be short, one or two moves: the level teaches, and World 4's difficulty
-  comes back at 4-3. This needs level maps that can start a dot on a pearl, and both levels
-  rebuilt (G-43, G-44).
+  computer's dots on the board, so only the pearl passes it: "Capture 3 dots in 3 moves" against
+  two dots. The answer is one move, as in 1-1: the level teaches, and World 4's difficulty comes
+  back at 4-3. Both levels are on [World 4](world-4.md#4-1-rocks).
 - **The step.** The tutorial's step note, with its label, the sentence in handwriting and Skip,
   lies over the player's line and the tool bar, as on 1-4. The tutorial's hand points up at the
   point, its fingertip just under the mark. Nothing is circled: a circle round a pearl is the
@@ -206,8 +207,8 @@ How to play ends with one more entry, after "How a game ends":
 ## Frames
 
 The canvas frames `pearls-*` show each new moment, light and dark
-([canvas README](canvas/README.md#teaching-rocks-and-pearls)). 4-1 is drawn from its level file;
-4-2 is a sketch of the rebuilt level, since level files cannot start a dot on a pearl yet.
+([canvas README](canvas/README.md#teaching-rocks-and-pearls)), drawn from the level files of 4-1
+and 4-2.
 
 | Moment | Light | Dark |
 | --- | --- | --- |

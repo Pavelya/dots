@@ -1429,9 +1429,11 @@ def face_picture(t, name, size):
 
 
 def level_position(name):
+    """A level's starting position from its file. P and Q are a red and a blue dot that start on a pearl (G-43)."""
     rows = level_map(name)
-    return dict(red=marked(rows, "R"), blue=marked(rows, "B"), areas=[], last=None, n=len(rows),
-                holes=marked(rows, "-"), rocks=marked(rows, "#"), pearls=marked(rows, "+"))
+    return dict(red=marked(rows, "R") + marked(rows, "P"), blue=marked(rows, "B") + marked(rows, "Q"), areas=[],
+                last=None, n=len(rows), holes=marked(rows, "-"), rocks=marked(rows, "#"),
+                pearls=marked(rows, "+") + marked(rows, "P") + marked(rows, "Q"))
 
 
 def level_dots(name):
@@ -2098,55 +2100,54 @@ NOTE_FRAMES_GAMES["step-open"] = (level_position("1-04"), door(overlay="level-no
 # D-37 (docs/design/rocks-and-pearls.md): the first level with rocks, 4-1, and the first with pearls, 4-2, each
 # teach their idea on the board the way the tutorial does, with one sentence and a hand; a capture that takes a dot
 # on a pearl says why it counts 2; the Level card and How to play say what rocks and pearls do. The pearl carries a
-# 2 in place of its shine in these frames. 4-1 is drawn from its level file; 4-2 is a sketch of the rebuilt level,
-# whose computer dot starts on a pearl, which level files cannot say yet (the follow-up G tasks build it).
+# 2 in place of its shine in these frames. Both levels are drawn from their level files (G-44).
 
 PEARL_WORDS = "A pearl counts double!"
 ROCK_STEP = ("New · Rocks", "No dot can go on a rock, but a ring can pass over one.")
 PEARL_STEP = ("New · Pearls", "This dot is on a pearl: capture it and it counts as 2 dots.")
-OYSTER_MISSION = "Capture 3 dots in 4 moves"
-# The sketch of 4-2: World 4's 10 x 10 board (the rocks and pearls of 4-5, 4-7 to 4-9, 4-13 to 4-15), a blue pair
-# whose lower dot sits on the pearl at d8, and red all round it but d9. Two dots, worth 3: only the pearl passes.
-OYSTER_BOARD = {k: v for k, v in level_position("4-13").items() if k in ("n", "holes", "rocks", "pearls")}
-OYSTER_RED = [(3, 5), (2, 6), (4, 6), (2, 7), (4, 7)]
-OYSTER_BLUE = [(3, 6), (3, 7)]
-POSITIONS["oyster-start"] = dict(red=OYSTER_RED, blue=OYSTER_BLUE, areas=[], last=None, pearl_worth=True, **OYSTER_BOARD)
-assert (3, 7) in OYSTER_BOARD["pearls"]
-OYSTER_CAPTURE = dict(POSITIONS["oyster-start"], red=OYSTER_RED + [(3, 8)], last=(3, 8), swell=[((3, 7), "red")],
+OYSTER_MISSION = "Capture 3 dots in 3 moves"
+# 4-2: World 4's 10 x 10 board, a blue pair whose lower dot starts on the pearl at d8, and red all round it but
+# d9. Two dots, worth 3: only the pearl passes.
+POSITIONS["oyster-start"] = dict(level_position("4-02"), pearl_worth=True)
+assert POSITIONS["oyster-start"]["blue"] == [(3, 6), (3, 7)] and (3, 7) in POSITIONS["oyster-start"]["pearls"]
+OYSTER_CAPTURE = dict(POSITIONS["oyster-start"], red=POSITIONS["oyster-start"]["red"] + [(3, 8)], last=(3, 8),
+                      swell=[((3, 7), "red")],
                       areas=[area("red", [(3, 5), (4, 6), (4, 7), (3, 8), (2, 7), (2, 6)], [(3, 6), (3, 7)])])
 
 
-def puzzle_note(t, mission, boxes, moves, width=136, done=0):
+def puzzle_note(t, mission, boxes, moves, width=136, done=0, pips=2):
     """A capture puzzle's mission note on the first turn, as door_note draws 1-4's: "Mission" and the (i), the
-    mission, a box per dot to capture, the moves left, and the star counter: three stars, two more moves for them."""
+    mission, a box per dot to capture, the moves left, and the star counter: three stars and a piece for each move
+    they still allow (pips)."""
     counter = (f'<div style="display: flex; align-items: center; gap: 6px; margin-top: 5px">{stars_of(t, 3, 14)}'
-               f'<span style="display: flex; gap: 3px">{pip(t)}{pip(t)}</span></div>')
+               f'<span style="display: flex; gap: 3px">{"".join(pip(t) for _ in range(pips))}</span></div>')
     return (f'<div style="position: absolute; right: 12px; top: 6px; width: {width}px; box-sizing: border-box; '
             f'padding: 8px 10px 9px; z-index: 2; {note_style(t, 2)}">{tape(t, 44, -8, 44, -4)}'
             f'{note_head(t, "Mission", True)}<div style="{LABEL}">{mission}</div>{boxes_row(t, boxes, done)}'
             f'<div style="{SMALL}; color: {t["graphite"]}">{moves} moves left</div>{counter}</div>')
 
 
-def sea(level, title, mission, boxes, moves=4, **k):
+def sea(level, title, mission, boxes, moves=4, pips=2, **k):
     """A World 4 puzzle on the player's first turn, after the opening: no speech bubble while a step shows."""
     base = dict(title=title, mission=mission, face="opponent_moods_happy", counter=None, counts=(1, 1, 0, 0, 1),
-                world=4, bubble=None, note=lambda t, **w: puzzle_note(t, mission, boxes, moves, **w))
+                world=4, bubble=None, note=lambda t, **w: puzzle_note(t, mission, boxes, moves, pips=pips, **w))
     return counts_of(level, **{**base, **k})
 
 
 PEARL_GAMES = {  # frame: the position, and what the frame shows
-    # 4-1 Rocks, its first turn: the hand under the rock at d6, which shuts the way out.
+    # 4-1 Rocks, its first turn: the hand under the rock at d6, which shuts the way out and which the ring passes over.
     "rock-step": (dict(level_position("4-01")),
                   sea("4-01", "Level 1", "Capture 1 dot in 4 moves", 1, overlay="step", step_label=ROCK_STEP[0],
-                      step_sentence=ROCK_STEP[1], hand_at=(3, 5))),
+                      step_sentence=ROCK_STEP[1], hand_at=(3, 5), hand_shift=(0.5, 0))),
     # 4-2 Oyster, its first turn: the hand under the blue dot on the pearl, a little to its right.
     "pearl-step": (POSITIONS["oyster-start"],
-                   sea("4-01", "Level 2", OYSTER_MISSION, 3, overlay="step", step_label=PEARL_STEP[0],
+                   sea("4-02", "Level 2", OYSTER_MISSION, 3, moves=3, pips=1, overlay="step", step_label=PEARL_STEP[0],
                        step_sentence=PEARL_STEP[1], hand_at=(3, 7), hand_shift=(0.15, 0))),
     # 4-2: d9 closes the ring, 850 ms on: the pearl swells in red; +3 and the words sit beside the area, where they
-    # cover no dot, rock or pearl. The points have not landed yet: the score and the boxes take them at 1100 ms.
+    # cover no dot, rock or pearl. The points have not landed yet: the score and the boxes take them at 1100 ms. The
+    # move used the one the three stars allowed, so the counter shows no piece.
     "pearl-capture": (OYSTER_CAPTURE,
-                      sea("4-01", "Level 2", OYSTER_MISSION, 3, moves=3, face="opponent_moods_surprised", you_left=3,
+                      sea("4-02", "Level 2", OYSTER_MISSION, 3, moves=2, pips=0, face="opponent_moods_surprised", you_left=2,
                           to_move="blue", overlay="pearl-capture", captor="red", points=3, plus_at=(5.9, 8.5),
                           counts=(1, 1, 0, 0, 1))),
 }
@@ -2818,12 +2819,12 @@ HOLES_LINES = {
     "border": ("Holes are safe:", "a dot next to a hole can never be captured."),
     "open": ("Holes are open:", "a ring can go round a hole, so a dot next to one can be captured."),
 }
-# D-37: 4-2 Oyster, the first level with pearls, as the sketch of its rebuilt start; its lines show the pearl with its 2.
+# D-37: 4-2 Oyster, the first level with pearls, from its level file (G-44); its lines show the pearl with its 2.
 CARDS["oyster"] = dict(world=4, level=2, name="Oyster", mission=OYSTER_MISSION, board="oyster-start",
-                       plays="plays steady", start="starts level with you", dots=4,
+                       plays="plays steady", start="starts 3 dots behind", dots=3,
                        boosters=(("Hint", "hint", 1), ("Double dot", None, 1), ("Undo", "undo", 1)), holes=None,
                        points=("rocks", "pearls"), worth=True,
-                       stars=(OYSTER_MISSION, "In 3 moves or fewer", "In 2 moves or fewer"))
+                       stars=(OYSTER_MISSION, "In 2 moves or fewer", "In 1 move"))
 # Up to this many chips sit in one row beside the board picture. More go in one row of their own under
 # the picture and the computer, sharing the card's width like the game's tool bar (D-33).
 CHIPS_BESIDE = 2
