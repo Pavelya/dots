@@ -395,6 +395,9 @@ The first tap a new player makes is a move on the board.
   A tap on the corner note brings the level's rules back, in the level note. Until the player has
   done that once, a step on the level's first turn points at the note (from 1-4), or, for a player
   who skipped the guided steps, the opening's last line says so.
+- **Rocks and pearls.** World 4's first level, 4-1, starts with a step that says what a rock
+  does, and its second, 4-2, with one that says what a pearl does, each on the first turn until
+  the level is passed ([rocks-and-pearls.md](rocks-and-pearls.md#first-meeting-one-step-on-4-1-and-on-4-2)).
 - **Boss levels.** The boss rule shows on the Level card and on the board before the first move.
   The boss's face sits above the board, with a countdown to its special turn (G-05).
 - **Chests.** After every 10th level, Next opens a chest over the map. It holds one or two

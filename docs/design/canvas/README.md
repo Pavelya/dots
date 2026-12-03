@@ -162,6 +162,29 @@ level note's frames, and sit after them on the canvas. The board is the level fi
 | **Small phone: the step.** The narrowed note in the top row hangs over the board's top rows, and the hand stands on the board's empty corner under it. The step note keeps its place and its two lines. | <img src="small-level-note-step-light.png" width="160" alt="Light: 1-4 on a small phone, the hand under the narrowed mission note"> | <img src="small-level-note-step-dark.png" width="160" alt="Dark: 1-4 on a small phone, the hand under the narrowed mission note"> |
 | **Small phone: the tap.** The level note over 1-4 at 320 x 532 dp. | <img src="small-level-note-step-open-light.png" width="160" alt="Light: the level note over 1-4 on a small phone"> | <img src="small-level-note-step-open-dark.png" width="160" alt="Dark: the level note over 1-4 on a small phone"> |
 
+## Teaching rocks and pearls
+
+How the game teaches World 4's rocks and pearls
+([Teaching rocks and pearls](../rocks-and-pearls.md)): a step on the first turn of 4-1 and of
+4-2, the capture on a pearl, the Level card's lines and How to play's new entry. In these frames
+an empty pearl shows a 2 in place of its shine. 4-1 is its level file,
+[`4-01.level`](../../../engine/src/main/resources/levels/4-01.level); 4-2 is a sketch of the
+rebuilt level, whose computer dot starts on a pearl. The game frames are 360 x 720 dp like the
+level note's, the card and How to play 360 x 800. They sit after the level note's step on the
+canvas.
+
+| Frame | Light | Dark |
+| --- | --- | --- |
+| **4-1: the step on rocks.** The opening has shrunk into the mission note: "Capture 1 dot in 4 moves". The tutorial's hand points up at the rock at d6, which shuts the way out. The step note: "New · Rocks", "No dot can go on a rock, but a ring can pass over one.", Skip. | <img src="pearls-rock-step-light.png" width="160" alt="Light: 4-1 on the first turn, the hand under a rock, the step note at the bottom"> | <img src="pearls-rock-step-dark.png" width="160" alt="Dark: 4-1 on the first turn, the hand under a rock"> |
+| **4-2: the step on pearls.** "Capture 3 dots in 4 moves" against two blue dots, the lower one on a pearl. Empty pearls show their 2. The hand points at the dot on the pearl, nothing circled. "New · Pearls", "This dot is on a pearl: capture it and it counts as 2 dots." | <img src="pearls-pearl-step-light.png" width="160" alt="Light: 4-2 on the first turn, the hand under the blue dot on a pearl"> | <img src="pearls-pearl-step-dark.png" width="160" alt="Dark: 4-2 on the first turn, the hand under the blue dot on a pearl"> |
+| **4-2: the capture on a pearl, at 850 ms.** d9 closes the ring round both dots. The pearl under the lower dot is swollen in red; +3 and "A pearl counts double!" sit below right of the area. The face is surprised; the score and the boxes take the 3 at 1100 ms. | <img src="pearls-capture-light.png" width="160" alt="Light: the red ring, the swollen pearl, +3 and the words"> | <img src="pearls-capture-dark.png" width="160" alt="Dark: the red ring, the swollen pearl, +3 and the words"> |
+| **4-2's Level card.** Under the picture, a line for rocks and one for pearls, each after its mark. | <img src="pearls-card-light.png" width="160" alt="Light: Oyster's Level card with a Rocks line and a Pearls line"> | <img src="pearls-card-dark.png" width="160" alt="Dark: Oyster's Level card with a Rocks line and a Pearls line"> |
+| **How to play, scrolled to its end.** The border, How a game ends, then Rocks and pearls: a red ring passing over a rock round a blue dot on a pearl. | <img src="pearls-rules-light.png" width="160" alt="Light: How to play ending with Rocks and pearls"> | <img src="pearls-rules-dark.png" width="160" alt="Dark: How to play ending with Rocks and pearls"> |
+| **Small phone: the step on pearls.** At 320 x 532 the narrowed mission note hangs over the board's top rows; the hand and the step note keep their places. | <img src="small-pearls-pearl-step-light.png" width="160" alt="Light: the step on pearls on a small phone"> | <img src="small-pearls-pearl-step-dark.png" width="160" alt="Dark: the step on pearls on a small phone"> |
+
+The Level card frames of Reef and Rocky Shore and the level note's Reef frames carry the special
+points' lines and words too; their pearls keep the shine until the 2 reaches every frame (V-31).
+
 ## The Settings icon
 
 The map's Settings icon is a cog of eight teeth, drawn by hand, with a hole like the Pause icon's
@@ -322,16 +345,18 @@ python3 docs/design/canvas/draw.py --only fit           # the face when the phot
 python3 docs/design/canvas/draw.py --only count         # the computer's dots left
 python3 docs/design/canvas/draw.py --only stars         # star targets and the star counter
 python3 docs/design/canvas/draw.py --only level-note    # the level note and its step
+python3 docs/design/canvas/draw.py --only pearls        # teaching rocks and pearls
 ```
 
 It needs Python 3, Google Chrome and a network connection (the fonts come from Google Fonts). The
-`fit-*`, `count-*`, `stars-*` and `level-note-*` frames take their faces from the app's pictures in `app/src/main/res/drawable-nodpi/`. The
+`fit-*`, `count-*`, `stars-*`, `level-note-*` and `pearls-*` frames take their faces from the app's pictures in `app/src/main/res/drawable-nodpi/`. The
 canvas does not take pictures written into a page, so before those canvas files go up, each
 face is uploaded to the canvas and its `data:` address in the file is replaced by the upload's
 address. The
 Reef and Rocky Shore frames take their board from the level files,
 [`4-18.level`](../../../engine/src/main/resources/levels/4-18.level) and
 [`4-06.level`](../../../engine/src/main/resources/levels/4-06.level), and the `stars-*` frames from
-[`2-05.level`](../../../engine/src/main/resources/levels/2-05.level), and the `level-note-step*` frames from
-[`1-04.level`](../../../engine/src/main/resources/levels/1-04.level). A
+[`2-05.level`](../../../engine/src/main/resources/levels/2-05.level), the `level-note-step*` frames from
+[`1-04.level`](../../../engine/src/main/resources/levels/1-04.level), and the `pearls-rock-step`
+frames from [`4-01.level`](../../../engine/src/main/resources/levels/4-01.level). A
 change made by hand on the canvas does not reach the script, so change the script and redraw.

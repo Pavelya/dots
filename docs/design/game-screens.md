@@ -244,7 +244,7 @@ the board does not show today:
 - how a rescue is won ("A line of your dots, going up, down, left or right...");
 - the boss's rule in full: the counter says when, not what;
 - whether holes are safe or open, which the board draws alike (decision 0034), and what rocks and
-  pearls do, which nothing in the game says yet (D-37);
+  pearls do ([Teaching rocks and pearls](rocks-and-pearls.md));
 - the Level card itself, which is two taps and a game resume away (To the map, the level's stop).
 
 **Three ways compared**, on a 320 x 568 phone (about 532 dp for the app):
@@ -270,16 +270,16 @@ on the play screen (B12). None of the sources found says whether tapping the goa
 | The level | "World 2 · Level 5" in Label, Graphite; the name in Display, Blue ink, or Red ink for a boss. |
 | The boss's rule | As on the Level card: a frame in Red ink, "BOSS LEVEL", then **Its rule:** Every 5 turns it places two dots. The counter above the board shows when. |
 | The mission | The target icon and the mission in Title: Join the circled dot to the edge. A rescue adds the line on how, in Body, Graphite. |
-| The board's special points | One line each, in Body, Pencil, after the mark the board draws for it (20 dp): **Holes are open:** a ring can go round a hole, so a dot next to one can be captured. (or **Holes are safe:**, as on the Level card) · **Rocks:** no dot can go on a rock, but a ring can pass over one. · **Pearls:** a dot captured on a pearl counts 2. |
+| The board's special points | One line each, in Body, Pencil, after the mark the board draws for it (20 dp), as on the Level card: **Holes are open:** a ring can go round a hole, so a dot next to one can be captured. (or **Holes are safe:**) · **Rocks:** no dot can go on a rock, but a ring can pass over one. · **Pearls:** a dot captured on a pearl counts as 2 dots, whoever captures it. |
 | The star targets | All three rows, as on the Level card. |
 | Resume | The one big button. |
 
 - **Left out,** because the board shows them already: the board picture, the computer's face,
   strength and head start, its dots and the player's (both lines end in their dots left), and the
   boosters (the tool bar has them with their counts, and each one's preview says what it does).
-- **Rocks and pearls** have no line on the Level card today. Their words here stand until D-37
-  ("Teach what pearls do") settles how the game teaches them; D-37 then sets the words for the
-  Level card and this note together. The note gives D-37 a place that is always one tap away.
+- **Rocks and pearls** have the same words here as on the Level card and How to play
+  ([Teaching rocks and pearls](rocks-and-pearls.md#the-words)). The note keeps them one tap away
+  on every level that has them.
 - **The star counter** stays in the mission note. The note's rows are the targets, not the stars
   still in reach.
 - **The daily puzzle's note** opens the same note: "Today's puzzle · No. 41", its mission and its
@@ -318,7 +318,7 @@ on the play screen (B12). None of the sources found says whether tapping the goa
 **Room.** The note is taped over the board and anchored at the bottom, like Pause, 16 dp from the
 sides (12 dp on a 320 dp phone) and 18 dp from the bottom, so Resume sits near the thumb. It
 grows upward with what the level has. The tallest, Reef's, is about 480 dp on a 360 dp phone and
-about 470 dp on a 320 dp one, where 8 dp sit between the parts (10 dp on 360): it fits in 532 dp
+about 490 dp on a 320 dp one, where 8 dp sit between the parts (10 dp on 360): it fits in 532 dp
 without scrolling. A boss
 level with holes, rocks and pearls (none exists yet) would scroll on a small phone, as the Level
 card does.

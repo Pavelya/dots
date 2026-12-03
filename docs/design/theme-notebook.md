@@ -108,7 +108,7 @@ World 3's boards have holes, places with no point. World 4 adds rocks, points wh
 place a dot, and pearls, points where a dot captured counts 2; its level Reef (4-18) has all three. The README's
 [Board shapes and special points](../../README.md#board-shapes-and-special-points) gives the rules.
 
-<img src="canvas/game-reef-light.png" width="180" alt="Light: Reef mid-game, a board with an open hole in the middle, two single holes, four rocks and four pearls; a red ring round a hole, a red ring round a blue dot on a pearl, a blue ring over a rock"> <img src="canvas/game-reef-dark.png" width="180" alt="Dark: the same moment"> <img src="canvas/level-card-holes-light.png" width="180" alt="Light: Reef's level card with the line Holes are open under the board picture">
+<img src="canvas/game-reef-light.png" width="180" alt="Light: Reef mid-game, a board with an open hole in the middle, two single holes, four rocks and four pearls; a red ring round a hole, a red ring round a blue dot on a pearl, a blue ring over a rock"> <img src="canvas/game-reef-dark.png" width="180" alt="Dark: the same moment"> <img src="canvas/level-card-holes-light.png" width="180" alt="Light: Reef's level card with a line each for holes, rocks and pearls under the board picture">
 
 The canvas frames "Game: Reef, holes, rocks and pearls" and "Level card: Reef, a board with holes"
 show them, each in the dark version too.
@@ -138,14 +138,19 @@ show them, each in the dark version too.
   The rock's and the pearl's line stays at least 1.5 dp, so at about 8.6 dp spacing they show as
   small dark marks.
 
-**The holes line on the level card.** A level with holes adds one line under the row with the
-board picture, above the star targets, in Body (Nunito 500, 16 sp) in Pencil, its first words in
-Nunito 700:
+**The special points' lines on the level card.** A level whose board has holes, rocks or pearls
+adds one line for each kind under the row with the board picture, above the star targets, in the
+order holes, rocks, pearls. Each line starts with the point's mark at 20 dp, then 8 dp, then the
+words in Body (Nunito 500, 16 sp) in Pencil, its first words in Nunito 700; 4 dp sit between the
+lines. The level note draws the same lines.
 
 - **Holes are safe:** a dot next to a hole can never be captured.
 - **Holes are open:** a ring can go round a hole, so a dot next to one can be captured.
+- **Rocks:** no dot can go on a rock, but a ring can pass over one.
+- **Pearls:** a dot captured on a pearl counts as 2 dots, whoever captures it.
 
-A level without holes has no line.
+A level without special points has no line. How the game teaches rocks and pearls, and the
+pearl's 2 that replaces its shine, are on [Teaching rocks and pearls](rocks-and-pearls.md).
 
 **Contrast.** The square's and the circle's Pencil outline carries each mark: 12.80 light and 14.10
 dark on paper, at least 10.43 and 11.83 on either wash, and at least 8.15 and 8.22 where it crosses

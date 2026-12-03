@@ -6,7 +6,8 @@ points), where a captured dot counts 2. It ends with the **Kraken**, the last bo
 two dots every turn, one in each half of the board. All five boosters are available. The level files
 are in [`engine/src/main/resources/levels/`](../../engine/src/main/resources/levels/); the rules
 for special points are in the
-[README](../../README.md#board-shapes-and-special-points).
+[README](../../README.md#board-shapes-and-special-points), and how the game teaches them is on
+[Teaching rocks and pearls](rocks-and-pearls.md).
 
 ## The shape of the world
 

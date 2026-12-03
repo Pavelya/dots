@@ -220,6 +220,25 @@ dot play at the same time, and their dots add up to one +N.
 | 1100 | The tally and the score take the N points, and the mission note ticks its boxes. | |
 | 1100 to 1250 | The score swells to 130% and back; the mission note to 106% and back. | |
 
+### Capture on a pearl
+
+When the capture takes a dot on a pearl, for either side, the pearl says why the +N is one more
+than the dots ([Teaching rocks and pearls](rocks-and-pearls.md#the-capture-says-why)). The rest is
+the capture above.
+
+<img src="canvas/pearls-capture-light.png" width="180" alt="Key frame at 850 ms: a red ring round two blue dots, the lower one's pearl swollen in red, +3 and A pearl counts double! beside the area">
+
+| Time | What moves | Easing |
+| --- | --- | --- |
+| 650 to 850 | The pearl's circle turns to the captor's ink and swells to 140%. | ease out |
+| 700 to 850 | "+N" grows in beside the area, where it covers no dot, rock or pearl, with "A pearl counts double!" under it in Caveat 24 sp, the captor's ink. | ease out |
+| 850 to 1050 | The circle shrinks back to 100% and to Pencil. | ease in-out |
+| 850 to 1100 | +N flies to the tally, as above. The words stay. | ease in |
+| 1100 to 1250 | The words fade out. | ease in |
+
+A big capture keeps "Six at once!" and has no pearl words; its pearls still swell. With
+animations removed, the words show with the end state for 1000 ms.
+
 ## Big capture
 
 For 5 dots or more in one move. It is the capture with more weight, and under 1.5 s. 0 ms is the

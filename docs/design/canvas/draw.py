@@ -329,11 +329,17 @@ def wall_mark(t, x, y, sp, dashed=False):
     return "".join(out)
 
 
-def pearl_mark(t, x, y, sp):
+def pearl_mark(t, x, y, sp, worth=False):
     """A pearl, the mark of a bonus point: a circle in Pencil, 0.7 of the spacing across, in the wall's line,
-    with a short Graphite shine inside its upper left, 0.2 of the spacing from the point, from 195° to 255°."""
+    with a short Graphite shine inside its upper left, 0.2 of the spacing from the point, from 195° to 255°.
+    With worth (D-37), what it is worth in place of the shine: a 2 in Nunito 800, Graphite, its font 0.42 of the
+    spacing (10 dp at 24 dp), centred on the point."""
     r, s = 0.35 * sp, 0.2 * sp
     w = max(0.075 * sp, 1.5)
+    if worth:
+        return (el("circle", cx=f(x), cy=f(y), r=f(r), fill="none", stroke=t["pencil"], stroke_width=f(w)) +
+                f'<text x="{f(x)}" y="{f(y + 0.15 * sp)}" text-anchor="middle" font-family="Nunito, sans-serif" '
+                f'font-weight="800" font-size="{f(0.42 * sp)}" fill="{t["graphite"]}">2</text>')
     a, b = math.radians(195), math.radians(255)
     shine = f"M{f(x + s * math.cos(a))} {f(y + s * math.sin(a))} A{f(s)} {f(s)} 0 0 1 {f(x + s * math.cos(b))} {f(y + s * math.sin(b))}"
     return (el("circle", cx=f(x), cy=f(y), r=f(r), fill="none", stroke=t["pencil"], stroke_width=f(w)) +
@@ -855,7 +861,7 @@ def theme_board_svg(t, key, uid, size=360, sp=24.0, links=False, contrast=False,
                  for i in range(n) for j in range(n) if (i, j) not in holes]
     # Rocks and pearls lie on the grid, under the links, the rings and the pieces.
     grid += [wall_mark(t, *c(p), sp) for p in pos.get("rocks", ())]
-    grid += [pearl_mark(t, *c(p), sp) for p in pos.get("pearls", ())]
+    grid += [pearl_mark(t, *c(p), sp, worth=pos.get("pearl_worth", False) and not mini) for p in pos.get("pearls", ())]
     link_lines = []
     if links:
         for side in ("red", "blue"):
@@ -897,6 +903,9 @@ def theme_board_svg(t, key, uid, size=360, sp=24.0, links=False, contrast=False,
                 stroke_width=1.5) for p in pos.get("far", [])]
     marks += [el("circle", cx=f(c(p)[0]), cy=f(c(p)[1]), r=f(0.42 * sp), fill="none", stroke=t["hi"], stroke_width=2)
               for p in pos.get("near", [])]
+    # D-37: a pearl under a captured dot, swollen to 140% in the captor's ink as the capture's +N grows in.
+    marks += [el("circle", cx=f(c(p)[0]), cy=f(c(p)[1]), r=f(0.35 * sp * 1.4), fill="none", stroke=t[side],
+                 stroke_width=f(max(0.075 * sp, 1.5) * 1.4)) for p, side in pos.get("swell", ())]
     for p, side in pos.get("ghosts", []):
         x, y = c(p)
         pieces.append(el("path", d=piece_d(t, side, x, y, d), fill=t[side + "_pale"]))
@@ -1654,7 +1663,23 @@ def fitted_frame(t, k, pos, uid, w, h):
     elif k["overlay"] == "out":
         parts.append(out_of_dots_note(t, k["places"]))
     elif k["overlay"] == "step":
-        parts.append(step_note(t))
+        parts.append(step_note(t, k.get("step_label", STEP_LABEL), k.get("step_sentence", STEP_SENTENCE)))
+        if k.get("hand_at"):  # D-37: the hand points at a point on the board, its fingertip just under the point's mark
+            (px, py), (dx, dy) = k["hand_at"], k.get("hand_shift", (0, 0))
+            tip_x = (w - n * sp) // 2 + sp / 2 + px * sp + dx * sp
+            tip_y = board_top + sp / 2 + py * sp + 0.4 * sp + dy * sp
+            parts.append(pointing_hand(t, style=f"position: absolute; left: {f(tip_x - HAND_TIP[0])}px; "
+                                                f"top: {f(tip_y - HAND_TIP[1])}px; transform: rotate(-4deg); z-index: 3"))
+    elif k["overlay"] == "pearl-capture":  # D-37: a capture that took a dot on a pearl, at 850 ms
+        (px, py) = k["plus_at"]
+        cx = (w - n * sp) // 2 + sp / 2 + px * sp
+        cy = board_top + sp / 2 + py * sp
+        ink = t[k["captor"]]
+        halo = f"text-shadow: 0 0 3px {t['paper']}, 0 0 6px {t['paper']}, 0 0 10px {t['paper']}"
+        parts.append(f'<div style="position: absolute; left: {f(cx)}px; top: {f(cy)}px; transform: translate(-50%, -50%) '
+                     f'rotate(-4deg); display: flex; flex-direction: column; align-items: center; white-space: nowrap">'
+                     f'<span style="{SCORE}; color: {ink}; {halo}">+{k["points"]}</span>'
+                     f'<span style="{HAND24}; color: {ink}; {halo}">{PEARL_WORDS}</span></div>')
     elif k["overlay"] == "level-note":
         parts.append(f'<div aria-hidden="true" style="position: absolute; inset: 0; background: {t["scrim"]}"></div>')
         parts.append(level_note(t, k["level_note"], small=w < 360))
@@ -1880,13 +1905,13 @@ def star_frame(t, key, uid, w=360, h=720):
 
 TEACH_LINE = "Tap the mission note to see this again."
 BOSS_RULES = {"2-20": "Every 5 turns it places two dots. The counter above the board shows when."}
-# The board's special points, one line each, after the mark the board draws. The words for rocks and pearls
-# are this task's until D-37 (teaching pearls) settles them; the holes lines are the Level card's.
+# The board's special points, one line each, after the mark the board draws, on the Level card and in the level
+# note alike. D-37 set the words for rocks and pearls (docs/design/rocks-and-pearls.md).
 POINT_LINES = {
     "holes-open": ("Holes are open:", "a ring can go round a hole, so a dot next to one can be captured."),
     "holes-border": ("Holes are safe:", "a dot next to a hole can never be captured."),
     "rocks": ("Rocks:", "no dot can go on a rock, but a ring can pass over one."),
-    "pearls": ("Pearls:", "a dot captured on a pearl counts 2."),
+    "pearls": ("Pearls:", "a dot captured on a pearl counts as 2 dots, whoever captures it."),
 }
 
 
@@ -1896,12 +1921,13 @@ def teach_line(t):
             f'{SMALL}; color: {t["graphite"]}">{icon(ICONS["info"], t["graphite"], 14, 2)}{TEACH_LINE}</div>')
 
 
-def point_mark(t, kind):
-    """The mark a special point has on the board, 20 dp: a hole's gap in the grid, a rock's hatched square, a pearl."""
+def point_mark(t, kind, worth=False):
+    """The mark a special point has on the board, 20 dp: a hole's gap in the grid, a rock's hatched square, a pearl
+    (with worth, D-37's pearl with its 2)."""
     if kind == "rocks":
         body = wall_mark(t, 10, 10, 24)
     elif kind == "pearls":
-        body = pearl_mark(t, 10, 10, 24)
+        body = pearl_mark(t, 10, 10, 24, worth)
     else:  # a hole: a scrap of grid whose middle lines stop at a square gap, outlined like the board's edge
         g = dict(stroke=t["graphite"], stroke_width=1)
         body = "".join(el("line", x1=a, y1=0, x2=a, y2=20, **g) + el("line", x1=0, y1=a, x2=20, y2=a, **g) for a in (2, 18))
@@ -1909,6 +1935,16 @@ def point_mark(t, kind):
                         for a, b in ((0, 6), (14, 20)))
         body += el("rect", x=6, y=6, width=8, height=8, fill="none", stroke=t["pencil"], stroke_width=1.5)
     return svg(20, 20, body, style="flex-shrink: 0; margin-top: 2px")
+
+
+def point_lines(t, kinds, worth=False):
+    """One line for each kind of special point on the board, after its mark: the level note's and, since D-37, the
+    Level card's, in the order holes, rocks, pearls."""
+    lines = "".join(
+        f'<div style="display: flex; align-items: flex-start; gap: 8px">{point_mark(t, kind, worth)}'
+        f'<div style="{BODY}"><b style="font-weight: 700">{POINT_LINES[kind][0]}</b> {POINT_LINES[kind][1]}</div></div>'
+        for kind in kinds)
+    return f'<div style="display: flex; flex-direction: column; gap: 4px">{lines}</div>' if lines else ""
 
 
 def boss_banner(t, rule):
@@ -1925,11 +1961,7 @@ def level_note(t, k, small=False):
     special points, the star targets, then Resume. A small phone keeps every part, with less room between them."""
     gap = 8 if small else 10
     rule = boss_banner(t, k["rule"]) if k.get("rule") else ""
-    points = "".join(
-        f'<div style="display: flex; align-items: flex-start; gap: 8px">{point_mark(t, kind)}'
-        f'<div style="{BODY}"><b style="font-weight: 700">{POINT_LINES[kind][0]}</b> {POINT_LINES[kind][1]}</div></div>'
-        for kind in k.get("points", ()))
-    points = f'<div style="display: flex; flex-direction: column; gap: 4px">{points}</div>' if points else ""
+    points = point_lines(t, k.get("points", ()), k.get("worth", False))
     side = 12 if small else 16
     return (f'<div role="dialog" aria-label="{k["name"]}, the level\'s rules" style="position: absolute; left: {side}px; '
             f'right: {side}px; bottom: {14 if small else 18}px; box-sizing: border-box; padding: {14 if small else 18}px 16px 16px; '
@@ -2031,17 +2063,18 @@ def door_note(t, width=136, hand=False):
             f'<div style="{SMALL}; color: {t["graphite"]}">4 moves left</div>{counter}{pointer}</div>')
 
 
-def step_note(t):
+def step_note(t, label=STEP_LABEL, sentence=STEP_SENTENCE):
     """The tutorial's step note (TutorialNote.kt): its label in small capitals, one sentence in handwriting, and
     Skip. Here it lies over the player's line and the tool bar, as a booster preview's note does, and covers both
-    whole: the board, the face and the mission note stay where the opening left them, and Skip is near the thumb."""
+    whole: the board, the face and the mission note stay where the opening left them, and Skip is near the thumb.
+    D-37's steps for rocks and pearls bring their own label and sentence."""
     return (f'<div role="status" style="position: absolute; left: 10px; right: 10px; bottom: 6px; '
             f'min-height: {PLAYER_LINE + TOOL_BAR - 10}px; box-sizing: border-box; '
             f'padding: 10px 6px 10px 14px; display: flex; align-items: center; gap: 8px; {note_style(t, -1)}">'
             f'<div style="flex: 1; display: flex; flex-direction: column; gap: 2px">'
             f'<div style="font-weight: 800; font-size: 11px; line-height: 14px; letter-spacing: 0.06em; '
-            f'text-transform: uppercase; color: {t["graphite"]}">{STEP_LABEL}</div>'
-            f'<div style="{HAND24}; color: {t["pencil"]}">{STEP_SENTENCE}</div></div>'
+            f'text-transform: uppercase; color: {t["graphite"]}">{label}</div>'
+            f'<div style="{HAND24}; color: {t["pencil"]}">{sentence}</div></div>'
             f'<button type="button" style="min-width: 48px; min-height: 48px; padding: 0 10px; border: none; '
             f'background: transparent; font-family: inherit; {LABEL}; color: {t["graphite"]}; '
             f'text-decoration: underline">Skip</button></div>')
@@ -2059,6 +2092,108 @@ NOTE_LEVELS["1-04"] = dict(world=1, number=4, name="Door", mission=DOOR_MISSION,
                            stars=(DOOR_MISSION, "In 3 moves or fewer", "In 2 moves or fewer"))
 NOTE_FRAMES_GAMES["step"] = (level_position("1-04"), door(overlay="step", note=lambda t, **w: door_note(t, hand=True, **w)))
 NOTE_FRAMES_GAMES["step-open"] = (level_position("1-04"), door(overlay="level-note", level_note=NOTE_LEVELS["1-04"]))
+
+
+# ------------------------------------------------------ teaching rocks and pearls ----
+# D-37 (docs/design/rocks-and-pearls.md): the first level with rocks, 4-1, and the first with pearls, 4-2, each
+# teach their idea on the board the way the tutorial does, with one sentence and a hand; a capture that takes a dot
+# on a pearl says why it counts 2; the Level card and How to play say what rocks and pearls do. The pearl carries a
+# 2 in place of its shine in these frames. 4-1 is drawn from its level file; 4-2 is a sketch of the rebuilt level,
+# whose computer dot starts on a pearl, which level files cannot say yet (the follow-up G tasks build it).
+
+PEARL_WORDS = "A pearl counts double!"
+ROCK_STEP = ("New · Rocks", "No dot can go on a rock, but a ring can pass over one.")
+PEARL_STEP = ("New · Pearls", "This dot is on a pearl: capture it and it counts as 2 dots.")
+OYSTER_MISSION = "Capture 3 dots in 4 moves"
+# The sketch of 4-2: World 4's 10 x 10 board (the rocks and pearls of 4-5, 4-7 to 4-9, 4-13 to 4-15), a blue pair
+# whose lower dot sits on the pearl at d8, and red all round it but d9. Two dots, worth 3: only the pearl passes.
+OYSTER_BOARD = {k: v for k, v in level_position("4-13").items() if k in ("n", "holes", "rocks", "pearls")}
+OYSTER_RED = [(3, 5), (2, 6), (4, 6), (2, 7), (4, 7)]
+OYSTER_BLUE = [(3, 6), (3, 7)]
+POSITIONS["oyster-start"] = dict(red=OYSTER_RED, blue=OYSTER_BLUE, areas=[], last=None, pearl_worth=True, **OYSTER_BOARD)
+assert (3, 7) in OYSTER_BOARD["pearls"]
+OYSTER_CAPTURE = dict(POSITIONS["oyster-start"], red=OYSTER_RED + [(3, 8)], last=(3, 8), swell=[((3, 7), "red")],
+                      areas=[area("red", [(3, 5), (4, 6), (4, 7), (3, 8), (2, 7), (2, 6)], [(3, 6), (3, 7)])])
+
+
+def puzzle_note(t, mission, boxes, moves, width=136, done=0):
+    """A capture puzzle's mission note on the first turn, as door_note draws 1-4's: "Mission" and the (i), the
+    mission, a box per dot to capture, the moves left, and the star counter: three stars, two more moves for them."""
+    counter = (f'<div style="display: flex; align-items: center; gap: 6px; margin-top: 5px">{stars_of(t, 3, 14)}'
+               f'<span style="display: flex; gap: 3px">{pip(t)}{pip(t)}</span></div>')
+    return (f'<div style="position: absolute; right: 12px; top: 6px; width: {width}px; box-sizing: border-box; '
+            f'padding: 8px 10px 9px; z-index: 2; {note_style(t, 2)}">{tape(t, 44, -8, 44, -4)}'
+            f'{note_head(t, "Mission", True)}<div style="{LABEL}">{mission}</div>{boxes_row(t, boxes, done)}'
+            f'<div style="{SMALL}; color: {t["graphite"]}">{moves} moves left</div>{counter}</div>')
+
+
+def sea(level, title, mission, boxes, moves=4, **k):
+    """A World 4 puzzle on the player's first turn, after the opening: no speech bubble while a step shows."""
+    base = dict(title=title, mission=mission, face="opponent_moods_happy", counter=None, counts=(1, 1, 0, 0, 1),
+                world=4, bubble=None, note=lambda t, **w: puzzle_note(t, mission, boxes, moves, **w))
+    return counts_of(level, **{**base, **k})
+
+
+PEARL_GAMES = {  # frame: the position, and what the frame shows
+    # 4-1 Rocks, its first turn: the hand under the rock at d6, which shuts the way out.
+    "rock-step": (dict(level_position("4-01")),
+                  sea("4-01", "Level 1", "Capture 1 dot in 4 moves", 1, overlay="step", step_label=ROCK_STEP[0],
+                      step_sentence=ROCK_STEP[1], hand_at=(3, 5))),
+    # 4-2 Oyster, its first turn: the hand under the blue dot on the pearl, a little to its right.
+    "pearl-step": (POSITIONS["oyster-start"],
+                   sea("4-01", "Level 2", OYSTER_MISSION, 3, overlay="step", step_label=PEARL_STEP[0],
+                       step_sentence=PEARL_STEP[1], hand_at=(3, 7), hand_shift=(0.15, 0))),
+    # 4-2: d9 closes the ring, 850 ms on: the pearl swells in red; +3 and the words sit beside the area, where they
+    # cover no dot, rock or pearl. The points have not landed yet: the score and the boxes take them at 1100 ms.
+    "pearl-capture": (OYSTER_CAPTURE,
+                      sea("4-01", "Level 2", OYSTER_MISSION, 3, moves=3, face="opponent_moods_surprised", you_left=3,
+                          to_move="blue", overlay="pearl-capture", captor="red", points=3, plus_at=(5.9, 8.5),
+                          counts=(1, 1, 0, 0, 1))),
+}
+
+
+def pearl_frame(t, key, uid, w=360, h=720):
+    pos, k = PEARL_GAMES[key]
+    return fitted_frame(t, k, pos, uid, w, h)
+
+
+# How to play gains one entry at its end: rocks and pearls, with a picture where a red ring passes over a rock and
+# takes a blue dot on a pearl. The screen is drawn scrolled to the end, under its fixed header (RulesScreen.kt).
+RULE_PICTURES = {  # 5 x 5 boards, 72 dp, links shown, as RulePictures draws them
+    "border": dict(red=[(0, 1), (1, 1), (0, 3), (1, 3), (1, 2)], blue=[(0, 2)], areas=[], last=(1, 2), n=5),
+    "end": dict(red=[(1, 1), (3, 3)], blue=[(3, 1), (1, 3)], areas=[], last=None, n=5),
+    "rocks-and-pearls": dict(red=[(1, 1), (2, 1), (3, 2), (2, 3), (1, 3), (0, 2)], blue=[(2, 2)], n=5, last=(3, 2),
+                             areas=[area("red", [(1, 1), (2, 1), (3, 2), (2, 3), (1, 3), (0, 2)], [(2, 2)])],
+                             rocks=[(1, 2)], pearls=[(2, 2)], pearl_worth=True),
+}
+RULES = [  # picture, title, text: the last three entries of How to play
+    ("border", "The border", "Dots on the edge of the board can never be captured, because no ring can go round them."),
+    ("end", "How a game ends", "Both sides have the same number of dots to place, and the game ends when all are "
+                               "placed. In an open-ended game there is no limit: a player taps Stop when the dots "
+                               "they keep are safe, and the other side captures what is left, then taps Done. Either "
+                               "way, whoever captured more dots wins."),
+    ("rocks-and-pearls", "Rocks and pearls", "Some boards have rocks and pearls. No dot can go on a rock, but a ring "
+                                             "can pass over one. A dot captured on a pearl counts as 2 dots, whoever "
+                                             "captures it."),
+]
+
+
+def rules_frame(t, uid):
+    entries = "".join(
+        f'<div style="display: flex; gap: 12px; align-items: flex-start">'
+        f'<div style="flex-shrink: 0; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); display: flex">'
+        f'{theme_board_svg(dict(t, style="notebook"), RULE_PICTURES[key], uid + key[:3], size=72, sp=14.4, links=True)}</div>'
+        f'<div style="display: flex; flex-direction: column; gap: 2px">'
+        f'<div style="{HEADLINE}; font-weight: 700; color: {t["pencil"]}">{title}</div>'
+        f'<div style="{BODY}">{text}</div></div></div>' for key, title, text in RULES)
+    return root(t, f'<div style="position: absolute; left: 16px; right: 16px; top: 0; height: 64px; display: flex; '
+                   f'align-items: center; gap: 16px; background: {t["paper"]}; z-index: 1">'
+                   f'<span style="{LABEL}; color: {t["blue"]}">Back</span>'
+                   f'<span style="{HEADLINE}; font-size: 32px; color: {t["pencil"]}">How to play</span></div>'
+                   f'<div style="position: absolute; left: 16px; right: 16px; bottom: 100px; display: flex; '
+                   f'flex-direction: column; gap: 14px">{entries}</div>'
+                   f'<div style="position: absolute; left: 16px; right: 16px; bottom: 16px">'
+                   f'{main_button(t, "Play the tutorial")}</div>', grid=True)
 
 
 def boosters_frame(t, uid):
@@ -2667,9 +2802,10 @@ CARDS = {
                   stars=("Capture 8 dots", "In 22 moves or fewer", "In 16 moves or fewer")),
     "reef": dict(world=4, level=18, name="Reef", mission="Win with only 19 dots", board="reef-start", plays="plays steady",
                  start="starts 3 dots ahead", has="has 28 dots", dots=19, boosters=FIVE_BOOSTERS,
-                 holes="open", stars=("Win with only 19 dots", "Win by 2 dots", "Win by 4 dots")),
+                 holes="open", points=("holes-open", "rocks", "pearls"),
+                 stars=("Win with only 19 dots", "Win by 2 dots", "Win by 4 dots")),
     "rocky-shore": dict(world=4, level=6, name="Rocky Shore", mission="Win", board="rocky-shore", plays="plays steady",
-                        start="starts level with you", dots=26, boosters=FIVE_BOOSTERS, holes=None,
+                        start="starts level with you", dots=26, boosters=FIVE_BOOSTERS, holes=None, points=("rocks",),
                         stars=("Win", "Win by 2 dots", "Win by 4 dots")),
     # 2-5, Fence Line (D-44): a rescue, whose card says how a dot is saved and names the dots to use.
     "fence-line": dict(world=2, level=5, name="Fence Line", mission=STAR_MISSION, board="fence-start",
@@ -2682,6 +2818,12 @@ HOLES_LINES = {
     "border": ("Holes are safe:", "a dot next to a hole can never be captured."),
     "open": ("Holes are open:", "a ring can go round a hole, so a dot next to one can be captured."),
 }
+# D-37: 4-2 Oyster, the first level with pearls, as the sketch of its rebuilt start; its lines show the pearl with its 2.
+CARDS["oyster"] = dict(world=4, level=2, name="Oyster", mission=OYSTER_MISSION, board="oyster-start",
+                       plays="plays steady", start="starts level with you", dots=4,
+                       boosters=(("Hint", "hint", 1), ("Double dot", None, 1), ("Undo", "undo", 1)), holes=None,
+                       points=("rocks", "pearls"), worth=True,
+                       stars=(OYSTER_MISSION, "In 3 moves or fewer", "In 2 moves or fewer"))
 # Up to this many chips sit in one row beside the board picture. More go in one row of their own under
 # the picture and the computer, sharing the card's width like the game's tool bar (D-33).
 CHIPS_BESIDE = 2
@@ -2717,7 +2859,9 @@ def level_card(t, uid, card="siege", small=False):
     picture = (theme_board_svg(dict(t, style="notebook"), k["board"], uid + "m", size=px, sp=px / n, mini=True)
                if "holes" in pos else board_svg(t, k["board"], uid + "m", size=px, sp=px / n, mini=True))
     holes = ""
-    if k["holes"]:
+    if k.get("points"):  # D-37: a line for each kind of special point, after its mark, as in the level note
+        holes = point_lines(t, k["points"], k.get("worth", False))
+    elif k["holes"]:
         bold, rest = HOLES_LINES[k["holes"]]
         holes = f'<div style="{BODY}"><b style="font-weight: 700">{bold}</b> {rest}</div>'
     beside = "" if shared else f'<div style="display: flex; flex-wrap: wrap; gap: 8px">{chips}</div>'
@@ -2934,6 +3078,14 @@ NOTE_FRAMES = [  # file stem, canvas name, title, frame, size
     ("small-level-note-step", "SmallLevelNoteStep", "1-4 on a small phone: the step and the hand", "step", (320, 532)),
     ("small-level-note-step-open", "SmallLevelNoteStepOpen", "1-4 on a small phone: the level note the step opens", "step-open", (320, 532)),
 ]
+# Teaching rocks and pearls (D-37): the steps on 4-1 and 4-2, the capture on a pearl, at 360 x 720 like D-45, and the
+# pearl's step on a small phone. The Level card and How to play are drawn at 360 x 800, like the cards before them.
+PEARL_FRAMES = [  # file stem, canvas name, title, frame, size
+    ("pearls-rock-step", "PearlsRockStep", "4-1, the first turn: the step on rocks, the hand under a rock", "rock-step", (360, 720)),
+    ("pearls-pearl-step", "PearlsPearlStep", "4-2, the first turn: the step on pearls, the hand under the dot on a pearl", "pearl-step", (360, 720)),
+    ("pearls-capture", "PearlsCapture", "4-2: the capture on a pearl at 850 ms, +3 and why", "pearl-capture", (360, 720)),
+    ("small-pearls-pearl-step", "SmallPearlsPearlStep", "4-2 on a small phone: the step on pearls", "pearl-step", (320, 532)),
+]
 SHOP_FRAMES = [("shop-pieces", "ShopPieces", "Shop: piece styles", "pieces"),
                ("shop-rings", "ShopRings", "Shop: ring effects", "rings")]
 
@@ -2987,6 +3139,18 @@ def jobs(only=None):
             for version, t in THEMES.items():
                 out.append((f"{stem}-{version}", name + ("" if version == "light" else "Dark"), f"{title}, {version}",
                             lambda t, u, key=key: star_frame(t, key, u), (360, 720), t, f"{name}{version[0]}"))
+    if only in (None, "pearls"):
+        for stem, name, title, key, size in PEARL_FRAMES:
+            for version, t in THEMES.items():
+                out.append((f"{stem}-{version}", name + ("" if version == "light" else "Dark"), f"{title}, {version}",
+                            lambda t, u, key=key, sz=size: pearl_frame(t, key, u, *sz), size, t, f"{name}{version[0]}"))
+        for version, t in THEMES.items():
+            out.append((f"pearls-card-{version}", "PearlsCard" + ("" if version == "light" else "Dark"),
+                         f"4-2 Level card: what rocks and pearls do, {version}",
+                         lambda t, u: level_card_frame(t, u, "oyster"), (W, H), t, f"PearlsCard{version[0]}"))
+            out.append((f"pearls-rules-{version}", "PearlsRules" + ("" if version == "light" else "Dark"),
+                         f"How to play, scrolled to its end: rocks and pearls, {version}",
+                         lambda t, u: rules_frame(t, u), (W, H), t, f"PearlsRules{version[0]}"))
     if only in (None, "level-note"):
         for stem, name, title, key, size in NOTE_FRAMES:
             for version, t in THEMES.items():
