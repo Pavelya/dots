@@ -148,6 +148,28 @@ class Capturing(val big: Boolean) {
     /** Big capture: the words' size ("Six at once!"): they grow with the +N and shrink away at the end. */
     fun words(t: Float): Float = if (!big) 0f else plusGrow(t) * (1f - phase(t, score, length, Ease.IN))
 
+    /**
+     * A capture on a pearl (motion.md, "Capture on a pearl"): how far the pearl under a captured
+     * dot has turned to the captor's ink and swollen, from 0 (Pencil, 100%) to 1 (the ink, 140%).
+     * It swells in the [PEARL_SWELL] ms before the +N is shown, 650 to 850 ms, then goes back in
+     * [PEARL_BACK] ms. A big capture's pearls swell the same way before its +N is shown.
+     */
+    fun pearl(t: Float): Float =
+        if (t < plusShown) phase(t, plusShown - PEARL_SWELL, plusShown, Ease.OUT) else 1f - phase(t, plusShown, plusShown + PEARL_BACK, Ease.IN_OUT)
+
+    /** The pearl's circle as a share of its size: 140% at the top. */
+    fun pearlScale(t: Float): Float = 1f + (PEARL_PEAK - 1f) * pearl(t)
+
+    /**
+     * How much of "A pearl counts double!" under the +N shows, from 0 to 1: it grows in with the
+     * +N, stays by the area while the +N flies, and fades out as the points land, 1100 to 1250 ms.
+     * A big capture keeps its "Six at once!" and has no pearl words.
+     */
+    fun pearlWords(t: Float): Float = if (big) 0f else plusGrow(t)
+
+    /** How opaque the pearl words are: they fade out from [score] to [length]. */
+    fun pearlWordsInk(t: Float): Float = 1f - phase(t, score, length, Ease.IN)
+
     companion object {
         /** A capture of this many dots or more is a big capture. */
         const val BIG = 5
@@ -161,6 +183,14 @@ class Capturing(val big: Boolean) {
 
         /** The 14 short strokes of a big capture's burst. */
         const val BURST_STROKES = 14
+
+        /** A pearl under a captured dot swells to 140% in 200 ms and goes back in 200 ms. */
+        const val PEARL_SWELL = 200f
+        const val PEARL_BACK = 200f
+        const val PEARL_PEAK = 1.4f
+
+        /** With animations removed, the pearl words show with the end state for this long, then go. */
+        const val PEARL_WORDS_HELD = 1000f
 
         fun of(dots: Int): Capturing = Capturing(dots >= BIG)
     }

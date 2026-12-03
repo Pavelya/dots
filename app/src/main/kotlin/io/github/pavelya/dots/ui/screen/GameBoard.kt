@@ -120,6 +120,7 @@ import io.github.pavelya.dots.ui.motion.StopTimes
 import io.github.pavelya.dots.ui.motion.Timeline
 import io.github.pavelya.dots.ui.motion.UndoEffect
 import io.github.pavelya.dots.ui.motion.capturing
+import io.github.pavelya.dots.ui.motion.onPearl
 import io.github.pavelya.dots.ui.motion.phase
 import io.github.pavelya.dots.ui.motion.playOut
 import io.github.pavelya.dots.ui.motion.rememberBoosterTimeline
@@ -278,6 +279,9 @@ internal fun GameBoard(
         }
         max(captured, lit)
     }
+    // A capture on a pearl: TalkBack reads why with the captor's new score (rocks-and-pearls.md, "The capture says why").
+    val pearlWords = stringResource(R.string.capture_pearl_description)
+    val pearlNote = { player: Player -> pearlWords.takeIf { landed != null && landed.onPearl && landed.by == player && pointsIn } }
     val look = when {
         endFace -> ui.opponentInPlay ?: ui.opponent
         !faceIn -> landed?.opponentBefore ?: ui.opponent
@@ -367,14 +371,17 @@ internal fun GameBoard(
         val opponentLine = @Composable { inTopRow: Boolean, short: Boolean, place: Modifier ->
             Row(place, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (computerLeft == null) {
-                    SideLine(above, names.of(above), shownScore(above), toMove = isToMove(ui, above), style, compact = inTopRow, swell = { scoreSwell(above) }, onTally = { spots.tally[above] = it })
+                    SideLine(
+                        above, names.of(above), shownScore(above), toMove = isToMove(ui, above), style, compact = inTopRow,
+                        swell = { scoreSwell(above) }, onTally = { spots.tally[above] = it }, extra = pearlNote(above),
+                    )
                     stoppedChip(above)
                 } else {
                     // In the top row the name gives way when the line and the mission note do not both fit.
                     SideLine(
                         above, names.of(above), shownScore(above), toMove = isToMove(ui, above), style, Modifier.weight(1f),
                         compact = inTopRow, swell = { scoreSwell(above) }, onTally = { spots.tally[above] = it },
-                        nameMayGo = inTopRow, extra = countText,
+                        nameMayGo = inTopRow, extra = listOfNotNull(pearlNote(above), countText).joinToString(", ").ifEmpty { null },
                     )
                     ComputerDotsLeft(computerLeft, short, style)
                 }
@@ -478,7 +485,10 @@ internal fun GameBoard(
                 modifier = Modifier.fillMaxWidth().height(PLAYER_LINE).padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                SideLine(below, names.of(below), shownScore(below), toMove = isToMove(ui, below), style, swell = { scoreSwell(below) }, onTally = { spots.tally[below] = it })
+                SideLine(
+                    below, names.of(below), shownScore(below), toMove = isToMove(ui, below), style, swell = { scoreSwell(below) },
+                    onTally = { spots.tally[below] = it }, extra = pearlNote(below),
+                )
                 // The chip grows in with the booster, swells as it turns to ×1, and shrinks away after the second dot.
                 val chip = ui.doubleDots ?: 1.takeIf { chipLeaving }
                 chip?.let {
@@ -582,7 +592,7 @@ internal fun GameBoard(
             if (meeting != null) MeetingStep(meeting, style, onSkipStep, place) else LevelNoteStep(style, onSkipStep, place)
         }
         turnBanner?.let { TurnBanner(it, collects = state.isCleanup, style, Modifier.offset(y = maxHeight * 0.38f)) }
-        CaptureOverlay(landed, moment, state.width, state.height, spots, style)
+        CaptureOverlay(landed, moment, state, spots, style)
         GivenBackOverlay(used, boosting, state.width, state.height, spots)
     }
 }
@@ -931,8 +941,8 @@ internal fun Tape(style: Palette, modifier: Modifier) {
 
 /**
  * A side's line: its piece, its name in its ink, its tally and its score. A pen stroke under the
- * name marks the side to move. TalkBack reads it as one sentence, with any [extra] after it (the
- * computer's dots left), and announces changes. A [compact] line, for the top row of a small phone,
+ * name marks the side to move. TalkBack reads it as one sentence, with any [extra] after it (after a
+ * capture on a pearl, "A pearl counts double"; the computer's dots left), and announces changes. A [compact] line, for the top row of a small phone,
  * is smaller and has no tally; when [nameMayGo], the name gives way if the line is too narrow for
  * it, and the piece and the ink still say whose line it is.
  */
