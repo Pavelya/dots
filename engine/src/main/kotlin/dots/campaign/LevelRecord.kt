@@ -31,7 +31,7 @@ data class LevelRecord(
     val gift: Map<Booster, Int> = emptyMap(),
     val owned: Map<Booster, Int> = emptyMap(),
     /**
-     * The one booster a rewarded ad gave for this game, usually the level's [Level.adBooster]: a
+     * The one booster a rewarded ad gave for this game, one of the level's [Level.adBoosters]: a
      * kind the level allows, never Undo. It does not join the player's own boosters, and it never
      * adds a star ([result]).
      */

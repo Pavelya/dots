@@ -18,11 +18,19 @@ import kotlinx.coroutines.launch
  */
 object AdPlaces {
     /**
-     * The booster offered for the retry on the Result of a failed attempt at [level]: the first
-     * kind the level allows ([Level.adBooster]). Null for no offer: in World 1, where players learn
-     * the rules; in a practice game; and on a level that allows no booster but Undo.
+     * True when the Result of a failed attempt at [level] may offer a booster for the retry: not in
+     * World 1, where players learn the rules; not in a practice game; and not on a level that
+     * allows no booster but Undo.
      */
-    fun retry(level: Level, practice: Boolean): Booster? = level.adBooster?.takeIf { level.world > 1 && !practice }
+    fun offersRetry(level: Level, practice: Boolean): Boolean = level.world > 1 && !practice && level.adBoosters.isNotEmpty()
+
+    /**
+     * The booster offered for the retry on the Result of the [failed]th failure in a row at
+     * [level]: the level's kinds in turn ([Level.adBooster]), so the next failure offers another
+     * kind when the level allows more than one. Null where [offersRetry] is false.
+     */
+    fun retry(level: Level, practice: Boolean, failed: Int): Booster? =
+        if (offersRetry(level, practice)) level.adBooster(failed) else null
 
     /** True when [chest] offers to keep both of its choices: a chest of two, from World 2. */
     fun chest(chest: Chest): Boolean = !chest.isSingle && chest.after.world > 1

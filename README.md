@@ -353,8 +353,9 @@ booster never earns more stars than the same game without it. On `boosters` leve
 same as one of the level's own. On `margin`, `moves` and `saved` levels, a passed game that used it
 earns 1 star, whatever the count. It counts as used once none of its kind is left
 (`Level.adBoosterUsed`), so a game that uses only the level's own of that kind, or takes the extra
-one back with an undo, earns its stars as usual. Its kind is `Level.adBooster`, the first kind the
-level allows in the order a level file lists them (wall, hint, bomb, double dot), never Undo. A
+one back with an undo, earns its stars as usual. Its kind is `Level.adBooster`: the kinds the
+level allows other than Undo, in the order a level file lists them (wall, hint, bomb, double dot),
+taken in turn by the number of failures in a row, so the next failure offers the next kind. A
 level that allows only Undo offers none.
 
 ### Boss rules

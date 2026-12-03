@@ -108,11 +108,23 @@ data class Level(
         boosters.mapValues { (booster, count) -> (count - (spent[booster] ?: 0)).coerceAtLeast(0) }
 
     /**
-     * The booster a rewarded ad offers for a retry of this level (decision 0030): the first kind in
-     * [boosters], in the order a level file lists them, other than Undo. Null when the level allows
-     * only Undo, or no booster at all. [LevelRecord.ad] holds it for the one game.
+     * The kinds a rewarded ad may offer for a retry of this level (decision 0030): those in
+     * [boosters] other than Undo, in the order a level file lists them (wall, hint, bomb, double
+     * dot). Empty when the level allows only Undo, or no booster at all.
      */
-    val adBooster: Booster? get() = Booster.entries.firstOrNull { it != Booster.UNDO && it in boosters }
+    val adBoosters: List<Booster> get() = Booster.entries.filter { it != Booster.UNDO && it in boosters }
+
+    /**
+     * The booster a rewarded ad offers on the Result of the [failed]th failure in a row at this
+     * level (1 for the first, as is anything less): the [adBoosters] in turn, starting again after
+     * the last. So two failures in a row offer different kinds when the level allows more than
+     * one, and a level that allows one kind offers it every time. Null when [adBoosters] is empty.
+     * [LevelRecord.ad] holds the one given for the retry.
+     */
+    fun adBooster(failed: Int): Booster? {
+        val kinds = adBoosters
+        return if (kinds.isEmpty()) null else kinds[(failed.coerceAtLeast(1) - 1) % kinds.size]
+    }
 
     /** Where the mission stands in [state], a position of this level's game. */
     fun status(state: GameState): MissionStatus = judge(mission, state, human)

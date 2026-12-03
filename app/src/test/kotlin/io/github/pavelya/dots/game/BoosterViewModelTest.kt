@@ -598,7 +598,7 @@ class BoosterViewModelTest {
 
     @Test
     fun `an ad watched on a failed level's Result gives its booster to the next attempt only`() = runTest(dispatcher) {
-        val ad = level.adBooster!!
+        val ad = level.adBooster(1)!!
         val last = LastEntry()
         val vm = game(journal = last)
         vm.adWatched()
@@ -629,6 +629,42 @@ class BoosterViewModelTest {
         assertEquals(ad, vm.ui.value.adInPlay)
         assertEquals(2, vm.left(ad))
         assertEquals(2, vm.left(Booster.HINT))
+    }
+
+    /** Counts failures in a row, as the progress store does, and spends nothing. */
+    private class Failures : CampaignJournal {
+        var failed = 0
+
+        override suspend fun finished(level: Level, result: LevelResult): LevelEnd {
+            failed = if (result.isPassed) 0 else failed + 1
+            return LevelEnd(result, CampaignMap.Opened.NOTHING, failed, null)
+        }
+
+        override fun spent(game: Long, level: Level, used: UsedBoosters) {}
+    }
+
+    @Test
+    fun `each failure in a row gives the ad's booster of the next kind the level allows`() = runTest(dispatcher) {
+        val failures = Failures()
+        val vm = GameViewModel(
+            start = levelGame(level, threatHighlight = false, now = 0),
+            nextGame = { levelGame(level, threatHighlight = false, now = 0) },
+            computerFor = { TopRow() },
+            campaign = failures,
+            computerDispatcher = dispatcher,
+            replyDelayMillis = 0,
+            clock = { 0L },
+        )
+        val given = mutableListOf<Booster>()
+        repeat(5) { i ->
+            playOut(vm)
+            assertEquals(i + 1, vm.ui.value.levelEnd!!.failed)
+            vm.adWatched()
+            given += vm.ui.value.adForRetry!!
+            vm.playAgain()
+            assertEquals(given.last(), vm.ui.value.adInPlay)
+        }
+        assertEquals(listOf(Booster.WALL, Booster.HINT, Booster.BOMB, Booster.DOUBLE_DOT, Booster.WALL), given)
     }
 
     @Test

@@ -153,9 +153,13 @@ uses it earns 1 star, a pass, whatever the stars count. It counts as used once t
 every booster of its kind, the ad's one too; one given back by an undo is not used. So ads can help
 a player pass a level, but never raise the stars that the total-star leaderboard counts once it
 ships after the launch (O-02, decision 0037). When a passed game earned 1 star this way, Result
-shows its stars and its count with no "stars need" line (decision 0041). The booster offered is the first kind the level
-allows, in the order a level file lists them: wall, hint, bomb, double dot. Levels that allow no
-booster but Undo show no offer.
+shows its stars and its count with no "stars need" line (decision 0041). The booster offered is a
+kind the level allows, never Undo, and it changes from failure to failure: the first failure
+offers the first kind in the order a level file lists them (wall, hint, bomb, double dot), the
+next failure in a row the next kind, and after the last kind the first again. So two failures in a
+row offer different kinds when the level allows more than one. A level that allows one kind, like
+every level of World 2 (Wall), offers it every time; a pass starts the count again. Levels that
+allow no booster but Undo show no offer.
 
 **Limits**
 
