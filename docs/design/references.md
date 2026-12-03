@@ -13,7 +13,7 @@ their rules.
 
 | Group | Entries | Question it answers |
 | --- | ---: | --- |
-| [Board](#board) | 9 | Can I read dots, turns, boundaries and a crowded board? Can a level teach a rule? |
+| [Board](#board) | 11 | Can I read dots, turns, boundaries and a crowded board? Can a level teach a rule? |
 | [Map](#map) | 6 | Can I find my next level, or replay an earlier one? |
 | [Moment](#moment) | 11 | Do I see what changed and why? Captures, bosses, boosters, results. |
 | [Menus](#menus) | 8 | Can I start a level or a game with a friend, change settings, read a result? |
@@ -28,6 +28,7 @@ Where to look first:
 | The capture | M01, M03, M04 |
 | World map | P01, P02, P03, P06, P07 |
 | Level card | U01 |
+| The level's rules during play | B12, B13, M08 |
 | Boss levels | M07, M08 |
 | Boosters | M09, M10, U04 |
 | Result | M05, M06, U06 |
@@ -140,6 +141,29 @@ iOS screenshot in a Business Insider article
 
 **For Pinfold:** teach each world's new idea inside a real level: a few dots already placed, one
 short line, and one move that closes the ring.
+
+### B12 Two Dots: a level's objectives above every puzzle
+
+[Source page](https://dots.helpshift.com/hc/en/3-two-dots/faq/368-how-do-i-play-two-dots) ·
+No screenshot of a level on the page
+
+**Shows:** the help page says each level has its own objectives, "shown above every puzzle", and
+points to the Settings button at the top right of the screen to explain special dots.
+
+**For Pinfold:** the level's goal stays on the play screen, and what the special points do is one
+tap away from it, not on a page before the level only (D-38, the level note).
+
+### B13 Royal Kingdom: goals at the top during play
+
+[Source page](https://dreamgames.helpshift.com/hc/en/6-royal-kingdom-1676903479/faq/305-royal-kingdom-basics/) ·
+[Image](https://d2duuy9yo5pldo.cloudfront.net/dreamgames/bebdf39b-a25d-438d-aeb1-7c681be60bee.png) ·
+Screenshot from the game's help pages
+
+**Shows:** the help page says "You can see goals in the upper middle part of the screen while
+playing a level", with a picture of where.
+
+**For Pinfold:** the goal sits at the top while the player plays, where the eye returns between
+moves. Pinfold's mission note does the same in its corner, and opens the rest of the rules.
 
 ## Map
 

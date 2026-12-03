@@ -10,6 +10,7 @@ two Google Fonts):
     python3 docs/design/canvas/draw.py --only fit         # the face when the photo doesn't fit (D-34)
     python3 docs/design/canvas/draw.py --only count       # the computer's dots left (D-35)
     python3 docs/design/canvas/draw.py --only stars       # star targets and the star counter (D-44)
+    python3 docs/design/canvas/draw.py --only level-note  # the level's rules during play (D-38)
 
 Every frame is 360 x 800 dp, the size of a common Android phone, or 320 x 568 dp for a small phone,
 drawn in the light and the dark
@@ -960,6 +961,7 @@ ICONS = {
     "retry": "M20 12a8 8 0 1 1-2.3-5.7 M20 4v5h-5",
     "next": "M3 12h16M13 6l6 6-6 6",
     "target": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 16.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9z M12 12.5v-1",
+    "info": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 11v5.6 M12 7.7h.01",
     "calendar": "M3.5 5h17v15h-17z M3.5 10h17M8 3v4M16 3v4",
     # Stop: a flag on its pole, waving, as a player plants it to say "my dots stay where they are".
     "flag": "M6 21.5V3 M6 4.5q3 -1.8 6 0t6.5 0v8.5q-3.5 1.8 -6.5 0t-6 0",
@@ -1096,11 +1098,19 @@ NOTES = {  # a booster preview's note: icon, name, its one line, the main button
 BOARD_TOP = 308
 
 
-def mission_note(t, done, right=12, top=30):
+def note_head(t, head, info):
+    """The mission note's first row: "Mission", and with info the (i) that says the note opens the level note (D-38)."""
+    if not info:
+        return f'<div style="{SMALL}; color: {t["graphite"]}">{head}</div>'
+    return (f'<div style="display: flex; align-items: center; justify-content: space-between; {SMALL}; color: {t["graphite"]}">'
+            f'<span>{head}</span>{icon(ICONS["info"], t["graphite"], 14, 2)}</div>')
+
+
+def mission_note(t, done, right=12, top=30, info=False, width=136):
     if isinstance(done, str):  # a mission with nothing to tick: its line only
-        return (f'<div style="position: absolute; right: {right}px; top: {top}px; width: 136px; box-sizing: border-box; '
+        return (f'<div style="position: absolute; right: {right}px; top: {top}px; width: {width}px; box-sizing: border-box; '
                 f'padding: 8px 10px 9px; {note_style(t, 2)}">{tape(t, 44, -8, 44, -4)}'
-                f'<div style="{SMALL}; color: {t["graphite"]}">Mission</div><div style="{LABEL}">{done}</div></div>')
+                f'{note_head(t, "Mission", info)}<div style="{LABEL}">{done}</div></div>')
     boxes = []
     for i in range(8):
         tick = el("path", d="M2.5 6.5 l2.5 2.5 l5 -6", fill="none", stroke=t["paper"], stroke_width=1.8,
@@ -1131,8 +1141,9 @@ def side_row(t, side, name, score, turn, align):
                     el("path", d="M7 0 L14 7 L7 14 L0 7 Z", fill=ink))
     ul = (f'<span style="position: absolute; left: -4px; bottom: -7px">{underline(ink, len(name) * 11 + 10)}</span>'
           if turn else "")
+    named = f'<span style="position: relative; {TITLE}; color: {ink}">{name}{ul}</span>' if name else ""
     return (f'<div style="display: flex; align-items: center; gap: 8px; justify-content: {align}">'
-            f'{shape}<span style="position: relative; {TITLE}; color: {ink}">{name}{ul}</span>'
+            f'{shape}{named}'
             f'{tally(score, ink)}<span style="{SCORE}; color: {ink}">{score}</span></div>')
 
 
@@ -1378,6 +1389,7 @@ SMALLEST_PHOTO = 72         # below this the photo moves beside the line
 COUNTER, COUNTER_GAP = 24, 4  # the boss's counter, right above the opponent's line
 BESIDE_PHOTO = 62           # the photo beside the line: a 56 dp face in a 3 dp border, under thinner tape
 BESIDE_ROOM = 6 + BESIDE_PHOTO + 8                            # 76
+NARROW_NOTE = 120           # the mission note in the top row (step 4)
 APP_FACES = os.path.join(HERE, "..", "..", "..", "app", "src", "main", "res", "drawable-nodpi")
 
 
@@ -1537,12 +1549,13 @@ def dots_left(t, side, n, quiet=False, short=False):
     return f'<div style="display: flex; align-items: center; gap: 6px; white-space: nowrap">{row}{count}</div>'
 
 
-def opponent_line(t, k, left, top, short=False):
+def opponent_line(t, k, left, top, short=False, right=16, name="Computer"):
     """The opponent's line (D-35): its name, tally and score at the left, its dots left at the right, 16 dp from
-    the edge, right above the player's count below the board, so the two counts can be compared at a glance."""
-    return (f'<div style="position: absolute; left: {left}px; right: 16px; top: {top}px; height: 40px; display: flex; '
+    the edge, right above the player's count below the board, so the two counts can be compared at a glance.
+    In the top row it ends before the narrowed mission note, and the name may give way (game-screens.md)."""
+    return (f'<div style="position: absolute; left: {left}px; right: {right}px; top: {top}px; height: 40px; display: flex; '
             f'align-items: center; justify-content: space-between; gap: 12px">'
-            f'{side_row(t, "blue", "Computer", k["opp"], k["to_move"] == "blue", "flex-start")}'
+            f'{side_row(t, "blue", name, k["opp"], k["to_move"] == "blue", "flex-start")}'
             f'{dots_left(t, "blue", k["opp_left"], quiet=True, short=short)}</div>')
 
 
@@ -1557,7 +1570,8 @@ def opening_note(t, k, top):
             f'{icon(ICONS["target"], t["red"], 24)}<span style="{TITLE}">{k["mission"]}</span></div>'
             f'{how_line(t, k["how"], "center") if k.get("how") else ""}'
             f'<div style="{BODY}; color: {t["graphite"]}; margin-top: 4px">{k["start"]}</div>'
-            f'{target_rows(t, k["targets"][1:], "center") if k.get("targets") else ""}</div>')
+            f'{target_rows(t, k["targets"][1:], "center") if k.get("targets") else ""}'
+            f'{teach_line(t) if k.get("teach") else ""}</div>')
 
 
 def out_of_dots_note(t, n):
@@ -1584,10 +1598,13 @@ def fitted_frame(t, k, pos, uid, w, h):
     step, side = face_step(room, k["counter"] is not None)
     ended = k["overlay"] == "result"  # Result: the pause icon, the player's line and the tool bar have gone
     parts = [] if ended else [f'<div style="position: absolute; left: 4px; top: 4px">{icon_button(t, "pause", "Pause", isize=30)}</div>']
-    parts.append(f'<div style="position: absolute; left: 0; right: 0; top: 18px; text-align: center; {LABEL}; '
-                 f'color: {t["graphite"]}">{k["title"]}</div>')
-    if k["overlay"] != "opening":  # the opening's big note shrinks into this corner
-        parts.append(k["note"](t) if k.get("note") else mission_note(t, k["mission"], right=12, top=6))
+    if step != "top row":  # in the top row the opponent's line takes the level's name's place
+        parts.append(f'<div style="position: absolute; left: 0; right: 0; top: 18px; text-align: center; {LABEL}; '
+                     f'color: {t["graphite"]}">{k["title"]}</div>')
+    narrow = dict(width=NARROW_NOTE) if step == "top row" else {}
+    if k["overlay"] not in ("opening", "level-note"):  # the opening shrinks into this corner; the level note grows out of it
+        parts.append(k["note"](t, **narrow) if k.get("note") else
+                     mission_note(t, k["mission"], right=12, top=6, info=k.get("info", False), **narrow))
     if step in ("full", "smaller"):
         line_top = board_top - OPPONENT_LINE
         counter_top = line_top - COUNTER_GAP - COUNTER if k["counter"] else line_top
@@ -1619,8 +1636,10 @@ def fitted_frame(t, k, pos, uid, w, h):
         else:
             line_top = row_top + 6 + (BESIDE_PHOTO - 40) // 2
         parts.append(opponent_line(t, k, column, line_top, short=True))
-    else:
-        raise ValueError(f"{k['title']} at {w} x {h}: the opponent's line goes into the top row")
+    else:  # step 4: no photo; the line in the top row, ending before the narrowed note; "Computer" gives way
+        parts.append(opponent_line(t, k, 56, 8, short=True, right=12 + NARROW_NOTE + 8, name=""))
+        if k["counter"]:
+            parts.append(boss_counter(t, k["counter"], board_top - COUNTER - COUNTER_GAP))
     parts.append(f'<div style="position: absolute; left: {(w - n * sp) // 2}px; top: {board_top}px">'
                  f'{theme_board_svg(dict(t, style="notebook"), pos, uid, size=n * sp, sp=sp)}</div>')
     if not ended:
@@ -1634,6 +1653,9 @@ def fitted_frame(t, k, pos, uid, w, h):
         parts.append(opening_note(t, k, board_top - 70))
     elif k["overlay"] == "out":
         parts.append(out_of_dots_note(t, k["places"]))
+    elif k["overlay"] == "level-note":
+        parts.append(f'<div aria-hidden="true" style="position: absolute; inset: 0; background: {t["scrim"]}"></div>')
+        parts.append(level_note(t, k["level_note"], small=w < 360))
     elif ended:
         parts.append(k["result"](t))
     return root(t, "".join(parts), w=w, h=h)
@@ -1782,11 +1804,11 @@ def star_counter(t, used, reach=None):
             f'{stars_of(t, reach, 14)}<span style="display: flex; gap: 3px">{"".join(pip(t) for _ in range(more))}</span></div>')
 
 
-def star_note(t, used, head="Mission", reach=None):
+def star_note(t, used, head="Mission", reach=None, info=False, width=136):
     """The mission note in the corner, its mission line and the star counter under it."""
-    return (f'<div style="position: absolute; right: 12px; top: 6px; width: 136px; box-sizing: border-box; '
+    return (f'<div style="position: absolute; right: 12px; top: 6px; width: {width}px; box-sizing: border-box; '
             f'padding: 8px 10px 9px; {note_style(t, 2)}">{tape(t, 44, -8, 44, -4)}'
-            f'<div style="{SMALL}; color: {t["graphite"]}">{head}</div><div style="{LABEL}">{STAR_MISSION}</div>'
+            f'{note_head(t, head, info)}<div style="{LABEL}">{STAR_MISSION}</div>'
             f'{star_counter(t, used, reach)}</div>')
 
 
@@ -1844,6 +1866,117 @@ STAR_LEVELS = {  # frame: the game, and what the frame shows
 def star_frame(t, key, uid, w=360, h=720):
     game, k = STAR_LEVELS[key]
     return fitted_frame(t, k, {**level_position("2-05"), **STAR_GAMES[game]}, uid, w, h)
+
+
+# -------------------------------------------------------------- the level note ----
+# D-38: during a level, a tap on the mission note opens the level note over the board: the Level card's rules
+# (the boss's rule, the mission and how it is won, the board's special points, the star targets) with Resume
+# as its one button. No board picture, no computer, no boosters: the board, its face, both counts and the tool
+# bar are all on the screen already. Drawn on 2-5 (a rescue whose stars count dots), Reef 4-18 (open holes,
+# rocks and pearls) and the Mole 2-20 (a boss), at 360 x 720 and at 320 x 532, the app's height on a
+# 320 x 568 phone. The positions are those of the stars-2-05-play, game-reef and count-2-20 frames.
+
+TEACH_LINE = "Tap the mission note to see this again."
+BOSS_RULES = {"2-20": "Every 5 turns it places two dots. The counter above the board shows when."}
+# The board's special points, one line each, after the mark the board draws. The words for rocks and pearls
+# are this task's until D-37 (teaching pearls) settles them; the holes lines are the Level card's.
+POINT_LINES = {
+    "holes-open": ("Holes are open:", "a ring can go round a hole, so a dot next to one can be captured."),
+    "holes-border": ("Holes are safe:", "a dot next to a hole can never be captured."),
+    "rocks": ("Rocks:", "no dot can go on a rock, but a ring can pass over one."),
+    "pearls": ("Pearls:", "a dot captured on a pearl counts 2."),
+}
+
+
+def teach_line(t):
+    """The level opening's last line, until the player first opens the level note: where the opening goes."""
+    return (f'<div style="display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 8px; '
+            f'{SMALL}; color: {t["graphite"]}">{icon(ICONS["info"], t["graphite"], 14, 2)}{TEACH_LINE}</div>')
+
+
+def point_mark(t, kind):
+    """The mark a special point has on the board, 20 dp: a hole's gap in the grid, a rock's hatched square, a pearl."""
+    if kind == "rocks":
+        body = wall_mark(t, 10, 10, 24)
+    elif kind == "pearls":
+        body = pearl_mark(t, 10, 10, 24)
+    else:  # a hole: a scrap of grid whose middle lines stop at a square gap, outlined like the board's edge
+        g = dict(stroke=t["graphite"], stroke_width=1)
+        body = "".join(el("line", x1=a, y1=0, x2=a, y2=20, **g) + el("line", x1=0, y1=a, x2=20, y2=a, **g) for a in (2, 18))
+        body += "".join(el("line", x1=10, y1=a, x2=10, y2=b, **g) + el("line", x1=a, y1=10, x2=b, y2=10, **g)
+                        for a, b in ((0, 6), (14, 20)))
+        body += el("rect", x=6, y=6, width=8, height=8, fill="none", stroke=t["pencil"], stroke_width=1.5)
+    return svg(20, 20, body, style="flex-shrink: 0; margin-top: 2px")
+
+
+def boss_banner(t, rule):
+    """The boss's rule, as the Level card shows it: a red frame, BOSS LEVEL, then "Its rule:" and the rule."""
+    return (f'<div style="border: 2px solid {t["red"]}; border-radius: 14px 18px 12px 20px / 18px 12px 20px 14px; '
+            f'padding: 6px 12px 8px">'
+            f'<div style="{SMALL}; font-weight: 800; letter-spacing: 0.4px; color: {t["red"]}">BOSS LEVEL</div>'
+            f'<div style="{BODY}"><b style="font-weight: 700">Its rule:</b> {rule}</div></div>')
+
+
+def level_note(t, k, small=False):
+    """The level note, taped over the dimmed board and anchored at the bottom like Pause, so Resume sits near the
+    thumb. In the Level card's order: the level's name, the boss's rule, the mission and how it is won, the board's
+    special points, the star targets, then Resume. A small phone keeps every part, with less room between them."""
+    gap = 8 if small else 10
+    rule = boss_banner(t, k["rule"]) if k.get("rule") else ""
+    points = "".join(
+        f'<div style="display: flex; align-items: flex-start; gap: 8px">{point_mark(t, kind)}'
+        f'<div style="{BODY}"><b style="font-weight: 700">{POINT_LINES[kind][0]}</b> {POINT_LINES[kind][1]}</div></div>'
+        for kind in k.get("points", ()))
+    points = f'<div style="display: flex; flex-direction: column; gap: 4px">{points}</div>' if points else ""
+    side = 12 if small else 16
+    return (f'<div role="dialog" aria-label="{k["name"]}, the level\'s rules" style="position: absolute; left: {side}px; '
+            f'right: {side}px; bottom: {14 if small else 18}px; box-sizing: border-box; padding: {14 if small else 18}px 16px 16px; '
+            f'display: flex; flex-direction: column; gap: {gap}px; {note_style(t, -1)}">{tape(t, 130 if small else 146, -9, 64, 3)}'
+            f'<div><div style="{LABEL}; color: {t["graphite"]}">World {k["world"]} · Level {k["number"]}</div>'
+            f'<div style="{DISPLAY}; color: {t["red"] if k.get("rule") else t["blue"]}">{k["name"]}</div></div>'
+            f'{rule}'
+            f'<div><div style="display: flex; align-items: center; gap: 8px">{icon(ICONS["target"], t["red"], 24)}'
+            f'<span style="{TITLE}">{k["mission"]}</span></div>{how_line(t, k["how"]) if k.get("how") else ""}</div>'
+            f'{points}'
+            f'{target_rows(t, k["stars"]).replace("margin-top: 6px; ", "", 1)}'
+            f'{main_button(t, "Resume", "margin-top: 2px")}</div>')
+
+
+NOTE_LEVELS = {  # the level note's parts, from the level files and the app's words
+    "2-05": dict(world=2, number=5, name="Fence Line", mission=STAR_MISSION, how=STAR_HOW, stars=STAR_TARGETS),
+    "4-18": dict(world=4, number=18, name="Reef", mission="Win with only 19 dots", points=("holes-open", "rocks", "pearls"),
+                 stars=("Win with only 19 dots", "Win by 2 dots", "Win by 4 dots")),
+    "2-20": dict(world=2, number=20, name="Mole", rule=BOSS_RULES["2-20"], mission="Win with only 20 dots",
+                 stars=("Win with only 20 dots", "Win by 2 dots", "Win by 5 dots")),
+}
+
+
+def reef_mid(**k):
+    """Reef mid-game, the game-reef frame's position: 11 dots each placed, red to move, 3 to 1 up."""
+    return counts_of("4-18", **{**dict(title="Level 18", mission="Win with only 19 dots", face="opponent_moods_worried",
+                                        bubble="Hmm…", counter=None, counts=(1, 1, 1, 1, 1), world=4, you=3, opp=1,
+                                        you_left=8, opp_left=17, undo_ready=True), **k})
+
+
+NOTE_FRAMES_GAMES = {  # frame: the position, and what the frame shows
+    "2-05": ({**level_position("2-05"), **STAR_GAMES["play"]},
+             fence(face="opponent_moods_smug", bubble="Your move…", you_left=4, opp_left=4, undo_ready=True,
+                   overlay="level-note", level_note=NOTE_LEVELS["2-05"])),
+    "4-18": (POSITIONS["reef"], reef_mid(overlay="level-note", level_note=NOTE_LEVELS["4-18"])),
+    "2-20": (count_position("2-20-mid"), {**COUNT_LEVELS["2-20"][2], "overlay": "level-note", "level_note": NOTE_LEVELS["2-20"]}),
+    # Before the note opens: the (i) in the mission note's first row, and the opening's last line.
+    "tap": ({**level_position("2-05"), **STAR_GAMES["play"]},
+            fence(face="opponent_moods_smug", bubble="Your move…", you_left=4, opp_left=4, undo_ready=True,
+                  note=lambda t, **w: star_note(t, 1, info=True, **w))),
+    "opening": ({**level_position("2-05"), **STAR_GAMES["start"]},
+                fence(overlay="opening", how=STAR_HOW, targets=STAR_TARGETS, teach=True,
+                      start="The computer starts 2 dots ahead.")),
+}
+
+
+def level_note_frame(t, key, uid, w=360, h=720):
+    pos, k = NOTE_FRAMES_GAMES[key]
+    return fitted_frame(t, k, pos, uid, w, h)
 
 
 def boosters_frame(t, uid):
@@ -2701,6 +2834,19 @@ STAR_FRAMES = [  # file stem, canvas name, title, frame
     ("stars-2-05-two", "Stars205Two", "2-5 Result: two stars", "two"),
     ("stars-2-05-one", "Stars205One", "2-5 Result: one star, the dots ran out", "one"),
 ]
+# The level note (D-38): opened by a tap on the mission note, at 360 x 720 and at 320 x 532, the app's height on
+# a 320 x 568 phone, where the opponent's line sits in the top row.
+NOTE_FRAMES = [  # file stem, canvas name, title, frame, size
+    ("level-note-2-05", "LevelNote205", "2-5: the level note over the board", "2-05", (360, 720)),
+    ("level-note-4-18", "LevelNote418", "Reef 4-18: the level note with holes, rocks and pearls", "4-18", (360, 720)),
+    ("level-note-2-20", "LevelNote220", "Boss 2-20, the Mole: the level note with its rule", "2-20", (360, 720)),
+    ("small-level-note-2-05", "SmallLevelNote205", "2-5 on a small phone: the level note", "2-05", (320, 532)),
+    ("small-level-note-4-18", "SmallLevelNote418", "Reef 4-18 on a small phone: the level note", "4-18", (320, 532)),
+    ("small-level-note-2-20", "SmallLevelNote220", "Boss 2-20 on a small phone: the level note", "2-20", (320, 532)),
+    ("level-note-tap", "LevelNoteTap", "2-5 in play: the (i) on the mission note", "tap", (360, 720)),
+    ("small-level-note-tap", "SmallLevelNoteTap", "2-5 in play on a small phone: the narrowed note and its (i)", "tap", (320, 532)),
+    ("level-note-opening", "LevelNoteOpening", "2-5 opens: the line on where it goes", "opening", (360, 720)),
+]
 SHOP_FRAMES = [("shop-pieces", "ShopPieces", "Shop: piece styles", "pieces"),
                ("shop-rings", "ShopRings", "Shop: ring effects", "rings")]
 
@@ -2754,6 +2900,11 @@ def jobs(only=None):
             for version, t in THEMES.items():
                 out.append((f"{stem}-{version}", name + ("" if version == "light" else "Dark"), f"{title}, {version}",
                             lambda t, u, key=key: star_frame(t, key, u), (360, 720), t, f"{name}{version[0]}"))
+    if only in (None, "level-note"):
+        for stem, name, title, key, size in NOTE_FRAMES:
+            for version, t in THEMES.items():
+                out.append((f"{stem}-{version}", name + ("" if version == "light" else "Dark"), f"{title}, {version}",
+                            lambda t, u, key=key, sz=size: level_note_frame(t, key, u, *sz), size, t, f"{name}{version[0]}"))
     return out
 
 

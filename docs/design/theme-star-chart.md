@@ -219,7 +219,7 @@ the game one notebook, as decision 0028 says, with the chart as the page in it.
 | Top bar: pause icon, level label | Starlight and Dust on Paper. |
 | The score rows | Each side's name, tally and score in its ink, with its shape beside the name: a star for gold, a comet for ice, at the dot size used there. The pen stroke under the side to move is in its ink. "Dots left" in Starlight and Dust. |
 | The tool bar | Booster buttons as Notebook: icons in Ice ink, counts in Paper on Gold ink, empty boosters dashed in Dust. |
-| The notes: mission, level opening, Pause, booster preview, Undo, tutorial | Card, with Gold pale tape. Ticks in the mission note in Gold ink. Main buttons Paper on Ice ink. |
+| The notes: mission, level opening, level note, Pause, booster preview, Undo, tutorial | Card, with Gold pale tape. Ticks in the mission note in Gold ink. Main buttons Paper on Ice ink. |
 | The result note and the star reveal, the daily result | Card. Headlines in Gold ink where Notebook uses Red ink (a win), in Ice ink where it uses Blue ink (a loss). Earned stars in Gold ink, stars not earned in Dust outline. |
 | Two players' turn banner | The side's ink. |
 | The opponent's photo and speech bubble | Card, with Gold pale tape; the bubble's outline and words in Ice ink. |
