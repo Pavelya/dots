@@ -17,13 +17,16 @@ import kotlin.math.max
 /**
  * Where a capture on a pearl puts its +N and "A pearl counts double!" (rocks-and-pearls.md, "The
  * capture says why"; canvas frame `pearls-capture`): beside the area, covering no dot, rock or
- * pearl and no part of the area, inside the board.
+ * pearl and no part of the area, across the board.
  */
 class PearlWordsPlaceTest {
     /** A 10 x 10 board on a 360 dp phone at 3 px per dp: 36 dp spacing, as on the canvas frame. */
     private val geometry = BoardGeometry(10, 10, 1080f, 1080f)
 
-    /** "+3" over "A pearl counts double!" in Caveat 24 sp, about 180 x 56 dp, and the reach of their turn. */
+    /** The same on a 320 dp phone: 32 dp spacing. */
+    private val small = BoardGeometry(10, 10, 960f, 960f)
+
+    /** "+3" over "A pearl counts double!" in Caveat 24 sp, two 28 sp lines about 180 dp wide, and the reach of their turn. */
     private val block = Size(3f * 184, 3f * 68)
 
     private fun Rect.distanceTo(p: Offset): Float = hypot(max(max(left - p.x, 0f), p.x - right), max(max(top - p.y, 0f), p.y - bottom))
@@ -39,9 +42,10 @@ class PearlWordsPlaceTest {
     }
 
     /** The block at [centre] is inside the board, keeps half a spacing from every dot, rock and pearl, and stays off the area. */
-    private fun assertClear(state: GameState, ring: List<Pos>, centre: Offset) {
+    private fun assertClear(state: GameState, ring: List<Pos>, centre: Offset, geometry: BoardGeometry = this.geometry) {
         val box = Rect(centre.x - block.width / 2, centre.y - block.height / 2, centre.x + block.width / 2, centre.y + block.height / 2)
-        assertTrue("inside the board: $box", box.left >= 0f && box.top >= 0f && box.right <= geometry.width && box.bottom <= geometry.height)
+        val slack = geometry.spacing / 4 + 0.01f
+        assertTrue("across the board: $box", box.left >= 0f && box.top >= -slack && box.right <= geometry.width && box.bottom <= geometry.height + slack)
         for (y in 0 until state.height) for (x in 0 until state.width) {
             val taken = state.ownerAt(x, y) != null || state.isBlocked(x, y) || state.isBonus(x, y)
             if (taken) assertTrue("clear of ($x, $y)", box.distanceTo(geometry.center(x, y)) >= 0.5f * geometry.spacing)
@@ -62,6 +66,7 @@ class PearlWordsPlaceTest {
         val y = (centre.y - geometry.center(0, 0).y) / geometry.spacing
         assertEquals("column", 5.9f, x, 1f)
         assertEquals("row", 8.5f, y, 1f)
+        assertClear(move.state, ring, besideTheArea(move.state, listOf(ring), small, block), small)
     }
 
     @Test

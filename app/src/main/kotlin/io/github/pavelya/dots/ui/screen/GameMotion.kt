@@ -145,7 +145,9 @@ internal fun CaptureOverlay(moment: BoardMoment?, clock: Timeline, state: GameSt
     val wordsStyle = NoteText.display.copy(fontSize = NoteText.headline.fontSize, lineHeight = NoteText.headline.lineHeight, color = ink)
     val words = if (timing.big) bigCaptureWords(moment.captured) else null
     val pearl = if (moment.onPearl && !timing.big) stringResource(R.string.capture_pearl_words) else null
-    val pearlStyle = HAND.copy(color = ink)
+    // Both lines 28 sp high, as on the canvas frame, so the pair takes no more room than it shows.
+    val pearlStyle = HAND.copy(color = ink, lineHeight = PEARL_LINE)
+    val pearlPlusStyle = plusStyle.copy(lineHeight = PEARL_LINE)
     val reduce = LocalReduceMotion.current
     // With animations removed the clock is at its end at once: the pearl words are held for a while.
     var held by remember(moment.id) { mutableStateOf(reduce && pearl != null) }
@@ -175,7 +177,7 @@ internal fun CaptureOverlay(moment: BoardMoment?, clock: Timeline, state: GameSt
         var pearlAt: Offset? = null
         if (pearl != null) {
             // The +N and the words under it, as one block beside the area; turned -4°, so it reaches a little further.
-            val plusLayout = measurer.measure(plus, plusStyle)
+            val plusLayout = measurer.measure(plus, pearlPlusStyle)
             val wordsLayout = measurer.measure(pearl, pearlStyle)
             val block = Size(
                 max(plusLayout.size.width, wordsLayout.size.width) + 2 * PEARL_REACH_X.toPx(),
@@ -198,7 +200,7 @@ internal fun CaptureOverlay(moment: BoardMoment?, clock: Timeline, state: GameSt
             val fly = timing.plusFlight(t)
             val control = Offset((anchor.x + target.x) / 2 + 40.dp.toPx(), minOf(anchor.y, target.y) - 24.dp.toPx())
             val at = quadratic(anchor, control, target, fly)
-            drawCentred(measurer, plus, plusStyle, at, timing.plusGrow(t) * (1f - 0.45f * fly))
+            drawCentred(measurer, plus, if (pearl != null) pearlPlusStyle else plusStyle, at, timing.plusGrow(t) * (1f - 0.45f * fly))
         }
         if (words != null) {
             val size = timing.words(t)
@@ -215,6 +217,9 @@ internal fun CaptureOverlay(moment: BoardMoment?, clock: Timeline, state: GameSt
 
 /** The pearl words are turned a little, as the canvas frame draws them. */
 private const val PEARL_TURN = -4f
+
+/** The height of each line of the +N and the pearl words. */
+private val PEARL_LINE = 28.sp
 
 /** How far past its box the turned block of +N and pearl words reaches, each side. */
 private val PEARL_REACH_X = 2.dp
@@ -238,11 +243,12 @@ private class PearlSpot {
 /**
  * Where a capture on a pearl puts its +N with the words under it (rocks-and-pearls.md, "The
  * capture says why"): the centre, in the board's pixels, of a [block] of that size beside the
- * captured areas, whose [rings] are given. The block stays inside the board and covers no dot,
- * rock or pearl (nothing within [PEARL_CLEAR] of the spacing from such a point) and no part of an
- * area, so the swelling pearl shows. Of such places, on a lattice of a quarter of the spacing, it
- * takes the one nearest the areas, then nearest their middle. Where none is clear, the place that
- * covers least.
+ * captured areas, whose [rings] are given. The block stays across the board, reaching at most a
+ * quarter of the spacing past its top or bottom, covers no part of an area, so the swelling pearl
+ * shows, and covers no dot, rock or pearl (nothing within [PEARL_CLEAR] of the spacing from such a
+ * point). Of the places on a lattice of a quarter of the spacing, it takes the one nearest the
+ * areas, then nearest their middle; where none is clear, each point covered counts as 4 spacings
+ * further, so a crowded board still gets a place near the area.
  */
 internal fun besideTheArea(state: GameState, rings: List<List<Pos>>, geometry: BoardGeometry, block: Size): Offset {
     val polygons = rings.filter { it.isNotEmpty() }.map { ring -> ring.map(geometry::center) }
@@ -261,20 +267,21 @@ internal fun besideTheArea(state: GameState, rings: List<List<Pos>>, geometry: B
     val step = geometry.spacing / 4
     val halfW = block.width / 2
     val halfH = block.height / 2
-    if (2 * halfW > geometry.width || 2 * halfH > geometry.height) return middle
+    val slack = geometry.spacing / 4
+    if (2 * halfW > geometry.width || 2 * halfH > geometry.height + 2 * slack) return middle
     var best = middle
     var bestCost = Float.MAX_VALUE
     var x = halfW
     while (x <= geometry.width - halfW + 0.01f) {
-        var y = halfH
-        while (y <= geometry.height - halfH + 0.01f) {
+        var y = halfH - slack
+        while (y <= geometry.height - halfH + slack + 0.01f) {
             val box = Rect(x - halfW, y - halfH, x + halfW, y + halfH)
             val covered = marks.count { box.distanceTo(it) < clear }
             val overArea = polygons.any { it.overlaps(box, step / 2) }
             val gap = corners.minOfOrNull { box.distanceTo(it) } ?: 0f
             val near = hypot(x - middle.x, y - middle.y)
-            // Covering comes first, then the gap to the areas, then the distance to their middle.
-            val cost = (covered + if (overArea) 1_000 else 0) * 1e6f + gap * 100f + near / 100f
+            // Never over an area; each point covered as bad as 4 spacings further; then the gap, then the middle.
+            val cost = (if (overArea) 1e9f else 0f) + covered * 4 * geometry.spacing + gap + near / 1_000f
             if (cost < bestCost) {
                 bestCost = cost
                 best = Offset(x, y)
