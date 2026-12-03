@@ -127,6 +127,26 @@ frames. The games are real (`cli play 2-5`). They sit after the `count-*` frames
 | **Result: two stars.** b3, b4, b2, a2. The next target, "Three stars: using 3 dots or fewer", and the rescue tip. | <img src="stars-2-05-two-light.png" width="160" alt="Light: Result, two stars."> | <img src="stars-2-05-two-dark.png" width="160" alt="Dark: Result, two stars."> |
 | **Result: one star, the dots ran out.** The computer cut at b2; the circled dot was never captured, but never reached the edge. "Two stars: join it to the edge using 4 dots or fewer", and the tip. | <img src="stars-2-05-one-light.png" width="160" alt="Light: Result, one star."> | <img src="stars-2-05-one-dark.png" width="160" alt="Dark: Result, one star."> |
 
+## The level note
+
+A tap on the mission note opens the level's rules over the board, with Resume
+([game-screens.md, "The level note"](../game-screens.md#the-level-note)). The frames are 360 x 720 dp,
+like the `count-*` frames, and 320 x 532 dp, the app's height on a 320 x 568 phone, where the
+opponent's line moves into the top row. The positions are those of the `stars-2-05-play`,
+`game-reef` and `count-2-20` frames. They sit after the `stars-*` frames on the canvas.
+
+| Frame | Light | Dark |
+| --- | --- | --- |
+| **2-5: the level note.** 2-5 in play, after b3; a tap on the mission note. The note holds the level, the mission with the line on how, the three star targets and Resume. The corner note is hidden: it has grown into this one. | <img src="level-note-2-05-light.png" width="160" alt="Light: the level note over 2-5"> | <img src="level-note-2-05-dark.png" width="160" alt="Dark: the level note over 2-5"> |
+| **Reef: holes, rocks and pearls.** Reef mid-game. Under the mission, a line for each kind of special point, after its mark from the board: holes are open, rocks, pearls. The tallest note, about 480 dp. | <img src="level-note-4-18-light.png" width="160" alt="Light: the level note over Reef, with a line for holes, rocks and pearls"> | <img src="level-note-4-18-dark.png" width="160" alt="Dark: the level note over Reef, with a line for holes, rocks and pearls"> |
+| **Boss 2-20, the Mole.** Its name in red, then its rule in the Level card's red frame, the mission and the targets. The counter stays visible above the board, behind the dim. | <img src="level-note-2-20-light.png" width="160" alt="Light: the level note over the Mole's board, with its rule"> | <img src="level-note-2-20-dark.png" width="160" alt="Dark: the level note over the Mole's board, with its rule"> |
+| **Small phone: 2-5.** At 320 x 532 dp the opponent's line sits in the top row and the mission note is 120 dp wide. The note keeps every part. | <img src="small-level-note-2-05-light.png" width="160" alt="Light: the level note over 2-5 on a small phone"> | <img src="small-level-note-2-05-dark.png" width="160" alt="Dark: the level note over 2-5 on a small phone"> |
+| **Small phone: Reef.** About 470 dp: it fits under the top row without scrolling. | <img src="small-level-note-4-18-light.png" width="160" alt="Light: the level note over Reef on a small phone"> | <img src="small-level-note-4-18-dark.png" width="160" alt="Dark: the level note over Reef on a small phone"> |
+| **Small phone: the Mole.** The counter sits right above the board, as in the top-row step. | <img src="small-level-note-2-20-light.png" width="160" alt="Light: the level note over the Mole's board on a small phone"> | <img src="small-level-note-2-20-dark.png" width="160" alt="Dark: the level note over the Mole's board on a small phone"> |
+| **The (i).** Before the tap: the mission note's first row ends in a small (i) in Graphite. | <img src="level-note-tap-light.png" width="160" alt="Light: the mission note with its (i)"> | <img src="level-note-tap-dark.png" width="160" alt="Dark: the mission note with its (i)"> |
+| **Small phone: the (i).** The narrowed note in the top row keeps the (i). | <img src="small-level-note-tap-light.png" width="160" alt="Light: the narrowed mission note with its (i) on a small phone"> | <img src="small-level-note-tap-dark.png" width="160" alt="Dark: the narrowed mission note with its (i) on a small phone"> |
+| **The opening's line.** Until the player first opens the level note, the opening ends with "Tap the mission note to see this again.", after the same (i). | <img src="level-note-opening-light.png" width="160" alt="Light: 2-5 as it opens, with the line on the mission note"> | <img src="level-note-opening-dark.png" width="160" alt="Dark: 2-5 as it opens, with the line on the mission note"> |
+
 ## The Settings icon
 
 The map's Settings icon is a cog of eight teeth, drawn by hand, with a hole like the Pause icon's
@@ -205,7 +225,8 @@ Rings tabs, each item on its small board, as on the D-27 wireframe.
 Every frame is 360 x 800 dp, the screen of a common Android phone. The board is 15 x 15 points at
 24 dp spacing, edge to edge, and all text uses the theme's sizes. The small-phone frames are
 320 x 568 dp with 21 dp spacing (a 315 dp board), as on the wireframes. The `fit-*` frames are
-360 x 640, 360 x 720 and 412 x 800 dp, without the system bars. The PNGs are 3 px per dp
+360 x 640, 360 x 720 and 412 x 800 dp, without the system bars; the small `level-note-*` frames
+are 320 x 532 dp, a 320 x 568 phone without them. The PNGs are 3 px per dp
 (1080 x 2400 px, and 960 x 1704 px for a small phone).
 
 **On a phone.** Open a PNG on the phone and fit it to the screen width. On a phone about 360 dp
@@ -285,10 +306,11 @@ python3 docs/design/canvas/draw.py --only cosmetics     # the piece styles, ring
 python3 docs/design/canvas/draw.py --only fit           # the face when the photo doesn't fit
 python3 docs/design/canvas/draw.py --only count         # the computer's dots left
 python3 docs/design/canvas/draw.py --only stars         # star targets and the star counter
+python3 docs/design/canvas/draw.py --only level-note    # the level note
 ```
 
 It needs Python 3, Google Chrome and a network connection (the fonts come from Google Fonts). The
-`fit-*`, `count-*` and `stars-*` frames take their faces from the app's pictures in `app/src/main/res/drawable-nodpi/`. The
+`fit-*`, `count-*`, `stars-*` and `level-note-*` frames take their faces from the app's pictures in `app/src/main/res/drawable-nodpi/`. The
 canvas does not take pictures written into a page, so before those canvas files go up, each
 face is uploaded to the canvas and its `data:` address in the file is replaced by the upload's
 address. The

@@ -261,7 +261,7 @@ the board glows.
 | Top bar: pause icon, level label | Main text and Dim text on Paper. |
 | The score rows | Each side's name, tally and score in its ink, with its shape beside the name: a disc for magenta, a triangle for cyan, at the dot size used there, without glow. The pen stroke under the side to move is in its ink. "Dots left" in Main text and Dim text, and in Volt when it runs low, as Notebook's turns Highlighter. |
 | The tool bar | Booster buttons as Notebook: icons in Cyan ink, counts in Paper on Magenta ink, empty boosters dashed in Dim text. |
-| The notes: mission, level opening, Pause, booster preview, Undo, tutorial | Card, with Magenta glow tape. Ticks in the mission note in Magenta ink. Main buttons Paper on Cyan ink. |
+| The notes: mission, level opening, level note, Pause, booster preview, Undo, tutorial | Card, with Magenta glow tape. Ticks in the mission note in Magenta ink. Main buttons Paper on Cyan ink. |
 | The result note and the star reveal, the daily result | Card. Headlines in Magenta ink where Notebook uses Red ink (a win), in Cyan ink where it uses Blue ink (a loss). Earned stars in Magenta ink, stars not earned in Dim text outline. |
 | Two players' turn banner | The side's ink. |
 | The opponent's photo and speech bubble | Card, with Magenta glow tape; the bubble's outline and words in Cyan ink. |

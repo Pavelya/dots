@@ -19,7 +19,7 @@ Leaderboards, achievements and the Play Games backup also come after the launch 
 - **One main action.** Every card and note has one big button. Anything else is a small icon or
   link. On the board, the only button above it is the pause icon.
 - **Over the map or the board, not instead of it.** The Level card, the chest, Today's puzzle, Play
-  a game, Pause, the booster preview and Result are laid over the map or the board, so the player
+  a game, Pause, the level note, the booster preview and Result are laid over the map or the board, so the player
   always sees where they are. Rules, Stats, Shop and Settings are full screens on the same paper.
 - **Two taps.** From the map, a player reaches every feature in at most two taps. Settings details
   are the only exception. The full count is under [The two-tap check](#the-two-tap-check).
@@ -83,6 +83,7 @@ flowchart TD
 flowchart TD
     board[["Game board"]]
     boosterPreview["Booster preview"]
+    levelNote["Level note"]
     pause["Pause"]
     result["Result"]
     chest["Chest"]
@@ -93,6 +94,8 @@ flowchart TD
 
     board -->|"a booster, campaign only"| boosterPreview
     boosterPreview -->|"Confirm or Cancel"| board
+    board -->|"the mission note, campaign and daily"| levelNote
+    levelNote -->|"Resume, Back or a tap outside"| board
     board -->|"pause icon or Back"| pause
     pause -->|"Resume or Back"| board
     pause -->|"Restart, after asking"| board
@@ -158,8 +161,9 @@ over the map or the board, which stay visible around it.
 | Level card | A level on the map, Next on Result | Over the map: the mission in one line, a small picture of the board, the computer's face for its strength, its head start and, where it has more dots than the player, how many ("has 28 dots"), allowed boosters with how many are left for the level (a level's own booster, once used, is gone for good, decision 0040; a kind used up shows ×0 in grey; three or more share one row under the picture, like the tool bar) and star targets, which name the dots or moves to use ("Using 3 dots or fewer"; [game-screens.md, "Star targets"](game-screens.md#star-targets)). A rescue adds how a dot is saved, under its mission. A boss level adds the boss's name, face and rule. One button: Start, or Resume when the level's game is saved. Tapping a booster opens Boosters. | A-03 |
 | Boosters | A booster on the Level card | Wall, Hint, Bomb, Double dot and Undo: how many the player has for this level (the level's own left after earlier attempts, plus their own), what each does, how to earn more. A kind the player owns but this level doesn't allow shows, in pencil, "You have 2. Levels allow it from 3-1." in place of ×0. Close returns to where it opened. | A-05, A-27 |
 | Chest | Next on the Result of every 10th level | Over the map: one or two rewards. Pick one of two; one reward shows alone with **Keep it**. A reward the very next level can't use says "from level 2-1" under it, in pencil. When both of two are boosters, an ad offer can keep both ([`money.md`](money.md)). | A-04, C-03, G-32, A-27 |
-| Game board | Start, Play, Resume, Retry, Play again | The opponent above the board, with a face and a tally; the player below it, with a tally and the tool bar. Whose turn, each side's dots left (the computer's at the right end of its line, straight above the player's; [game-screens.md, "The computer's dots left"](game-screens.md#the-computers-dots-left)), the last move (A-14), the mission note (with a star counter where the stars count dots or moves: the stars still in reach and a small dot for each one still allowed), special points and any boss countdown. In the campaign, the boosters sit in the tool bar, Undo among them (decision 0023), with what is left for the level: Retry and Restart do not bring back one used (decision 0040). In free play, the tool bar holds an Undo button with no count; two players and the daily puzzle have no undo. An open-ended game adds Stop, and after a stop the side that collects gets Done (see [Free play and two players](#free-play-and-two-players)). When the player runs out of dots and the computer still has two or more to place, the tool bar slides away and an "Out of dots!" note takes its place until the game ends. A pause icon opens Pause. | A-03, A-05, A-13, A-14, A-28 |
+| Game board | Start, Play, Resume, Retry, Play again | The opponent above the board, with a face and a tally; the player below it, with a tally and the tool bar. Whose turn, each side's dots left (the computer's at the right end of its line, straight above the player's; [game-screens.md, "The computer's dots left"](game-screens.md#the-computers-dots-left)), the last move (A-14), the mission note (with a star counter where the stars count dots or moves: the stars still in reach and a small dot for each one still allowed; an (i) in its first row, and a tap opens the level note), special points and any boss countdown. In the campaign, the boosters sit in the tool bar, Undo among them (decision 0023), with what is left for the level: Retry and Restart do not bring back one used (decision 0040). In free play, the tool bar holds an Undo button with no count; two players and the daily puzzle have no undo. An open-ended game adds Stop, and after a stop the side that collects gets Done (see [Free play and two players](#free-play-and-two-players)). When the player runs out of dots and the computer still has two or more to place, the tool bar slides away and an "Out of dots!" note takes its place until the game ends. A pause icon opens Pause. | A-03, A-05, A-13, A-14, A-28 |
 | Booster preview | A booster on a campaign board | Over the board: one line on what the booster does, the points it can act on, and its effect at the chosen point. Confirm or Cancel. One booster per turn. Undo has no point: its preview shows the turn it takes back, pale in dashed rings, and does not count as the turn's booster. | A-05 |
+| Level note | A tap on the mission note, campaign and daily puzzle | Over the board, anchored at the bottom: the level's rules as the Level card gives them, in its order: the level's name, a boss's rule, the mission and how a rescue is won, a line for each kind of special point on the board (holes, rocks, pearls), the star targets. No board picture, computer or boosters: the board shows them. One button: Resume. Back or a tap around it also closes it. The game waits while it is open. See [game-screens.md, "The level note"](game-screens.md#the-level-note). | A-36 |
 | Pause | Pause icon or Back on the board | Over the board: Resume, Restart (asks first, where the mode allows it) and To the map. Small icons for sound on or off and How to play. | A-01 |
 | Result | The end of a game, View result on Today's puzzle | Over the final board: the captured areas light up and the score counts up, then a note with the outcome, score, stars, below three stars the next star's target in the Level card's words, and anything newly unlocked. Campaign win: Next, with a small Retry. Campaign failure: Retry, with a small Map, and from World 2 an ad offer of one booster for the retry ([`money.md`](money.md)). Daily: Share, or Retry after a failed attempt, with a small Map. Free play and two players: Play again, with a small Map. | A-03, A-07, A-08, C-03 |
 | Tutorial | Levels 1 to 3 of World 1, Play tutorial on Rules, Replay tutorial in Settings | The game board with a few dots placed and one sentence at a time: placing, linking, capturing. Threat highlights are on. Hints can be skipped. A replay is practice and does not change campaign progress. | A-06 |
@@ -383,6 +387,8 @@ The first tap a new player makes is a move on the board.
   ([`money.md`](money.md)).
 - **Starting a level.** Every level starts from its Level card. The board then shows the mission,
   and any boss rule, big for a moment before it shrinks into the corner note. No tap is needed.
+  A tap on the corner note brings the level's rules back, in the level note; until the player has
+  done that once, the opening's last line says so.
 - **Boss levels.** The boss rule shows on the Level card and on the board before the first move.
   The boss's face sits above the board, with a countdown to its special turn (G-05).
 - **Chests.** After every 10th level, Next opens a chest over the map. It holds one or two
@@ -393,7 +399,8 @@ The first tap a new player makes is a move on the board.
 ## Back and interruptions
 
 - Back closes an open card, chest, preview or Android screen first.
-- On the board, Back opens Pause. Back in Pause resumes the game.
+- On the board, Back opens Pause. Back in Pause resumes the game. Back in the level note closes it,
+  and the game goes on.
 - To the map in Pause, and Map or Back on Result, return to the map (see
   [Around the board](#around-the-board)).
 - Back on Rules, Stats, Shop or Settings returns to the map (Rules opened from Pause returns to
@@ -562,7 +569,7 @@ The frames follow these layout rules:
   bar. With three-button navigation the bottom bar is 48 dp, and the board takes the next smaller
   spacing.
 - **Notes over the map or the board.** The Level card, the chest, Today's puzzle, Play a game,
-  Pause and Result are notes laid over what the player was looking at, with their main button at
+  Pause, the level note and Result are notes laid over what the player was looking at, with their main button at
   the bottom.
 
 ## How to check the flows

@@ -225,6 +225,114 @@ The canvas frames `stars-*` show 2-5's Level card, its opening, play with the co
 at three, two and one stars, light and dark ([canvas README](canvas/README.md#star-targets)). The
 `level-card` and `result-win` frames of Level 7 use the same words for a capture level.
 
+### The level note
+
+During a level, a tap on the mission note opens the **level note** over the board: the level's
+rules, as the Level card gives them, with Resume as its one button. The player never has to leave
+the board to read them.
+
+**What testers missed.** The Level card holds every rule of a level: the mission, how a rescue is
+won, the boss's rule, the holes line and the star targets. Once the level starts, the board shows
+only the mission note, and the level opening, which repeats most of the card, shrinks into it after
+1200 ms. A tester said: "you should make it so when you press this button it gives more
+information, bc when you start the level theres a lot of info and it disappears into this note".
+So the tester already took the note for a button, and wanted back what the opening had shown. What
+the board does not show today:
+
+- the star targets, on every level whose stars count something other than dots or moves (a lead,
+  dots kept safe), since only those levels have the star counter;
+- how a rescue is won ("A line of your dots, going up, down, left or right...");
+- the boss's rule in full: the counter says when, not what;
+- whether holes are safe or open, which the board draws alike (decision 0034), and what rocks and
+  pearls do, which nothing in the game says yet (D-37);
+- the Level card itself, which is two taps and a game resume away (To the map, the level's stop).
+
+**Three ways compared**, on a 320 x 568 phone (about 532 dp for the app):
+
+| Way | What it costs | Verdict |
+| --- | --- | --- |
+| 1. A tap on the mission note opens the level note | Nothing new on the board. The note is already a large target: 136 dp wide (120 dp in the top row) and at least 52 dp tall. The player has to learn that it can be tapped. | Chosen |
+| 2. Pause shows the level's rules above its buttons | Reef's rules and Pause's Resume, Restart, To the map and two icons come to about 600 dp: the note scrolls on a small phone. Two taps, from the pause icon at the top left, away from the note the rules went into. Pause mixes stopping and reading. | No |
+| 3. A small (i) icon in the top row | A third control above the board, against principle 5. In the top row of a small phone (step 4 of [When the photo doesn't fit](#when-the-photo-doesnt-fit)), the pause icon, the opponent's line and the narrowed note already fill the 320 dp, and the name "Computer" has given way: a 48 dp icon does not fit. | No |
+
+The note is where the tester looked, and where the opening goes: opening it reverses the opening's
+shrink, so the rules come back out of the place they went into. From option 3 it keeps only the
+(i) mark, drawn inside the note, where it costs no room.
+
+Other puzzle games keep the level's goals on screen during play, in a corner or at the top (M08,
+B12, B13 in the [references](references.md)), and Two Dots explains its special dots from a button
+on the play screen (B12). None of the sources found says whether tapping the goal opens more.
+
+**What the note holds**, in the Level card's order:
+
+| Part | Words, on 2-5, Reef (4-18) and the Mole (2-20) |
+| --- | --- |
+| The level | "World 2 · Level 5" in Label, Graphite; the name in Display, Blue ink, or Red ink for a boss. |
+| The boss's rule | As on the Level card: a frame in Red ink, "BOSS LEVEL", then **Its rule:** Every 5 turns it places two dots. The counter above the board shows when. |
+| The mission | The target icon and the mission in Title: Join the circled dot to the edge. A rescue adds the line on how, in Body, Graphite. |
+| The board's special points | One line each, in Body, Pencil, after the mark the board draws for it (20 dp): **Holes are open:** a ring can go round a hole, so a dot next to one can be captured. (or **Holes are safe:**, as on the Level card) · **Rocks:** no dot can go on a rock, but a ring can pass over one. · **Pearls:** a dot captured on a pearl counts 2. |
+| The star targets | All three rows, as on the Level card. |
+| Resume | The one big button. |
+
+- **Left out,** because the board shows them already: the board picture, the computer's face,
+  strength and head start, its dots and the player's (both lines end in their dots left), and the
+  boosters (the tool bar has them with their counts, and each one's preview says what it does).
+- **Rocks and pearls** have no line on the Level card today. Their words here stand until D-37
+  ("Teach what pearls do") settles how the game teaches them; D-37 then sets the words for the
+  Level card and this note together. The note gives D-37 a place that is always one tap away.
+- **The star counter** stays in the mission note. The note's rows are the targets, not the stars
+  still in reach.
+- **The daily puzzle's note** opens the same note: "Today's puzzle · No. 41", its mission and its
+  special points, with no stars. Free play and two players have no mission note, and no level
+  note.
+
+**Opening and closing**
+
+- **Opens** with a tap anywhere on the mission note, whenever the pause icon could be tapped: from
+  the first move to the end of the game. During the level opening a tap ends the opening, as now;
+  the note is not there yet. Over a booster preview, the preview waits under the note and is the
+  same when the note closes.
+- **Closes** with Resume, Back, or a tap on the dimmed board around it. That tap only closes the
+  note; it places no dot.
+- **The game waits** while it is open, as under Pause: the board takes no taps, the computer does
+  not move, the boss's counter does not count, and the computer's last dots after "Out of dots!"
+  stop. A computer move that was due lands 500 ms after the note closes, so the player sees the
+  board before it changes. Nothing is saved differently: the note is not part of the game.
+- **Back** closes the note first; the next Back opens Pause.
+
+**The (i) and the opening's line**
+
+- **The (i).** The mission note's first row ends in a 14 dp (i) in Graphite, right of "Mission",
+  on every level, in the corner and in the top row. It says the note opens; the note itself is the
+  target. It is not the "?" of How to play, which is about the game, not the level.
+- **The opening's line.** From 1-4, the first level after the tutorial, the level opening ends
+  with one line in Small, Graphite, after the same (i): "Tap the mission note to see this again."
+  The opening then shrinks into the note, so the player sees where "this" goes. The line shows on
+  every opening until the player first opens the level note, then never again. The tutorial
+  levels keep their own notes.
+- **TalkBack** reads the mission note as a button, with "Show the level's rules" as its action.
+  The level note opens as a pane, "Fence Line, the level's rules", read from top to bottom; each
+  special point's mark is part of its line, not read alone.
+
+**Room.** The note is taped over the board and anchored at the bottom, like Pause, 16 dp from the
+sides (12 dp on a 320 dp phone) and 18 dp from the bottom, so Resume sits near the thumb. It
+grows upward with what the level has. The tallest, Reef's, is about 480 dp on a 360 dp phone and
+about 470 dp on a 320 dp one, where 8 dp sit between the parts (10 dp on 360): it fits in 532 dp
+without scrolling. A boss
+level with holes, rocks and pearls (none exists yet) would scroll on a small phone, as the Level
+card does.
+
+**In the board themes** the note follows the theme by role, like every note on the game screen
+(Star chart and Neon arcade theme pages, "What follows the theme on the game screen"): Card, with
+the theme's tape, the name and main button in its blue-side ink, the boss's frame and the stars
+in its red-side ink, the marks in its Pencil. Only the board behind the dim changes shape. The
+mission note's (i) is in each theme's Graphite.
+
+The canvas frames `level-note-*` show the note on 2-5, Reef and the Mole, at 360 x 720 dp and at
+320 x 532 dp, the app's height on a 320 x 568 phone, with the (i) and the opening's line, light and
+dark ([canvas README](canvas/README.md#the-level-note)). Motion:
+[motion.md, "Level opening, notes and cards"](motion.md#level-opening-notes-and-cards).
+
 ## Fidelity
 
 The wireframes are sketches in the Notebook theme: squared paper, red and blue ink, hand-drawn
@@ -251,7 +359,7 @@ mark where art goes; the art itself comes later (D-07 and phase 5).
 | Frame | What it shows | From |
 | --- | --- | --- |
 | Game board: the parts | Opponent above the board (face, tally, boss counter, its dots left), the board edge to edge, the player below (tally, dots left, the tool bar). The mission as a note in a corner. | B01, M08, M09; mood board 1 |
-| Level opening | The mission shows big over the board, with how the computer starts, the boss rule if any, and the computer's dots where it has more, then shrinks into the corner note. No tap needed. | B10, M07 |
+| Level opening | The mission shows big over the board, with how the computer starts, the boss rule if any, and the computer's dots where it has more, then shrinks into the corner note. No tap needed. Until the player first opens the level note, its last line says the note brings it back. | B10, M07 |
 | Threat | Highlighter rings around a group in danger, the closing point; the opponent's face reacts. | Investigation section 3; D-03 |
 | Placing | The preview ring, then the dot with its last-move pinhole. | B01, B09; D-04 |
 | Capture 1: the ring closes | The pen stroke runs around the area. | M01; mood board 2 |
@@ -266,6 +374,7 @@ mark where art goes; the art itself comes later (D-07 and phase 5).
 | Tutorial level | A few dots placed, one sentence, a hand pointing at the point to tap. | B11 |
 | Two players | Both names in their inks; a turn banner at each change. | U09 |
 | Pause | A note over the board: Resume, Restart, To the map; small icons for sound and How to play. | U04 |
+| Level note | A tap on the mission note: the level's rules over the board, as on the Level card, without the board picture or Start. Resume. | B12, B13, M08 |
 
 ### Around the game
 

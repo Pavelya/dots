@@ -481,6 +481,13 @@ These have no GIF. The canvas frame "Game: the level opens" shows the opening.
 - **Notes and cards** over the map or the board (Level card, Pause, Result, Chest, Today's
   puzzle, Play a game, the booster preview): they slide up from below in 300 ms (ease out) while
   the background dims; they leave by sliding down in 200 ms (ease in). Their buttons work at once.
+- **The level note** grows out of the mission note, the opening's shrink played backward: from the
+  corner note's place, size and turn to its own, at the bottom, in 300 ms (ease in-out), while the
+  board dims. Its words fade in over the last 150 ms; Resume works at once. It leaves the same way
+  back into the corner in 200 ms (ease in), and the board takes taps again as it starts to leave,
+  as with Pause. The corner note is hidden while the level note is open: it has become the note.
+  With animations removed it appears and goes at once. No sound, as for any note
+  ([sound.md, "Deliberate silences"](sound.md#deliberate-silences)); the music plays on.
 
 ## Star chart
 
@@ -664,6 +671,8 @@ These looks are new here. They are proposals for the owner to accept or change:
 - Dots running out: the Highlighter count, the row of small pieces, the mission-note nudge and
   "Last dot!".
 - The computer's count: quiet, the number changing as each of its turns begins.
+- The level note: growing out of the mission note and shrinking back into it, the opening's
+  shrink played forward and back.
 - Out of dots: the tool bar sliding away, the note in its place, the computer's last dots 1000 ms
   apart.
 - Stop and Done: Stop asks in a note, the stopper's open dots in dashed Highlighter rings, the
