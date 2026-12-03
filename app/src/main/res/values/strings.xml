@@ -245,6 +245,9 @@
     <!-- The level note (D-38): a tap on the mission note shows the level's rules over the board. -->
     <string name="mission_show_rules">Show the level’s rules</string>
     <string name="level_note_teach">Tap the mission note to see this again.</string>
+    <!-- The step that teaches the tap on the mission note, from 1-4 (A-38) -->
+    <string name="level_note_step_label">One more step · The rules</string>
+    <string name="level_note_step">Tap the mission note to see the rules again.</string>
     <string name="level_note_title">%1$s, the level’s rules</string>
     <string name="level_rocks_label">Rocks:</string>
     <string name="level_rocks">no dot can go on a rock, but a ring can pass over one.</string>

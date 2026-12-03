@@ -217,9 +217,20 @@ fun LevelOpening(level: Level, modifier: Modifier = Modifier, teaches: Boolean =
 
 /**
  * Whether [level]'s opening ends with the line on the level note: from 1-4, the first level after
- * the tutorial, until the player has [opened] the note once. The tutorial's levels keep their own notes.
+ * the tutorial, until the player has [opened] the note once, and only for a player who [skipped]
+ * the guided steps. Every other player learns the tap from the step ([stepTeachesLevelNote]). The
+ * tutorial's levels keep their own notes.
  */
-fun teachesLevelNote(level: Level, opened: Boolean): Boolean = !opened && Tutorial.lesson(level) == null
+fun teachesLevelNote(level: Level, opened: Boolean, skipped: Boolean): Boolean =
+    !opened && skipped && Tutorial.lesson(level) == null
+
+/**
+ * Whether [level]'s first turn may show the step that teaches the tap on the mission note (A-38;
+ * game-screens.md, "The step that teaches the tap"): from 1-4, until the player has [opened] the
+ * note once, unless the guided steps are [skipped].
+ */
+fun stepTeachesLevelNote(level: Level, opened: Boolean, skipped: Boolean): Boolean =
+    !opened && !skipped && Tutorial.lesson(level) == null
 
 /** How a rescue is won, in Graphite under its mission (game-screens.md, "Star targets"); nothing for other missions. */
 @Composable

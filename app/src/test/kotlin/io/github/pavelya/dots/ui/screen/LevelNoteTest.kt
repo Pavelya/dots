@@ -45,8 +45,9 @@ import org.robolectric.annotation.Config
 /**
  * The level note (A-36; game-screens.md, "The level note"): a tap on the mission note opens the
  * level's rules over the board, in a level and in the daily puzzle; Resume, Back or a tap around it
- * close it, and that tap places no dot. The opening's line on it shows from 1-4 until the note is
- * first opened. The game waiting while it is open is LevelNoteHoldTest's.
+ * close it, and that tap places no dot. For a player who skipped the guided steps, the opening's line
+ * on it shows from 1-4 until the note is first opened; the others get LevelNoteStepTest's step. The
+ * game waiting while it is open is LevelNoteHoldTest's.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w360dp-h800dp")
@@ -89,7 +90,7 @@ class LevelNoteTest {
     fun `a tap on the mission note opens the level note, and Resume, Back and a tap around it close it`() {
         val vm = fenceGame()
         var opened = 0
-        compose.setContent { DotsTheme { GameScreen(vm, onToMap = {}, onRules = {}, onLevelNoteOpened = { opened++ }) } }
+        compose.setContent { DotsTheme { GameScreen(vm, onToMap = {}, onRules = {}, levelNoteOpened = false, onLevelNoteOpened = { opened++ }) } }
         compose.runOnUiThread { repeat(2) { vm.onTap(Notation.parse("b3")!!) } }
         waitFor(missionNote)
         val board = compose.onNodeWithTag(BOARD_TAG).fetchSemanticsNode().boundsInRoot
@@ -166,13 +167,13 @@ class LevelNoteTest {
     }
 
     @Test
-    fun `the opening says where the rules go until the note is first opened, and never after`() {
+    fun `after Skip the opening says where the rules go until the note is first opened, and never after`() {
         val vm = fenceGame()
         var opened by mutableStateOf(false)
         val line = hasText("Tap the mission note to see this again.")
         compose.mainClock.autoAdvance = false
         compose.setContent {
-            DotsTheme { GameScreen(vm, onToMap = {}, onRules = {}, levelNoteOpened = opened, onLevelNoteOpened = { opened = true }) }
+            DotsTheme { GameScreen(vm, onToMap = {}, onRules = {}, guidesSkipped = true, levelNoteOpened = opened, onLevelNoteOpened = { opened = true }) }
         }
         compose.mainClock.advanceTimeBy(100)
         compose.onNode(line).assertExists()
@@ -192,10 +193,16 @@ class LevelNoteTest {
     }
 
     @Test
-    fun `the line shows from 1-4, the first level after the tutorial`() {
-        val teaching = Campaign.levels.filter { teachesLevelNote(it, opened = false) }.map { it.code }
+    fun `the line and the step show from 1-4, the first level after the tutorial, one or the other`() {
+        val teaching = Campaign.levels.filter { teachesLevelNote(it, opened = false, skipped = true) }.map { it.code }
         assertEquals("1-4", teaching.first())
         assertEquals(Campaign.levels.size - 3, teaching.size)
-        assertFalse(Campaign.levels.any { teachesLevelNote(it, opened = true) })
+        val stepping = Campaign.levels.filter { stepTeachesLevelNote(it, opened = false, skipped = false) }.map { it.code }
+        assertEquals(teaching, stepping)
+        for (skipped in listOf(false, true)) {
+            assertFalse(Campaign.levels.any { teachesLevelNote(it, opened = true, skipped) || stepTeachesLevelNote(it, opened = true, skipped) })
+        }
+        assertFalse(Campaign.levels.any { teachesLevelNote(it, opened = false, skipped = false) })
+        assertFalse(Campaign.levels.any { stepTeachesLevelNote(it, opened = false, skipped = true) })
     }
 }

@@ -44,8 +44,10 @@ import org.robolectric.annotation.GraphicsMode
  * mission note before the tap; and 2-5's opening with its line on the note. Like the frames, each
  * screen is the app's height between the system bars, 360 x 720 dp, and 320 x 532 dp for a 320 x 568
  * phone. The games are the frames' own: 2-5 after b3 (`stars-2-05-play`), Reef mid-game and the
- * Mole mid-game ([CountGames]). Notebook, light and dark, and 2-5's note in Star chart. Reference
- * images in app/src/test/screenshots; they are recorded in CI (CLAUDE.md, "Recording screenshots").
+ * Mole mid-game ([CountGames]). Notebook, light and dark, and 2-5's note in Star chart. Also the step
+ * that teaches the tap (A-38), as D-45's frames `level-note-step*` show it: 1-4 on its first turn,
+ * and the level note the tap opens. Reference images in app/src/test/screenshots; they are recorded
+ * in CI (CLAUDE.md, "Recording screenshots").
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -73,8 +75,11 @@ class LevelNoteScreenshotTest {
         )
     }
 
-    private fun show(vm: GameViewModel, dark: Boolean, theme: GameTheme = GameTheme.NOTEBOOK) {
-        compose.setContent { DotsTheme(theme, dark) { Surface { GameScreen(vm, onToMap = {}, onRules = {}) } } }
+    /** The game screen, for a player who has [opened] the level note before or [skipped] the guided steps. */
+    private fun show(vm: GameViewModel, dark: Boolean, theme: GameTheme = GameTheme.NOTEBOOK, opened: Boolean = true, skipped: Boolean = false) {
+        compose.setContent {
+            DotsTheme(theme, dark) { Surface { GameScreen(vm, onToMap = {}, onRules = {}, guidesSkipped = skipped, levelNoteOpened = opened) } }
+        }
     }
 
     private fun capture(name: String, dark: Boolean) =
@@ -229,12 +234,12 @@ class LevelNoteScreenshotTest {
     @Config(qualifiers = "w320dp-h532dp-xhdpi")
     fun beforeTheTapSmallDark() = tap(dark = true, "level_note_tap_320x532")
 
-    // The opening's line, until the player first opens the level note.
+    // The opening's line, for a player who skipped the guided steps, until the level note is first opened.
 
     private fun opening(dark: Boolean) {
         val vm = game(Campaign.level(2, 5), emptyList())
         compose.mainClock.autoAdvance = false
-        show(vm, dark)
+        show(vm, dark, opened = false, skipped = true)
         compose.mainClock.advanceTimeBy(100)
         compose.onNodeWithText("Tap the mission note to see this again.").assertExists()
         capture("level_note_opening", dark)
@@ -246,4 +251,62 @@ class LevelNoteScreenshotTest {
 
     @Test
     fun openingDark() = opening(dark = true)
+
+    // The step that teaches the tap: 1-4 Door on the player's first turn, the step note over the player's line and the
+    // tool bar, the hand on the mission note, no speech bubble. Then the tap: the level note, the tool bar back.
+
+    private val step = hasText("Tap the mission note to see the rules again.")
+
+    /** 1-4 on its first turn, once the opening has gone and the step note has come up. */
+    private fun showDoorStep(dark: Boolean) {
+        show(game(Campaign.level(1, 4), emptyList()), dark, opened = false)
+        compose.waitUntil(timeoutMillis = 5_000) { compose.onAllNodes(step).fetchSemanticsNodes().isNotEmpty() }
+        compose.mainClock.advanceTimeBy(1_000)
+        compose.waitForIdle()
+        compose.onNode(hasText("ONE MORE STEP · THE RULES")).assertExists()
+        compose.onNode(hasContentDescription("Undo, ", substring = true)).assertDoesNotExist() // the tool bar has slid away
+    }
+
+    private fun doorStep(dark: Boolean, name: String) {
+        showDoorStep(dark)
+        capture(name, dark)
+    }
+
+    private fun doorStepOpen(dark: Boolean, name: String) {
+        showDoorStep(dark)
+        openNote()
+        compose.mainClock.advanceTimeBy(1_000)
+        compose.waitForIdle()
+        compose.onNodeWithText("Door").assertExists()
+        compose.onNode(hasContentDescription("3 of 3 stars: In 2 moves or fewer")).assertExists()
+        capture(name, dark)
+    }
+
+    @Test
+    fun doorStep() = doorStep(dark = false, "level_note_step")
+
+    @Test
+    fun doorStepDark() = doorStep(dark = true, "level_note_step")
+
+    @Test
+    @Config(qualifiers = "w320dp-h532dp-xhdpi")
+    fun doorStepSmall() = doorStep(dark = false, "level_note_step_320x532")
+
+    @Test
+    @Config(qualifiers = "w320dp-h532dp-xhdpi")
+    fun doorStepSmallDark() = doorStep(dark = true, "level_note_step_320x532")
+
+    @Test
+    fun doorStepOpen() = doorStepOpen(dark = false, "level_note_step_open")
+
+    @Test
+    fun doorStepOpenDark() = doorStepOpen(dark = true, "level_note_step_open")
+
+    @Test
+    @Config(qualifiers = "w320dp-h532dp-xhdpi")
+    fun doorStepOpenSmall() = doorStepOpen(dark = false, "level_note_step_open_320x532")
+
+    @Test
+    @Config(qualifiers = "w320dp-h532dp-xhdpi")
+    fun doorStepOpenSmallDark() = doorStepOpen(dark = true, "level_note_step_open_320x532")
 }

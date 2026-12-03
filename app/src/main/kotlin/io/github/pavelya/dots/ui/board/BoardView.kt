@@ -2,6 +2,7 @@ package io.github.pavelya.dots.ui.board
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -386,14 +387,32 @@ data class BoardMarks(
  */
 private fun DrawScope.drawPointer(at: Offset, geometry: BoardGeometry, style: BoardStyle) {
     drawRing(at, geometry.spacing * 0.45f, style.color(Player.RED), max(geometry.spacing * 0.05f, 1.5.dp.toPx()))
+    translate(at.x - 6.dp.toPx(), at.y + 4.dp.toPx()) { drawHand(style) }
+}
+
+/** The tutorial's hand with its top left corner here: paper inside, a Pencil outline. */
+private fun DrawScope.drawHand(style: BoardStyle) {
     val unit = 1.dp.toPx()
-    translate(at.x - 6 * unit, at.y + 4 * unit) {
-        scale(unit, unit, pivot = Offset.Zero) {
-            drawPath(HAND, style.paper)
-            drawPath(HAND, style.pencil, style = Stroke(width = 1.6f, join = StrokeJoin.Round))
-        }
+    scale(unit, unit, pivot = Offset.Zero) {
+        drawPath(HAND, style.paper)
+        drawPath(HAND, style.pencil, style = Stroke(width = 1.6f, join = StrokeJoin.Round))
     }
 }
+
+/**
+ * The tutorial's hand on its own, 48 x 56 dp, pointing up, for a target that is not on the board,
+ * such as the mission note (A-38). Its fingertip is [HAND_TIP_X] from its left and [HAND_TIP_Y]
+ * from its top.
+ */
+@Composable
+fun PointingHand(modifier: Modifier = Modifier) {
+    val style = BoardStyle.current
+    Canvas(modifier.size(48.dp, 56.dp)) { drawHand(style) }
+}
+
+/** Where the hand's fingertip is in its 48 x 56 dp box. */
+val HAND_TIP_X = 17.5.dp
+val HAND_TIP_Y = 1.75.dp
 
 /** A hand pointing up with its first finger, in a 48 x 56 box (the wireframe's tutorial hand). */
 private val HAND: Path = Path().apply {
