@@ -605,7 +605,7 @@ fun DotsApp(navController: NavHostController = rememberNavController()) {
                                         links = settings.value?.links ?: AppSettings().links,
                                         guidesSkipped = settings.value?.tutorialSkipped ?: false,
                                         onSkipGuides = { scope.launch { app.settings.update { it.copy(tutorialSkipped = true) } } },
-                                        // Until the level note is first opened, the level opening says where it is (D-38).
+                                        // Until the level note is first opened, a step on the first turn points at it (A-38), or, after Skip, the opening says where it is (D-38).
                                         levelNoteOpened = settings.value?.levelNoteOpened ?: false,
                                         onLevelNoteOpened = { appScope.launch { app.settings.update { it.copy(levelNoteOpened = true) } } },
                                         onShare = { text -> shareText(context, text) },

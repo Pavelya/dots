@@ -152,7 +152,10 @@ private fun rememberEndTimeline(ui: GameUiState, moment: Timeline): Timeline {
  * In a level and the daily puzzle, a tap on the mission note opens the level note ([LevelNote]):
  * the level's rules over the board. The game waits while it is open ([GameViewModel.hold]); Resume,
  * Back or a tap around it closes it. Until the player first opens it ([levelNoteOpened]; the first
- * time calls [onLevelNoteOpened], which saves that), a level's opening ends with a line saying so.
+ * time calls [onLevelNoteOpened], which saves that), a step on a level's first turn teaches the tap
+ * (A-38): from 1-4, once the opening has gone and before the player's first dot, the tutorial's
+ * step note and hand point at the mission note. Its Skip is the tutorial's ([onSkipGuides]). A
+ * player who [guidesSkipped] gets a line at the end of the level's opening instead.
  *
  * The daily puzzle (A-07) opens with its mission, as a level does, and has no tool bar and no
  * Restart in Pause: a failed attempt has Retry on Result. Its Result shows the streak and the time
@@ -178,7 +181,7 @@ fun GameScreen(
     onLevelResult: (level: Level, end: LevelEnd, practice: Boolean) -> Unit = { _, _, _ -> },
     adOffer: Booster? = null,
     onWatchAd: () -> Unit = {},
-    levelNoteOpened: Boolean = false,
+    levelNoteOpened: Boolean = true,
     onLevelNoteOpened: () -> Unit = {},
 ) {
     val ui by viewModel.ui.collectAsStateWithLifecycle()
@@ -201,10 +204,16 @@ fun GameScreen(
     val noting = rememberNoteMotion(noteShown, NoteGrow)
     // Where the mission note is on the screen, for the level note to grow out of.
     val corner = remember { arrayOfNulls<Rect>(1) }
+    // Opened or skipped here: the step ends at once, before the saved setting comes back.
+    var noteSeen by rememberSaveable { mutableStateOf(false) }
+    var skippedHere by rememberSaveable { mutableStateOf(false) }
     val openNote = {
         noteOpen = true
+        noteSeen = true
         if (!levelNoteOpened) onLevelNoteOpened()
     }
+    val knowsNote = levelNoteOpened || noteSeen
+    val skipped = guidesSkipped || skippedHere
     // Each new game of a level, and each daily attempt, opens with its mission; a touch, the first move, or a moment, ends it.
     var opening by rememberSaveable(ui.round) { mutableStateOf((level != null || daily != null) && ui.fresh) }
     val opens = rememberTimeline(ui.round.takeIf { opening }, OpeningNote.LENGTH)
@@ -220,6 +229,13 @@ fun GameScreen(
     val missionShown = { if (!noting.gone) 0f else if (openingShown) OpeningNote.handOver(opens.now) else 1f }
     val onMission = openNote.takeIf { !ui.isOver }
     val guided = ui.guided && !guidesSkipped
+    // The level note's step: on the player's first turn, before their first dot. A dot placed ends it for this game.
+    val placedDot = ui.state.dotsPlaced(viewModel.human) > 0
+    var stepEnded by rememberSaveable(ui.round) { mutableStateOf(false) }
+    LaunchedEffect(ui.round, placedDot) { if (placedDot) stepEnded = true }
+    val stepOn = level != null && stepTeachesLevelNote(level, knowsNote, skipped) && ui.vsComputer && !ui.practice &&
+        !opening && !stepEnded && !placedDot && !ui.isOver && !noteShown && ui.state.toMove == viewModel.human
+    val stepping = rememberNoteMotion(stepOn)
     val guide = ui.guide?.takeIf { guided && !opening }
     val mission = ui.mission
     val campaign = when {
@@ -296,6 +312,12 @@ fun GameScreen(
                 viewModel.skipGuides()
                 onSkipGuides()
             },
+            levelStep = stepping.takeIf { level != null },
+            onSkipStep = {
+                skippedHere = true
+                viewModel.skipGuides()
+                onSkipGuides()
+            },
             links = links,
             moment = moment,
             ending = ending,
@@ -324,7 +346,7 @@ fun GameScreen(
                 }
             }
             val place = Modifier.align(Alignment.TopCenter).padding(top = top, start = OPENING_SIDE, end = OPENING_SIDE).then(shrinking)
-            if (level != null) LevelOpening(level, place, teaches = teachesLevelNote(level, levelNoteOpened)) else if (daily != null) DailyOpening(daily, place)
+            if (level != null) LevelOpening(level, place, teaches = teachesLevelNote(level, knowsNote, skipped)) else if (daily != null) DailyOpening(daily, place)
         }
         val aim = aimOpen ?: lastAim[0]
         if (aim != null && !aiming.gone) {

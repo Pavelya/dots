@@ -99,7 +99,10 @@ import io.github.pavelya.dots.ui.board.AreaGlow
 import io.github.pavelya.dots.ui.board.BoardInput
 import io.github.pavelya.dots.ui.board.BoardMarks
 import io.github.pavelya.dots.ui.board.BoardStyle
+import io.github.pavelya.dots.ui.board.HAND_TIP_X
+import io.github.pavelya.dots.ui.board.HAND_TIP_Y
 import io.github.pavelya.dots.ui.board.PlayableBoard
+import io.github.pavelya.dots.ui.board.PointingHand
 import io.github.pavelya.dots.ui.board.bounds
 import io.github.pavelya.dots.ui.board.drawPiece
 import io.github.pavelya.dots.ui.motion.BombEffect
@@ -108,6 +111,7 @@ import io.github.pavelya.dots.ui.motion.DoubleDotEffect
 import io.github.pavelya.dots.ui.motion.Ease
 import io.github.pavelya.dots.ui.motion.EndOfGame
 import io.github.pavelya.dots.ui.motion.LocalReduceMotion
+import io.github.pavelya.dots.ui.motion.NoteMotion
 import io.github.pavelya.dots.ui.motion.OutOfDots
 import io.github.pavelya.dots.ui.motion.Placing
 import io.github.pavelya.dots.ui.motion.RunningOut
@@ -121,6 +125,7 @@ import io.github.pavelya.dots.ui.motion.rememberBoosterTimeline
 import io.github.pavelya.dots.ui.motion.rememberChangeTimeline
 import io.github.pavelya.dots.ui.motion.rememberMomentTimeline
 import io.github.pavelya.dots.ui.motion.rememberStopTimeline
+import io.github.pavelya.dots.ui.motion.slideUp
 import io.github.pavelya.dots.ui.motion.writeIn
 import io.github.pavelya.dots.ui.theme.BoardLook
 import io.github.pavelya.dots.ui.theme.Palette
@@ -162,6 +167,10 @@ import kotlinx.coroutines.flow.first
  *   place of the mission note; the board circles the point to tap, with a hand pointing at it.
  *   Skip calls [onSkipGuide]. When there is no room above the board, the note lies over its top
  *   rows.
+ * - **The level note's step** (A-38; game-screens.md, "The step that teaches the tap"): while
+ *   [levelStep] is up, the tutorial's step note lies over the player's line and the tool bar, which
+ *   slides away under it as for "Out of dots!", and the tutorial's hand points at the mission note
+ *   ([PointingHand]). The speech bubble waits until it has gone. Skip calls [onSkipStep].
  *
  * The board draws the links between touching dots of one side when [links] is on (the player's
  * setting), and always in the tutorial's linking level while its steps are guided: that level
@@ -213,6 +222,8 @@ internal fun GameBoard(
     guided: Boolean = false,
     guide: Tutorial.Step? = null,
     onSkipGuide: () -> Unit = {},
+    levelStep: NoteMotion? = null,
+    onSkipStep: () -> Unit = {},
     links: Boolean = false,
     moment: Timeline = rememberMomentTimeline(ui.moment),
     ending: Timeline? = null,
@@ -271,8 +282,13 @@ internal fun GameBoard(
     // Out of dots: the tool bar slides away and the note comes up in its place (motion.md, "Out of dots").
     val outOfDots = ui.outOfDots
     val outClock = rememberOutOfDotsTimeline(ui, moment)
-    val barAway = { max(toolsOut(), if (outOfDots != null) OutOfDots.toolsOut(outClock.now) else 0f) }
-    val barGone by remember(outOfDots, outClock) { derivedStateOf { outOfDots != null && outClock.now >= OutOfDots.TOOLS_OUT } }
+    // The level note's step slides the tool bar away as it comes up, and brings it back as it goes.
+    val barAway = { max(toolsOut(), max(if (outOfDots != null) OutOfDots.toolsOut(outClock.now) else 0f, levelStep?.up ?: 0f)) }
+    val barGone by remember(outOfDots, outClock, levelStep) {
+        derivedStateOf { (outOfDots != null && outClock.now >= OutOfDots.TOOLS_OUT) || (levelStep != null && levelStep.up >= 1f) }
+    }
+    // No speech bubble while the step shows: the hand stands where it sits under the mission note.
+    val stepShown = levelStep != null && !levelStep.gone
     val shownState = if (undone != null && !ownGone) undone.before else state
     val left = state.dotsLeft(if (ui.vsComputer) human else Player.RED)
     val missionOpen = ui.mission?.isDecided != true
@@ -381,7 +397,7 @@ internal fun GameBoard(
                         // The world's board touches sit in the paper beside the full photo; they are the first to go.
                         val touches = if (fit.full) Modifier.boardTouches(campaign?.world, style) else Modifier
                         Box(Modifier.fillMaxWidth().then(touches), contentAlignment = Alignment.TopCenter) {
-                            Photo(fit.photo, above, look, ui.strength, boss, style, noteBottom.takeIf { bubbleUnderNote })
+                            Photo(fit.photo, above, if (stepShown) look?.copy(bubble = null) else look, ui.strength, boss, style, noteBottom.takeIf { bubbleUnderNote })
                         }
                         Spacer(Modifier.height(8.dp))
                         if (counter != null) {
@@ -524,15 +540,18 @@ internal fun GameBoard(
             // The note ticks its boxes when the capture's points land, then swells; at 3 dots left it swings once.
             // As the level opening shrinks into it, it shows through.
             note?.let {
+                val shown = { campaign?.missionShown?.invoke() ?: 1f }
+                // The step's hand fades on its own, as the level note grows out of the note.
+                val hand = levelStep?.takeIf { stepShown }?.let { step -> { step.up } }
                 val swing = Modifier.graphicsLayer {
                     val size = if (capture != null) capture.noteScale(moment.now) else 1f
                     scaleX = size
                     scaleY = size
                     rotationZ = RunningOut.nudge(nudge.now)
-                    alpha = campaign?.missionShown?.invoke() ?: 1f
+                    alpha = if (hand == null) shown() else 1f
                 }
                 val measured = Modifier.align(Alignment.TopEnd).onGloballyPositioned { noteBottom = it.positionInRoot().y + it.size.height }
-                MissionNote(style, measured.then(swing), if (compact) 120.dp else 136.dp, campaign?.onMission, campaign?.onMissionPlaced, it)
+                MissionNote(style, measured.then(swing), if (compact) 120.dp else 136.dp, campaign?.onMission, campaign?.onMissionPlaced, hand, shown, it)
             }
         }
         if (guide != null) {
@@ -543,6 +562,10 @@ internal fun GameBoard(
                 Modifier.align(Alignment.TopCenter).padding(top = TOP_ROW + spare + 6.dp)
             }
             TutorialNote(guide, input.method, style, onSkipGuide, place.padding(horizontal = 14.dp))
+        }
+        if (levelStep != null && stepShown) {
+            // Over the player's line and the tool bar, 10 dp from the sides and 6 dp from the bottom (draw.py, `step_note`).
+            LevelNoteStep(style, onSkipStep, Modifier.align(Alignment.BottomCenter).slideUp { levelStep.up }.padding(start = 10.dp, end = 10.dp, bottom = 6.dp))
         }
         turnBanner?.let { TurnBanner(it, collects = state.isCleanup, style, Modifier.offset(y = maxHeight * 0.38f)) }
         CaptureOverlay(landed, moment, state.width, state.height, spots, style)
@@ -1110,10 +1133,12 @@ private fun MissionNote(
     width: Dp,
     onClick: (() -> Unit)?,
     onPlaced: ((Rect) -> Unit)?,
+    hand: (() -> Float)?,
+    shown: () -> Float,
     content: @Composable () -> Unit,
 ) {
     val label = stringResource(R.string.mission_show_rules)
-    Box(modifier.padding(top = 6.dp, end = 12.dp).rotate(2f)) {
+    val note = @Composable {
         Box(
             Modifier
                 .width(width)
@@ -1131,7 +1156,27 @@ private fun MissionNote(
         ) { content() }
         Tape(style, Modifier.offset(x = 44.dp, y = (-8).dp).rotate(-4f).size(width = 44.dp, height = 16.dp))
     }
+    Box(modifier.padding(top = 6.dp, end = 12.dp).rotate(2f)) {
+        if (hand == null) {
+            note()
+        } else {
+            // The note shows as the caller says; the hand fades by itself.
+            Box(Modifier.graphicsLayer { alpha = shown() }) { note() }
+            // The level note's step: the hand under the note, upright, its fingertip on the note's lower edge a little
+            // left of the middle (draw.py, `door_note`: at 45% of the width, 3 dp inside).
+            PointingHand(
+                Modifier
+                    .align(Alignment.BottomStart)
+                    .offset(x = width * 0.45f - HAND_TIP_X, y = HAND_HEIGHT - HAND_TIP_Y - 3.dp)
+                    .rotate(-2f)
+                    .graphicsLayer { alpha = hand() },
+            )
+        }
+    }
 }
+
+/** The tutorial's hand is 48 x 56 dp ([PointingHand]). */
+private val HAND_HEIGHT = 56.dp
 
 /** Between two people, across the screen at each change of turn: the side to play now, or after a stop the side that collects. */
 @Composable

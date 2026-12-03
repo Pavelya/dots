@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -46,7 +47,38 @@ import io.github.pavelya.dots.ui.theme.Palette
  */
 @Composable
 internal fun TutorialNote(step: Tutorial.Step, method: PlacingMethod, style: Palette, onSkip: () -> Unit, modifier: Modifier = Modifier) {
-    val label = stringResource(R.string.tutorial_step, step.number, Tutorial.LESSONS, stringResource(lessonName(step.lesson)))
+    StepNote(
+        label = stringResource(R.string.tutorial_step, step.number, Tutorial.LESSONS, stringResource(lessonName(step.lesson))),
+        sentence = stringResource(sentence(step, method)),
+        style = style,
+        onSkip = onSkip,
+        modifier = modifier,
+        extra = stringResource(R.string.tutorial_two_taps_in_settings).takeIf { step.lesson == Lesson.PLACING && method == PlacingMethod.DRAG },
+    )
+}
+
+/**
+ * The step that teaches the tap on the mission note (A-38; game-screens.md, "The step that teaches
+ * the tap"): the tutorial's step note, labelled "One more step · The rules", with one sentence for
+ * both placing methods. It lies over the player's line and the tool bar, at least [LEVEL_STEP_HEIGHT] tall.
+ */
+@Composable
+internal fun LevelNoteStep(style: Palette, onSkip: () -> Unit, modifier: Modifier = Modifier) {
+    StepNote(
+        label = stringResource(R.string.level_note_step_label),
+        sentence = stringResource(R.string.level_note_step),
+        style = style,
+        onSkip = onSkip,
+        modifier = modifier.heightIn(min = LEVEL_STEP_HEIGHT),
+    )
+}
+
+/** The level note's step covers the player's line and the tool bar (draw.py, `step_note`). */
+internal val LEVEL_STEP_HEIGHT = 110.dp
+
+/** A guided step's note: its [label] in small capitals, the [sentence] in handwriting, an [extra] line under it, and Skip. */
+@Composable
+private fun StepNote(label: String, sentence: String, style: Palette, onSkip: () -> Unit, modifier: Modifier = Modifier, extra: String? = null) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -62,10 +94,8 @@ internal fun TutorialNote(step: Tutorial.Step, method: PlacingMethod, style: Pal
             modifier = Modifier.weight(1f).semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
         ) {
             Text(label.uppercase(), style = STEP_LABEL, color = style.graphite)
-            Text(stringResource(sentence(step, method)), style = SENTENCE, color = style.pencil)
-            if (step.lesson == Lesson.PLACING && method == PlacingMethod.DRAG) {
-                Text(stringResource(R.string.tutorial_two_taps_in_settings), style = NoteText.small, color = style.graphite)
-            }
+            Text(sentence, style = SENTENCE, color = style.pencil)
+            if (extra != null) Text(extra, style = NoteText.small, color = style.graphite)
         }
         Box(
             contentAlignment = Alignment.Center,
