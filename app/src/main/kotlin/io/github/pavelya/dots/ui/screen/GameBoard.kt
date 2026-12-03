@@ -47,6 +47,7 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
@@ -59,10 +60,11 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.inset
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.LayoutCoordinates
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -530,7 +532,7 @@ internal fun GameBoard(
                     alpha = campaign?.missionShown?.invoke() ?: 1f
                 }
                 val measured = Modifier.align(Alignment.TopEnd).onGloballyPositioned { noteBottom = it.positionInRoot().y + it.size.height }
-                MissionNote(style, measured.then(swing), if (compact) 120.dp else 136.dp, it)
+                MissionNote(style, measured.then(swing), if (compact) 120.dp else 136.dp, campaign?.onMission, campaign?.onMissionPlaced, it)
             }
         }
         if (guide != null) {
@@ -1096,13 +1098,33 @@ internal fun Modifier.toolOutline(ink: Color, dashed: Boolean, shape: Shape): Mo
     }
 }
 
-/** The campaign's mission note, taped in the top right corner; [MissionNoteContent] fills it. */
+/**
+ * The campaign's mission note, taped in the top right corner; [MissionNoteContent] fills it. With
+ * [onClick] the whole note is a button that opens the level note (game-screens.md, "The level
+ * note"), and it tells [onPlaced] where it is on the screen.
+ */
 @Composable
-private fun MissionNote(style: Palette, modifier: Modifier, width: Dp, content: @Composable () -> Unit) {
+private fun MissionNote(
+    style: Palette,
+    modifier: Modifier,
+    width: Dp,
+    onClick: (() -> Unit)?,
+    onPlaced: ((Rect) -> Unit)?,
+    content: @Composable () -> Unit,
+) {
+    val label = stringResource(R.string.mission_show_rules)
     Box(modifier.padding(top = 6.dp, end = 12.dp).rotate(2f)) {
         Box(
             Modifier
                 .width(width)
+                .then(if (onPlaced != null) Modifier.onGloballyPositioned { onPlaced(it.boundsInRoot()) } else Modifier)
+                .then(
+                    if (onClick != null) {
+                        Modifier.clickable(interactionSource = null, indication = null, onClickLabel = label, role = Role.Button, onClick = onClick)
+                    } else {
+                        Modifier
+                    },
+                )
                 .shadow(4.dp, RectangleShape, clip = false)
                 .background(style.card)
                 .padding(start = 10.dp, end = 10.dp, top = 8.dp, bottom = 9.dp),

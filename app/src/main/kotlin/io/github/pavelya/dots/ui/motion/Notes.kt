@@ -22,12 +22,16 @@ import androidx.compose.ui.graphics.graphicsLayer
  * cards"). While [open] it comes up from below in [NoteSlide.IN] ms; once closed it goes down in
  * [NoteSlide.OUT] ms, and then it is [gone]. A note closed while still coming up goes down from
  * where it got to, and one opened again while leaving comes up from there. With animations
- * removed it is in place, or gone, at once.
+ * removed it is in place, or gone, at once. Other [times], such as the level note's [NoteGrow],
+ * come and go at their own pace.
  */
 @Stable
-class NoteMotion internal constructor(open: Boolean, still: Boolean) {
+class NoteMotion internal constructor(open: Boolean, still: Boolean, private val times: NoteTimes = NoteSlide) {
     /** Milliseconds since the note was last opened or closed. */
     private val clock = Animatable(if (still || !open) end(open) else 0f)
+
+    /** Milliseconds since the note was last opened or closed. */
+    val now: Float get() = clock.value
 
     /** Whether the note is meant to be up. */
     var open by mutableStateOf(open)
@@ -38,10 +42,10 @@ class NoteMotion internal constructor(open: Boolean, still: Boolean) {
 
     /** How far up the note is, from 0 (below the screen, the background clear) to 1 (in place, the background dimmed). */
     val up: Float
-        get() = if (open) from + (1f - from) * NoteSlide.coming(clock.value) else from * NoteSlide.leaving(clock.value)
+        get() = if (open) from + (1f - from) * times.coming(clock.value) else from * times.leaving(clock.value)
 
     /** True once a closed note has gone down; it is then no longer drawn. */
-    val gone: Boolean by derivedStateOf { !this.open && clock.value >= NoteSlide.OUT }
+    val gone: Boolean by derivedStateOf { !this.open && clock.value >= times.outMillis }
 
     internal suspend fun go(open: Boolean, still: Boolean) {
         if (open != this.open) {
@@ -57,9 +61,7 @@ class NoteMotion internal constructor(open: Boolean, still: Boolean) {
         }
     }
 
-    private companion object {
-        fun end(open: Boolean): Float = if (open) NoteSlide.IN else NoteSlide.OUT
-    }
+    private fun end(open: Boolean): Float = if (open) times.inMillis else times.outMillis
 }
 
 /**
@@ -67,9 +69,9 @@ class NoteMotion internal constructor(open: Boolean, still: Boolean) {
  * window, Pause after Rules) comes up as it first shows.
  */
 @Composable
-fun rememberNoteMotion(open: Boolean = true): NoteMotion {
+fun rememberNoteMotion(open: Boolean = true, times: NoteTimes = NoteSlide): NoteMotion {
     val still = LocalReduceMotion.current
-    val motion = remember { NoteMotion(open, still) }
+    val motion = remember { NoteMotion(open, still, times) }
     LaunchedEffect(open, still) { motion.go(open, still) }
     return motion
 }

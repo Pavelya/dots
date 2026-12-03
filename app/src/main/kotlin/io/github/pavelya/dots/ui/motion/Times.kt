@@ -681,13 +681,55 @@ object OpeningNote {
  * slide up from below in [IN] ms while the background dims, and leave by sliding down in [OUT] ms.
  * 0 ms is the moment the note is opened, or closed.
  */
-object NoteSlide {
+object NoteSlide : NoteTimes {
     const val IN = 300f
     const val OUT = 200f
 
+    override val inMillis: Float get() = IN
+    override val outMillis: Float get() = OUT
+
     /** A note coming up: from 0 (below the screen, the background clear) to 1 (in place, dimmed). */
-    fun coming(t: Float): Float = phase(t, 0f, IN, Ease.OUT)
+    override fun coming(t: Float): Float = phase(t, 0f, IN, Ease.OUT)
 
     /** A note leaving: from 1 (in place) to 0 (below the screen). */
-    fun leaving(t: Float): Float = 1f - phase(t, 0f, OUT, Ease.IN)
+    override fun leaving(t: Float): Float = 1f - phase(t, 0f, OUT, Ease.IN)
+}
+
+/** How a note over the map or the board comes and goes: how long each takes, and how far it has got at t ms. */
+interface NoteTimes {
+    val inMillis: Float
+    val outMillis: Float
+
+    /** Coming, from 0 (not there, the background clear) to 1 (in place, the background dimmed). */
+    fun coming(t: Float): Float
+
+    /** Leaving, from 1 (in place) to 0 (gone). */
+    fun leaving(t: Float): Float
+}
+
+/**
+ * The level note (motion.md, "Level opening, notes and cards"; D-38): it grows out of the mission
+ * note in [IN] ms, the level opening's shrink played backward, while the board dims, and its words
+ * fade in over the last [WORDS] ms. It goes back into the corner in [OUT] ms, its words fading out
+ * first. 0 ms is the moment the note is opened, or closed.
+ */
+object NoteGrow : NoteTimes {
+    const val IN = 300f
+    const val OUT = 200f
+    const val WORDS = 150f
+
+    override val inMillis: Float get() = IN
+    override val outMillis: Float get() = OUT
+
+    /** Growing, from 0 (the corner note's place, size and turn) to 1 (in place at the bottom). */
+    override fun coming(t: Float): Float = phase(t, 0f, IN, Ease.IN_OUT)
+
+    /** Going back into the corner, from 1 (in place) to 0 (the corner note). */
+    override fun leaving(t: Float): Float = 1f - phase(t, 0f, OUT, Ease.IN)
+
+    /** How far its words show as it grows: 0 until the last [WORDS] ms, then up to 1. */
+    fun wordsIn(t: Float): Float = phase(t, IN - WORDS, IN)
+
+    /** How far its words show as it leaves: gone in the first half. */
+    fun wordsOut(t: Float): Float = 1f - phase(t, 0f, OUT / 2)
 }

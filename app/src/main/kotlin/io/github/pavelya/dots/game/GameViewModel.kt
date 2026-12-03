@@ -48,6 +48,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -210,6 +211,10 @@ data class BoosterAim(
  * long after the player's last dot has played out; a [hurry] brings the next one [hurriedMillis]
  * later (motion.md, "Out of dots").
  *
+ * While the level note is open the game waits ([hold]): the board takes no touches, and a computer
+ * move that comes due waits, then lands [afterHoldMillis] after the hold ends, so the player sees
+ * the board before it changes (game-screens.md, "The level note").
+ *
  * Each dot that lands comes with a [BoardMoment] for the screen to animate.
  *
  * @param start the game to play: new, or resumed
@@ -231,6 +236,7 @@ data class BoosterAim(
  * @param holdFor how long the screen plays the player's move, in ms: the computer answers no sooner
  * @param lastDotsMillis how far apart the computer's last dots land once the player is out of dots
  * @param hurriedMillis how soon the next of those dots lands after a [hurry]
+ * @param afterHoldMillis how soon after a [hold] ends a computer move that came due meanwhile lands
  */
 class GameViewModel(
     start: GameLogEntry,
@@ -249,6 +255,7 @@ class GameViewModel(
     private val holdFor: (MoveResult) -> Long = { 0L },
     private val lastDotsMillis: Long = 1_000,
     private val hurriedMillis: Long = 300,
+    private val afterHoldMillis: Long = 500,
 ) : ViewModel() {
     val human: Player = Player.RED
 
@@ -311,6 +318,12 @@ class GameViewModel(
 
     /** Completed by [hurry]: the computer's next dot, while it places its last ones, then lands sooner. */
     private var hurried: CompletableDeferred<Unit>? = null
+
+    /** True while the game waits for the level note ([hold]). */
+    private val held = MutableStateFlow(false)
+
+    /** Runs for [afterHoldMillis] once a [hold] ends; the computer's move lands after it. */
+    private var settling: Job? = null
 
     /**
      * The last moment ([BoardMoment.id] or [BoosterMoment.id]) whose sounds the screen has played.
@@ -389,9 +402,9 @@ class GameViewModel(
     /** True when a touch on the board may place a dot: not while the computer thinks, Stop's note asks, or after the end. */
     private fun humanToMove(): Boolean = canAct() && !askingStop
 
-    /** True when the person to move may act: not while the computer thinks or after the end. */
+    /** True when the person to move may act: not while the computer thinks, the game waits ([hold]), or after the end. */
     private fun canAct(): Boolean =
-        !_ui.value.thinking && !game.isOver && (computer == null || game.state.toMove == human)
+        !_ui.value.thinking && !held.value && !game.isOver && (computer == null || game.state.toMove == human)
 
     /** Counts a touch on the board for the log; it is saved with the next move. */
     private fun touched() {
@@ -748,6 +761,7 @@ class GameViewModel(
                 val context = coroutineContext
                 ai.choose(position) { !context.isActive }
             }
+            whileHeld()
             ensureActive()
             if (game.state !== position) return@launch // the position changed meanwhile (undo)
             val before = _ui.value
@@ -768,6 +782,28 @@ class GameViewModel(
             }
             // The engine skips the human's turn if they have no dots left.
             letComputerMove(own = result, secondDot = dot != null && position.dotsThisTurn == 2 && game.state.toMove == mover)
+        }
+    }
+
+    /**
+     * Makes the game wait while [on] (the level note is open, game-screens.md): the board takes no
+     * touches and the computer's move does not land. When the wait ends, a move that came due lands
+     * [afterHoldMillis] later. Nothing is saved: the wait is not part of the game.
+     */
+    fun hold(on: Boolean) {
+        if (held.value == on) return
+        settling?.cancel()
+        // Started before the hold ends: a move waiting on the hold resumes at once, and must find it.
+        settling = if (on) null else viewModelScope.launch { delay(afterHoldMillis) }
+        held.value = on
+    }
+
+    /** Returns once the game no longer waits ([hold]) and the move after it may land. */
+    private suspend fun whileHeld() {
+        while (true) {
+            held.first { !it }
+            settling?.join()
+            if (!held.value) return
         }
     }
 

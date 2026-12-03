@@ -605,6 +605,9 @@ fun DotsApp(navController: NavHostController = rememberNavController()) {
                                         links = settings.value?.links ?: AppSettings().links,
                                         guidesSkipped = settings.value?.tutorialSkipped ?: false,
                                         onSkipGuides = { scope.launch { app.settings.update { it.copy(tutorialSkipped = true) } } },
+                                        // Until the level note is first opened, the level opening says where it is (D-38).
+                                        levelNoteOpened = settings.value?.levelNoteOpened ?: false,
+                                        onLevelNoteOpened = { appScope.launch { app.settings.update { it.copy(levelNoteOpened = true) } } },
                                         onShare = { text -> shareText(context, text) },
                                         toNextPuzzle = app.clock::toNextPuzzle,
                                         // Google Play's review prompt, after a level won with three stars, at most once a month.
