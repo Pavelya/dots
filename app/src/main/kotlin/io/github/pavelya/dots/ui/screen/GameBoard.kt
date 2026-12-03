@@ -32,6 +32,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -58,8 +59,10 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.inset
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -221,8 +224,14 @@ internal fun GameBoard(
     val landed = ui.moment
     val capture = landed?.capturing
     val spots = remember { Spots() }
+    // On a level whose stars count the dots or moves used, the mission note has a star counter and is a row
+    // taller: the speech bubble sits 10 dp under it (game-screens.md, "Star targets", Room).
+    var noteBottom by remember { mutableFloatStateOf(0f) }
     // What the moment holds back until its beat: the points, the mission note and the face.
     val pointsIn by remember(landed, moment) { derivedStateOf { capture == null || moment.now >= capture.score } }
+    // The mission note's content: it ticks its boxes when a capture's points land. The tutorial's note shows in its place.
+    val note = if (guide != null) null else if (pointsIn) campaign?.mission else campaign?.missionBefore ?: campaign?.mission
+    val bubbleUnderNote = note != null && ui.level?.starBudget != null
     val faceIn by remember(landed, moment) { derivedStateOf { capture == null || moment.now >= capture.face } }
     val endTimes = remember(ui.captureOrder) { EndOfGame(ui.captureOrder.size) }
     val toolsGone by remember(ui.isOver, ending) { derivedStateOf { ui.isOver && (ending == null || ending.now >= EndOfGame.TOOLS_OUT) } }
@@ -370,7 +379,7 @@ internal fun GameBoard(
                         // The world's board touches sit in the paper beside the full photo; they are the first to go.
                         val touches = if (fit.full) Modifier.boardTouches(campaign?.world, style) else Modifier
                         Box(Modifier.fillMaxWidth().then(touches), contentAlignment = Alignment.TopCenter) {
-                            Photo(fit.photo, above, look, ui.strength, boss, style)
+                            Photo(fit.photo, above, look, ui.strength, boss, style, noteBottom.takeIf { bubbleUnderNote })
                         }
                         Spacer(Modifier.height(8.dp))
                         if (counter != null) {
@@ -512,8 +521,7 @@ internal fun GameBoard(
         if (guide == null) {
             // The note ticks its boxes when the capture's points land, then swells; at 3 dots left it swings once.
             // As the level opening shrinks into it, it shows through.
-            val content = if (pointsIn) campaign?.mission else campaign?.missionBefore ?: campaign?.mission
-            content?.let {
+            note?.let {
                 val swing = Modifier.graphicsLayer {
                     val size = if (capture != null) capture.noteScale(moment.now) else 1f
                     scaleX = size
@@ -521,7 +529,8 @@ internal fun GameBoard(
                     rotationZ = RunningOut.nudge(nudge.now)
                     alpha = campaign?.missionShown?.invoke() ?: 1f
                 }
-                MissionNote(style, Modifier.align(Alignment.TopEnd).then(swing), if (compact) 120.dp else 136.dp, it)
+                val measured = Modifier.align(Alignment.TopEnd).onGloballyPositioned { noteBottom = it.positionInRoot().y + it.size.height }
+                MissionNote(style, measured.then(swing), if (compact) 120.dp else 136.dp, it)
             }
         }
         if (guide != null) {
@@ -777,13 +786,17 @@ private fun TopRow(showPause: Boolean, style: Palette, onPause: () -> Unit, leav
  * room, down to 72 dp (illustrations.md, "Where each picture goes"), and its speech bubble beside
  * it: the computer's face for its [look] and [strength], or the [boss]'s own. Between two people,
  * the photo holds Blue's piece. A smaller photo keeps its 8 dp border and its tape, scaled with it,
- * so the tape never covers the face; its right edge stays put, and so does the bubble.
+ * so the tape never covers the face; its right edge stays put, and so does the bubble. Given the
+ * bottom of the mission note, [noteBottom] in px from the top of the screen, the bubble sits at least
+ * 10 dp under it.
  */
 @Composable
-private fun Photo(size: Dp, player: Player, look: OpponentLook?, strength: Strength?, boss: BossFaces?, style: Palette) {
+private fun Photo(size: Dp, player: Player, look: OpponentLook?, strength: Strength?, boss: BossFaces?, style: Palette, noteBottom: Float? = null) {
     val scale = size / FULL_PHOTO
+    var top by remember { mutableFloatStateOf(0f) }
+    val density = LocalDensity.current
     // The canvas places the full photo 64 dp from the left of a 360 dp screen and the bubble at 198 dp.
-    Box(Modifier.width(296.dp).height(8.dp + size)) {
+    Box(Modifier.width(296.dp).height(8.dp + size).onGloballyPositioned { top = it.positionInRoot().y }) {
         Box(Modifier.offset(x = 32.dp + FULL_PHOTO - size, y = 8.dp).rotate(-3f).testTag(OPPONENT_PHOTO_TAG)) {
             Box(
                 contentAlignment = Alignment.Center,
@@ -797,7 +810,9 @@ private fun Photo(size: Dp, player: Player, look: OpponentLook?, strength: Stren
             }
             Tape(style, Modifier.offset(x = 36.dp * scale, y = (-9).dp).rotate(4f).size(width = 52.dp * scale, height = 16.dp))
         }
-        look?.bubble?.let { SpeechBubble(bubbleText(it), style, Modifier.offset(x = 166.dp, y = 8.dp + 32.dp * scale)) }
+        val beside = 8.dp + 32.dp * scale
+        val under = noteBottom?.let { with(density) { (it - top).toDp() } + 10.dp }
+        look?.bubble?.let { SpeechBubble(bubbleText(it), style, Modifier.offset(x = 166.dp, y = if (under != null) maxOf(beside, under) else beside)) }
     }
 }
 

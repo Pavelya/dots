@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dots.campaign.Level
 import dots.campaign.MissionStatus
+import dots.campaign.Outcome
 import dots.engine.Booster
 import dots.engine.GameState
 import dots.engine.Player
@@ -197,9 +198,9 @@ fun GameScreen(
     val campaign = when {
         level != null -> CampaignParts(
             title = stringResource(R.string.level_number, level.number),
-            mission = if (holding || mission == null) null else missionNote(level, mission),
+            mission = if (holding || mission == null) null else missionNote(level, mission, starCounter(level, ui, mission)),
             boosters = { BoosterBar(boosterTools(ui, viewModel.human), style, viewModel::chooseBooster) },
-            missionBefore = ui.moment?.missionBefore?.takeIf { !holding }?.let { missionNote(level, it) },
+            missionBefore = ui.moment?.missionBefore?.takeIf { !holding }?.let { missionNote(level, it, starCounter(level, ui, it)) },
             world = level.world,
             missionShown = missionShown,
         )
@@ -400,8 +401,23 @@ private val OPENING_CORNER_END = 12.dp
 private val OPENING_CORNER_WIDTH = 136.dp
 private const val OPENING_TURN = 3.5f
 
-/** The mission note's content for [level] where its mission stands at [status]. */
-internal fun missionNote(level: Level, status: MissionStatus): @Composable () -> Unit = { MissionNoteContent(level, status) }
+/** The mission note's content for [level] where its mission stands at [status], with the star [counter] if it has one. */
+internal fun missionNote(level: Level, status: MissionStatus, counter: StarCounter? = null): @Composable () -> Unit =
+    { MissionNoteContent(level, status, counter) }
+
+/**
+ * The star counter of a campaign [level] where its mission stands at [status] (game-screens.md, "Star
+ * targets"): the stars in reach during play, the stars earned once passed, and nothing after a
+ * failure or on a level whose stars do not count the dots or moves used.
+ */
+internal fun starCounter(level: Level, ui: GameUiState, status: MissionStatus): StarCounter? {
+    val reach = level.starsInReach(ui.state, ui.adInPlay) ?: return null
+    return when (status.outcome) {
+        Outcome.PLAYING -> StarCounter(reach)
+        Outcome.PASSED -> StarCounter(reach, ui.levelEnd?.result?.stars ?: level.result(ui.state, ui.adInPlay).stars)
+        Outcome.FAILED -> null
+    }
+}
 
 const val BOARD_TAG = "board"
 

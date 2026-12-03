@@ -70,7 +70,7 @@ class LevelScreensTest {
         ),
     )
 
-    /** Capture 1 dot in 3 moves; two stars for a move to spare, three for two. */
+    /** Capture 1 dot in 3 moves; two stars in 2 moves or fewer, three in 1. */
     private val level = Level(1, 7, "Test Ring", Strength.BEGINNER, 3, map, Mission.Capture(1, 3), stars = Stars(StarMeasure.MOVES, 1, 2))
 
     /** The computer places on the first free point, the top row, far from the ring. */
@@ -123,7 +123,7 @@ class LevelScreensTest {
         compose.onNodeWithText("World 1 · Level 7").assertIsDisplayed()
         compose.onNodeWithText("The computer starts 2 dots behind.").assertIsDisplayed()
         compose.onNodeWithText("Level 7").assertIsDisplayed() // the top row
-        val note = "Mission. Capture 1 dot in 3 moves. Captured 0 of 1. 3 moves left"
+        val note = "Mission. Capture 1 dot in 3 moves. Captured 0 of 1. 3 moves left. Three stars: in 1 more move or fewer"
         compose.onNodeWithContentDescription(note).assertDoesNotExist()
 
         compose.mainClock.advanceTimeBy(OpeningNote.LENGTH.toLong() + 100)
@@ -143,9 +143,9 @@ class LevelScreensTest {
 
         waitFor("You won!")
         compose.onNodeWithContentDescription("2 of 3 stars").assertIsDisplayed()
-        compose.onNodeWithText("1 captured · 1 move to spare").assertIsDisplayed()
-        compose.onNodeWithText("Three stars need 2 moves to spare").assertIsDisplayed()
-        compose.onNodeWithContentDescription("Mission done. Capture 1 dot in 3 moves. Captured 1 of 1").assertExists()
+        compose.onNodeWithText("1 captured · 2 moves used").assertIsDisplayed()
+        compose.onNodeWithText("Three stars: in 1 move").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Mission done. Capture 1 dot in 3 moves. Captured 1 of 1. Two stars earned").assertExists()
         compose.onNodeWithContentDescription("Pause").assertDoesNotExist()
 
         compose.onNodeWithText("Next").performClick()
@@ -168,7 +168,7 @@ class LevelScreensTest {
                 })
             }
         }
-        // The ring closes at once: two moves to spare, three stars.
+        // The ring closes at once: one move used, three stars.
         yourTurn(3)
         place(3, 4)
         waitFor("You won!")
@@ -290,7 +290,7 @@ class LevelScreensTest {
             Mission.Capture(2, 5) to "Capture 2 dots in 5 moves",
             Mission.Capture(1, 1) to "Capture 1 dot in 1 move",
             Mission.Survive(4) to "Keep all your dots for 4 moves",
-            Mission.Rescue(Pos(3, 3)) to "Save the circled dot",
+            Mission.Rescue(Pos(3, 3)) to "Join the circled dot to the edge",
             Mission.Target(Pos(3, 3)) to "Capture the circled dot",
         )
         compose.setContent { DotsTheme { Column { for ((mission, _) in missions) Text(missionText(mission)) } } }
@@ -316,7 +316,8 @@ class LevelScreensTest {
 
         assertTrue(lines.size >= Campaign.levels.size * 4)
         assertTrue(lines.filter { it.substringAfter(": ").isBlank() }.toString(), lines.none { it.substringAfter(": ").isBlank() })
-        assertTrue("1-1: With 2 moves to spare" in lines)
+        assertTrue("1-1: In 1 move" in lines)
+        assertTrue("2-5: Using 3 dots or fewer" in lines)
         assertTrue("1-15: Every 5 turns it places two dots. The counter above the board shows when." in lines)
     }
 

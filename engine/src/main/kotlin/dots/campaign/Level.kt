@@ -132,6 +132,40 @@ data class Level(
         stars?.let { count(it, this, state, ad, spent) }
 
     /**
+     * On a level whose stars count the moves or dots used ([StarMeasure.MOVES]), all a game may use:
+     * M in "capture N in M moves", else the player's dots. Null on other levels.
+     */
+    val starBudget: Int?
+        get() = if (stars?.measure != StarMeasure.MOVES) null else (mission as? Mission.Capture)?.moves ?: humanDots
+
+    /**
+     * The most moves or dots a pass may use for [earned] stars, 2 or 3, on a level whose stars count
+     * them ([starBudget]): "Using 3 dots or fewer" (game-screens.md, "Star targets"). Null on other levels.
+     */
+    fun starLimit(earned: Int): Int? {
+        val budget = starBudget ?: return null
+        val targets = stars!!
+        return budget - if (earned >= Stars.MAX) targets.three else targets.two
+    }
+
+    /**
+     * The star counter in [state] (game-screens.md, "Star targets"): the most stars still in reach and
+     * how many more moves or dots they allow, on a level whose stars count them; null on other levels.
+     * A star is in reach while one more move or dot is allowed for it. One star has no limit, and a
+     * game that used the booster of a rewarded ad, [ad], earns one star at most ([result]).
+     */
+    fun starsInReach(state: GameState, ad: Booster? = null): StarReach? {
+        if (starBudget == null) return null
+        if (adBoosterUsed(state, ad)) return StarReach(1, 0)
+        val score = starScore(state)!!
+        val targets = stars!!
+        for ((earned, target) in listOf(Stars.MAX to targets.three, 2 to targets.two)) {
+            if (score > target) return StarReach(earned, score - target)
+        }
+        return StarReach(1, 0)
+    }
+
+    /**
      * True if the game in [state] has used the booster a rewarded ad gave it, [ad]: none of its kind
      * is left, so the game has used one more of that kind than it would have had without the ad.
      * The ad's booster is the last of its kind to be used, and an undo that gives it back leaves it

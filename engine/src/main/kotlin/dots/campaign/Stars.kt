@@ -130,3 +130,9 @@ internal fun count(stars: Stars, level: Level, state: GameState, ad: Booster?, s
         (level.boosters.values.sum() - used).coerceAtLeast(0)
     }
 }
+
+/**
+ * The star counter's numbers ([Level.starsInReach]): the most [stars] still in reach, and the moves
+ * or dots still allowed for them, [more]; 0 for one star, which has no limit.
+ */
+data class StarReach(val stars: Int, val more: Int)

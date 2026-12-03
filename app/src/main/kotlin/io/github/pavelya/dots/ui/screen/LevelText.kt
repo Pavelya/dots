@@ -2,13 +2,17 @@ package io.github.pavelya.dots.ui.screen
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import dots.campaign.Level
 import dots.campaign.Mission
 import dots.campaign.MissionStatus
+import dots.campaign.Outcome
 import dots.campaign.Reason
 import dots.campaign.SpecialRule
 import dots.campaign.StarMeasure
+import dots.campaign.StarReach
+import dots.campaign.Stars
 import dots.campaign.Strength
 import dots.engine.Booster
 import io.github.pavelya.dots.R
@@ -109,45 +113,89 @@ fun boosterName(booster: Booster): String = stringResource(
     },
 )
 
-/** The count a star measure reaches, as a phrase: "12 dots to spare", "a lead of 5 dots". */
+/** The count a star measure reaches, as a phrase: "a lead of 5 dots" is built from "5 dots". */
 @Composable
-private fun measured(level: Level, measure: StarMeasure, score: Int): String = when (measure) {
+private fun measured(measure: StarMeasure, score: Int): String = when (measure) {
     StarMeasure.MARGIN -> dots(score.coerceAtLeast(0))
-    StarMeasure.MOVES -> if (level.mission is Mission.Capture) moves(score) else dots(score)
+    StarMeasure.MOVES -> dots(score)
     StarMeasure.SAVED -> dots(score)
     StarMeasure.BOOSTERS -> pluralStringResource(R.plurals.count_boosters, score, score)
 }
 
+/** True on a level whose stars count moves ("capture N in M moves"), not dots. */
+private val Level.starsCountMoves: Boolean get() = mission is Mission.Capture
+
 /**
  * What earns [stars] stars on the Level card. One star is the mission itself; two and three are
- * the level's targets: "Win by 4 dots", "With 3 moves to spare".
+ * the level's targets, which name the dots or moves to use (game-screens.md, "Star targets"):
+ * "Win by 4 dots", "Using 3 dots or fewer", "In 2 moves or fewer".
  */
 @Composable
 fun starTargetText(level: Level, stars: Int): String {
     val targets = level.stars
     if (stars <= 1 || targets == null) return missionText(level.mission)
-    val score = if (stars == 2) targets.two else targets.three
-    val amount = measured(level, targets.measure, score)
+    level.starLimit(stars)?.let { limit ->
+        return pluralStringResource(if (level.starsCountMoves) R.plurals.target_in_moves else R.plurals.target_using_dots, limit, limit)
+    }
+    val amount = measured(targets.measure, if (stars == 2) targets.two else targets.three)
     return when (targets.measure) {
         StarMeasure.MARGIN -> if (level.mission.isWin) stringResource(R.string.mission_win_by, amount) else stringResource(R.string.target_lead, amount)
-        StarMeasure.MOVES -> stringResource(R.string.target_spare, amount)
         StarMeasure.SAVED -> stringResource(R.string.target_saved, amount)
-        StarMeasure.BOOSTERS -> stringResource(R.string.target_boosters, amount)
+        else -> stringResource(R.string.target_boosters, amount)
     }
 }
 
-/** A star score as Result says it: "12 dots to spare", "a lead of 5 dots". */
+/** A star score as Result says it: "3 dots used", "a lead of 5 dots". */
 @Composable
 fun starScoreText(level: Level, score: Int): String {
     val measure = level.stars?.measure ?: return ""
-    val amount = measured(level, measure, score)
+    level.starBudget?.let { budget ->
+        val used = budget - score
+        return pluralStringResource(if (level.starsCountMoves) R.plurals.score_moves_used else R.plurals.score_dots_used, used, used)
+    }
+    val amount = measured(measure, score)
     return when (measure) {
         StarMeasure.MARGIN -> stringResource(R.string.score_lead, amount)
-        StarMeasure.MOVES -> stringResource(R.string.score_spare, amount)
         StarMeasure.SAVED -> stringResource(R.string.score_saved, amount)
-        StarMeasure.BOOSTERS -> stringResource(R.string.score_boosters, amount)
+        else -> stringResource(R.string.score_boosters, amount)
     }
 }
+
+/** One, two or three stars, as words: "Three stars". */
+@Composable
+fun starWords(stars: Int): String = stringArrayResource(R.array.star_words)[stars.coerceIn(1, Stars.MAX) - 1]
+
+/**
+ * Result's line for the next star, below three (game-screens.md, "Star targets"): "Three stars:
+ * using 3 dots or fewer". After a rescue passed because the dots ran out, it says how: "Two stars:
+ * join it to the edge using 4 dots or fewer".
+ */
+@Composable
+fun nextStarText(level: Level, earned: Int, ranOut: Boolean): String {
+    val next = earned + 1
+    val target = starTargetText(level, next).replaceFirstChar { it.lowercase() }
+    return stringResource(if (ranOut) R.string.result_next_star_join else R.string.result_next_star, starWords(next), target)
+}
+
+/**
+ * The star counter's words for TalkBack: "Three stars: using 2 more dots or fewer", then "One star
+ * left", and at the end "Three stars earned" ([earned]).
+ */
+@Composable
+fun starCounterText(level: Level, reach: StarReach, earned: Int?): String = when {
+    earned != null -> stringResource(R.string.star_counter_earned, starWords(earned))
+    reach.more == 0 -> stringResource(R.string.star_counter_one_left)
+    else -> pluralStringResource(
+        if (level.starsCountMoves) R.plurals.star_counter_moves else R.plurals.star_counter_dots,
+        reach.more,
+        reach.more,
+        starWords(reach.stars),
+    )
+}
+
+/** True when a rescue passed because the dots ran out, not because the dot reached the edge. */
+fun ranOut(level: Level, status: MissionStatus): Boolean =
+    level.mission is Mission.Rescue && status.outcome == Outcome.PASSED && status.reason == Reason.GAME_OVER
 
 /**
  * How many captures a failed level missed by, for the missions that count captures (capture and

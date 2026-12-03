@@ -176,10 +176,21 @@ private fun LevelResult(
     if (result.isPassed) {
         Headline(stringResource(R.string.result_won), style.red, reveal)
         StarRow(result.stars, style, reveal)
-        val captured = pluralStringResource(R.plurals.result_captured, status.captured, status.captured)
+        // What the game did (game-screens.md, "Star targets"): "2 captured · 3 moves used"; a rescue says
+        // "Joined to the edge · 3 dots used", or after the dots ran out "It never reached the edge."
+        val ranOut = ranOut(level, status)
+        val did = if (level.mission is Mission.Rescue) {
+            stringResource(R.string.result_joined)
+        } else {
+            pluralStringResource(R.plurals.result_captured, status.captured, status.captured)
+        }
         val score = result.starScore
         Text(
-            if (score == null) captured else stringResource(R.string.result_line, captured, starScoreText(level, score)),
+            when {
+                ranOut -> stringResource(R.string.result_never_reached)
+                score == null -> did
+                else -> stringResource(R.string.result_line, did, starScoreText(level, score))
+            },
             style = NoteText.body,
             color = style.pencil,
             textAlign = TextAlign.Center,
@@ -190,8 +201,16 @@ private fun LevelResult(
         val ad = ui.adInPlay
         val capped = ad != null && targets?.measure != StarMeasure.BOOSTERS && level.adBoosterUsed(ui.state, ad)
         if (targets != null && result.stars < Stars.MAX && !capped) {
-            val (need, target) = if (result.stars < 2) R.string.result_two_stars_need to targets.two else R.string.result_three_stars_need to targets.three
-            Text(stringResource(need, starScoreText(level, target)), style = NoteText.small, color = style.graphite, textAlign = TextAlign.Center)
+            Text(nextStarText(level, result.stars, ranOut), style = NoteText.small, color = style.graphite, textAlign = TextAlign.Center)
+            if (level.mission is Mission.Rescue) {
+                Text(
+                    stringResource(R.string.result_rescue_tip),
+                    style = NoteText.small,
+                    fontWeight = FontWeight.Bold,
+                    color = style.pencil,
+                    textAlign = TextAlign.Center,
+                )
+            }
         }
         Opened(end, style)
         for (cosmetic in end.earned) EarnedLine(cosmetic, style)
