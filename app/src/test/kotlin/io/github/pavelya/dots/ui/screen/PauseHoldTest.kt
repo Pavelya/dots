@@ -191,6 +191,39 @@ class PauseHoldTest {
 
         resumeAndLand(vm)
     }
+    @Test
+    fun `zz diagnose clocks`() {
+        val vm = fewSeeds()
+        compose.setContent { DotsTheme { GameScreen(vm, onToMap = {}, onRules = {}) } }
+        waitFor(missionNote)
+        compose.mainClock.autoAdvance = false
+        val log = StringBuilder()
+        val c0 = compose.mainClock.currentTime
+        val l0 = android.os.SystemClock.uptimeMillis()
+        fun note(what: String) {
+            log.append("$what: c=${compose.mainClock.currentTime - c0} l=${android.os.SystemClock.uptimeMillis() - l0} dots=${vm.computerDots()} think=${vm.ui.value.thinking}\n")
+        }
+        vm.place(red[0])
+        note("placed")
+        compose.onNodeWithContentDescription("Pause").performClick()
+        note("pause clicked")
+        frame()
+        note("frame1")
+        advance(100)
+        note("+100")
+        compose.onNodeWithText("Paused").assertExists()
+        note("asserted Paused")
+        advance(1000)
+        note("+1000")
+        compose.onNodeWithText("Resume").performClick()
+        note("resume clicked")
+        for (i in 1..40) {
+            frame()
+            note("frame $i")
+            if (vm.computerDots() > 0) break
+        }
+        org.junit.Assert.fail(log.toString())
+    }
 }
 
 private const val FRAME = 16L
