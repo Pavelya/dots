@@ -23,6 +23,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -51,6 +52,7 @@ import io.github.pavelya.dots.ui.motion.Beats
 import io.github.pavelya.dots.ui.motion.Cues
 import io.github.pavelya.dots.ui.motion.EndOfGame
 import io.github.pavelya.dots.ui.motion.LocalReduceMotion
+import io.github.pavelya.dots.ui.motion.NoteGrow
 import io.github.pavelya.dots.ui.motion.OpeningNote
 import io.github.pavelya.dots.ui.motion.PlayCues
 import io.github.pavelya.dots.ui.motion.Timeline
@@ -73,7 +75,9 @@ import kotlinx.coroutines.flow.first
  * While a capture plays, the note shows the mission as it was before it ([missionBefore]) until the
  * points land. A level's [world] adds its board touches beside the opponent ([BoardTouches]); the
  * daily puzzle belongs to no world. While the level opening hands over to the mission note, the
- * note shows through it as far as [missionShown] says, from 0 to 1.
+ * note shows through it as far as [missionShown] says, from 0 to 1. A tap on the note calls
+ * [onMission], which opens the level note; the note tells [onMissionPlaced] where it is on the
+ * screen, for the level note to grow out of.
  */
 class CampaignParts(
     val title: String,
@@ -82,6 +86,8 @@ class CampaignParts(
     val missionBefore: (@Composable () -> Unit)? = null,
     val world: Int? = null,
     val missionShown: () -> Float = { 1f },
+    val onMission: (() -> Unit)? = null,
+    val onMissionPlaced: (Rect) -> Unit = {},
 )
 
 /**
@@ -143,6 +149,11 @@ private fun rememberEndTimeline(ui: GameUiState, moment: Timeline): Timeline {
  * [guidesSkipped]. Skip hides them and calls [onSkipGuides], which saves that. In a practice game
  * of the tutorial, Next plays its next level here, and after the last one goes to the map.
  *
+ * In a level and the daily puzzle, a tap on the mission note opens the level note ([LevelNote]):
+ * the level's rules over the board. The game waits while it is open ([GameViewModel.hold]); Resume,
+ * Back or a tap around it closes it. Until the player first opens it ([levelNoteOpened]; the first
+ * time calls [onLevelNoteOpened], which saves that), a level's opening ends with a line saying so.
+ *
  * The daily puzzle (A-07) opens with its mission, as a level does, and has no tool bar and no
  * Restart in Pause: a failed attempt has Retry on Result. Its Result shows the streak and the time
  * to the next puzzle ([toNextPuzzle]), and Share hands the share text to [onShare].
@@ -167,6 +178,8 @@ fun GameScreen(
     onLevelResult: (level: Level, end: LevelEnd, practice: Boolean) -> Unit = { _, _, _ -> },
     adOffer: Booster? = null,
     onWatchAd: () -> Unit = {},
+    levelNoteOpened: Boolean = false,
+    onLevelNoteOpened: () -> Unit = {},
 ) {
     val ui by viewModel.ui.collectAsStateWithLifecycle()
     val levelResult by rememberUpdatedState(onLevelResult)
@@ -180,6 +193,18 @@ fun GameScreen(
     val style = Palette.current
     val level = ui.level
     val daily = ui.daily
+    // The level note: saved, like Pause, for this game only. The game waits while it is open; Back closes it first.
+    var noteOpen by rememberSaveable(ui.round) { mutableStateOf(false) }
+    val noteShown = noteOpen && !ui.isOver && (level != null || daily != null)
+    LaunchedEffect(noteShown) { viewModel.hold(noteShown) }
+    BackHandler(enabled = noteShown) { noteOpen = false }
+    val noting = rememberNoteMotion(noteShown, NoteGrow)
+    // Where the mission note is on the screen, for the level note to grow out of.
+    val corner = remember { arrayOfNulls<Rect>(1) }
+    val openNote = {
+        noteOpen = true
+        if (!levelNoteOpened) onLevelNoteOpened()
+    }
     // Each new game of a level, and each daily attempt, opens with its mission; a touch, the first move, or a moment, ends it.
     var opening by rememberSaveable(ui.round) { mutableStateOf((level != null || daily != null) && ui.fresh) }
     val opens = rememberTimeline(ui.round.takeIf { opening }, OpeningNote.LENGTH)
@@ -191,7 +216,9 @@ fun GameScreen(
     // The big note shows until the clock ends; the corner note from the start of the shrink.
     val openingShown by remember(opens, ui.round) { derivedStateOf { opening && opens.running } }
     val holding by remember(opens, ui.round) { derivedStateOf { opening && opens.now < OpeningNote.HOLD } }
-    val missionShown = { if (openingShown) OpeningNote.handOver(opens.now) else 1f }
+    // The corner note is hidden while the level note is out: it has become that note.
+    val missionShown = { if (!noting.gone) 0f else if (openingShown) OpeningNote.handOver(opens.now) else 1f }
+    val onMission = openNote.takeIf { !ui.isOver }
     val guided = ui.guided && !guidesSkipped
     val guide = ui.guide?.takeIf { guided && !opening }
     val mission = ui.mission
@@ -203,6 +230,8 @@ fun GameScreen(
             missionBefore = ui.moment?.missionBefore?.takeIf { !holding }?.let { missionNote(level, it, starCounter(level, ui, it)) },
             world = level.world,
             missionShown = missionShown,
+            onMission = onMission,
+            onMissionPlaced = { corner[0] = it },
         )
         daily != null -> CampaignParts(
             title = stringResource(R.string.daily_number, daily.number),
@@ -210,6 +239,8 @@ fun GameScreen(
             boosters = null,
             missionBefore = ui.moment?.missionBefore?.takeIf { !holding }?.let { missionNote(daily.level, it) },
             missionShown = missionShown,
+            onMission = onMission,
+            onMissionPlaced = { corner[0] = it },
         )
         else -> null
     }
@@ -257,8 +288,8 @@ fun GameScreen(
             onPause = { paused = true },
             onStop = viewModel::askStop,
             onDone = viewModel::done,
-            // Behind Pause, the board is out of reach, also for TalkBack.
-            modifier = if (paused && !ui.isOver) Modifier.clearAndSetSemantics {} else Modifier,
+            // Behind Pause and the level note, the board is out of reach, also for TalkBack.
+            modifier = if ((paused || noteShown) && !ui.isOver) Modifier.clearAndSetSemantics {} else Modifier,
             guided = guided,
             guide = guide,
             onSkipGuide = {
@@ -293,7 +324,7 @@ fun GameScreen(
                 }
             }
             val place = Modifier.align(Alignment.TopCenter).padding(top = top, start = OPENING_SIDE, end = OPENING_SIDE).then(shrinking)
-            if (level != null) LevelOpening(level, place) else if (daily != null) DailyOpening(daily, place)
+            if (level != null) LevelOpening(level, place, teaches = teachesLevelNote(level, levelNoteOpened)) else if (daily != null) DailyOpening(daily, place)
         }
         val aim = aimOpen ?: lastAim[0]
         if (aim != null && !aiming.gone) {
@@ -317,6 +348,10 @@ fun GameScreen(
                 modifier = Modifier.align(Alignment.BottomCenter).slideUp { asking.up }.padding(start = 10.dp, end = 10.dp, bottom = 10.dp),
                 motion = asking,
             )
+        }
+        val rules = level ?: daily?.level
+        if (rules != null && (noteShown || !noting.gone)) {
+            LevelNote(rules, daily, onResume = { noteOpen = false }, motion = noting, corner = { corner[0] })
         }
         if (pauseOpen || !pausing.gone) {
             PauseNote(

@@ -38,6 +38,8 @@ object Doodles {
     const val TICK = "M4.5 12.5l5 5L19.5 6.5"
     const val RETRY = "M20 12a8 8 0 1 1-2.3-5.7 M20 4v5h-5"
     const val NEXT = "M3 12h16M13 6l6 6-6 6"
+    /** The (i) in the mission note's first row: the note opens the level note (D-38, draw.py `ICONS["info"]`). */
+    const val INFO = "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 11v5.6 M12 7.7h.01"
     const val TARGET = "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 16.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9z M12 12.5v-1"
     const val MAP = "M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z M9 4v14 M15 6v14"
     const val WALL = "M3 7.5h18v11H3z M3 13h18 M9 7.5v5.5 M15 13v5.5 M6 13v5.5 M18 7.5v5.5"

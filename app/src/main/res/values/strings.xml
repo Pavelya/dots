@@ -242,6 +242,14 @@
     <string name="mission_done">Mission done</string>
     <!-- The mission note's head after a rescue passed because the dots ran out (D-44). -->
     <string name="mission_dots_ran_out">The dots ran out</string>
+    <!-- The level note (D-38): a tap on the mission note shows the level's rules over the board. -->
+    <string name="mission_show_rules">Show the level’s rules</string>
+    <string name="level_note_teach">Tap the mission note to see this again.</string>
+    <string name="level_note_title">%1$s, the level’s rules</string>
+    <string name="level_rocks_label">Rocks:</string>
+    <string name="level_rocks">no dot can go on a rock, but a ring can pass over one.</string>
+    <string name="level_pearls_label">Pearls:</string>
+    <string name="level_pearls">a dot captured on a pearl counts 2.</string>
     <string name="target_lead">Lead by %1$s</string>
     <string name="target_saved">Keep %1$s safe</string>
     <string name="target_boosters">With %1$s unused</string>

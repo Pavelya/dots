@@ -59,6 +59,7 @@ class SettingsRepositoryTest {
             links = true,
             placing = PlacingMethod.TWO_TAPS,
             tutorialSkipped = true,
+            levelNoteOpened = true,
             dailyAhead = true,
             showAdOffers = false,
             adsInEu = true,

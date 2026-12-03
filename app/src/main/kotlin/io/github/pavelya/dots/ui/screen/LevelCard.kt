@@ -145,28 +145,7 @@ fun LevelCard(
                 }
                 CloseButton(style, onClose)
             }
-            level.rule?.let { rule ->
-                val label = stringResource(R.string.level_boss)
-                val ruleLabel = stringResource(R.string.level_boss_rule)
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .border(2.dp, style.red, TOOL_SHAPE)
-                        .padding(horizontal = 12.dp, vertical = 8.dp),
-                ) {
-                    Text(label.uppercase(), style = NoteText.small, fontWeight = FontWeight.ExtraBold, color = style.red)
-                    Text(
-                        buildAnnotatedString {
-                            withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(ruleLabel) }
-                            append(' ')
-                            append(ruleText(rule))
-                        },
-                        style = NoteText.body,
-                        color = style.pencil,
-                    )
-                }
-            }
+            BossBanner(level, style)
             // A rescue says how a dot is saved, right under its mission (canvas frame `stars-2-05-card`).
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 MissionLine(level, style)
@@ -188,7 +167,7 @@ fun LevelCard(
                 }
                 if (shared) BoosterRow(boosters, style, small, onBooster)
             }
-            HolesLine(level, style)
+            holesLine(level)?.let { (label, text) -> RuleLine(label, text, style) }
             StarTargetRows(level, style, from = 1)
             if (asking && replaces != null) {
                 ReplaceQuestion(
@@ -260,17 +239,21 @@ internal fun BoardPicture(level: Level, modifier: Modifier) {
 }
 
 /**
- * On a level whose board has holes, one line saying whether their edge is safe, like the board's
- * edge, or open, so a ring can go round them (decision 0034). The board draws both alike, so the
- * player learns it here before the first move. A level without holes has no line.
+ * On a level whose board has holes, the words of the line saying whether their edge is safe, like
+ * the board's edge, or open, so a ring can go round them (decision 0034): its bold label and the
+ * rest. The board draws both alike, so the player learns it here before the first move, and in the
+ * level note during play. A level without holes has no line.
  */
 @Composable
-private fun HolesLine(level: Level, style: Palette) {
-    val (label, text) = when (level.holes) {
-        Holes.NONE -> return
-        Holes.BORDER -> stringResource(R.string.level_holes_border_label) to stringResource(R.string.level_holes_border)
-        Holes.OPEN -> stringResource(R.string.level_holes_open_label) to stringResource(R.string.level_holes_open)
-    }
+internal fun holesLine(level: Level): Pair<String, String>? = when (level.holes) {
+    Holes.NONE -> null
+    Holes.BORDER -> stringResource(R.string.level_holes_border_label) to stringResource(R.string.level_holes_border)
+    Holes.OPEN -> stringResource(R.string.level_holes_open_label) to stringResource(R.string.level_holes_open)
+}
+
+/** A rule in one line of Body, Pencil: its [label] in bold, then the [text]. */
+@Composable
+internal fun RuleLine(label: String, text: String, style: Palette, modifier: Modifier = Modifier) {
     Text(
         buildAnnotatedString {
             withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(label) }
@@ -279,7 +262,27 @@ private fun HolesLine(level: Level, style: Palette) {
         },
         style = NoteText.body,
         color = style.pencil,
+        modifier = modifier,
     )
+}
+
+/**
+ * A boss level's rule, in a frame of Red ink: "BOSS LEVEL", then "Its rule:" and the rule. On the
+ * Level card and in the level note; nothing for other levels.
+ */
+@Composable
+internal fun BossBanner(level: Level, style: Palette) {
+    val rule = level.rule ?: return
+    Column(
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .border(2.dp, style.red, TOOL_SHAPE)
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+    ) {
+        Text(stringResource(R.string.level_boss).uppercase(), style = NoteText.small, fontWeight = FontWeight.ExtraBold, color = style.red)
+        RuleLine(stringResource(R.string.level_boss_rule), ruleText(rule), style)
+    }
 }
 
 /**

@@ -8,7 +8,8 @@ import dots.engine.Player
 import dots.engine.Pos
 
 /**
- * The positions of D-35's canvas frames `count-*` (docs/design/canvas/draw.py, `COUNT_GAMES`), as
+ * The positions of D-35's canvas frames `count-*` (docs/design/canvas/draw.py, `COUNT_GAMES`), and Reef
+ * mid-game (`POSITIONS["reef"]`), as
  * games played by the rules from each level's start. Each game is its dots in the order played,
  * the player's and the computer's taking turns as the engine gives them; the scores, captures and
  * counts are the frames'.
@@ -68,6 +69,19 @@ internal object CountGames {
             7, 8, 10, 5, 10, 2, 9, 12, 4, 11, 9, 6, 5, 8, 11, 9, 9, 8, 10, 7, 6, 9, 3, 7,
             7, 9, 8, 11, 9, 7, 3, 8, 6, 11, 9, 5, 8, 10, 9, 11, 12, 10, 7, 10, 5, 10, 8, 4,
             5, 12,
+        ),
+    )
+
+    /**
+     * 4-18, Reef, mid-game, red to move, 3 to 1 up with 8 dots left against 17 (canvas frames `game-reef`
+     * and `level-note-4-18`): red's ring round the open hole and a blue dot, its small ring round a blue dot
+     * on a pearl, and blue's ring over a rock.
+     */
+    val reefMid = Played(
+        Campaign.level(4, 18),
+        points(
+            3, 7, 11, 3, 5, 8, 8, 5, 8, 6, 3, 6, 11, 1, 2, 8, 8, 4, 1, 7, 12, 2, 5, 7,
+            7, 5, 3, 8, 12, 3, 4, 7, 9, 5, 2, 6, 10, 2, 7, 4, 11, 4, 12, 4,
         ),
     )
 
