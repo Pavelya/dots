@@ -95,6 +95,7 @@ import io.github.pavelya.dots.game.Bubble
 import io.github.pavelya.dots.game.GameUiState
 import io.github.pavelya.dots.game.OpponentLook
 import io.github.pavelya.dots.game.bossCountdown
+import io.github.pavelya.dots.data.FirstMeeting
 import io.github.pavelya.dots.ui.board.AreaGlow
 import io.github.pavelya.dots.ui.board.BoardInput
 import io.github.pavelya.dots.ui.board.BoardMarks
@@ -171,6 +172,9 @@ import kotlinx.coroutines.flow.first
  *   [levelStep] is up, the tutorial's step note lies over the player's line and the tool bar, which
  *   slides away under it as for "Out of dots!", and the tutorial's hand points at the mission note
  *   ([PointingHand]). The speech bubble waits until it has gone, and while [noBubble]. Skip calls [onSkipStep].
+ *   With a [meeting] (A-40; rocks-and-pearls.md, "First meeting"), the same note teaches rocks or
+ *   pearls instead, and the hand points at the rock or the pearl on the board ([meetingHand]),
+ *   with nothing circled.
  *
  * The board draws the links between touching dots of one side when [links] is on (the player's
  * setting), and always in the tutorial's linking level while its steps are guided: that level
@@ -223,6 +227,7 @@ internal fun GameBoard(
     guide: Tutorial.Step? = null,
     onSkipGuide: () -> Unit = {},
     levelStep: NoteMotion? = null,
+    meeting: FirstMeeting? = null,
     onSkipStep: () -> Unit = {},
     noBubble: Boolean = false,
     links: Boolean = false,
@@ -290,6 +295,12 @@ internal fun GameBoard(
     }
     // No speech bubble while the step shows: the hand stands where it sits under the mission note.
     val stepShown = levelStep != null && !levelStep.gone
+    // The step that teaches rocks or pearls points at the board; the hand fades with the note.
+    val meetingHandShown = if (meeting != null && levelStep != null && stepShown) {
+        meetingHand(meeting, state, human.opponent) { levelStep.up }
+    } else {
+        null
+    }
     val shownState = if (undone != null && !ownGone) undone.before else state
     val left = state.dotsLeft(if (ui.vsComputer) human else Player.RED)
     val missionOpen = ui.mission?.isDecided != true
@@ -448,6 +459,7 @@ internal fun GameBoard(
                 dangers = ui.dangers,
                 marked = ui.level?.mission?.let(::missionDot)?.takeUnless { ui.isOver },
                 pointer = guide?.point,
+                hand = meetingHandShown,
                 marks = marks,
                 showLinks = links || (guided && ui.level?.let(Tutorial::lesson) == Tutorial.Lesson.LINKING),
                 moment = landed,
@@ -543,7 +555,7 @@ internal fun GameBoard(
             note?.let {
                 val shown = { campaign?.missionShown?.invoke() ?: 1f }
                 // The step's hand fades on its own, as the level note grows out of the note.
-                val hand = levelStep?.takeIf { stepShown }?.let { step -> { step.up } }
+                val hand = levelStep?.takeIf { stepShown && meeting == null }?.let { step -> { step.up } }
                 val swing = Modifier.graphicsLayer {
                     val size = if (capture != null) capture.noteScale(moment.now) else 1f
                     scaleX = size
@@ -566,7 +578,8 @@ internal fun GameBoard(
         }
         if (levelStep != null && stepShown) {
             // Over the player's line and the tool bar, 10 dp from the sides and 6 dp from the bottom (draw.py, `step_note`).
-            LevelNoteStep(style, onSkipStep, Modifier.align(Alignment.BottomCenter).slideUp { levelStep.up }.padding(start = 10.dp, end = 10.dp, bottom = 6.dp))
+            val place = Modifier.align(Alignment.BottomCenter).slideUp { levelStep.up }.padding(start = 10.dp, end = 10.dp, bottom = 6.dp)
+            if (meeting != null) MeetingStep(meeting, style, onSkipStep, place) else LevelNoteStep(style, onSkipStep, place)
         }
         turnBanner?.let { TurnBanner(it, collects = state.isCleanup, style, Modifier.offset(y = maxHeight * 0.38f)) }
         CaptureOverlay(landed, moment, state.width, state.height, spots, style)

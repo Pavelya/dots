@@ -576,6 +576,7 @@ fun DotsApp(navController: NavHostController = rememberNavController()) {
                                 // The board's music: its level's, or for free play and the daily puzzle the world reached.
                                 val shown by game.ui.collectAsStateWithLifecycle()
                                 val map by app.progress.map.collectAsStateWithLifecycle()
+                                val passedLevels by app.progress.saved.collectAsStateWithLifecycle()
                                 val music = gameMusic(shown.level, shown.vsComputer, map)
                                 LaunchedEffect(music) { gameTrack = music }
                                 DisposableEffect(Unit) { onDispose { gameTrack = null } }
@@ -608,6 +609,10 @@ fun DotsApp(navController: NavHostController = rememberNavController()) {
                                         // Until the level note is first opened, a step on the first turn points at it (A-38), or, after Skip, the opening says where it is (D-38).
                                         levelNoteOpened = settings.value?.levelNoteOpened ?: false,
                                         onLevelNoteOpened = { appScope.launch { app.settings.update { it.copy(levelNoteOpened = true) } } },
+                                        // 4-1 and 4-2 teach rocks and pearls on their first turn until passed (A-40).
+                                        levelPassed = shown.level?.let { passedLevels?.isPassed(it) } ?: true,
+                                        meetingsSkipped = settings.value?.meetingsSkipped ?: AppSettings().meetingsSkipped,
+                                        onSkipMeeting = { meeting -> appScope.launch { app.settings.update { it.copy(meetingsSkipped = it.meetingsSkipped + meeting) } } },
                                         onShare = { text -> shareText(context, text) },
                                         toNextPuzzle = app.clock::toNextPuzzle,
                                         // Google Play's review prompt, after a level won with three stars, at most once a month.

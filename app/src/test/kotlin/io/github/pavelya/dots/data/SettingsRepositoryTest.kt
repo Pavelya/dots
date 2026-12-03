@@ -60,6 +60,7 @@ class SettingsRepositoryTest {
             placing = PlacingMethod.TWO_TAPS,
             tutorialSkipped = true,
             levelNoteOpened = true,
+            meetingsSkipped = setOf(FirstMeeting.ROCKS, FirstMeeting.PEARLS),
             dailyAhead = true,
             showAdOffers = false,
             adsInEu = true,

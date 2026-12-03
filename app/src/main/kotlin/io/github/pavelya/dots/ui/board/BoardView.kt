@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
@@ -90,7 +91,9 @@ import kotlin.random.Random
  * they run from the booster's mark at its point, in Pencil. The board tells tests where they are
  * ([GuidesAt]). [pointer] is the point
  * the tutorial asks the player to tap: circled in the player's ink, with a hand pointing at it (the
- * wireframes' "Tutorial level"). A level's board may have holes, where no grid line reaches, so the
+ * wireframes' "Tutorial level"). [hand] is the tutorial's hand alone, pointing at a point with
+ * nothing circled, as the steps that teach rocks and pearls show it (A-40); the board tells tests
+ * where it points ([HandAt]). A level's board may have holes, where no grid line reaches, so the
  * board can have an odd outline and gaps inside. Blocked points, a wall booster's among them, carry
  * the wall's mark, and bonus points a pearl's; [marks] adds the booster preview and the Hint's
  * circle (A-05).
@@ -120,6 +123,7 @@ fun BoardView(
     marked: Pos? = null,
     guides: Boolean = false,
     pointer: Pos? = null,
+    hand: BoardHand? = null,
     marks: BoardMarks = BoardMarks.NONE,
     moment: BoardMoment? = null,
     time: () -> Float = { Float.MAX_VALUE },
@@ -140,6 +144,7 @@ fun BoardView(
                 contentDescription = description
                 linksShown = showLinks
                 guided?.let { guidesAt = it }
+                hand?.let { handAt = it.at }
             },
     ) {
         val geometry = BoardGeometry(state.width, state.height, size.width, size.height)
@@ -147,6 +152,7 @@ fun BoardView(
         val frame = Frame.of(moment, if (moment == null) Float.MAX_VALUE else time(), areas, regions, edgeMarks, glow, booster, bt, undone)
         drawPosition(state, areas, geometry, style, lastMove, preview, showLinks, dangers, marked, marks, guided, frame, if (guided != null) guideReach() else 1f)
         pointer?.let { drawPointer(geometry.center(it), geometry, style) }
+        hand?.let { drawBoardHand(it, geometry, style) }
     }
 }
 
@@ -356,6 +362,10 @@ private var SemanticsPropertyReceiver.linksShown by LinksShown
 val GuidesAt = SemanticsPropertyKey<Pos>("GuidesAt")
 private var SemanticsPropertyReceiver.guidesAt by GuidesAt
 
+/** The point the board's [BoardHand] points at, for tests. */
+val HandAt = SemanticsPropertyKey<Pos>("HandAt")
+private var SemanticsPropertyReceiver.handAt by HandAt
+
 /**
  * What a booster adds to the board (A-05). In the booster preview: the [targets] it may be aimed
  * at, the [point] chosen (or under the finger while it drags over a target), a [wall] about to go up, the bomb's [plus] and the pieces it would take away ([gone]: the
@@ -390,12 +400,32 @@ private fun DrawScope.drawPointer(at: Offset, geometry: BoardGeometry, style: Bo
     translate(at.x - 6.dp.toPx(), at.y + 4.dp.toPx()) { drawHand(style) }
 }
 
-/** The tutorial's hand with its top left corner here: paper inside, a Pencil outline. */
-private fun DrawScope.drawHand(style: BoardStyle) {
+/** The tutorial's hand with its top left corner here: paper inside, a Pencil outline, at [alpha]. */
+private fun DrawScope.drawHand(style: BoardStyle, alpha: Float = 1f) {
     val unit = 1.dp.toPx()
     scale(unit, unit, pivot = Offset.Zero) {
-        drawPath(HAND, style.paper)
-        drawPath(HAND, style.pencil, style = Stroke(width = 1.6f, join = StrokeJoin.Round))
+        drawPath(HAND, style.paper, alpha = alpha)
+        drawPath(HAND, style.pencil, alpha = alpha, style = Stroke(width = 1.6f, join = StrokeJoin.Round))
+    }
+}
+
+/**
+ * The tutorial's hand pointing up at the point [at] with nothing circled (A-40; rocks-and-pearls.md,
+ * "First meeting"): its fingertip [shift] spacings right of the point's centre and 0.4 of a spacing
+ * below it, just under the point's mark, the hand turned 4° to the left (draw.py, `hand_at`). It
+ * shows as [shown] says, from 0 to 1.
+ */
+class BoardHand(val at: Pos, val shift: Float = 0f, val shown: () -> Float = { 1f })
+
+private fun DrawScope.drawBoardHand(hand: BoardHand, geometry: BoardGeometry, style: BoardStyle) {
+    val alpha = hand.shown().coerceIn(0f, 1f)
+    if (alpha <= 0f) return
+    val point = geometry.center(hand.at)
+    val tip = Offset(point.x + hand.shift * geometry.spacing, point.y + 0.4f * geometry.spacing)
+    val left = tip.x - HAND_TIP_X.toPx()
+    val top = tip.y - HAND_TIP_Y.toPx()
+    rotate(-4f, pivot = Offset(left + 24.dp.toPx(), top + 28.dp.toPx())) {
+        translate(left, top) { drawHand(style, alpha) }
     }
 }
 

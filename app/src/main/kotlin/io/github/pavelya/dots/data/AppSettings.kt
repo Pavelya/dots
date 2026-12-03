@@ -25,6 +25,18 @@ enum class PlacingMethod(val key: String) {
 }
 
 /**
+ * Something new on the board that a level's first turn teaches with one guided step
+ * (docs/design/rocks-and-pearls.md, "First meeting: one step on 4-1 and on 4-2").
+ */
+enum class FirstMeeting {
+    /** Rocks, on 4-1. */
+    ROCKS,
+
+    /** Pearls, on 4-2. */
+    PEARLS,
+}
+
+/**
  * What the player chose: in Settings, and the board size and game length of free play and two
  * players, chosen on Play a game and remembered for the next game.
  */
@@ -57,6 +69,11 @@ data class AppSettings(
      * level opening ends with a line saying the note brings it back (game-screens.md, "The level note").
      */
     val levelNoteOpened: Boolean = false,
+    /**
+     * The first meetings whose step the player skipped: Skip on the step that teaches rocks (4-1) or
+     * pearls (4-2) hides that step for good (docs/design/rocks-and-pearls.md, "First meeting").
+     */
+    val meetingsSkipped: Set<FirstMeeting> = emptySet(),
     /**
      * The developer menu's "a year ahead": the daily puzzle's clock runs 365 days on
      * ([PuzzleClock.shiftDays]), since the puzzles start on 1 January 2027. Players never see it.

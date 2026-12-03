@@ -54,7 +54,7 @@ class BoardInput(
  *   it off the board places nothing.
  *
  * It decides nothing about the game: which points are playable comes back as the [preview]. The
- * tutorial's [pointer], the boosters' [marks] and the links ([showLinks]) are drawn as [BoardView] draws them. In a booster
+ * tutorial's [pointer] and [hand], the boosters' [marks] and the links ([showLinks]) are drawn as [BoardView] draws them. In a booster
  * preview the same touches choose the booster's point (the game decides). Under drag the guides
  * show there only while the finger is over a target, which then holds the booster's mark; over any
  * other point the mark stays where it was chosen and the guides go (motion.md, "Aiming Wall or
@@ -77,6 +77,7 @@ fun PlayableBoard(
     dangers: List<Danger> = emptyList(),
     marked: Pos? = null,
     pointer: Pos? = null,
+    hand: BoardHand? = null,
     marks: BoardMarks = BoardMarks.NONE,
     showLinks: Boolean = false,
     moment: BoardMoment? = null,
@@ -161,6 +162,7 @@ fun PlayableBoard(
         // In a booster preview, only while the finger holds the booster's mark: it is over a target.
         guides = method == PlacingMethod.DRAG && fingerDown && (marks.targets.isEmpty() || (fingerAt != null && fingerAt == marks.point)),
         pointer = pointer,
+        hand = hand,
         marks = marks,
         showLinks = showLinks,
         moment = moment,
