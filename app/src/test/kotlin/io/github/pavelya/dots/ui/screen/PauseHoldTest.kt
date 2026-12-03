@@ -178,6 +178,8 @@ class PauseHoldTest {
 
         vm.place(red[0])
         pause()
+        advance(1_000) // Pause has slid up: a tap on it reaches its icons
+        assertEquals("no answer under Pause", 0, vm.computerDots())
         compose.onNodeWithContentDescription("How to play").performClick()
         advance(100)
         compose.onNodeWithText("Rules page").assertExists()
