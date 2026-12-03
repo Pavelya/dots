@@ -21,7 +21,9 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
+import dots.engine.GameState
 import dots.engine.Player
+import dots.engine.Pos
 import io.github.pavelya.dots.data.AppSettings
 import io.github.pavelya.dots.data.Credits
 import io.github.pavelya.dots.data.PlacingMethod
@@ -212,12 +214,12 @@ class SettingsAndRulesTest {
     }
 
     @Test
-    fun `How to play shows the six rules with their pictures, and Play the tutorial`() {
+    fun `How to play shows the seven rules with their pictures, and Play the tutorial`() {
         // The pictures teach the rules, so they show links whatever the player chose (A-20).
         var played = 0
         compose.setContent { DotsTheme { RulesScreen(onBack = {}, onPlayTutorial = { played++ }) } }
 
-        for (title in listOf("Placing", "Capturing", "Empty rings", "The border", "How a game ends", "Rocks and pearls")) {
+        for (title in listOf("Placing", "Capturing", "Empty rings", "The border", "How a game ends", "Rocks and pearls", "Holes")) {
             compose.onNodeWithText(title).assertExists()
         }
         // How a game ends covers both endings: the dot budget and an open-ended game (A-19).
@@ -233,8 +235,17 @@ class SettingsAndRulesTest {
         compose.onNodeWithContentDescription(
             "A red ring of six dots passes over a rock and captures a blue dot on a pearl, which counts as 2 dots.",
         ).assertExists()
+        // Holes keep the Level card's two holes lines, safe and open (A-42).
+        compose.onNodeWithText("holes are safe: a dot next to a hole can never be captured.", substring = true).assertExists()
+        compose.onNodeWithText(
+            "holes are open: a ring can go round a hole, so a dot next to one can be captured.",
+            substring = true,
+        ).assertExists()
+        compose.onNodeWithContentDescription(
+            "A blue dot next to a hole, with red dots on its other sides. Where holes are safe, it cannot be captured.",
+        ).assertExists()
         val pictures = compose.onAllNodes(SemanticsMatcher.keyIsDefined(LinksShown)).fetchSemanticsNodes()
-        assertEquals(6, pictures.size)
+        assertEquals(7, pictures.size)
         assertTrue(pictures.all { it.config[LinksShown] })
 
         compose.onNodeWithText("Play the tutorial").assertIsDisplayed().performClick()
@@ -246,5 +257,25 @@ class SettingsAndRulesTest {
         val picture = RulePictures.rocksAndPearls
         assertEquals("the ring's dot on a pearl counts as 2 dots", 2, picture.score(Player.RED))
         assertEquals(0, picture.score(Player.BLUE))
+    }
+
+    @Test
+    fun `the holes picture's blue dot is safe next to a safe hole, and taken next to an open one`() {
+        val picture = RulePictures.holes
+        assertTrue("the picture has a hole in the middle", picture.isHole(2, 2))
+        assertEquals(0, picture.score(Player.RED))
+        // Red's ring round the hole and the blue dot: it captures only where holes are open.
+        fun ringRound(holesAreBorder: Boolean) = GameState.fromAscii(
+            """
+            ..R..
+            .RBR.
+            .R-R.
+            .....
+            .....
+            """,
+            holesAreBorder = holesAreBorder,
+        ).play(Pos(2, 3)).state.score(Player.RED)
+        assertEquals("safe holes shelter the blue dot", 0, ringRound(holesAreBorder = true))
+        assertEquals("open holes do not", 1, ringRound(holesAreBorder = false))
     }
 }

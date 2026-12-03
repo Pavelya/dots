@@ -139,7 +139,7 @@ class TutorialScreenshotTest(private val case: ThemeCase) {
         capture("rules_screen")
     }
 
-    /** How to play scrolled to its end, rocks and pearls last, as the frames `pearls-rules-*` show it (D-37). */
+    /** How to play scrolled to its end, holes last, as the frames `holes-rules-*` show it (A-42). */
     @Test
     fun rulesEnd() = rulesEnd("rules_screen_end", dark = false)
 
@@ -149,7 +149,7 @@ class TutorialScreenshotTest(private val case: ThemeCase) {
     private fun rulesEnd(name: String, dark: Boolean) {
         assumeTrue("How to play is not the game screen", case.isNotebook)
         show(dark) { RulesScreen(onBack = {}, onPlayTutorial = {}) }
-        compose.onNodeWithText("whoever captures it.", substring = true).performScrollTo()
+        compose.onNodeWithText("The Level card says which.", substring = true).performScrollTo()
         capture(name)
     }
 }

@@ -234,5 +234,5 @@ new lines and words too. Every frame with an empty pearl in play shows its 2.
 | [V-31](https://github.com/Pavelya/dots/issues/445) The pearl shows its 2 | The new mark, in all three themes. |
 | [V-32](https://github.com/Pavelya/dots/issues/446) The capture on a pearl says why | The pearl's swell and the words under +N. |
 
-Found on the way: How to play says nothing about holes either
-([A-42](https://github.com/Pavelya/dots/issues/447)).
+How to play's entry on holes ([A-42](https://github.com/Pavelya/dots/issues/447)) is on the
+[canvas README](canvas/README.md#how-to-play-holes).

@@ -318,6 +318,9 @@
     <string name="rules_rocks_and_pearls">Rocks and pearls</string>
     <string name="rules_rocks_and_pearls_text">Some boards have rocks and pearls. No dot can go on a rock, but a ring can pass over one. A dot captured on a pearl counts as 2 dots, whoever captures it.</string>
     <string name="rules_rocks_and_pearls_picture">A red ring of six dots passes over a rock and captures a blue dot on a pearl, which counts as 2 dots.</string>
+    <string name="rules_holes">Holes</string>
+    <string name="rules_holes_text">Some boards have holes, places with no point. On some levels, holes are safe: a dot next to a hole can never be captured. On others, holes are open: a ring can go round a hole, so a dot next to one can be captured. The Level card says which.</string>
+    <string name="rules_holes_picture">A blue dot next to a hole, with red dots on its other sides. Where holes are safe, it cannot be captured.</string>
     <string name="play_tutorial">Play the tutorial</string>
 
     <!-- The tutorial's guided steps (A-06) -->
