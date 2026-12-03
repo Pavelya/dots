@@ -2175,16 +2175,20 @@ def pearl_frame(t, key, uid, w=360, h=720):
     return fitted_frame(t, k, pos, uid, w, h)
 
 
-# How to play gains one entry at its end: rocks and pearls, with a picture where a red ring passes over a rock and
-# takes a blue dot on a pearl. The screen is drawn scrolled to the end, under its fixed header (RulesScreen.kt).
+# How to play ends with rocks and pearls (D-37), a red ring passing over a rock and taking a blue dot on a pearl, then
+# holes (A-42), a red ring round an open hole. The screen is drawn scrolled to the end, under its fixed header
+# (RulesScreen.kt).
 RULE_PICTURES = {  # 5 x 5 boards, 72 dp, links shown, as RulePictures draws them
     "border": dict(red=[(0, 1), (1, 1), (0, 3), (1, 3), (1, 2)], blue=[(0, 2)], areas=[], last=(1, 2), n=5),
     "end": dict(red=[(1, 1), (3, 3)], blue=[(3, 1), (1, 3)], areas=[], last=None, n=5),
     "rocks-and-pearls": dict(red=[(1, 1), (2, 1), (3, 2), (2, 3), (1, 3), (0, 2)], blue=[(2, 2)], n=5, last=(3, 2),
                              areas=[area("red", [(1, 1), (2, 1), (3, 2), (2, 3), (1, 3), (0, 2)], [(2, 2)])],
                              rocks=[(1, 2)], pearls=[(2, 2)]),
+    # Holes (A-42): a hole in the middle, a blue dot next to it and red dots on its other three sides. The hole shows
+    # as a gap in the grid, as on the board; a capture round it would cover it with the wash.
+    "holes": dict(red=[(2, 0), (1, 1), (3, 1)], blue=[(2, 1)], n=5, last=(3, 1), areas=[], holes=[(2, 2)]),
 }
-RULES = [  # picture, title, text: the last three entries of How to play
+RULES = [  # picture, title, text: the last entries of How to play
     ("border", "The border", "Dots on the edge of the board can never be captured, because no ring can go round them."),
     ("end", "How a game ends", "Both sides have the same number of dots to place, and the game ends when all are "
                                "placed. In an open-ended game there is no limit: a player taps Stop when the dots "
@@ -2193,17 +2197,21 @@ RULES = [  # picture, title, text: the last three entries of How to play
     ("rocks-and-pearls", "Rocks and pearls", "Some boards have rocks and pearls. No dot can go on a rock, but a ring "
                                              "can pass over one. A dot captured on a pearl counts as 2 dots, whoever "
                                              "captures it."),
+    ("holes", "Holes", "Some boards have holes, places with no point. On some levels, holes are safe: a dot next to "
+                       "a hole can never be captured. On others, holes are open: a ring can go round a hole, so a dot "
+                       "next to one can be captured. The Level card says which."),
 ]
 
 
-def rules_frame(t, uid):
+def rules_frame(t, uid, keys=("border", "end", "rocks-and-pearls")):
+    """How to play scrolled to its end, under its fixed header: the entries keys, the last of which ends the list."""
     entries = "".join(
         f'<div style="display: flex; gap: 12px; align-items: flex-start">'
         f'<div style="flex-shrink: 0; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); display: flex">'
         f'{theme_board_svg(dict(t, style="notebook"), RULE_PICTURES[key], uid + key[:3], size=72, sp=14.4, links=True)}</div>'
         f'<div style="display: flex; flex-direction: column; gap: 2px">'
         f'<div style="{HEADLINE}; font-weight: 700; color: {t["pencil"]}">{title}</div>'
-        f'<div style="{BODY}">{text}</div></div></div>' for key, title, text in RULES)
+        f'<div style="{BODY}">{text}</div></div></div>' for key, title, text in RULES if key in keys)
     return root(t, f'<div style="position: absolute; left: 16px; right: 16px; top: 0; height: 64px; display: flex; '
                    f'align-items: center; gap: 16px; background: {t["paper"]}; z-index: 1">'
                    f'<span style="{LABEL}; color: {t["blue"]}">Back</span>'
@@ -3170,6 +3178,12 @@ def jobs(only=None):
             out.append((f"pearls-rules-{version}", "PearlsRules" + ("" if version == "light" else "Dark"),
                          f"How to play, scrolled to its end: rocks and pearls, {version}",
                          lambda t, u: rules_frame(t, u), (W, H), t, f"PearlsRules{version[0]}"))
+    if only in (None, "holes"):
+        for version, t in THEMES.items():
+            out.append((f"holes-rules-{version}", "HolesRules" + ("" if version == "light" else "Dark"),
+                         f"How to play, scrolled to its end: holes, {version}",
+                         lambda t, u: rules_frame(t, u, ("end", "rocks-and-pearls", "holes")), (W, H), t,
+                         f"HolesRules{version[0]}"))
     if only in (None, "level-note"):
         for stem, name, title, key, size in NOTE_FRAMES:
             for version, t in THEMES.items():

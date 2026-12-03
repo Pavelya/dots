@@ -186,6 +186,22 @@ canvas.
 The Level card frames of Reef and Rocky Shore and the level note's Reef frames carry the special
 points' lines and words too, the pearl's mark with its 2.
 
+## How to play: holes
+
+How to play ends with a seventh entry after Rocks and pearls: **Holes**. Its words keep the Level
+card's two holes lines ([theme page](../theme-notebook.md#holes-rocks-and-pearls)): "Some boards
+have holes, places with no point. On some levels, holes are safe: a dot next to a hole can never
+be captured. On others, holes are open: a ring can go round a hole, so a dot next to one can be
+captured. The Level card says which." The picture is a 5 x 5 board with a hole in the middle, a
+blue dot just above it and red dots on its other three sides. The hole shows as a gap in the grid,
+as on the board; a capture round it would cover it with the wash, so the picture shows none.
+TalkBack: "A blue dot next to a hole, with red dots on its other sides. Where holes are safe, it
+cannot be captured." The frames are 360 x 800, after the rocks and pearls frames on the canvas.
+
+| Frame | Light | Dark |
+| --- | --- | --- |
+| **How to play, scrolled to its end.** How a game ends, Rocks and pearls, then Holes. | <img src="holes-rules-light.png" width="160" alt="Light: How to play ending with Holes, a blue dot above a hole with red dots round it"> | <img src="holes-rules-dark.png" width="160" alt="Dark: How to play ending with Holes"> |
+
 ## The Settings icon
 
 The map's Settings icon is a cog of eight teeth, drawn by hand, with a hole like the Pause icon's
@@ -347,6 +363,7 @@ python3 docs/design/canvas/draw.py --only count         # the computer's dots le
 python3 docs/design/canvas/draw.py --only stars         # star targets and the star counter
 python3 docs/design/canvas/draw.py --only level-note    # the level note and its step
 python3 docs/design/canvas/draw.py --only pearls        # teaching rocks and pearls
+python3 docs/design/canvas/draw.py --only holes         # How to play's holes entry
 ```
 
 It needs Python 3, Google Chrome and a network connection (the fonts come from Google Fonts). The

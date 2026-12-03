@@ -96,12 +96,27 @@ object RulePictures {
         .....
         """,
     ).play(Pos(3, 2)).state
+
+    /**
+     * Holes: a blue dot next to a hole, with red dots on its other three sides. The holes are safe, so it cannot be
+     * captured. The hole shows as a gap in the grid; a capture round an open hole would cover it with the wash.
+     */
+    val holes: GameState = GameState.fromAscii(
+        """
+        ..R..
+        .RB..
+        ..-..
+        .....
+        .....
+        """,
+        holesAreBorder = true,
+    ).play(Pos(3, 1)).state
 }
 
 /**
  * How to play (the wireframes' "Rules"): placing, capturing, empty rings, the border, how a game
- * ends, and rocks and pearls, each with a small board picture, and Play the tutorial ([onPlayTutorial]) as the one big
- * button, always in reach below the list.
+ * ends, rocks and pearls, and holes, each with a small board picture, and Play the tutorial ([onPlayTutorial]) as the
+ * one big button, always in reach below the list.
  */
 @Composable
 fun RulesScreen(onBack: () -> Unit, onPlayTutorial: () -> Unit) {
@@ -123,6 +138,7 @@ fun RulesScreen(onBack: () -> Unit, onPlayTutorial: () -> Unit) {
             Rule(RulePictures.border, Pos(1, 2), R.string.rules_border, R.string.rules_border_text, R.string.rules_border_picture, style, boardStyle)
             Rule(RulePictures.end, null, R.string.rules_end, R.string.rules_end_text, R.string.rules_end_picture, style, boardStyle)
             Rule(RulePictures.rocksAndPearls, Pos(3, 2), R.string.rules_rocks_and_pearls, R.string.rules_rocks_and_pearls_text, R.string.rules_rocks_and_pearls_picture, style, boardStyle)
+            Rule(RulePictures.holes, Pos(3, 1), R.string.rules_holes, R.string.rules_holes_text, R.string.rules_holes_picture, style, boardStyle)
         }
         BigButton(stringResource(R.string.play_tutorial), style, onPlayTutorial, Modifier.fillMaxWidth().padding(horizontal = 16.dp))
     }
