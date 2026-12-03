@@ -173,4 +173,36 @@ class PauseHoldTest {
 
         resumeAndLand(vm)
     }
+
+    @Test
+    fun `zz diagnose clocks`() {
+        val vm = fewSeeds()
+        compose.setContent { DotsTheme { GameScreen(vm, onToMap = {}, onRules = {}) } }
+        waitFor(missionNote)
+        compose.mainClock.autoAdvance = false
+        val log = StringBuilder()
+        val t0 = compose.mainClock.currentTime
+        vm.place(red[0])
+        log.append("placed thinking=${vm.ui.value.thinking}; ")
+        advance(600)
+        log.append("virtual600 dots=${vm.computerDots()}; ")
+        Thread.sleep(800)
+        log.append("real800 dots=${vm.computerDots()}; ")
+        advance(16)
+        log.append("real800+frame dots=${vm.computerDots()}; ")
+        vm.place(red[1].takeIf { vm.computerDots() == 1 } ?: red[0])
+        log.append("t=${compose.mainClock.currentTime - t0}; ")
+        pause()
+        advance(1000)
+        log.append("paused dots=${vm.computerDots()} thinking=${vm.ui.value.thinking}; ")
+        compose.onNodeWithText("Resume").performClick()
+        advance(100)
+        log.append("resumed pausedShown=${compose.onAllNodes(hasText("Paused")).fetchSemanticsNodes().size}; ")
+        advance(600)
+        log.append("v600 dots=${vm.computerDots()}; ")
+        Thread.sleep(800)
+        advance(16)
+        log.append("real800 dots=${vm.computerDots()}; ")
+        org.junit.Assert.fail(log.toString())
+    }
 }
