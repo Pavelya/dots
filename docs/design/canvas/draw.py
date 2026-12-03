@@ -9,6 +9,7 @@ two Google Fonts):
     python3 docs/design/canvas/draw.py --only cosmetics   # the piece styles, ring effects and Shop
     python3 docs/design/canvas/draw.py --only fit         # the face when the photo doesn't fit (D-34)
     python3 docs/design/canvas/draw.py --only count       # the computer's dots left (D-35)
+    python3 docs/design/canvas/draw.py --only stars       # star targets and the star counter (D-44)
 
 Every frame is 360 x 800 dp, the size of a common Android phone, or 320 x 568 dp for a small phone,
 drawn in the light and the dark
@@ -912,6 +913,10 @@ def theme_board_svg(t, key, uid, size=360, sp=24.0, links=False, contrast=False,
         pieces.append(el("circle", cx=f(x), cy=f(y), r=f(0.45 * sp), fill="none", stroke=t[side], stroke_width=f(w)))
     if pos.get("burst"):
         pieces.extend(burst(t, pos, c))
+    for p in pos.get("circled", ()):  # the mission's dot, circled twice in the player's ink (BoardView.drawCircled)
+        x, y = c(p)
+        pieces += [el("circle", cx=f(x), cy=f(y), r=f(sp * r), fill="none", stroke=t["red"], stroke_width=f(max(sp * w, 1)))
+                   for r, w in ((0.42, 0.07), (0.58, 0.05))]
     body = (f"<defs>{''.join(defs)}</defs>" + el("rect", width=size, height=size, fill=t["paper"]) +
             "".join(fills + grid + link_lines + drag + bands + glows + tubes + cores + marks + pieces))
     return svg(size, size, body, label=None if mini else f"The board, {n} by {n} points")
@@ -1321,8 +1326,8 @@ def game_frame(t, key, uid, links=False, world=1, contrast=False):
                      f'{tape(t, 126, -9, 64, -3)}'
                      f'<div style="{DISPLAY}; color: {t["red"]}">You won!</div>'
                      f'<div style="display: flex; align-items: center; gap: 10px">{stars}</div>'
-                     f'<div style="{BODY}; margin-top: 4px">8 captured · 12 dots to spare</div>'
-                     f'<div style="{SMALL}; color: {t["graphite"]}">Three stars need 14 dots to spare</div>'
+                     f'<div style="{BODY}; margin-top: 4px">8 captured · 18 moves used</div>'
+                     f'<div style="{SMALL}; color: {t["graphite"]}">Three stars: in 16 moves or fewer</div>'
                      f'<div style="align-self: stretch; display: flex; gap: 12px; margin-top: 10px">{retry}'
                      f'{main_button(t, "Next", "flex: 1", ICONS["next"])}</div></div>')
     return root(t, "".join(parts))
@@ -1546,7 +1551,9 @@ def opening_note(t, k, top):
             f'<div style="{DISPLAY}; color: {t["blue"]}">{k["name"]}</div>'
             f'<div style="display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 4px">'
             f'{icon(ICONS["target"], t["red"], 24)}<span style="{TITLE}">{k["mission"]}</span></div>'
-            f'<div style="{BODY}; color: {t["graphite"]}; margin-top: 4px">{k["start"]}</div></div>')
+            f'{how_line(t, k["how"], "center") if k.get("how") else ""}'
+            f'<div style="{BODY}; color: {t["graphite"]}; margin-top: 4px">{k["start"]}</div>'
+            f'{target_rows(t, k["targets"][1:], "center") if k.get("targets") else ""}</div>')
 
 
 def out_of_dots_note(t, n):
@@ -1571,11 +1578,12 @@ def fitted_frame(t, k, pos, uid, w, h):
     board_top = h - PLAYER_LINE - TOOL_BAR - n * sp
     room = board_top - TOP_ROW
     step, side = face_step(room, k["counter"] is not None)
-    parts = [f'<div style="position: absolute; left: 4px; top: 4px">{icon_button(t, "pause", "Pause", isize=30)}</div>',
-             f'<div style="position: absolute; left: 0; right: 0; top: 18px; text-align: center; {LABEL}; '
-             f'color: {t["graphite"]}">{k["title"]}</div>']
+    ended = k["overlay"] == "result"  # Result: the pause icon, the player's line and the tool bar have gone
+    parts = [] if ended else [f'<div style="position: absolute; left: 4px; top: 4px">{icon_button(t, "pause", "Pause", isize=30)}</div>']
+    parts.append(f'<div style="position: absolute; left: 0; right: 0; top: 18px; text-align: center; {LABEL}; '
+                 f'color: {t["graphite"]}">{k["title"]}</div>')
     if k["overlay"] != "opening":  # the opening's big note shrinks into this corner
-        parts.append(mission_note(t, k["mission"], right=12, top=6))
+        parts.append(k["note"](t) if k.get("note") else mission_note(t, k["mission"], right=12, top=6))
     if step in ("full", "smaller"):
         line_top = board_top - OPPONENT_LINE
         counter_top = line_top - COUNTER_GAP - COUNTER if k["counter"] else line_top
@@ -1589,7 +1597,7 @@ def fitted_frame(t, k, pos, uid, w, h):
                      f'height: {side}px; box-sizing: border-box; padding: 8px; {note_style(t, -3)}">'
                      f'{tape(t, round(side * 36 / 124), -9, round(side * 52 / 124), 4)}{face_picture(t, k["face"], side - 16)}</div>')
         if k["bubble"]:
-            parts.append(bubble(t, k["bubble"], box_left + 166, f(photo_top + side * 32 / 124)))
+            parts.append(bubble(t, k["bubble"], box_left + 166, f(max(photo_top + side * 32 / 124, k.get("bubble_floor", 0)))))
         parts.append(opponent_line(t, k, 16, line_top))
         if k["counter"]:
             parts.append(boss_counter(t, k["counter"], counter_top))
@@ -1611,16 +1619,19 @@ def fitted_frame(t, k, pos, uid, w, h):
         raise ValueError(f"{k['title']} at {w} x {h}: the opponent's line goes into the top row")
     parts.append(f'<div style="position: absolute; left: {(w - n * sp) // 2}px; top: {board_top}px">'
                  f'{theme_board_svg(dict(t, style="notebook"), pos, uid, size=n * sp, sp=sp)}</div>')
-    parts.append(f'<div style="position: absolute; left: 16px; right: 16px; top: {board_top + n * sp}px; height: 56px; '
-                 f'display: flex; align-items: center; justify-content: space-between">'
-                 f'{side_row(t, "red", "You", k["you"], k["to_move"] == "red", "flex-start")}'
-                 f'{dots_left(t, "red", k["you_left"])}</div>')
-    if k["overlay"] != "out":  # out of dots, the tool bar slides away and the note takes its place
+    if not ended:
+        parts.append(f'<div style="position: absolute; left: 16px; right: 16px; top: {board_top + n * sp}px; height: 56px; '
+                     f'display: flex; align-items: center; justify-content: space-between">'
+                     f'{side_row(t, "red", "You", k["you"], k["to_move"] == "red", "flex-start")}'
+                     f'{dots_left(t, "red", k["you_left"])}</div>')
+    if k["overlay"] not in ("out", "result"):  # out of dots, the tool bar slides away and the note takes its place
         parts.append(toolbar(t, top=h - TOOL_BAR, undo_ready=k["undo_ready"], counts=k["counts"]))
     if k["overlay"] == "opening":
         parts.append(opening_note(t, k, board_top - 70))
     elif k["overlay"] == "out":
         parts.append(out_of_dots_note(t, k["places"]))
+    elif ended:
+        parts.append(k["result"](t))
     return root(t, "".join(parts), w=w, h=h)
 
 
@@ -1696,6 +1707,139 @@ def count_frame(t, key, uid, w=360, h=720):
     level, game, k = COUNT_LEVELS[key]
     pos = count_position(game) if game else level_position(level)
     return fitted_frame(t, k, pos, uid, w, h)
+
+
+# ------------------------------------------------------------- star targets ----
+# D-44: on a level whose stars count the dots or moves used (`stars: moves`), every place names the dots to
+# use ("Using 3 dots or fewer"), the rescue mission says how a dot is saved, and the mission note carries a
+# star counter. Drawn on 2-5, Fence Line, a 7 x 7 rescue with 5 dots each: two stars for 4 dots or fewer,
+# three for 3. The games are real (`cli play 2-5`): b3, then b2 threatens a2 and b1 at once (three stars);
+# b3, b4, b2, a2 (two stars); b3, a2, b4, b5, c5, where the computer cuts at b2 and the dots run out (one).
+
+STAR_MISSION = "Join the circled dot to the edge"
+STAR_HOW = "A line of your dots, going up, down, left or right. A diagonal link doesn’t count."
+STAR_TIP = "Tip: threaten two ways out at once."
+STAR_TARGETS = (STAR_MISSION, "Using 4 dots or fewer", "Using 3 dots or fewer")
+STAR_ALLOWS = {2: 4, 3: 3}  # 2-5: the most dots a pass may use for two and for three stars
+FENCE_BLUE = [(2, 1), (3, 2), (2, 3)]
+STAR_GAMES = {  # each side's dots, the last dot placed; c3 is (2, 2)
+    "start": dict(red=[(2, 2)], blue=FENCE_BLUE, last=None, circled=[(2, 2)]),
+    "play": dict(red=[(2, 2), (1, 2)], blue=FENCE_BLUE + [(0, 2)], last=(0, 2), circled=[(2, 2)]),
+    "three": dict(red=[(2, 2), (1, 2), (1, 1), (1, 0)], blue=FENCE_BLUE + [(0, 2), (0, 1)], last=(1, 0)),
+    "two": dict(red=[(2, 2), (1, 2), (1, 3), (1, 1), (0, 1)], blue=FENCE_BLUE + [(0, 2), (0, 3), (1, 0)], last=(0, 1)),
+    "one": dict(red=[(2, 2), (1, 2), (0, 1), (1, 3), (1, 4), (2, 4)],
+                blue=FENCE_BLUE + [(0, 2), (1, 1), (0, 3), (0, 4), (3, 3)], last=(3, 3)),
+}
+POSITIONS["fence-start"] = {**level_position("2-05"), **STAR_GAMES["start"]}
+
+
+def how_line(t, text, align="left", margin=2):
+    """How a rescue is won, in Graphite under the mission line: on the Level card and at the level opening."""
+    return f'<div style="{BODY}; color: {t["graphite"]}; text-align: {align}; margin-top: {margin}px">{text}</div>'
+
+
+def stars_of(t, n, size=16):
+    return f'<span style="display: flex; flex-shrink: 0">{"".join(star(t, size, i < n) for i in range(3))}</span>'
+
+
+def target_rows(t, rows, align="left"):
+    """Star targets, one row each: the stars, then the words. rows hold the words for one star, two and three;
+    the level opening shows the last two."""
+    first = 4 - len(rows)
+    return (f'<div style="display: flex; flex-direction: column; gap: 2px; margin-top: 6px; align-items: '
+            f'{"center" if align == "center" else "stretch"}">'
+            + "".join(f'<div style="display: flex; align-items: center; gap: 8px">{stars_of(t, j)}'
+                      f'<span style="{BODY}">{text}</span></div>' for j, text in enumerate(rows, first)) + '</div>')
+
+
+def pip(t):
+    """One dot the best star in reach still allows: the player's piece, 8 dp, as in the row of small pieces by
+    the player's dots left (motion.md, "Dots running out")."""
+    return svg(8, 8, el("circle", cx=4, cy=4, r=3.4, fill=t["red"]))
+
+
+def star_counter(t, used, reach=None):
+    """The star counter, the mission note's last row: the stars still in reach, filled, then a small piece for each
+    dot the best of them still allows. Each dot placed takes one away; when none is left, that star is out of reach
+    and the next one's pieces show. One star has no limit, so it shows no pieces, nor does the note once the game
+    has ended (reach given: the stars earned)."""
+    ended = reach is not None
+    if not ended:
+        reach = next((s for s in (3, 2) if used < STAR_ALLOWS[s]), 1)
+    more = 0 if ended else STAR_ALLOWS.get(reach, used) - used
+    word = {3: "Three stars", 2: "Two stars", 1: "One star"}[reach]
+    if ended:
+        label = f"{word} earned"
+    elif more:
+        label = f"{word}: using {more} more {'dot' if more == 1 else 'dots'} or fewer"
+    else:
+        label = "One star left"
+    return (f'<div role="img" aria-label="{label}" style="display: flex; align-items: center; gap: 6px; margin-top: 5px">'
+            f'{stars_of(t, reach, 14)}<span style="display: flex; gap: 3px">{"".join(pip(t) for _ in range(more))}</span></div>')
+
+
+def star_note(t, used, head="Mission", reach=None):
+    """The mission note in the corner, its mission line and the star counter under it."""
+    return (f'<div style="position: absolute; right: 12px; top: 6px; width: 136px; box-sizing: border-box; '
+            f'padding: 8px 10px 9px; {note_style(t, 2)}">{tape(t, 44, -8, 44, -4)}'
+            f'<div style="{SMALL}; color: {t["graphite"]}">{head}</div><div style="{LABEL}">{STAR_MISSION}</div>'
+            f'{star_counter(t, used, reach)}</div>')
+
+
+def star_result(t, stars, line, need=None, tip=False):
+    """Result for 2-5 (game-screens.md, "Star targets"): the stars, what the game did, the next star's target
+    if one is missing, and the rescue tip below three stars."""
+    row = "".join(f'<span style="transform: translateY({4 if i != 1 else -4}px)">{star(t, 56 if i == 1 else 48, i < stars)}</span>'
+                  for i in range(3))
+    retry = (f'<button type="button" aria-label="Retry" style="width: 56px; height: 56px; flex-shrink: 0; '
+             f'box-sizing: border-box; border: 2px solid {t["graphite"]}; {BUTTON_SHAPE}; background: {t["card"]}; '
+             f'padding: 0; display: flex; align-items: center; justify-content: center">{icon(ICONS["retry"], t["pencil"], 26)}</button>')
+    extra = f'<div style="{SMALL}; color: {t["graphite"]}">{need}</div>' if need else ""
+    if tip:
+        extra += f'<div style="{SMALL}; color: {t["pencil"]}; font-weight: 700">{STAR_TIP}</div>'
+    return (f'<div role="dialog" aria-label="You won" style="position: absolute; left: 20px; right: 20px; '
+            f'bottom: 22px; box-sizing: border-box; padding: 20px 18px 18px; display: flex; '
+            f'flex-direction: column; align-items: center; gap: 6px; text-align: center; {note_style(t, -1.5)}">'
+            f'{tape(t, 126, -9, 64, -3)}'
+            f'<div style="{DISPLAY}; color: {t["red"]}">You won!</div>'
+            f'<div style="display: flex; align-items: center; gap: 10px">{row}</div>'
+            f'<div style="{BODY}; margin-top: 4px">{line}</div>{extra}'
+            f'<div style="align-self: stretch; display: flex; gap: 12px; margin-top: 10px">{retry}'
+            f'{main_button(t, "Next", "flex: 1", ICONS["next"])}</div></div>')
+
+
+def fence(**k):
+    """2-5 in the app's own height, as each frame shows it. The note is taller than a one-line mission's, so the
+    speech bubble sits under it (bubble_floor)."""
+    base = dict(title="Level 5", name="Fence Line", mission=STAR_MISSION, face="opponent_moods_happy", counter=None,
+                counts=(1, 0, 0, 0, 1), world=2, bubble_floor=110)
+    return counts_of("2-05", **{**base, **k})
+
+
+STAR_LEVELS = {  # frame: the game, and what the frame shows
+    "opening": ("start", fence(overlay="opening", how=STAR_HOW, targets=STAR_TARGETS,
+                               start="The computer starts 2 dots ahead.")),
+    # After b3 the computer blocks a3. One dot used, three stars still in reach: b2 next.
+    "play": ("play", fence(face="opponent_moods_smug", bubble="Your move…", you_left=4, opp_left=4, undo_ready=True,
+                           note=lambda t: star_note(t, 1))),
+    "three": ("three", fence(face="opponent_moods_worried", bubble=None, you_left=2, opp_left=3, overlay="result",
+                             note=lambda t: star_note(t, 3, "Mission done", reach=3),
+                             result=lambda t: star_result(t, 3, "Joined to the edge · 3 dots used"))),
+    "two": ("two", fence(face="opponent_moods_worried", bubble=None, you_left=1, opp_left=2, overlay="result",
+                         note=lambda t: star_note(t, 4, "Mission done", reach=2),
+                         result=lambda t: star_result(t, 2, "Joined to the edge · 4 dots used",
+                                                      "Three stars: using 3 dots or fewer", tip=True))),
+    # The computer cut at b2; the dot was never captured, and the level passed when the dots ran out.
+    "one": ("one", fence(face="opponent_moods_smug", bubble=None, you_left=0, opp_left=0, overlay="result",
+                         note=lambda t: star_note(t, 5, "The dots ran out", reach=1),
+                         result=lambda t: star_result(t, 1, "It never reached the edge.",
+                                                      "Two stars: join it to the edge using 4 dots or fewer", tip=True))),
+}
+
+
+def star_frame(t, key, uid, w=360, h=720):
+    game, k = STAR_LEVELS[key]
+    return fitted_frame(t, k, {**level_position("2-05"), **STAR_GAMES[game]}, uid, w, h)
 
 
 def boosters_frame(t, uid):
@@ -2301,13 +2445,18 @@ def map_frame(t, uid, extra="", done=3, world=1):
 CARDS = {
     "siege": dict(world=1, level=7, name="Siege", mission="Capture 8 dots", board="opening", plays="plays sharp",
                   start="starts 6 dots ahead", dots=30, boosters=(("Wall", "wall", 2), ("Hint", "hint", 1)), holes=None,
-                  stars=("Win", "Win with 8 dots to spare", "Win with 14 dots to spare")),
+                  stars=("Capture 8 dots", "In 22 moves or fewer", "In 16 moves or fewer")),
     "reef": dict(world=4, level=18, name="Reef", mission="Win with only 19 dots", board="reef-start", plays="plays steady",
                  start="starts 3 dots ahead", has="has 28 dots", dots=19, boosters=FIVE_BOOSTERS,
                  holes="open", stars=("Win with only 19 dots", "Win by 2 dots", "Win by 4 dots")),
     "rocky-shore": dict(world=4, level=6, name="Rocky Shore", mission="Win", board="rocky-shore", plays="plays steady",
                         start="starts level with you", dots=26, boosters=FIVE_BOOSTERS, holes=None,
                         stars=("Win", "Win by 2 dots", "Win by 4 dots")),
+    # 2-5, Fence Line (D-44): a rescue, whose card says how a dot is saved and names the dots to use.
+    "fence-line": dict(world=2, level=5, name="Fence Line", mission=STAR_MISSION, board="fence-start",
+                       plays="plays steady", start="starts 2 dots ahead", dots=5,
+                       boosters=(("Wall", "wall", 1), ("Undo", "undo", 1)), holes=None,
+                       how=STAR_HOW, stars=STAR_TARGETS),
 }
 # The line a level with holes adds under the board picture (decision 0034), bold words first.
 HOLES_LINES = {
@@ -2363,6 +2512,7 @@ def level_card(t, uid, card="siege", small=False):
             f'{icon_button(t, "close", "Close", style="margin: -6px -8px 0 0")}</div>'
             f'<div style="display: flex; align-items: center; gap: 8px; margin-top: -6px">{icon(ICONS["target"], t["red"], 24)}'
             f'<span style="{TITLE}">{k["mission"]}</span></div>'
+            f'{how_line(t, k["how"], margin=-10) if k.get("how") else ""}'
             f'<div style="display: flex; gap: {12 if small else 14}px; align-items: {"flex-end" if shared else "center"}">'
             f'<div style="border: 1px solid {t["grid"]}; flex-shrink: 0; display: flex">{picture}</div>'
             f'<div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">'
@@ -2539,6 +2689,14 @@ COUNT_FRAMES = [  # file stem, canvas name, title, frame
     ("count-2-20", "Count220", "Boss 2-20 mid-game: the counter and the count", "2-20"),
     ("count-1-11", "Count111", "1-11 mid-game: equal dots, both running out", "1-11"),
 ]
+# Star targets and the star counter (D-44), on 2-5 Fence Line: the card over the map, then 360 x 720 like D-35.
+STAR_FRAMES = [  # file stem, canvas name, title, frame
+    ("stars-2-05-opening", "Stars205Opening", "2-5: the level opens, the star targets under the mission", "opening"),
+    ("stars-2-05-play", "Stars205Play", "2-5 in play: the star counter, one of three dots used", "play"),
+    ("stars-2-05-three", "Stars205Three", "2-5 Result: three stars", "three"),
+    ("stars-2-05-two", "Stars205Two", "2-5 Result: two stars", "two"),
+    ("stars-2-05-one", "Stars205One", "2-5 Result: one star, the dots ran out", "one"),
+]
 SHOP_FRAMES = [("shop-pieces", "ShopPieces", "Shop: piece styles", "pieces"),
                ("shop-rings", "ShopRings", "Shop: ring effects", "rings")]
 
@@ -2583,6 +2741,15 @@ def jobs(only=None):
             for version, t in THEMES.items():
                 out.append((f"{stem}-{version}", name + ("" if version == "light" else "Dark"), f"{title}, {version}",
                             lambda t, u, key=key: count_frame(t, key, u), (360, 720), t, f"{name}{version[0]}"))
+    if only in (None, "stars"):
+        for version, t in THEMES.items():
+            out.append((f"stars-2-05-card-{version}", "Stars205Card" + ("" if version == "light" else "Dark"),
+                         f"2-5 Level card: the targets name the dots to use, {version}",
+                         lambda t, u: level_card_frame(t, u, "fence-line"), (W, H), t, f"Stars205Card{version[0]}"))
+        for stem, name, title, key in STAR_FRAMES:
+            for version, t in THEMES.items():
+                out.append((f"{stem}-{version}", name + ("" if version == "light" else "Dark"), f"{title}, {version}",
+                            lambda t, u, key=key: star_frame(t, key, u), (360, 720), t, f"{name}{version[0]}"))
     return out
 
 

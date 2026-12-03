@@ -110,6 +110,23 @@ the scores, rings and counts are the engine's. They sit after the `fit-*` frames
 | **Boss 2-20 mid-game: the counter and the count.** The counter stays right above the computer's line; the count, 5, sits at its right end and counts turns. | <img src="count-2-20-light.png" width="160" alt="Light: Boss 2-20 mid-game: the counter and the count."> | <img src="count-2-20-dark.png" width="160" alt="Dark: Boss 2-20 mid-game: the counter and the count."> |
 | **1-11: equal dots.** Both sides have 3 left. Only the player's count turns Highlighter, so the two do not compete. | <img src="count-1-11-light.png" width="160" alt="Light: 1-11: equal dots."> | <img src="count-1-11-dark.png" width="160" alt="Dark: 1-11: equal dots."> |
 
+## Star targets
+
+Star targets that name the dots to use, the rescue line that says how a dot is saved, and the
+star counter in the mission note ([game-screens.md, "Star targets"](../game-screens.md#star-targets)).
+All on 2-5 Fence Line, a 7 x 7 rescue with 5 dots each: two stars for 4 dots or fewer, three for 3.
+The Level card is 360 x 800 dp over the World 2 map; the rest are 360 x 720 dp like the `count-*`
+frames. The games are real (`cli play 2-5`). They sit after the `count-*` frames on the canvas.
+
+| Frame | Light | Dark |
+| --- | --- | --- |
+| **2-5 Level card.** "Join the circled dot to the edge", the line on how ("A line of your dots, going up, down, left or right. A diagonal link doesn't count.") and the targets: "Using 4 dots or fewer", "Using 3 dots or fewer". | <img src="stars-2-05-card-light.png" width="180" alt="Light: the 2-5 Level card."> | <img src="stars-2-05-card-dark.png" width="180" alt="Dark: the 2-5 Level card."> |
+| **2-5 as it opens.** The mission, the line on how, the head start and the two- and three-star targets, before the note shrinks into the corner. | <img src="stars-2-05-opening-light.png" width="160" alt="Light: 2-5 as it opens."> | <img src="stars-2-05-opening-dark.png" width="160" alt="Dark: 2-5 as it opens."> |
+| **2-5 in play: the star counter.** After b3 the computer blocked a3. Under the mission, three stars are still in reach, and two small dots say how many more the player may use for them. The bubble sits under the taller note. | <img src="stars-2-05-play-light.png" width="160" alt="Light: 2-5 in play with the star counter."> | <img src="stars-2-05-play-dark.png" width="160" alt="Dark: 2-5 in play with the star counter."> |
+| **Result: three stars.** b3, then b2 threatened a2 and b1 at once; b1 joined the dot to the edge. "Joined to the edge · 3 dots used". | <img src="stars-2-05-three-light.png" width="160" alt="Light: Result, three stars."> | <img src="stars-2-05-three-dark.png" width="160" alt="Dark: Result, three stars."> |
+| **Result: two stars.** b3, b4, b2, a2. The next target, "Three stars: using 3 dots or fewer", and the rescue tip. | <img src="stars-2-05-two-light.png" width="160" alt="Light: Result, two stars."> | <img src="stars-2-05-two-dark.png" width="160" alt="Dark: Result, two stars."> |
+| **Result: one star, the dots ran out.** The computer cut at b2; the circled dot was never captured, but never reached the edge. "Two stars: join it to the edge using 4 dots or fewer", and the tip. | <img src="stars-2-05-one-light.png" width="160" alt="Light: Result, one star."> | <img src="stars-2-05-one-dark.png" width="160" alt="Dark: Result, one star."> |
+
 ## Star chart
 
 Gold stars for you, ice-blue comets for the computer, on a chart with a small point at every
@@ -256,14 +273,16 @@ python3 docs/design/canvas/draw.py --only neon-arcade   # one theme: notebook, s
 python3 docs/design/canvas/draw.py --only cosmetics     # the piece styles, ring effects and Shop
 python3 docs/design/canvas/draw.py --only fit           # the face when the photo doesn't fit
 python3 docs/design/canvas/draw.py --only count         # the computer's dots left
+python3 docs/design/canvas/draw.py --only stars         # star targets and the star counter
 ```
 
 It needs Python 3, Google Chrome and a network connection (the fonts come from Google Fonts). The
-`fit-*` and `count-*` frames take their faces from the app's pictures in `app/src/main/res/drawable-nodpi/`. The
+`fit-*`, `count-*` and `stars-*` frames take their faces from the app's pictures in `app/src/main/res/drawable-nodpi/`. The
 canvas does not take pictures written into a page, so before those canvas files go up, each
 face is uploaded to the canvas and its `data:` address in the file is replaced by the upload's
 address. The
 Reef and Rocky Shore frames take their board from the level files,
 [`4-18.level`](../../../engine/src/main/resources/levels/4-18.level) and
-[`4-06.level`](../../../engine/src/main/resources/levels/4-06.level). A
+[`4-06.level`](../../../engine/src/main/resources/levels/4-06.level), and the `stars-*` frames from
+[`2-05.level`](../../../engine/src/main/resources/levels/2-05.level). A
 change made by hand on the canvas does not reach the script, so change the script and redraw.
