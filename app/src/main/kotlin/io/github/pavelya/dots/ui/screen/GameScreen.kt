@@ -129,7 +129,8 @@ private fun rememberEndTimeline(ui: GameUiState, moment: Timeline): Timeline {
  * into the corner note (motion.md, "Level opening, notes and cards"); a touch anywhere ends the
  * opening at once and still reaches what it touched. The pause icon, or Back, opens Pause over the
  * board; when the game ends, Result opens over the final board (docs/design/flows.md, "Around the
- * board"). Pause and the booster preview slide up as they open and down as they close. [sound] is
+ * board"). The game waits while Pause is open ([GameViewModel.hold]), also while Rules, opened from
+ * it, is. Pause and the booster preview slide up as they open and down as they close. [sound] is
  * the setting the sound icon in Pause turns on or off through [onSound]. Dots are placed by the
  * [placing] method, and the board draws links between touching dots of one side when [links] is on.
  *
@@ -150,7 +151,7 @@ private fun rememberEndTimeline(ui: GameUiState, moment: Timeline): Timeline {
  * of the tutorial, Next plays its next level here, and after the last one goes to the map.
  *
  * In a level and the daily puzzle, a tap on the mission note opens the level note ([LevelNote]):
- * the level's rules over the board. The game waits while it is open ([GameViewModel.hold]); Resume,
+ * the level's rules over the board. The game waits while it is open, as under Pause; Resume,
  * Back or a tap around it closes it. Until the player first opens it ([levelNoteOpened]; the first
  * time calls [onLevelNoteOpened], which saves that), a step on a level's first turn teaches the tap
  * (A-38): from 1-4, once the opening has gone and before the player's first dot, the tutorial's
@@ -199,7 +200,10 @@ fun GameScreen(
     // The level note: saved, like Pause, for this game only. The game waits while it is open; Back closes it first.
     var noteOpen by rememberSaveable(ui.round) { mutableStateOf(false) }
     val noteShown = noteOpen && !ui.isOver && (level != null || daily != null)
-    LaunchedEffect(noteShown) { viewModel.hold(noteShown) }
+    // The game waits while Pause or the level note is open (game-screens.md, "The level note"). Rules,
+    // opened from Pause, leaves it waiting: this screen is gone then, and comes back with Pause open.
+    val waits = noteShown || (paused && !ui.isOver)
+    LaunchedEffect(waits) { viewModel.hold(waits) }
     BackHandler(enabled = noteShown) { noteOpen = false }
     val noting = rememberNoteMotion(noteShown, NoteGrow)
     // Where the mission note is on the screen, for the level note to grow out of.
