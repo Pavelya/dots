@@ -10,6 +10,7 @@ import dots.campaign.LevelFormat
 import dots.campaign.LevelFormatException
 import dots.campaign.Mission
 import dots.campaign.MissionStatus
+import dots.campaign.Outcome
 import dots.campaign.Reason
 import dots.campaign.SpecialRule
 import dots.campaign.StarMeasure
@@ -130,39 +131,79 @@ private fun openingDots(name: String, width: Int, height: Int): Map<Pos, Player>
 private fun playLevel(level: Level) {
     println("Level ${level.code}: ${level.name} - computer is ${level.strength.text}, head start ${level.headStart}")
     println("Mission: ${goal(level)}")
-    level.stars?.let { println("Stars: ${targets(it)}") }
+    level.stars?.let { println("Stars: ${targets(level, it)}") }
     level.rule?.let { println("Boss rule: ${announce(it)}") }
     val computer = level.computer()
     val seats = mapOf(level.human to null, level.computer to computer)
     val end = loop(level.newGame(), seats, level::isOver) { state ->
-        listOfNotNull(progress(level.mission, level.status(state)), countdown(level, state)).joinToString("\n    ")
+        listOfNotNull(progress(level.mission, level.status(state)), starCounter(level, state), countdown(level, state)).joinToString("\n    ")
     } ?: return
     val result = level.result(end)
     val verdict = if (result.isPassed) "Level passed! ${earned(level, result)}" else "Try again."
     println("${outcome(level, result.status)} $verdict")
 }
 
+/**
+ * The dots or moves a pass may use for [stars] stars, on a level whose stars count them
+ * (game-screens.md, "Star targets"): "using 3 dots or fewer", "in 2 moves or fewer".
+ */
+private fun limitText(level: Level, stars: Int): String {
+    val limit = level.starLimit(stars)!!
+    return when {
+        level.mission is Mission.Capture -> if (limit == 1) "in 1 move" else "in $limit moves or fewer"
+        else -> if (limit == 1) "using only 1 dot" else "using $limit dots or fewer"
+    }
+}
+
 /** What earns two and three stars, as the level opens. */
-private fun targets(stars: Stars): String = when (stars.measure) {
+private fun targets(level: Level, stars: Stars): String = when (stars.measure) {
     StarMeasure.MARGIN -> "two for a margin of ${stars.two} (your captures minus the computer's), three for ${stars.three}."
-    StarMeasure.MOVES -> "two with ${moves(stars.two)} to spare, three with ${moves(stars.three)}."
+    StarMeasure.MOVES -> "two ${limitText(level, 2)}, three ${limitText(level, Stars.MAX)}."
     StarMeasure.SAVED -> "two for saving ${stars.two} of your starting dots, three for ${stars.three}."
     StarMeasure.BOOSTERS -> "two for leaving ${stars.two} boosters unused, three for ${stars.three}."
 }
 
-/** The stars a passed level earned, and the count they were judged on. */
+/** The star counter under the board, on a level whose stars count the dots or moves used: "Stars: three using 2 more dots or fewer". */
+private fun starCounter(level: Level, state: GameState): String? {
+    val reach = level.starsInReach(state) ?: return null
+    if (reach.more == 0) return "Stars: one left"
+    val word = if (reach.stars == Stars.MAX) "three" else "two"
+    val n = reach.more
+    val unit = if (level.mission is Mission.Capture) "in $n more ${if (n == 1) "move" else "moves"}" else "using $n more ${if (n == 1) "dot" else "dots"}"
+    return "Stars: $word $unit or fewer"
+}
+
+/**
+ * The stars a passed level earned and the count they were judged on; below three stars on a level
+ * whose stars count the dots or moves used, the next star's target, and for a rescue a tip.
+ */
 private fun earned(level: Level, result: LevelResult): String {
     val stars = if (result.stars == 1) "1 star" else "${result.stars} stars"
     val measure = level.stars?.measure ?: return "$stars."
     val score = result.starScore!!
     val why = when (measure) {
         StarMeasure.MARGIN -> "margin $score"
-        StarMeasure.MOVES -> "${moves(score)} to spare"
+        StarMeasure.MOVES -> {
+            val used = level.starBudget!! - score
+            if (level.mission is Mission.Capture) "${moves(used)} used" else "${dots(used)} used"
+        }
         StarMeasure.SAVED -> "${dots(score)} saved"
         StarMeasure.BOOSTERS -> if (score == 1) "1 booster unused" else "$score boosters unused"
     }
-    return "$stars of ${Stars.MAX} ($why)."
+    val next = if (measure == StarMeasure.MOVES && result.stars < Stars.MAX) {
+        val word = if (result.stars + 1 == Stars.MAX) "Three stars" else "Two stars"
+        val join = if (ranOut(level, result.status)) "join it to the edge " else ""
+        val tip = if (level.mission is Mission.Rescue) " Tip: threaten two ways out at once." else ""
+        " $word: $join${limitText(level, result.stars + 1)}.$tip"
+    } else {
+        ""
+    }
+    return "$stars of ${Stars.MAX} ($why).$next"
 }
+
+/** True when a rescue passed because the dots ran out, not because the dot reached the edge. */
+private fun ranOut(level: Level, status: MissionStatus): Boolean =
+    level.mission is Mission.Rescue && status.outcome == Outcome.PASSED && status.reason == Reason.GAME_OVER
 
 /** The mission in a sentence, as the level opens. */
 private fun goal(level: Level): String = when (val mission = level.mission) {
@@ -173,7 +214,7 @@ private fun goal(level: Level): String = when (val mission = level.mission) {
     is Mission.Capture -> "capture ${dots(mission.dots)} in your first ${moves(mission.moves)}."
     is Mission.Survive -> "lose no dot while the computer places its next ${dots(mission.moves)}."
     is Mission.Rescue ->
-        "keep your dot at ${name(mission.dot)} from being captured. Join it to the edge in a straight line to make it safe."
+        "join your dot at ${name(mission.dot)} to the edge. A line of your dots, going up, down, left or right. A diagonal link doesn't count."
     is Mission.Target -> "capture the computer's dot at ${name(mission.dot)} before it reaches the edge."
 }
 
@@ -216,11 +257,15 @@ private fun outcome(level: Level, status: MissionStatus): String {
         Reason.SETTLED -> "Your dots are placed and none can be captured: you win $score."
         Reason.SURVIVED -> "You lost no dot."
         Reason.LOST_A_DOT -> "The computer captured your dot."
-        Reason.DOT_SAFE -> "Your dot is joined to the edge and safe."
+        Reason.DOT_SAFE -> "Your dot is joined to the edge."
         Reason.DOT_CAPTURED -> "Your dot was captured."
         Reason.TARGET_CAPTURED -> "You captured the target."
         Reason.TARGET_SAFE -> "The target is joined to the edge and can no longer be captured."
-        Reason.GAME_OVER, null -> "The game is over, $score."
+        Reason.GAME_OVER, null -> if (ranOut(level, status)) {
+            "The game is over. Your dot never reached the edge, but it was never captured."
+        } else {
+            "The game is over, $score."
+        }
     }
 }
 

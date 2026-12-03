@@ -101,6 +101,57 @@ class StarsTest {
     }
 
     @Test
+    fun `the limits name the moves or dots a pass may use`() {
+        val capture = level(Mission.Capture(dots = 2, moves = 4), dots = 4, twoAtOnce, Stars(StarMeasure.MOVES, two = 1, three = 3))
+        assertEquals(4, capture.starBudget)
+        assertEquals(3, capture.starLimit(2))
+        assertEquals(1, capture.starLimit(3))
+
+        val fence = Campaign.level(2, 5)
+        assertEquals(5, fence.starBudget)
+        assertEquals(4, fence.starLimit(2))
+        assertEquals(3, fence.starLimit(3))
+
+        val margin = level(Mission.Win, dots = 3, twoAtOnce, Stars(StarMeasure.MARGIN, two = 2, three = 3))
+        assertNull(margin.starBudget)
+        assertNull(margin.starLimit(3))
+        assertNull(margin.starsInReach(margin.newGame()))
+    }
+
+    /** 2-5 Fence Line, 5 dots: three stars using 3 or fewer, two using 4 (D-44's star counter). */
+    @Test
+    fun `the star counter counts down to each star in turn`() {
+        val fence = Campaign.level(2, 5)
+        fun reach(vararg moves: String) = fence.starsInReach(fence.newGame().then(*moves))
+
+        assertEquals(StarReach(3, 3), reach())
+        assertEquals(StarReach(3, 2), reach("b3", "a3"))
+        assertEquals(StarReach(3, 1), reach("b3", "a3", "b4", "a4"))
+        assertEquals(StarReach(2, 1), reach("b3", "a3", "b4", "a4", "b5", "a5"))
+        assertEquals(StarReach(1, 0), reach("b3", "a3", "b4", "a4", "b5", "a5", "c5", "d4"))
+    }
+
+    /** The games D-44's frames show on 2-5, with the computer's replies as drawn. */
+    @Test
+    fun `2-5 earns three, two and one star in D-44's games`() {
+        val fence = Campaign.level(2, 5)
+        fun result(vararg moves: String) = fence.result(fence.newGame().then(*moves))
+
+        val three = result("b3", "a3", "b2", "a2", "b1")
+        assertEquals(Reason.DOT_SAFE, three.status.reason)
+        assertEquals(3 to 2, three.stars to three.starScore)
+
+        val two = result("b3", "a3", "b4", "a4", "b2", "b1", "a2")
+        assertEquals(Reason.DOT_SAFE, two.status.reason)
+        assertEquals(2 to 1, two.stars to two.starScore)
+
+        val one = result("b3", "a3", "a2", "b2", "b4", "a4", "b5", "a5", "c5", "d4")
+        assertEquals(Reason.GAME_OVER, one.status.reason)
+        assertTrue(one.isPassed)
+        assertEquals(1 to 0, one.stars to one.starScore)
+    }
+
+    @Test
     fun `saved counts the player's starting dots not captured`() {
         val level = level(Mission.Win, dots = 3, oneInDanger, Stars(StarMeasure.SAVED, two = 1, three = 2))
 

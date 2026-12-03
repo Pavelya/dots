@@ -234,16 +234,18 @@
     <string name="mission_win_fewer">Win with only %1$s</string>
     <string name="mission_capture">Capture %1$s in %2$s</string>
     <string name="mission_survive">Keep all your dots for %1$s</string>
-    <string name="mission_rescue">Save the circled dot</string>
+    <string name="mission_rescue">Join the circled dot to the edge</string>
+    <!-- How a rescue is won, under its mission on the Level card and at the level opening (D-44). -->
+    <string name="mission_rescue_how">A line of your dots, going up, down, left or right. A diagonal link doesn’t count.</string>
     <string name="mission_target">Capture the circled dot</string>
     <string name="mission_head">Mission</string>
     <string name="mission_done">Mission done</string>
+    <!-- The mission note's head after a rescue passed because the dots ran out (D-44). -->
+    <string name="mission_dots_ran_out">The dots ran out</string>
     <string name="target_lead">Lead by %1$s</string>
-    <string name="target_spare">With %1$s to spare</string>
     <string name="target_saved">Keep %1$s safe</string>
     <string name="target_boosters">With %1$s unused</string>
     <string name="score_lead">a lead of %1$s</string>
-    <string name="score_spare">%1$s to spare</string>
     <string name="score_saved">%1$s kept safe</string>
     <string name="score_boosters">%1$s unused</string>
     <string name="stars_row">%1$d of 3 stars: %2$s</string>
@@ -256,8 +258,16 @@
     <string name="result_side_wins">%1$s wins!</string>
     <string name="result_score">%1$d to %2$d</string>
     <string name="result_line">%1$s · %2$s</string>
-    <string name="result_two_stars_need">Two stars need %1$s</string>
-    <string name="result_three_stars_need">Three stars need %1$s</string>
+    <!-- Below three stars, the next star's target in the Level card's words: "Three stars: using 3 dots or fewer". -->
+    <string name="result_next_star">%1$s: %2$s</string>
+    <!-- After a rescue passed because the dots ran out (D-44). -->
+    <string name="result_never_reached">It never reached the edge.</string>
+    <string name="result_next_star_join">%1$s: join it to the edge %2$s</string>
+    <string name="result_joined">Joined to the edge</string>
+    <string name="result_rescue_tip">Tip: threaten two ways out at once.</string>
+    <!-- The star counter in the mission note, for TalkBack (D-44). -->
+    <string name="star_counter_one_left">One star left</string>
+    <string name="star_counter_earned">%1$s earned</string>
     <string name="result_stars">%1$d of 3 stars</string>
     <string name="result_lost_a_dot">The computer captured one of your dots.</string>
     <string name="result_dot_captured">The circled dot was captured.</string>
@@ -474,6 +484,32 @@
         <item quantity="one">%1$d move</item>
         <item quantity="other">%1$d moves</item>
     </plurals>
+    <!-- Star targets that name the dots or moves to use (game-screens.md, "Star targets"). -->
+    <plurals name="target_using_dots">
+        <item quantity="one">Using only %1$d dot</item>
+        <item quantity="other">Using %1$d dots or fewer</item>
+    </plurals>
+    <plurals name="target_in_moves">
+        <item quantity="one">In %1$d move</item>
+        <item quantity="other">In %1$d moves or fewer</item>
+    </plurals>
+    <plurals name="score_dots_used">
+        <item quantity="one">%1$d dot used</item>
+        <item quantity="other">%1$d dots used</item>
+    </plurals>
+    <plurals name="score_moves_used">
+        <item quantity="one">%1$d move used</item>
+        <item quantity="other">%1$d moves used</item>
+    </plurals>
+    <!-- The star counter, for TalkBack: "Three stars: using 2 more dots or fewer". -->
+    <plurals name="star_counter_dots">
+        <item quantity="one">%2$s: using %1$d more dot or fewer</item>
+        <item quantity="other">%2$s: using %1$d more dots or fewer</item>
+    </plurals>
+    <plurals name="star_counter_moves">
+        <item quantity="one">%2$s: in %1$d more move or fewer</item>
+        <item quantity="other">%2$s: in %1$d more moves or fewer</item>
+    </plurals>
     <plurals name="count_boosters">
         <item quantity="one">%1$d booster</item>
         <item quantity="other">%1$d boosters</item>
@@ -619,6 +655,12 @@
         <item quantity="other">Your turn · %1$d dots left</item>
     </plurals>
     <!-- A big capture: the dots captured at once, in words (motion.md, "Big capture"). From 5 to 12; more is big_capture_many. -->
+    <!-- One, two and three stars, as words: "Three stars: using 3 dots or fewer". -->
+    <string-array name="star_words">
+        <item>One star</item>
+        <item>Two stars</item>
+        <item>Three stars</item>
+    </string-array>
     <string-array name="big_capture_words">
         <item>Five at once!</item>
         <item>Six at once!</item>

@@ -265,7 +265,7 @@ class LevelScreenshotTest {
     private fun waitFor(text: String) =
         compose.waitUntil(timeoutMillis = 5_000) { compose.onAllNodes(hasText(text)).fetchSemanticsNodes().isNotEmpty() }
 
-    /** Level 1-1 passed with a move to spare, in [theme]: two stars of three, and Level 1-2 opens. */
+    /** Level 1-1 passed in 2 of its 3 moves, in [theme]: two stars of three, and Level 1-2 opens. */
     private fun win(name: String, theme: GameTheme = GameTheme.NOTEBOOK, dark: Boolean = false, earned: List<Cosmetic> = emptyList()) {
         val journal = CampaignJournal { _: Level, result: LevelResult ->
             LevelEnd(result, CampaignMap.Opened(emptyList(), listOf(Campaign.level(1, 2))), 0, Campaign.level(1, 2), earned = earned)
@@ -367,7 +367,7 @@ class LevelScreenshotTest {
     fun resultLossAfterTheAd() = loss("result_level_loss_after_the_ad", failed = 1, adOffer = Booster.WALL, watched = true)
 
     /**
-     * A level passed with the ad's Wall used (G-29): 1 star, its margin, and no "Two stars need"
+     * A level passed with the ad's Wall used (G-29): 1 star, its margin, and no "Two stars:"
      * line, as more stars can't come from a game with the ad's booster. A test level in World 2: red's d3
      * encloses both blue dots, after a wall on each of two turns, the second the ad's.
      */
@@ -389,7 +389,7 @@ class LevelScreenshotTest {
         waitFor("You won!")
         assertEquals(1, vm.ui.value.levelEnd?.result?.stars)
         compose.onNodeWithContentDescription("1 of 3 stars").assertExists()
-        assertTrue(compose.onAllNodes(hasText("Two stars need", substring = true)).fetchSemanticsNodes().isEmpty())
+        assertTrue(compose.onAllNodes(hasText("Two stars:", substring = true)).fetchSemanticsNodes().isEmpty())
         capture("result_level_win_ad_capped")
     }
 
@@ -415,7 +415,8 @@ class LevelScreenshotTest {
     @Test
     fun resultFreePlayNeonArcade() = freePlay("result_free_play_neon_arcade", GameTheme.NEON_ARCADE)
 
-    // A level whose stars count the dots to spare (G-40): 2-5 Fence Line, rescue c3 with 5 dots.
+    // A level whose stars count the dots used (G-40, D-44): 2-5 Fence Line, rescue c3 with 5 dots, two stars
+    // using 4 dots or fewer, three using 3. The games are those of D-44's `stars-*` frames.
 
     /** The computer's dots, in order: a level game against a fixed line of play. */
     private class Script(vararg moves: String) : Ai {
@@ -437,38 +438,120 @@ class LevelScreenshotTest {
         )
     }
 
-    @Test
-    fun levelCardDotsToSpare() {
-        card(Campaign.level(2, 5))
-        compose.onNodeWithContentDescription("2 of 3 stars: With 1 dot to spare").assertExists()
-        capture("level_card_dots_to_spare")
+    /** 2-5's Level card (canvas frame `stars-2-05-card`): how a dot is saved, and the targets name the dots to use. */
+    private fun starsCard(dark: Boolean) {
+        card(Campaign.level(2, 5), dark = dark)
+        compose.onNodeWithText("A line of your dots, going up, down, left or right. A diagonal link doesn’t count.").assertExists()
+        compose.onNodeWithContentDescription("1 of 3 stars: Join the circled dot to the edge").assertExists()
+        compose.onNodeWithContentDescription("2 of 3 stars: Using 4 dots or fewer").assertExists()
+        compose.onNodeWithContentDescription("3 of 3 stars: Using 3 dots or fewer").assertExists()
+        capture("stars_2_05_card${if (dark) "_dark" else ""}")
     }
 
-    /** During play the mission note says only the mission: nothing shows the dots left for a star. */
     @Test
-    fun rescueMissionNote() {
-        val vm = fenceLine("a3")
-        show { GameScreen(vm, onToMap = {}, onRules = {}) }
-        play(vm, Notation.parse("b3")!!)
-        compose.waitUntil(timeoutMillis = 5_000) {
-            compose.onAllNodes(hasContentDescription("Mission. Save the circled dot", substring = true)).fetchSemanticsNodes().isNotEmpty()
-        }
-        capture("game_rescue_mission_note")
+    fun starsCard() = starsCard(dark = false)
+
+    @Test
+    fun starsCardDark() = starsCard(dark = true)
+
+    /** 2-5 as it opens (`stars-2-05-opening`): the mission, how, the head start and the two- and three-star targets. */
+    private fun starsOpening(dark: Boolean) {
+        val vm = fenceLine()
+        compose.mainClock.autoAdvance = false
+        show(dark = dark) { GameScreen(vm, onToMap = {}, onRules = {}) }
+        compose.mainClock.advanceTimeBy(100)
+        compose.onNodeWithText("The computer starts 2 dots ahead.").assertExists()
+        compose.onNodeWithContentDescription("2 of 3 stars: Using 4 dots or fewer").assertExists()
+        compose.onNodeWithContentDescription("3 of 3 stars: Using 3 dots or fewer").assertExists()
+        capture("stars_2_05_opening${if (dark) "_dark" else ""}")
+        compose.mainClock.autoAdvance = true
     }
+
+    @Test
+    fun starsOpening() = starsOpening(dark = false)
+
+    @Test
+    fun starsOpeningDark() = starsOpening(dark = true)
+
+    /** The mission note's description, once it shows. */
+    private fun waitForNote(description: String) = compose.waitUntil(timeoutMillis = 5_000) {
+        compose.onAllNodes(hasContentDescription(description)).fetchSemanticsNodes().isNotEmpty()
+    }
+
+    /** 2-5 in play (`stars-2-05-play`): after b3 the computer blocks a3; three stars in reach, two more dots for them. */
+    private fun starsPlay(dark: Boolean) {
+        val vm = fenceLine("a3")
+        show(dark = dark) { GameScreen(vm, onToMap = {}, onRules = {}) }
+        play(vm, Notation.parse("b3")!!)
+        waitForNote("Mission. Join the circled dot to the edge. Three stars: using 2 more dots or fewer")
+        capture("stars_2_05_play${if (dark) "_dark" else ""}")
+    }
+
+    @Test
+    fun starsPlay() = starsPlay(dark = false)
+
+    @Test
+    fun starsPlayDark() = starsPlay(dark = true)
+
+    /** Plays 2-5 with [moves] against the computer's [replies], to Result. */
+    private fun fenceResult(dark: Boolean, moves: List<String>, vararg replies: String) {
+        val vm = fenceLine(*replies)
+        show(dark = dark) { GameScreen(vm, onToMap = {}, onRules = {}) }
+        for (move in moves) play(vm, Notation.parse(move)!!)
+        waitFor("You won!")
+    }
+
+    /** Result, three stars (`stars-2-05-three`): b3, then b2 threatens a2 and b1 at once; b1 joins the dot to the edge. */
+    private fun starsThree(dark: Boolean) {
+        fenceResult(dark, listOf("b3", "b2", "b1"), "a3", "a2")
+        compose.onNodeWithContentDescription("3 of 3 stars").assertExists()
+        compose.onNodeWithText("Joined to the edge · 3 dots used").assertExists()
+        assertTrue(compose.onAllNodes(hasText("Tip:", substring = true)).fetchSemanticsNodes().isEmpty())
+        waitForNote("Mission done. Join the circled dot to the edge. Three stars earned")
+        capture("stars_2_05_three${if (dark) "_dark" else ""}")
+    }
+
+    @Test
+    fun starsThree() = starsThree(dark = false)
+
+    @Test
+    fun starsThreeDark() = starsThree(dark = true)
+
+    /** Result, two stars (`stars-2-05-two`): b3, b4, b2, a2; the next target and the rescue tip. */
+    private fun starsTwo(dark: Boolean) {
+        fenceResult(dark, listOf("b3", "b4", "b2", "a2"), "a3", "a4", "b1")
+        compose.onNodeWithContentDescription("2 of 3 stars").assertExists()
+        compose.onNodeWithText("Joined to the edge · 4 dots used").assertExists()
+        compose.onNodeWithText("Three stars: using 3 dots or fewer").assertExists()
+        compose.onNodeWithText("Tip: threaten two ways out at once.").assertExists()
+        waitForNote("Mission done. Join the circled dot to the edge. Two stars earned")
+        capture("stars_2_05_two${if (dark) "_dark" else ""}")
+    }
+
+    @Test
+    fun starsTwo() = starsTwo(dark = false)
+
+    @Test
+    fun starsTwoDark() = starsTwo(dark = true)
 
     /**
-     * 2-5 passed because the dots ran out: a2 touches the edge only diagonally, the computer cuts
-     * at b2, and the circled dot is never joined to the edge. No dots to spare, one star.
+     * Result, one star, the dots ran out (`stars-2-05-one`): b3, a2, b4, b5, c5. a2 touches the edge
+     * only diagonally, the computer cuts at b2, and the circled dot is never captured but never
+     * joined to the edge.
      */
-    @Test
-    fun resultRescueWhenTheDotsRunOut() {
-        val vm = fenceLine("a3", "b2", "g7", "f7", "e7")
-        show { GameScreen(vm, onToMap = {}, onRules = {}) }
-        for (move in listOf("b3", "a2", "g1", "f1", "e1")) play(vm, Notation.parse(move)!!)
-        waitFor("You won!")
+    private fun starsOne(dark: Boolean) {
+        fenceResult(dark, listOf("b3", "a2", "b4", "b5", "c5"), "a3", "b2", "a4", "a5", "d4")
         compose.onNodeWithContentDescription("1 of 3 stars").assertExists()
-        compose.onNodeWithText("0 captured · 0 dots to spare").assertExists()
-        compose.onNodeWithText("Two stars need 1 dot to spare").assertExists()
-        capture("result_rescue_dots_ran_out")
+        compose.onNodeWithText("It never reached the edge.").assertExists()
+        compose.onNodeWithText("Two stars: join it to the edge using 4 dots or fewer").assertExists()
+        compose.onNodeWithText("Tip: threaten two ways out at once.").assertExists()
+        waitForNote("The dots ran out. Join the circled dot to the edge. One star earned")
+        capture("stars_2_05_one${if (dark) "_dark" else ""}")
     }
+
+    @Test
+    fun starsOne() = starsOne(dark = false)
+
+    @Test
+    fun starsOneDark() = starsOne(dark = true)
 }

@@ -36,6 +36,8 @@ import dots.campaign.Level
 import dots.campaign.Mission
 import dots.campaign.MissionStatus
 import dots.campaign.Outcome
+import dots.campaign.StarReach
+import dots.campaign.Stars
 import dots.daily.DailyPuzzle
 import io.github.pavelya.dots.R
 import io.github.pavelya.dots.ui.theme.Palette
@@ -44,22 +46,36 @@ import io.github.pavelya.dots.ui.theme.Palette
 private const val MAX_BOXES = 8
 
 /**
- * What the corner note says during a level (canvas frames `game-threat` and `result-win`):
- * "Mission", or "Mission done" once passed, the mission in one line, and how it stands. A capture
- * mission has a box per dot, ticked as they fall, and the moves left; a survive mission the moves
- * still to go. TalkBack reads it as one sentence.
+ * The star counter's numbers for the mission note (game-screens.md, "Star targets"): the stars in
+ * [reach] during play, or at the end the stars [earned].
+ */
+data class StarCounter(val reach: StarReach, val earned: Int? = null)
+
+/**
+ * What the corner note says during a level (canvas frames `game-threat`, `result-win` and `stars-*`):
+ * "Mission", or "Mission done" once passed ("The dots ran out" for a rescue passed that way), the
+ * mission in one line, and how it stands. A capture mission has a box per dot, ticked as they fall,
+ * and the moves left; a survive mission the moves still to go. On a level whose stars count the dots
+ * or moves used, the last row is the star [counter]. TalkBack reads it as one sentence.
  */
 @Composable
-fun MissionNoteContent(level: Level, status: MissionStatus) {
+fun MissionNoteContent(level: Level, status: MissionStatus, counter: StarCounter? = null) {
     val style = Palette.current
     val mission = level.mission
-    val head = stringResource(if (status.outcome == Outcome.PASSED) R.string.mission_done else R.string.mission_head)
+    val head = stringResource(
+        when {
+            ranOut(level, status) -> R.string.mission_dots_ran_out
+            status.outcome == Outcome.PASSED -> R.string.mission_done
+            else -> R.string.mission_head
+        },
+    )
     val text = missionText(mission)
     val capture = mission as? Mission.Capture
     val movesLeft = status.movesLeft?.takeIf { status.outcome == Outcome.PLAYING }
     val progress = capture?.let { stringResource(R.string.result_progress, status.captured.coerceAtMost(it.dots), it.dots) }
     val left = movesLeft?.let { pluralStringResource(R.plurals.mission_moves_left, it, it) }
-    val description = listOfNotNull(head, text, progress, left).joinToString(". ")
+    val stars = counter?.let { starCounterText(level, it.reach, it.earned) }
+    val description = listOfNotNull(head, text, progress, left, stars).joinToString(". ")
     Column(Modifier.clearAndSetSemantics { contentDescription = description; liveRegion = LiveRegionMode.Polite }) {
         Text(head, style = NoteText.small, color = style.graphite)
         Text(text, style = NoteText.label, color = style.pencil)
@@ -69,6 +85,36 @@ fun MissionNoteContent(level: Level, status: MissionStatus) {
             Text(progress, style = NoteText.small, color = style.red)
         }
         left?.let { Text(it, style = NoteText.small, color = style.graphite) }
+        counter?.let { StarCounterRow(it, level, style, Modifier.padding(top = 5.dp)) }
+    }
+}
+
+/**
+ * The star counter (draw.py, `star_counter`): the stars still in reach, 14 dp, filled in red and the
+ * rest in outline; then a small piece of the player's for each dot or move the best of them still
+ * allows. At the end, the stars earned and no pieces. No words, so it reads the same in any language.
+ */
+@Composable
+private fun StarCounterRow(counter: StarCounter, level: Level, style: Palette, modifier: Modifier) {
+    val filled = counter.earned ?: counter.reach.stars
+    val pieces = if (counter.earned != null) 0 else counter.reach.more
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = modifier) {
+        Row {
+            for (i in 1..Stars.MAX) {
+                val on = i <= filled
+                Icon(
+                    remember(on, style) { Doodles.star(if (on) style.red else style.graphite, on) },
+                    contentDescription = null,
+                    tint = Color.Unspecified,
+                    modifier = Modifier.size(14.dp),
+                )
+            }
+        }
+        if (pieces > 0) {
+            Row(horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.CenterVertically) {
+                repeat(pieces) { Piece(level.human, style, Modifier.size(8.dp)) }
+            }
+        }
     }
 }
 
@@ -106,10 +152,11 @@ private fun MissionBox(ticked: Boolean, style: Palette, modifier: Modifier) {
 }
 
 /**
- * The level opening (canvas frame `game-start`): a taped note over the board with the level's
- * name, its mission and the computer's head start, and a boss's rule. It shows for a moment and
- * takes no taps, so the board under it does; then the mission sits in the corner note. TalkBack
- * reads it as it appears.
+ * The level opening (canvas frames `game-start` and `stars-2-05-opening`): a taped note over the
+ * board with the level's name, its mission (for a rescue, how a dot is saved) and the computer's
+ * head start, and a boss's rule. On a level whose stars count the dots or moves used, the two- and
+ * three-star targets follow. It shows for a moment and takes no taps, so the board under it does;
+ * then the mission sits in the corner note. TalkBack reads it as it appears.
  */
 @Composable
 fun LevelOpening(level: Level, modifier: Modifier = Modifier) {
@@ -118,7 +165,8 @@ fun LevelOpening(level: Level, modifier: Modifier = Modifier) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.level_title, level.world, level.number), style = NoteText.label, color = style.graphite)
             Text(level.name, style = NoteText.display, color = if (level.rule != null) style.red else style.blue, textAlign = TextAlign.Center)
-            MissionLine(level, style, Modifier.padding(top = 4.dp))
+            MissionLine(level, style, Modifier.padding(top = 4.dp), TextAlign.Center)
+            RescueHow(level, style, TextAlign.Center, Modifier.padding(top = 2.dp))
             Text(
                 headStartSentence(level),
                 style = NoteText.body,
@@ -128,6 +176,47 @@ fun LevelOpening(level: Level, modifier: Modifier = Modifier) {
             )
             level.rule?.let {
                 Text(ruleText(it), style = NoteText.body, color = style.red, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp))
+            }
+            if (level.starBudget != null) StarTargetRows(level, style, from = 2, Modifier.padding(top = 6.dp))
+        }
+    }
+}
+
+/** How a rescue is won, in Graphite under its mission (game-screens.md, "Star targets"); nothing for other missions. */
+@Composable
+internal fun RescueHow(level: Level, style: Palette, align: TextAlign, modifier: Modifier = Modifier) {
+    if (level.mission !is Mission.Rescue) return
+    Text(stringResource(R.string.mission_rescue_how), style = NoteText.body, color = style.graphite, textAlign = align, modifier = modifier)
+}
+
+/**
+ * Star targets, one row each, [from] the given number of stars to three: a row of stars, then the
+ * words. The Level card shows all three, the level opening two and three.
+ */
+@Composable
+internal fun StarTargetRows(level: Level, style: Palette, from: Int, modifier: Modifier = Modifier) {
+    val rows = if (level.stars == null) 1 else Stars.MAX
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp), modifier = modifier) {
+        for (stars in from..rows) {
+            val text = starTargetText(level, stars)
+            val description = stringResource(R.string.stars_row, stars, text)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.clearAndSetSemantics { contentDescription = description },
+            ) {
+                Row {
+                    for (i in 1..Stars.MAX) {
+                        val filled = i <= stars
+                        Icon(
+                            remember(filled, style) { Doodles.star(if (filled) style.red else style.graphite, filled) },
+                            contentDescription = null,
+                            tint = Color.Unspecified,
+                            modifier = Modifier.size(16.dp),
+                        )
+                    }
+                }
+                Text(text, style = NoteText.body, color = style.pencil)
             }
         }
     }
@@ -158,7 +247,7 @@ fun DailyOpening(puzzle: DailyPuzzle, modifier: Modifier = Modifier) {
 
 /** The mission in one line after the red target icon, as the Level card and the opening show it. */
 @Composable
-internal fun MissionLine(level: Level, style: Palette, modifier: Modifier = Modifier) {
+internal fun MissionLine(level: Level, style: Palette, modifier: Modifier = Modifier, align: TextAlign = TextAlign.Start) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = modifier) {
         Icon(
             remember(style) { Doodles.icon(Doodles.TARGET, style.red) },
@@ -166,6 +255,6 @@ internal fun MissionLine(level: Level, style: Palette, modifier: Modifier = Modi
             tint = Color.Unspecified,
             modifier = Modifier.size(24.dp),
         )
-        Text(missionText(level.mission), style = NoteText.title, color = style.pencil)
+        Text(missionText(level.mission), style = NoteText.title, color = style.pencil, textAlign = align)
     }
 }

@@ -50,12 +50,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import dots.campaign.Holes
 import dots.campaign.Level
 import dots.campaign.Mission
-import dots.campaign.Stars
 import dots.engine.Booster
 import io.github.pavelya.dots.R
 import io.github.pavelya.dots.game.Mood
@@ -167,7 +167,11 @@ fun LevelCard(
                     )
                 }
             }
-            MissionLine(level, style)
+            // A rescue says how a dot is saved, right under its mission (canvas frame `stars-2-05-card`).
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                MissionLine(level, style)
+                RescueHow(level, style, TextAlign.Start)
+            }
             // Three or more chips share a row under the picture; the column beside it then ends with
             // "Boosters:" just above them, so it sits at the picture's foot.
             Column(verticalArrangement = Arrangement.spacedBy(if (small) 6.dp else 8.dp)) {
@@ -185,7 +189,7 @@ fun LevelCard(
                 if (shared) BoosterRow(boosters, style, small, onBooster)
             }
             HolesLine(level, style)
-            StarTargets(level, style)
+            StarTargetRows(level, style, from = 1)
             if (asking && replaces != null) {
                 ReplaceQuestion(
                     style,
@@ -390,34 +394,4 @@ internal fun BoosterIcon(booster: Booster, ink: Color, modifier: Modifier) {
         }
     }
     Icon(icon, contentDescription = null, tint = Color.Unspecified, modifier = modifier)
-}
-
-/** What earns one, two and three stars: a row of stars and a line each. A level without targets has one row. */
-@Composable
-private fun StarTargets(level: Level, style: Palette) {
-    val rows = if (level.stars == null) 1 else Stars.MAX
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        for (stars in 1..rows) {
-            val text = starTargetText(level, stars)
-            val description = stringResource(R.string.stars_row, stars, text)
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.clearAndSetSemantics { contentDescription = description },
-            ) {
-                Row {
-                    for (i in 1..Stars.MAX) {
-                        val filled = i <= stars
-                        Icon(
-                            remember(filled, style) { Doodles.star(if (filled) style.red else style.graphite, filled) },
-                            contentDescription = null,
-                            tint = Color.Unspecified,
-                            modifier = Modifier.size(16.dp),
-                        )
-                    }
-                }
-                Text(text, style = NoteText.body, color = style.pencil)
-            }
-        }
-    }
 }

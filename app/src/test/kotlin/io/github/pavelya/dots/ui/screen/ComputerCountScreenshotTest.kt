@@ -107,7 +107,7 @@ class ComputerCountScreenshotTest {
             human = human,
             campaign = CampaignParts(
                 title = stringResource(R.string.level_number, level.number),
-                mission = if (opening) null else missionNote(level, ui.mission!!),
+                mission = if (opening) null else missionNote(level, ui.mission!!, starCounter(level, ui, ui.mission!!)),
                 boosters = { BoosterBar(boosterTools(ui, human), Palette.current) {} },
                 world = level.world,
             ),

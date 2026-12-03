@@ -33,8 +33,8 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * Stars for moves or dots to spare (G-40): the shortest answer to a level, played in the app
- * against the level's own computer, earns three stars, and Result says how many were left.
+ * Stars for the moves or dots used (G-40, D-44): the shortest answer to a level, played in the app
+ * against the level's own computer, earns three stars, and Result says how many were used.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w360dp-h800dp")
@@ -57,7 +57,7 @@ class SpareStarsTest {
      * gives it. Each of the player's moves is the solver's: the quickest that passes the mission
      * against any defence, so the game follows a shortest answer whatever the computer replies; a
      * reply weaker than the solver's best can let it pass sooner. Then Result must show three stars
-     * and the [unit]s ("dots" or "moves") left to spare.
+     * and the [unit]s ("dots" or "moves") used, and the mission note the three stars earned.
      */
     private fun playShortest(world: Int, number: Int, unit: String) {
         val level = Campaign.level(world, number)
@@ -101,13 +101,15 @@ class SpareStarsTest {
         compose.onNodeWithContentDescription("${Stars.MAX} of 3 stars").assertExists()
         assertTrue("${level.code}: $placed moves, more than the shortest answer's $shortest", placed <= shortest)
         val budget = (level.mission as? Mission.Capture)?.moves ?: level.humanDots
-        val spare = "${budget - placed} $unit to spare"
-        compose.waitUntil(timeoutMillis = 5_000) { compose.onAllNodes(hasText(spare, substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        val used = "$placed ${if (placed == 1) unit.removeSuffix("s") else unit} used"
+        compose.waitUntil(timeoutMillis = 5_000) { compose.onAllNodes(hasText(used, substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        assertTrue("no player-facing text says \"to spare\"", compose.onAllNodes(hasText("to spare", substring = true)).fetchSemanticsNodes().isEmpty())
         val result = journal.results.single()
         assertEquals(level.code, Stars.MAX, result.stars)
         assertEquals(level.code, budget - placed, result.starScore)
         // The mission note (the board's description ends "Mission done." too).
         compose.onNode(hasContentDescription("Mission done. ", substring = true)).assertExists()
+        compose.onNode(hasContentDescription("Three stars earned", substring = true)).assertExists()
     }
 
     @Test
