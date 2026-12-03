@@ -9,7 +9,10 @@ import kotlin.test.assertTrue
 /** Holes, blocked points and bonus points: how they change placing, capturing and grounding. */
 class BoardShapeTest {
 
-    /** A start from a map: `.` empty, `R`/`B` dots, `-` a hole, `#` a blocked point, `+` a bonus point. */
+    /**
+     * A start from a map: `.` empty, `R`/`B` dots, `-` a hole, `#` a blocked point, `+` a bonus point,
+     * `P`/`Q` red and blue dots on a bonus point.
+     */
     private fun board(map: String, holesAreBorder: Boolean = true, first: Player = Player.RED): GameState =
         GameState.fromAscii(map, first = first, holesAreBorder = holesAreBorder)
 
@@ -193,15 +196,48 @@ class BoardShapeTest {
     }
 
     @Test
-    fun `a starting dot may not sit on a special point, and a point is only one kind`() {
-        for (where in listOf("holes", "blocked", "bonus")) {
+    fun `a starting dot on a bonus point counts 2 to whichever side captures it`() {
+        val blueOnBonus = board(
+            """
+            .......
+            ...R...
+            ..RQ...
+            .......
+            .......
+            """,
+        )
+        val redOnBonus = board(
+            """
+            .......
+            ...B...
+            ..BP...
+            .......
+            .......
+            """,
+            first = Player.BLUE,
+        )
+
+        for ((start, captor) in listOf(blueOnBonus to Player.RED, redOnBonus to Player.BLUE)) {
+            assertTrue(start.isBonus(p("d3")) && start.ownerAt(p("d3")) == captor.opponent)
+            assertEquals(captor.opponent.bonusSymbol, start.toAscii().lines()[2][3])
+            val result = start.play(p("e3")).state.play(p("a5")).state.play(p("d4"))
+
+            assertEquals(listOf(p("d3")), result.captures.single().dots, "$captor captures")
+            assertEquals(2, result.captures.single().points)
+            assertEquals(2, result.state.score(captor))
+            assertEquals(captor.opponent.symbol.lowercaseChar(), result.state.toAscii().lines()[2][3])
+        }
+    }
+
+    @Test
+    fun `a starting dot may not sit on a hole or a blocked point, and a point is only one kind`() {
+        for (where in listOf("holes", "blocked")) {
             val points = setOf(p("b2"))
             assertFailsWith<IllegalArgumentException>(where) {
                 GameState.start(
                     5, 5, dots = mapOf(p("b2") to Player.RED),
                     holes = if (where == "holes") points else emptySet(),
                     blocked = if (where == "blocked") points else emptySet(),
-                    bonus = if (where == "bonus") points else emptySet(),
                 )
             }
         }

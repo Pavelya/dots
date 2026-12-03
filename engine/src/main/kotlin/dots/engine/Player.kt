@@ -1,8 +1,12 @@
 package dots.engine
 
-enum class Player(val symbol: Char) {
-    RED('R'),
-    BLUE('B');
+/**
+ * A side. [symbol] is its dot in maps and board printouts; [bonusSymbol] is its dot on a bonus
+ * point (a pearl), so a map can start a dot there.
+ */
+enum class Player(val symbol: Char, val bonusSymbol: Char) {
+    RED('R', 'P'),
+    BLUE('B', 'Q');
 
     val opponent: Player get() = if (this == RED) BLUE else RED
 

@@ -33,6 +33,15 @@ class CheckLevelsTest {
     }
 
     @Test
+    fun `a puzzle whose answer captures a starting dot on a bonus point passes`() {
+        // The blue dot on the bonus point counts 2: capturing it alone passes "capture 2".
+        val check = CheckLevels.check(level(Mission.Capture(2, 1), listOf(".....", "..R..", ".RQ..", "..R..", ".....")))
+
+        assertEquals(Result.PASSED, check.result, check.note)
+        assertEquals("passes in 1 move: d3; 1 first move passes: d3", check.note)
+    }
+
+    @Test
     fun `a puzzle with many answers fails unless its file says open`() {
         // Blue cannot capture anything with one more dot, so every first move survives.
         val map = listOf(".....", ".....", "..R..", ".....", "....B")

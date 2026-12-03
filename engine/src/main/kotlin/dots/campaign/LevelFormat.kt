@@ -152,9 +152,11 @@ object LevelFormat {
             fun mission(text: String, map: LevelMap): Mission {
                 val words = text.split(Regex("\\s+"))
                 fun count(i: Int) = number(words[i], 1..9999)
-                fun point(owner: Char, whose: String): Pos {
+                fun point(owner: Player, whose: String): Pos {
                     val pos = Notation.parse(words[1]) ?: fail("'${words[1]}' is not a point like e5")
-                    if (map[pos] != owner) fail("${words[1]} must hold a $whose dot ('$owner' on the map)")
+                    if (map.owner(pos) != owner) {
+                        fail("${words[1]} must hold a $whose dot ('${owner.symbol}' or '${owner.bonusSymbol}' on the map)")
+                    }
                     return pos
                 }
                 val moves = words.lastOrNull() == "moves" || words.lastOrNull() == "move"
@@ -165,8 +167,8 @@ object LevelFormat {
                     words.size == 3 && words[0] == "win" && words[1] == "by" -> Mission.WinBy(count(2))
                     words.size == 5 && words[0] == "capture" && words[2] == "in" && moves -> Mission.Capture(count(1), count(3))
                     words.size == 3 && words[0] == "survive" && moves -> Mission.Survive(count(1))
-                    words.size == 2 && words[0] == "rescue" -> Mission.Rescue(point(LevelMap.HUMAN, "human"))
-                    words.size == 2 && words[0] == "target" -> Mission.Target(point(LevelMap.COMPUTER, "computer"))
+                    words.size == 2 && words[0] == "rescue" -> Mission.Rescue(point(Player.RED, "human"))
+                    words.size == 2 && words[0] == "target" -> Mission.Target(point(Player.BLUE, "computer"))
                     else -> fail(
                         "unknown mission '$text' (win; win by 3; win with 8 dots; capture 5 in 8 moves; " +
                             "survive 6 moves; rescue e5; target e5)",
