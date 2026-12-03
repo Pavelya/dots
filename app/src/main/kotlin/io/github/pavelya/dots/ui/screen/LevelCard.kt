@@ -53,7 +53,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import dots.campaign.Holes
 import dots.campaign.Level
 import dots.campaign.Mission
 import dots.engine.Booster
@@ -81,8 +80,8 @@ private const val CHIPS_BESIDE = 2
  * The Level card, over the map (canvas frame `level-card`; the wireframes' Level card and Boss
  * card): a page torn from the notebook with the level's name, its mission in one line, a small
  * picture of the board at the start, the computer's face for its strength and its head start, the
- * dots and boosters the player has (a booster opens [onBooster]: Boosters), on a board with holes
- * whether their edge is safe or open, and the star targets.
+ * dots and boosters the player has (a booster opens [onBooster]: Boosters), a line for each kind of
+ * special point on the board (holes, rocks, pearls; [SpecialPoints]), and the star targets.
  * The [boosters] are what a new game of the level has ([dots.campaign.Progress.boostersFor]): the
  * level's own left after earlier attempts (decision 0040) plus the player's own of the kinds it
  * allows (decision 0027), with ×0 for a kind used up. A boss
@@ -167,7 +166,7 @@ fun LevelCard(
                 }
                 if (shared) BoosterRow(boosters, style, small, onBooster)
             }
-            holesLine(level)?.let { (label, text) -> RuleLine(label, text, style) }
+            SpecialPoints(level, style)
             StarTargetRows(level, style, from = 1)
             if (asking && replaces != null) {
                 ReplaceQuestion(
@@ -236,19 +235,6 @@ internal fun BoardPicture(level: Level, modifier: Modifier) {
         showLinks = false,
         marked = marked,
     )
-}
-
-/**
- * On a level whose board has holes, the words of the line saying whether their edge is safe, like
- * the board's edge, or open, so a ring can go round them (decision 0034): its bold label and the
- * rest. The board draws both alike, so the player learns it here before the first move, and in the
- * level note during play. A level without holes has no line.
- */
-@Composable
-internal fun holesLine(level: Level): Pair<String, String>? = when (level.holes) {
-    Holes.NONE -> null
-    Holes.BORDER -> stringResource(R.string.level_holes_border_label) to stringResource(R.string.level_holes_border)
-    Holes.OPEN -> stringResource(R.string.level_holes_open_label) to stringResource(R.string.level_holes_open)
 }
 
 /** A rule in one line of Body, Pencil: its [label] in bold, then the [text]. */
