@@ -1,6 +1,7 @@
 package io.github.pavelya.dots.ui.screen
 
 import android.os.Looper
+import android.os.SystemClock
 import androidx.compose.foundation.clickable
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
@@ -42,7 +43,7 @@ import java.time.Duration
  * lands 500 ms after Resume. Rules, opened from Pause, keeps the game waiting until Pause closes.
  * Played on 2-18, Few Seeds, as the canvas frame `count-2-18-out`: the computer answers after 500 ms,
  * and its last dots come 1000 ms apart. The game's moves wait on the main thread, whose clock is
- * Robolectric's, not the screen's: the test moves both on together.
+ * Robolectric's, not the screen's: the test moves both on together and reads time on the first.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w360dp-h800dp")
@@ -85,26 +86,26 @@ class PauseHoldTest {
         assertEquals("the player's dot at $pos", before + 1, ui.value.state.dotsPlaced(Player.RED))
     }
 
+    /** The main thread's clock, Robolectric's: the game's moves wait by it, not by the screen's clock. */
+    private fun now(): Long = SystemClock.uptimeMillis()
+
+    /** A frame on the screen's clock and on the main thread's; drawing a frame can move the second on as well. */
     private fun frame() {
         compose.mainClock.advanceTimeByFrame()
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(FRAME))
     }
 
-    /**
-     * Moves both clocks on by [millis], a frame at a time, once what a tap changed has reached the
-     * screen: the screen's (Pause, its waiting) and the main thread's, where the game's moves wait.
-     */
+    /** Moves the main thread's clock on by at least [millis], a frame at a time, once what a tap changed has reached the screen. */
     private fun advance(millis: Long) {
         compose.runOnUiThread { Snapshot.sendApplyNotifications() }
-        repeat(((millis + FRAME - 1) / FRAME).toInt()) { frame() }
+        val end = now() + millis
+        while (now() < end) frame()
     }
 
     /** Moves both clocks on until [done], for at most 10 s. */
     private fun advanceUntil(what: String, done: () -> Boolean) {
-        repeat((10_000 / FRAME).toInt()) {
-            if (done()) return
-            frame()
-        }
+        val end = now() + 10_000
+        while (!done() && now() < end) frame()
         assertTrue(what, done())
     }
 
@@ -118,11 +119,12 @@ class PauseHoldTest {
     private fun resumeAndLand(vm: GameViewModel) {
         val before = vm.computerDots()
         compose.onNodeWithText("Resume").performClick()
-        advance(480)
-        assertEquals("not yet, 480 ms after Resume", before, vm.computerDots())
-        // 500 ms, and a frame for Resume to reach the game.
-        advance(120)
-        assertEquals("500 ms after Resume", before + 1, vm.computerDots())
+        val resumed = now()
+        advanceUntil("the move lands after Resume") { vm.computerDots() > before }
+        val after = now() - resumed
+        // 500 ms, and a few frames: for Resume to reach the game, and for the step the dot lands in.
+        assertTrue("500 ms after Resume, not $after ms", after in 500..580)
+        assertEquals("one dot", before + 1, vm.computerDots())
     }
 
     @Test
@@ -190,39 +192,6 @@ class PauseHoldTest {
         assertTrue("the answer still to come", vm.ui.value.thinking)
 
         resumeAndLand(vm)
-    }
-    @Test
-    fun `zz diagnose clocks`() {
-        val vm = fewSeeds()
-        compose.setContent { DotsTheme { GameScreen(vm, onToMap = {}, onRules = {}) } }
-        waitFor(missionNote)
-        compose.mainClock.autoAdvance = false
-        val log = StringBuilder()
-        val c0 = compose.mainClock.currentTime
-        val l0 = android.os.SystemClock.uptimeMillis()
-        fun note(what: String) {
-            log.append("$what: c=${compose.mainClock.currentTime - c0} l=${android.os.SystemClock.uptimeMillis() - l0} dots=${vm.computerDots()} think=${vm.ui.value.thinking}\n")
-        }
-        vm.place(red[0])
-        note("placed")
-        compose.onNodeWithContentDescription("Pause").performClick()
-        note("pause clicked")
-        frame()
-        note("frame1")
-        advance(100)
-        note("+100")
-        compose.onNodeWithText("Paused").assertExists()
-        note("asserted Paused")
-        advance(1000)
-        note("+1000")
-        compose.onNodeWithText("Resume").performClick()
-        note("resume clicked")
-        for (i in 1..40) {
-            frame()
-            note("frame $i")
-            if (vm.computerDots() > 0) break
-        }
-        org.junit.Assert.fail(log.toString())
     }
 }
 
