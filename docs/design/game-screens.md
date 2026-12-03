@@ -140,6 +140,91 @@ boss 2-20 mid-game and 1-11 with equal dots, at 360 × 720 dp, light and dark
 ([canvas README](canvas/README.md#the-computers-dots-left)). The `fit-*` frames show the count at
 every step.
 
+### Star targets
+
+On 40 levels the stars count how many dots or moves the player used (`stars: moves`): "capture N
+in M moves" counts moves, rescue and target missions count dots (the levels and their numbers:
+[difficulty.md](difficulty.md#stars-for-moves-to-spare)). Every place names the dots or moves **to use**, never those left over, in the same
+words: the Level card, the level opening, the mission note, Result and the terminal game. The
+other star targets (a lead, dots kept safe, boosters unused) keep their words.
+
+**The target words.** The number is the most a pass may use for that star: the level's dots (or M)
+less its `stars` score.
+
+| Stars count | Target | With 1 |
+| --- | --- | --- |
+| Dots (rescue, target) | Using 4 dots or fewer | Using only 1 dot |
+| Moves (capture N in M moves) | In 3 moves or fewer | In 1 move |
+
+**The rescue mission** says how a dot is saved. A dot is safe once a line of the player's dots,
+stepping up, down, left or right, joins it to the edge; a diagonal step can be cut, so it doesn't
+count (`Grounding`). The rules call a diagonal step a link ("Your dots link diagonally too").
+
+| Place | Words |
+| --- | --- |
+| Mission, everywhere | Join the circled dot to the edge |
+| The line on how, under the mission on the Level card and at the level opening | A line of your dots, going up, down, left or right. A diagonal link doesn't count. |
+
+**Each place, on 2-5**
+
+| Place | What it says |
+| --- | --- |
+| Level card, one row each, after its stars | ★☆☆ Join the circled dot to the edge · ★★☆ Using 4 dots or fewer · ★★★ Using 3 dots or fewer |
+| Level opening, under the mission, the line on how and the head start | ★★☆ Using 4 dots or fewer · ★★★ Using 3 dots or fewer |
+| Mission note, in play | The mission, then the star counter (below) |
+| Result, the line under the stars | Joined to the edge · 3 dots used (on a capture level: 2 captured · 3 moves used; on a target level: 1 captured · 3 dots used) |
+| Result, below three stars | Three stars: using 3 dots or fewer, or Two stars: using 4 dots or fewer. Any measure takes this form: "Two stars: win by 4 dots", "Three stars: in 2 moves or fewer". |
+| Result, a rescue passed because the dots ran out | It never reached the edge. Then: Two stars: join it to the edge using 4 dots or fewer |
+| Result, a rescue below three stars | Tip: threaten two ways out at once. |
+| TalkBack, the star counter | Three stars: using 2 more dots or fewer. Then "One star left", and at the end "Three stars earned". |
+
+- **A rescue that passes when the dots run out** passes with one star: the circled dot was never
+  captured, but never joined to the edge. Result says so, and its next line repeats how to earn
+  more, in the target's words. The mission note's head says "The dots ran out" in place of
+  "Mission done".
+- **The tip** is for every rescue below three stars, after the first or second star. Threatening
+  two ways to the edge with one dot is how 2-5 gives three stars: after b3 the computer blocks a3,
+  then b2 threatens a2 and b1, and the computer can block only one. The level opening never gives
+  it, so the puzzle stays a puzzle.
+- **Result's lines** are Body (16 sp) for the line under the stars, then Small (12 sp) Graphite for
+  the next target and Small bold Pencil for the tip. As today, a game that used the ad's booster
+  shows no next target (decision 0041).
+
+**The star counter**
+
+- **Where.** The mission note's last row, 5 dp under the mission, on levels whose stars count dots
+  or moves. Elsewhere the stars depend on the whole game, so the note has no counter.
+- **What.** The stars still in reach, 14 dp, filled in red; then one small piece (8 dp, the
+  player's shape and ink, 3 dp apart, as in the row by the player's dots left) for each dot or move
+  the best of those stars still allows. On 2-5, after b3: ★★★ and two pieces. There are no words,
+  so the counter reads the same in any language; TalkBack gives the words.
+- **Counting down.** Each dot placed takes a piece away; on a capture level each move does, a turn
+  of two dots counted once. When the last piece goes and the mission has not passed, that star is
+  out of reach: it turns to an outline, and the next star's pieces show. One star has no limit, so
+  ★☆☆ shows no pieces.
+- **At the end.** The row shows the stars earned, with no pieces.
+- **Room.** The note grows by one row, 19 dp. In the full or smaller photo the speech bubble moves
+  down to sit 10 dp under the note, still beside the photo. With the photo beside the line, the
+  bubble has gone. In the top row the note narrows to 120 dp; the counter needs at most 89 (three
+  stars and four pieces: 1-10 allows 4 dots for three stars, the most of any level).
+
+**The terminal game** (`cli play`) uses the same words:
+
+- As the level opens: `Mission: join your dot at c3 to the edge. A line of your dots, going up,
+  down, left or right. A diagonal link doesn't count.` Then `Stars: two using 4 dots or fewer,
+  three using 3 dots or fewer.` (capture: `two in 3 moves or fewer, three in 2 moves or fewer.`)
+- Under the board, after the mission line: `Stars: three using 2 more dots or fewer`, then `Stars:
+  one left`.
+- At the end: `Your dot is joined to the edge. Level passed! 2 stars of 3 (4 dots used). Three
+  stars: using 3 dots or fewer. Tip: threaten two ways out at once.` When the dots run out: `The
+  game is over. Your dot never reached the edge, but it was never captured. Level passed! 1 star
+  of 3 (5 dots used). Two stars: join it to the edge using 4 dots or fewer. Tip: threaten two ways
+  out at once.`
+
+The canvas frames `stars-*` show 2-5's Level card, its opening, play with the counter, and Result
+at three, two and one stars, light and dark ([canvas README](canvas/README.md#star-targets)). The
+`level-card` and `result-win` frames of Level 7 use the same words for a capture level.
+
 ## Fidelity
 
 The wireframes are sketches in the Notebook theme: squared paper, red and blue ink, hand-drawn
