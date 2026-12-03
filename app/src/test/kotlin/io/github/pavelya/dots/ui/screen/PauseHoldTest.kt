@@ -1,5 +1,6 @@
 package io.github.pavelya.dots.ui.screen
 
+import android.os.Looper
 import androidx.compose.foundation.clickable
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
@@ -11,7 +12,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -32,14 +32,17 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import java.time.Duration
 
 /**
  * The game waits under Pause (A-37; game-screens.md, "The level note", "The game waits"): with Pause
  * open the computer places no dot, also its last dots after "Out of dots!", and a move that came due
  * lands 500 ms after Resume. Rules, opened from Pause, keeps the game waiting until Pause closes.
  * Played on 2-18, Few Seeds, as the canvas frame `count-2-18-out`: the computer answers after 500 ms,
- * and its last dots come 1000 ms apart.
+ * and its last dots come 1000 ms apart. The game's moves wait on the main thread, whose clock is
+ * Robolectric's, not the screen's: the test moves both on together.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w360dp-h800dp")
@@ -82,10 +85,27 @@ class PauseHoldTest {
         assertEquals("the player's dot at $pos", before + 1, ui.value.state.dotsPlaced(Player.RED))
     }
 
-    /** Moves the clock on by [millis], once what a tap changed has reached the screen. */
+    private fun frame() {
+        compose.mainClock.advanceTimeByFrame()
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(FRAME))
+    }
+
+    /**
+     * Moves both clocks on by [millis], a frame at a time, once what a tap changed has reached the
+     * screen: the screen's (Pause, its waiting) and the main thread's, where the game's moves wait.
+     */
     private fun advance(millis: Long) {
         compose.runOnUiThread { Snapshot.sendApplyNotifications() }
-        compose.mainClock.advanceTimeBy(millis)
+        repeat(((millis + FRAME - 1) / FRAME).toInt()) { frame() }
+    }
+
+    /** Moves both clocks on until [done], for at most 10 s. */
+    private fun advanceUntil(what: String, done: () -> Boolean) {
+        repeat((10_000 / FRAME).toInt()) {
+            if (done()) return
+            frame()
+        }
+        assertTrue(what, done())
     }
 
     private fun pause() {
@@ -120,12 +140,10 @@ class PauseHoldTest {
         resumeAndLand(vm)
 
         // Up to the player's last dot, the computer answering each.
-        compose.mainClock.autoAdvance = true
         for (i in 1 until red.lastIndex) {
             vm.place(red[i])
-            compose.waitUntil(timeoutMillis = 5_000) { vm.computerDots() == i + 1 && !vm.ui.value.thinking }
+            advanceUntil("the computer's answer to dot ${i + 1}") { vm.computerDots() == i + 1 && !vm.ui.value.thinking }
         }
-        compose.mainClock.autoAdvance = false
         vm.place(red.last())
         assertEquals("Out of dots!: the computer still places 3", 3, vm.ui.value.outOfDots)
 
@@ -173,36 +191,6 @@ class PauseHoldTest {
 
         resumeAndLand(vm)
     }
-
-    @Test
-    fun `zz diagnose clocks`() {
-        val vm = fewSeeds()
-        compose.setContent { DotsTheme { GameScreen(vm, onToMap = {}, onRules = {}) } }
-        waitFor(missionNote)
-        compose.mainClock.autoAdvance = false
-        val log = StringBuilder()
-        val t0 = compose.mainClock.currentTime
-        vm.place(red[0])
-        log.append("placed thinking=${vm.ui.value.thinking}; ")
-        advance(600)
-        log.append("virtual600 dots=${vm.computerDots()}; ")
-        Thread.sleep(800)
-        log.append("real800 dots=${vm.computerDots()}; ")
-        advance(16)
-        log.append("real800+frame dots=${vm.computerDots()}; ")
-        vm.place(red[1].takeIf { vm.computerDots() == 1 } ?: red[0])
-        log.append("t=${compose.mainClock.currentTime - t0}; ")
-        pause()
-        advance(1000)
-        log.append("paused dots=${vm.computerDots()} thinking=${vm.ui.value.thinking}; ")
-        compose.onNodeWithText("Resume").performClick()
-        advance(100)
-        log.append("resumed pausedShown=${compose.onAllNodes(hasText("Paused")).fetchSemanticsNodes().size}; ")
-        advance(600)
-        log.append("v600 dots=${vm.computerDots()}; ")
-        Thread.sleep(800)
-        advance(16)
-        log.append("real800 dots=${vm.computerDots()}; ")
-        org.junit.Assert.fail(log.toString())
-    }
 }
+
+private const val FRAME = 16L
