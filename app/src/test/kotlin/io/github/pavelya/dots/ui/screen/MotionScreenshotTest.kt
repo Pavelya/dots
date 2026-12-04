@@ -458,7 +458,9 @@ class MotionScreenshotTest(private val case: ThemeCase) {
     fun dragGuides() {
         notebookOnly()
         val point = Pos(10, 7)
-        val opening = GameUiState(state = CanvasGame.opening.state, vsComputer = true, preview = point)
+        // The computer's face as the view model shows it at the opening: a game against the computer always has one.
+        val state = CanvasGame.opening.state
+        val opening = GameUiState(state = state, vsComputer = true, preview = point, opponent = OpponentLook.of(state, human, null, humanInDanger = false))
         show { GameBoard(opening, human, CanvasGame.parts(opening.state), input = BoardInput(PlacingMethod.DRAG, {}, {}, {}), onUndo = {}, onPause = {}) }
         compose.onNodeWithTag(BOARD_TAG).performTouchInput {
             down(BoardGeometry(15, 15, width.toFloat(), height.toFloat()).center(point))

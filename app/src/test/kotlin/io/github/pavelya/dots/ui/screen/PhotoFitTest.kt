@@ -242,4 +242,13 @@ class PhotoFitTest {
         assertEquals(OpponentFit.TopRow, fit(75, counter = true))
         assertEquals("only the full photo keeps the board touches", listOf(true, false), listOf(fit(192), fit(191)).map { (it as OpponentFit.Above).full })
     }
+
+    /** Between two people there is no photo: Blue's line is centred with the board, or in the top row under 76 dp (D-40). */
+    @Test
+    fun twoPlayersByRoom() {
+        assertEquals(OpponentFit.Centred, twoPlayerFit(264.dp))
+        assertEquals(OpponentFit.Centred, twoPlayerFit(76.dp))
+        assertEquals(OpponentFit.TopRow, twoPlayerFit(75.dp))
+        assertEquals(OpponentFit.TopRow, twoPlayerFit(0.dp))
+    }
 }

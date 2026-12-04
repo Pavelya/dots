@@ -204,7 +204,7 @@ class GameScreenTest {
     }
 
     @Test
-    fun `two players see both names in their inks, the turn mark, and a banner at each change`() {
+    fun `two players see both names in their inks and which side is to move, with no banner`() {
         val vm = gameViewModel(newSettings = { settings })
         compose.mainClock.autoAdvance = false
         compose.setContent { DotsTheme { GameScreen(vm, onToMap = {}, onRules = {}) } }
@@ -213,21 +213,19 @@ class GameScreenTest {
         compose.onNodeWithText("Two players").assertIsDisplayed()
         compose.onNode(side("Red, score 0, to move")).assertIsDisplayed()
         compose.onNode(side("Blue, score 0")).assertIsDisplayed()
-        compose.onNodeWithText("Red’s turn").assertDoesNotExist() // no banner for the first turn
         compose.onNodeWithText("Undo").assertDoesNotExist() // no undo between two people (decision 0023)
 
         place(4, 4)
-        compose.mainClock.advanceTimeBy(100) // the banner shows a frame after the turn changes
-        compose.onNodeWithText("Blue’s turn").assertIsDisplayed()
+        compose.mainClock.advanceTimeBy(100) // the banner used to show a frame after the turn changed
         compose.onNode(side("Blue, score 0, to move")).assertIsDisplayed()
         compose.onNode(side("Red, score 0")).assertIsDisplayed()
-
-        compose.mainClock.advanceTimeBy(BANNER_MILLIS)
+        // Nothing names the turn on screen: the loop round Blue's line does (decision 0045).
         compose.onNodeWithText("Blue’s turn").assertDoesNotExist()
 
         place(0, 0)
         compose.mainClock.advanceTimeBy(100)
-        compose.onNodeWithText("Red’s turn").assertIsDisplayed()
+        compose.onNode(side("Red, score 0, to move")).assertIsDisplayed()
+        compose.onNodeWithText("Red’s turn").assertDoesNotExist()
     }
 
     @Test

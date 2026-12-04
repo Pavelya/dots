@@ -82,6 +82,19 @@ internal object FreeGame {
     val redStopped: GameLogEntry
         get() = entry(record(FREE, Player.BLUE, dotsPerPlayer = null, then = listOf(Action.Stop), last = Pos(8, 7)), vsComputer = false)
 
+    /**
+     * Two players, as the canvas frames `turn-phone` and `turn-tablet` show it (draw.py, `two-turn`):
+     * Red has just placed (6, 12), and Blue is to move. Blue has one dot more than Red, so Red passes
+     * where it placed (6, 12), and places it last.
+     */
+    val blueToMove: GameLogEntry
+        get() {
+            val dot = Action.Place(Pos(6, 12))
+            val moves = actions(FREE).map { if (it == dot) Action.Pass else it } + dot
+            val settings = GameSettings(width = 15, height = 15, dotsPerPlayer = null, opening = Opening.EMPTY, first = Player.BLUE)
+            return entry(GameRecord(settings, moves), vsComputer = false)
+        }
+
     /** Free play: the computer stopped after the player's dot at (7, 11). The player collects. */
     val computerStopped: GameLogEntry get() = entry(record(COMPUTER, Player.RED, dotsPerPlayer = null, then = listOf(Action.Stop)), vsComputer = true)
 

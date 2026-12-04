@@ -38,7 +38,6 @@ import io.github.pavelya.dots.game.LastCapture
 import io.github.pavelya.dots.game.Mood
 import io.github.pavelya.dots.game.OpponentLook
 import io.github.pavelya.dots.game.bossCountdown
-import io.github.pavelya.dots.game.gameViewModel
 import io.github.pavelya.dots.ui.board.BoardGeometry
 import io.github.pavelya.dots.ui.board.BoardInput
 import io.github.pavelya.dots.ui.theme.DotsTheme
@@ -658,17 +657,46 @@ class GameScreenshotTest(private val case: ThemeCase) {
     @Test
     fun twoDoneDark() = freeGame("game_two_done_dark", FreeGame.redStopped, dark = true)
 
-    @Test
-    fun twoPlayersTurnBanner() {
-        val game = gameViewModel(newSettings = { GameSettings.POC.copy(seed = 1) })
-        val move = game.ui.value.state.near(7, 7)
-        compose.mainClock.autoAdvance = false
-        show { GameScreen(game, onToMap = {}, onRules = {}) }
-        compose.mainClock.advanceTimeByFrame()
-        compose.runOnUiThread { repeat(2) { game.onTap(move) } } // choose, then place
-        compose.mainClock.advanceTimeBy(100) // the banner shows a frame after the turn changes
-        capture("game_two_players_banner")
+    /**
+     * Whose turn between two people (D-40): the canvas frames `turn-phone` and `turn-phone-collect`
+     * and, on a tablet held sideways (1280 x 800), `turn-tablet` and `turn-tablet-collect`. Blue is to
+     * move, circled; after Red's stop, Blue collects. The phone's turn runs in every theme, as the
+     * frames `turn-phone-star-chart` and `turn-phone-neon-arcade`; the rest in Notebook.
+     */
+    private fun turn(name: String, entry: GameLogEntry, dark: Boolean, everyTheme: Boolean = false) {
+        if (!everyTheme) assumeTrue(case.isNotebook)
+        val game = FreeGame.viewModel(entry)
+        show(dark = dark) { GameScreen(game, onToMap = {}, onRules = {}) }
+        capture(name)
     }
+
+    @Test
+    fun turnPhone() = turn("game_turn_phone", FreeGame.blueToMove, dark = false, everyTheme = true)
+
+    @Test
+    fun turnPhoneDark() = turn("game_turn_phone_dark", FreeGame.blueToMove, dark = true, everyTheme = true)
+
+    @Test
+    fun turnPhoneCollect() = turn("game_turn_phone_collect", FreeGame.redStopped, dark = false)
+
+    @Test
+    fun turnPhoneCollectDark() = turn("game_turn_phone_collect_dark", FreeGame.redStopped, dark = true)
+
+    @Test
+    @Config(qualifiers = "w1280dp-h800dp-xhdpi")
+    fun turnTablet() = turn("game_turn_tablet", FreeGame.blueToMove, dark = false)
+
+    @Test
+    @Config(qualifiers = "w1280dp-h800dp-xhdpi")
+    fun turnTabletDark() = turn("game_turn_tablet_dark", FreeGame.blueToMove, dark = true)
+
+    @Test
+    @Config(qualifiers = "w1280dp-h800dp-xhdpi")
+    fun turnTabletCollect() = turn("game_turn_tablet_collect", FreeGame.redStopped, dark = false)
+
+    @Test
+    @Config(qualifiers = "w1280dp-h800dp-xhdpi")
+    fun turnTabletCollectDark() = turn("game_turn_tablet_collect_dark", FreeGame.redStopped, dark = true)
 
     @Test
     fun pause() {

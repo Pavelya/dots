@@ -42,6 +42,18 @@ object Placing {
     fun links(t: Float): Float = phase(t, LINKS_FROM, LINKS_TO, Ease.OUT)
 }
 
+/**
+ * Whose turn between two people (motion.md, "Whose turn between two people"): 0 ms is the moment
+ * the dot that ends the turn is placed, or a side stops. The loop round the side that has just
+ * moved goes at once, and the loop round the new side is drawn by [LOOP].
+ */
+object WhoseTurn {
+    const val LOOP = 300f
+
+    /** How much of the new side's loop is drawn, from its lower left round. */
+    fun loop(t: Float): Float = phase(t, 0f, LOOP, Ease.OUT)
+}
+
 /** Drag's guides (motion.md, "Placing by drag"): 0 ms is the moment the finger goes down. */
 object Guides {
     const val DRAWN = 100f

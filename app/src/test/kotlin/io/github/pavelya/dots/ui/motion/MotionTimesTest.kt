@@ -52,6 +52,14 @@ class MotionTimesTest {
     }
 
     @Test
+    fun `between two people the loop round the new side is drawn in 300 ms, ease out`() {
+        assertEquals(0f, WhoseTurn.loop(0f))
+        near(300f, ends { WhoseTurn.loop(it) })
+        assertEquals(1f, WhoseTurn.loop(5_000f))
+        assertTrue("ease out: past half way at 150 ms", WhoseTurn.loop(150f) > 0.5f)
+    }
+
+    @Test
     fun `drag's guides are drawn out in 100 ms`() {
         assertEquals(0f, Guides.length(0f))
         near(100f, ends { Guides.length(it) })
