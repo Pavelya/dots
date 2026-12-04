@@ -2344,7 +2344,9 @@ def free_frame(t, key, uid):
     parts = [f'<div style="position: absolute; left: 4px; top: 28px">{icon_button(t, "pause", "Pause", isize=30)}</div>',
              f'<div style="position: absolute; left: 0; right: 0; top: 40px; text-align: center; {LABEL}; '
              f'color: {t["graphite"]}">{"Free play" if mode == "free" else "Two players"}</div>']
-    # The photo holds the computer's face; between two people there is none (D-40), and the paper above Blue's line stays empty.
+    # The photo holds the computer's face. Between two people there is none, and Blue's line, the board and Red's
+    # line are centred between the top row and the tool bar (D-40).
+    lift = 0 if mode == "free" else TWO_LIFT
     if mode == "free":
         parts.append(f'<div style="position: absolute; left: 64px; top: 100px; width: 124px; height: 124px; '
                      f'box-sizing: border-box; padding: 8px; {note_style(t, -3)}">{tape(t, 36, -9, 52, 4)}'
@@ -2354,16 +2356,16 @@ def free_frame(t, key, uid):
     # Between two people the side to move is circled (D-40); against the computer the stroke under the name stays.
     opp_line = (turn_line(t, "blue", opp_name, them, m["turn"] == "blue", "loop") if mode == "two" else
                 side_row(t, "blue", opp_name, them, m["turn"] == "blue", "center"))
-    parts.append(f'<div style="position: absolute; left: 0; right: 0; top: 242px; display: flex; justify-content: center; '
+    parts.append(f'<div style="position: absolute; left: 0; right: 0; top: {242 - lift}px; display: flex; justify-content: center; '
                  f'align-items: center; gap: 12px">{opp_line}{chip}</div>')
-    parts.append(f'<div style="position: absolute; left: 0; top: {BOARD_TOP}px">'
+    parts.append(f'<div style="position: absolute; left: 0; top: {BOARD_TOP - lift}px">'
                  f'{board_svg(t, FREE_POSITION[key], uid)}</div>')
     chip = stopped_chip(t) if stopper == "red" else ""
     noted = key == "free-stop"
     you_line = (turn_line(t, "red", you_name, you, m["turn"] == "red", "loop") if mode == "two" else
                 side_row(t, "red", you_name, you, m["turn"] == "red", "flex-start"))
     if not noted:
-        parts.append(f'<div style="position: absolute; left: 16px; right: 16px; top: 682px; display: flex; '
+        parts.append(f'<div style="position: absolute; left: 16px; right: 16px; top: {682 - lift}px; display: flex; '
                      f'align-items: center; gap: 12px">{you_line}'
                      f'{chip}<span style="margin-left: auto; {LABEL}; color: {t["graphite"]}">no limit</span></div>')
     if noted:
@@ -2380,7 +2382,8 @@ def free_frame(t, key, uid):
 # loop in its ink goes round its piece and name, in place of the stroke under the name. The frames show it on a
 # phone (360 x 800) and a tablet held sideways (1280 x 800), at a change of turn and when Blue collects, and the
 # options not chosen: the banner as it was, a banner in the top row, and strips along the screen's edges. There is
-# no photo above the board: it is for the computer's face.
+# no photo above the board: it is for the computer's face. On a phone, Blue's line, the board and Red's line are
+# centred between the top row and the tool bar, so the room the photo would take is shared above and below them.
 # The game is the free play position (open-ended, 15 x 15, Red 4, Blue 1); Blue is always the side to move.
 
 POSITIONS["two-turn"] = dict(FREE, last=(6, 12))  # Red has just placed (6, 12); Blue to move
@@ -2390,6 +2393,9 @@ TABLET_BOARD = TABLET_SP * 15
 TABLET_LEFT = (TABLET[0] - TABLET_BOARD) // 2
 TABLET_TOP = 83           # 24 dp status bar, 56 dp top row, 3 dp spare
 BANNER_AT = 0.38          # the old banner's top, as a share of the app's height (GameBoard.kt)
+# How far a two-player phone frame lifts Blue's line (top 242), the board and Red's line (bottom 722) from where they
+# sit under the computer's photo, to centre them between the top row (bottom 80) and the tool bar (top 730): 77 dp.
+TWO_LIFT = 242 - (80 + ((730 - 80) - (722 - 242)) // 2)
 
 
 def turn_loop(ink):
@@ -2497,17 +2503,17 @@ def turn_frame(t, uid, design="loop", moment="turn", tablet=False):
         if design != "top":
             parts.append(f'<div style="position: absolute; left: 0; right: 0; top: 40px; text-align: center; {LABEL}; '
                          f'color: {t["graphite"]}">Two players</div>')
-        # No photo between two people: it would hold Blue's piece on every turn. Blue's line stays where it sits
-        # under the computer's photo, so the board does not move between modes, and the paper above it stays empty.
-        # The banner as it was keeps the photo as the app draws it today, Blue's piece in it.
+        # No photo between two people: it would hold Blue's piece on every turn. Blue's line, the board and Red's
+        # line are centred instead. The banner as it was keeps today's layout, with Blue's piece in the photo.
+        lift = 0 if design == "banner" else TWO_LIFT
         if design == "banner":
             photo = svg(108, 108, el("path", d="M54 8.64L99.36 54L54 99.36L8.64 54Z", fill=t["blue"]))
             parts.append(f'<div style="position: absolute; left: 64px; top: 100px; width: 124px; height: 124px; '
                          f'box-sizing: border-box; padding: 8px; {note_style(t, -3)}">{tape(t, 36, -9, 52, 4)}{photo}</div>')
-        parts.append(f'<div style="position: absolute; left: 0; right: 0; top: 242px; display: flex; '
+        parts.append(f'<div style="position: absolute; left: 0; right: 0; top: {242 - lift}px; display: flex; '
                      f'justify-content: center">{blue}</div>')
-        parts.append(turn_board(t, key, uid, 0, BOARD_TOP, W, 24))
-        line_top, bar_top = 682, 730
+        parts.append(turn_board(t, key, uid, 0, BOARD_TOP - lift, W, 24))
+        line_top, bar_top = 682 - lift, 730
     parts.append(f'<div style="position: absolute; left: 16px; right: 16px; top: {line_top}px; height: 40px; display: flex; '
                  f'align-items: center; gap: 12px">{red}{chip}<span style="margin-left: auto; {LABEL}; '
                  f'color: {t["graphite"]}">no limit</span></div>')

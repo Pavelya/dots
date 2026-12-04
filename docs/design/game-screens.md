@@ -42,8 +42,8 @@ phone and the board. The room is what is left between the 56 dp top row and the 
 and about 190 dp on a 720 dp screen. The opponent's face stays in every campaign level whenever the
 screen is at least 252 dp taller than it is wide: 360 × 640, 393 × 645 or 412 × 664 dp and up. It
 gets smaller in steps. A two-player game has no photo
-([Whose turn between two players](#whose-turn-between-two-players)): its steps are only the line
-above the board, or in the top row when less than 76 dp is left.
+([Whose turn between two players](#whose-turn-between-two-players)): its board and both lines are
+centred in the room, and Blue's line moves into the top row when less than 76 dp is left.
 
 | Step | Room it needs | What shows above the board |
 | --- | --- | --- |
@@ -638,9 +638,17 @@ A larger name was left out too: the line would jump at every move.
 (principle 3). Between two people there is no face, and the photo held Blue's piece: the biggest
 mark above the board, a blue diamond on every turn, Red's included. It said "Blue" when Red was to
 move, and it gave Blue a picture that Red did not get, though neither side is the opponent. So a
-two-player game has no photo. Blue's line keeps its place, right above the board, and the board
-keeps its place too, so it sits where it does in every other game; the paper above Blue's line
-stays empty. The loop is then the only turn sign above the board.
+two-player game has no photo, and the loop is the only turn sign above the board.
+
+**The board in the middle.** Without the photo the room above the board would be bare paper: about
+170 dp on a 360 x 800 phone, nearly half the screen above the board, which reads as something that
+failed to load. So between two people Blue's line, the board and Red's line stay together and are
+centred between the top row and the tool bar: on that phone about 85 dp above Blue's line and 85 dp
+above the tool bar, and the board 77 dp higher than under the computer's photo. Chess apps lay out
+their two-player games the same way (U15, U16). Stop and Done stay at the bottom. Where the room is
+too small for the photo beside the line (76 dp), there is nothing to share: Blue's line moves into
+the top row (step 4 of [When the photo doesn't fit](#when-the-photo-doesnt-fit)). A taller board,
+which would fill the room with play instead, is a separate question (G-46).
 
 **The loop.** A pen loop in the side's ink, 2.2 dp, the pen of the stroke it replaces: once round
 the piece and the name from the lower left, clockwise, ending a little past its start, just inside
@@ -672,8 +680,9 @@ hand-drawn line in every theme, like the stroke it replaces: only the board chan
 - **Nothing over the board.** In the frames `turn-phone-*` and `turn-tablet-*`, no part of the sign
   touches a point, at a change of turn or while Blue collects.
 - **Greyscale.** In a greyscale print of `turn-phone-light`, the side to move is the circled one.
-- **No photo** in any two-player frame, at any size: only the top row and the paper above Blue's
-  line.
+- **No photo** in any two-player frame, at any size.
+- **Centred.** In `turn-phone-*` the paper above Blue's line and the paper between Red's line and
+  the tool bar differ by no more than 1 dp.
 - **TalkBack** says one sentence at each change of turn.
 
 ## Fidelity

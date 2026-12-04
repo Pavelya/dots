@@ -440,7 +440,7 @@ The first tap a new player makes is a move on the board.
 - Two players on one phone or tablet shows whose turn it is with both names in their inks and the
   piece shape (D-04), and a pen loop round the piece and name of the side to move. Nothing is laid
   over the board at a change of turn, and there is no photo above it: the photo is for the
-  computer's face. TalkBack says "Blue's turn" once ([game-screens.md, "Whose
+  computer's face. The board and both lines sit in the middle of the screen. TalkBack says "Blue's turn" once ([game-screens.md, "Whose
   turn between two players"](game-screens.md#whose-turn-between-two-players)).
 - Play again keeps the same setup.
 - A game has a dot budget by default (Game length Short or Long). Game length also offers an
