@@ -147,7 +147,7 @@ class PearlCaptureTest {
                 title = stringResource(R.string.level_number, level.number),
                 mission = missionNote(level, mission, starCounter(level, ui, mission)),
                 boosters = { BoosterBar(boosterTools(ui, human), Palette.current) {} },
-                missionBefore = ui.moment?.missionBefore?.let { before -> missionNote(level, before, starCounter(level, ui, before)) },
+                missionBefore = missionWhileCapturing(level, ui, counted = true),
                 world = level.world,
             )
         }
@@ -195,6 +195,21 @@ class PearlCaptureTest {
     /** The computer's capture of the player's dot on a pearl plays the same in blue. */
     @Test
     fun computersPearlCapture() = frames("pearl_capture_computer", computersCapture, dark = false, 850)
+
+    /**
+     * Until the points land the mission note shows the move as spent (A-43): the moves left and the
+     * stars come from the position after d9, the capture counted, as on the canvas frame; only the
+     * boxes wait. Then the note says the mission is done.
+     */
+    @Test
+    fun noteCountsTheMoveAtOnce() {
+        val clock = Animatable(850f)
+        show(oysterCapture, clock)
+        compose.onNode(hasContentDescription("Mission. Capture 3 dots in 3 moves. Captured 0 of 3. 2 moves left. Three stars earned")).assertExists()
+        compose.runOnUiThread { runBlocking { clock.snapTo(1_100f) } }
+        compose.waitForIdle()
+        compose.onNode(hasContentDescription("Mission done. Capture 3 dots in 3 moves. Captured 3 of 3. Three stars earned")).assertExists()
+    }
 
     /** TalkBack reads why with the captor's new score, once the points land; not before. */
     @Test

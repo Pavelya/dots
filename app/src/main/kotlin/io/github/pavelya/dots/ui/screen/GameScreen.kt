@@ -73,12 +73,12 @@ import kotlinx.coroutines.flow.first
  * the [mission] note's content ([MissionNoteContent]; null while the opening shows the mission
  * big) and, in a level, the [boosters] in the tool bar (A-05, with Undo among them, decision
  * 0023). The daily puzzle has no tool bar ([boosters] null). Free play and two players leave it out.
- * While a capture plays, the note shows the mission as it was before it ([missionBefore]) until the
- * points land. A level's [world] adds its board touches beside the opponent ([BoardTouches]); the
- * daily puzzle belongs to no world. While the level opening hands over to the mission note, the
- * note shows through it as far as [missionShown] says, from 0 to 1. A tap on the note calls
- * [onMission], which opens the level note; the note tells [onMissionPlaced] where it is on the
- * screen, for the level note to grow out of.
+ * While a capture plays, the note shows [missionBefore] until the points land: the move already
+ * spent, but the boxes as they were ([missionWhileCapturing]). A level's [world] adds its board
+ * touches beside the opponent ([BoardTouches]); the daily puzzle belongs to no world. While the
+ * level opening hands over to the mission note, the note shows through it as far as [missionShown]
+ * says, from 0 to 1. A tap on the note calls [onMission], which opens the level note; the note tells
+ * [onMissionPlaced] where it is on the screen, for the level note to grow out of.
  */
 class CampaignParts(
     val title: String,
@@ -272,7 +272,7 @@ fun GameScreen(
             title = stringResource(R.string.level_number, level.number),
             mission = if (holding || mission == null) null else missionNote(level, mission, starCounter(level, ui, mission)),
             boosters = { BoosterBar(boosterTools(ui, viewModel.human), style, viewModel::chooseBooster) },
-            missionBefore = ui.moment?.missionBefore?.takeIf { !holding }?.let { missionNote(level, it, starCounter(level, ui, it)) },
+            missionBefore = if (holding) null else missionWhileCapturing(level, ui, counted = true),
             world = level.world,
             missionShown = missionShown,
             onMission = onMission,
@@ -282,7 +282,7 @@ fun GameScreen(
             title = stringResource(R.string.daily_number, daily.number),
             mission = if (holding || mission == null) null else missionNote(daily.level, mission),
             boosters = null,
-            missionBefore = ui.moment?.missionBefore?.takeIf { !holding }?.let { missionNote(daily.level, it) },
+            missionBefore = if (holding) null else missionWhileCapturing(daily.level, ui, counted = false),
             missionShown = missionShown,
             onMission = onMission,
             onMissionPlaced = { corner[0] = it },
@@ -498,6 +498,18 @@ private const val OPENING_TURN = 3.5f
 /** The mission note's content for [level] where its mission stands at [status], with the star [counter] if it has one. */
 internal fun missionNote(level: Level, status: MissionStatus, counter: StarCounter? = null): @Composable () -> Unit =
     { MissionNoteContent(level, status, counter) }
+
+/**
+ * The mission note's content for [level] while [ui]'s capture plays, until its points land
+ * (game-screens.md, "Star targets"): the move shows as spent at once, so the moves left and, when
+ * the note has one ([counted]), the star counter come from the position after the move, the capture
+ * counted. Only the head and the boxes stay as they were before it. Null with no moment to play.
+ */
+internal fun missionWhileCapturing(level: Level, ui: GameUiState, counted: Boolean): (@Composable () -> Unit)? {
+    val before = ui.moment?.missionBefore ?: return null
+    val after = ui.mission ?: return null
+    return missionNote(level, before.copy(movesLeft = after.movesLeft), if (counted) starCounter(level, ui, after) else null)
+}
 
 /**
  * The star counter of a campaign [level] where its mission stands at [status] (game-screens.md, "Star

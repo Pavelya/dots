@@ -244,10 +244,10 @@ class MotionScreenshotTest(private val case: ThemeCase) {
         return after.copy(moment = moment, edgeMarks = edgeMarks)
     }
 
-    /** Level 7's parts as [ui] shows them, with the mission note as it was before the moment. */
+    /** Level 7's parts as [ui] shows them, with the mission note as it shows until the moment's points land. */
     private fun parts(ui: GameUiState): CampaignParts {
         val parts = CanvasGame.parts(ui.state)
-        val before = ui.moment?.missionBefore?.let { missionNote(CanvasGame.level, it) }
+        val before = missionWhileCapturing(CanvasGame.level, ui, counted = false)
         return CampaignParts(parts.title, parts.mission, parts.boosters, missionBefore = before, world = parts.world)
     }
 
