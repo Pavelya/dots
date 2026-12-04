@@ -281,7 +281,7 @@ class MapScreenTest {
         assertEquals("the note's top: $note", top, note.top.value, 4f)
         assertEquals("12 dp from the right edge: $note", (screen.right - 12.dp).value, note.right.value, 4f)
         assertEquals("24 dp from the bottom: $note", (screen.bottom - 24.dp).value, note.bottom.value, 4f)
-        assertEquals("about 160 dp wide: $note", 160f, note.width.value, 16f)
+        assertEquals("about 160 dp wide: $note", 160f, (note.right - note.left).value, 16f)
         val next = compose.onNode(hasContentDescription(", next", substring = true)).assertIsDisplayed().getBoundsInRoot()
         val rings = (next.top + next.bottom) / 2 + 34.dp
         assertTrue("the next level ($next, rings to $rings) above the note ($note)", rings < note.top)
