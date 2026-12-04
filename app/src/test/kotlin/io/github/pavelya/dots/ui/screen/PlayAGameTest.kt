@@ -83,7 +83,7 @@ class PlayAGameTest {
     private fun gone(text: String) = assertTrue("$text is still shown", compose.onAllNodes(hasText(text)).fetchSemanticsNodes().isEmpty())
 
     @Test
-    fun `who plays: two cards that say their board and length, and no link`() {
+    fun `who plays, two cards that say their board and length, and no link`() {
         show(start = AppSettings(twoPlayerSetup = FreeSetup(BoardSize.LARGE, GameLength.OPEN_ENDED)))
         compose.onNodeWithText("1 vs 1").assertIsDisplayed()
         compose.onNodeWithText("15 × 15 · Short").assertIsDisplayed()
@@ -144,7 +144,7 @@ class PlayAGameTest {
     }
 
     @Test
-    fun `a saved game: Resume resumes it, and New game then Start replaces it`() {
+    fun `a saved game, Resume resumes it, and New game then Start replaces it`() {
         show(saved = setOf(GameMode.FREE_PLAY))
         compose.onNodeWithContentDescription("Against the computer, resume your game").assertIsDisplayed()
         compose.onNodeWithContentDescription("Two players, 15 × 15, Short").assertIsDisplayed()

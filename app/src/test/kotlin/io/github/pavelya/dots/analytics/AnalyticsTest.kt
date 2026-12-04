@@ -31,7 +31,7 @@ import io.github.pavelya.dots.game.GameViewModel
 import io.github.pavelya.dots.game.dailyGame
 import io.github.pavelya.dots.game.freeGame
 import io.github.pavelya.dots.game.levelGame
-import io.github.pavelya.dots.data.AppSettings
+import io.github.pavelya.dots.data.FreeSetup
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -157,7 +157,7 @@ class AnalyticsTest {
         val journal = ReportingJournal(NoJournal) { recorded }
         journal.start(levelGame(Campaign.levels.first(), threatHighlight = false, now = 0))
         journal.start(levelGame(Campaign.levels.first(), threatHighlight = false, now = 0, practice = true))
-        journal.start(freeGame(AppSettings(), strength = null, now = 0))
+        journal.start(freeGame(FreeSetup(), threatHighlight = false, strength = null, now = 0))
         assertEquals(listOf(Events.levelStart(Campaign.levels.first())), recorded.events)
     }
 
