@@ -498,7 +498,7 @@ These have no GIF. The canvas frame "Game: the level opens" shows the opening.
 - **Level opening.** The mission note sits big over the board for 1200 ms, then shrinks into its
   corner in 300 ms (ease in-out). A tap ends it at once and counts as a tap.
 - **Notes and cards** over the map or the board (Level card, Pause, Result, Chest, Today's
-  puzzle, Play a game, the booster preview): they slide up from below in 300 ms (ease out) while
+  puzzle, 1 vs 1, the booster preview): they slide up from below in 300 ms (ease out) while
   the background dims; they leave by sliding down in 200 ms (ease in). Their buttons work at once.
 - **The level note** grows out of the mission note, the opening's shrink played backward: from the
   corner note's place, size and turn to its own, at the bottom, in 300 ms (ease in-out), while the

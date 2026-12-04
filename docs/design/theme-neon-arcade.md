@@ -315,7 +315,7 @@ them (`themes`, and `cut` for a new sheet), and the app picks them by the theme'
 ### Outside the game screen
 
 The map pages stay Notebook's in every theme (decision 0028). So do the notes laid over the map
-(the Level card with its small board, the Chest, Today's puzzle, Play a game) and the menu
+(the Level card with its small board, the Chest, Today's puzzle, 1 vs 1) and the menu
 screens, How to play among them. They are not the board and the screen behind it, which is what a
 theme sets.
 

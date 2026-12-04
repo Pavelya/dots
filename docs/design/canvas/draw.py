@@ -2786,9 +2786,111 @@ def map_stops(t, done=3, world=1):
     return "".join(out)
 
 
-def map_frame(t, uid, extra="", done=3, world=1):
+def people_icon(t):
+    """The two-people icon of today's Play a game button: a red and a blue person."""
+    return svg(28, 22, el("circle", cx=9, cy=7, r=4, fill="none", stroke=t["red"], stroke_width=1.8) +
+               el("path", d="M2 21 q7 -10 14 0", fill="none", stroke=t["red"], stroke_width=1.8) +
+               el("circle", cx=19, cy=7, r=4, fill="none", stroke=t["blue"], stroke_width=1.8) +
+               el("path", d="M12 21 q7 -10 14 0", fill="none", stroke=t["blue"], stroke_width=1.8), view="0 0 28 22")
+
+
+def vs_icon(t):
+    """The icon of D-42's option 5, not chosen: a red dot, "vs" in pencil, a blue dot."""
+    return svg(40, 22, el("circle", cx=6, cy=11, r=5.5, fill=t["red"]) + el("circle", cx=34, cy=11, r=5.5, fill=t["blue"]) +
+               f'<text x="20" y="15.5" text-anchor="middle" font-family="Caveat, cursive" font-weight="700" '
+               f'font-size="17" fill="{t["pencil"]}">vs</text>', view="0 0 40 22")
+
+
+def board_icon(t, size=24):
+    """Option 4 of D-42, not chosen: a scrap of board, two lines each way, with a red dot and a blue dot on it."""
+    lines = el("path", d="M3 8.5 h18 M3 15.5 h18 M8.5 3 v18 M15.5 3 v18", fill="none", stroke=t["graphite"],
+               stroke_width=1.4, stroke_linecap="round")
+    dots = el("circle", cx=8.5, cy=8.5, r=3.2, fill=t["red"]) + el("circle", cx=15.5, cy=15.5, r=3.2, fill=t["blue"])
+    return svg(size, size, lines + dots, view="0 0 24 24")
+
+
+def margin_icon(t, ic, label, aria=None):
+    aria_attr = f' aria-label="{aria}"' if aria else ""
+    return (f'<button type="button"{aria_attr} style="width: 56px; height: 52px; border: none; background: transparent; '
+            f'padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; '
+            f'font-family: inherit; {SMALL}; font-weight: 700; color: {t["graphite"]}">{ic}{label}</button>')
+
+
+def play_doodle(t, uid):
+    """Option 3 of D-42: a doodle on the map that opens Play a game: a table with a game in progress on it,
+    red and blue dots on squared paper, two stools, and the words in pencil."""
+    s = dict(fill="none", stroke_width=1.5, stroke_linecap="round", stroke_linejoin="round")
+    sheet = "M10 14 l64 -6 l4 30 l-64 6 z"
+    grid = "".join(f"M{10 + 16 * k + 1} {14 - 1.5 * k} l4 30 " for k in (1, 2, 3)) + \
+           "".join(f"M{11 + 1.3 * k} {14 + 10 * k} l64 -6 " for k in (1, 2))
+    body = (el("path", d=sheet, fill=t["card"], stroke=t["pencil"], **{k: v for k, v in s.items() if k != "fill"}) +
+            el("path", d=grid, stroke=t["blue_pale"], **s) +
+            el("circle", cx=28, cy=22, r=3.5, fill=t["red"]) + el("circle", cx=45, cy=30, r=3.5, fill=t["blue"]) +
+            el("circle", cx=44, cy=20, r=3.5, fill=t["red"]) + el("circle", cx=61, cy=27, r=3.5, fill=t["blue"]) +
+            el("path", d="M2 50 h84 M10 50 v24 M78 50 v24 M2 50 l4 -4 h76 l4 4", stroke=t["pencil"], **s) +
+            el("path", d="M-14 62 h14 M-12 62 v12 M-2 62 v12 M88 62 h14 M90 62 v12 M100 62 v12", stroke=t["graphite"], **s))
+    pic = svg(120, 80, body, view="-16 0 120 80")
+    return (f'<button type="button" aria-label="Play a game" style="position: absolute; right: 16px; bottom: 18px; '
+            f'width: 132px; border: none; background: transparent; padding: 0; display: flex; flex-direction: column; '
+            f'align-items: center; gap: 0">{pic}'
+            f'<span style="{HAND24}; color: {t["pencil"]}; white-space: nowrap">Play a game</span></button>')
+
+
+# The words of 1 vs 1, the note on the map that opens the games outside the levels (D-42).
+VS_HEAD = "1 vs 1"
+VS_LINES = ("the computer or a friend", "no levels, any board")
+VS_TALKBACK = "1 vs 1: the computer or a friend. No levels, any board."
+
+
+def map_play(t, uid, play):
+    """The way to the games outside the levels, in each of D-42's options. Chosen: 1 vs 1, a taped note in the
+    bottom right corner ("note"). Not chosen: the old Play a game button ("button"), a doodle on the map
+    ("doodle"), the button with new words and icon ("words"), and a small labelled icon at the top of the margin
+    column ("icon", which map_frame puts in the column)."""
+    if play == "note":
+        lines = "".join(f'<span style="{SMALL}; font-weight: 700; color: {t["graphite"]}; white-space: nowrap">{ln}</span>'
+                        for ln in VS_LINES)
+        # The title in the two inks, a red 1 against a blue 1: the picture of one side against the other, with no
+        # icon beside it, so the note stays narrow enough to keep clear of the path.
+        head = (f'<span style="color: {t["red"]}">1</span> vs <span style="color: {t["blue"]}">1</span>')
+        return (f'<button type="button" aria-label="{VS_TALKBACK}" style="position: absolute; right: 12px; bottom: 24px; '
+                f'border: none; padding: 4px 12px 8px 12px; display: flex; flex-direction: column; align-items: flex-start; '
+                f'text-align: left; font-family: inherit; {note_style(t, -2)}">{tape(t, 62, -8, 44, 3)}'
+                f'<span style="{HAND24}; font-size: 28px; line-height: 32px; white-space: nowrap">{head}</span>{lines}</button>')
+    if play == "button":
+        return (f'<button type="button" style="position: absolute; right: 16px; bottom: 26px; height: 52px; '
+                f'box-sizing: border-box; border: 2px solid {t["graphite"]}; {BUTTON_SHAPE}; background: {t["card"]}; '
+                f'color: {t["pencil"]}; font-family: inherit; {LABEL}; display: flex; align-items: center; gap: 8px; '
+                f'padding: 0 16px">{people_icon(t)}Play a game</button>')
+    if play == "words":
+        return (f'<button type="button" aria-label="{VS_HEAD}: {VS_LINES[0]}" style="position: absolute; '
+                f'right: 16px; bottom: 26px; height: 56px; box-sizing: border-box; border: 2px solid {t["graphite"]}; '
+                f'{BUTTON_SHAPE}; background: {t["card"]}; color: {t["pencil"]}; font-family: inherit; display: flex; '
+                f'align-items: center; gap: 10px; padding: 0 16px 0 14px; text-align: left">{vs_icon(t)}'
+                f'<span style="display: flex; flex-direction: column"><span style="{LABEL}">{VS_HEAD}</span>'
+                f'<span style="{SMALL}; color: {t["graphite"]}">{VS_LINES[0]}</span></span></button>')
+    if play == "doodle":
+        return play_doodle(t, uid)
+    return ""
+
+
+def map_frame(t, uid, extra="", done=3, world=1, play="note", w=W, h=H, shift=0):
+    """The world map. play picks the way to the games outside the levels (map_play): D-42 chose 1 vs 1, a taped
+    note in the bottom right corner; the other options stay for their frames. On a smaller phone (w, h) the path and its
+    doodles move up by shift and left by half the lost width, so the next level stays low, near the thumb."""
     name, title, stars = WORLDS[world]
-    parts = [svg(W, H, map_art(t, uid, world), style="position: absolute; left: 0; top: 0"), map_stops(t, done, world)]
+    page = svg(W, H, map_art(t, uid, world), style="position: absolute; left: 0; top: 0") + map_stops(t, done, world)
+    if (w, h) != (W, H):
+        # As in the app, squared paper lies behind the header, 124 dp, fading out at its foot, so the path
+        # scrolls away under it. The page keeps its left edge, so the doodles keep clear of the margin column,
+        # and loses 40 dp on the right.
+        page = (f'<div style="position: absolute; left: 0; top: {-shift}px; width: {W}px; height: {H}px">{page}</div>'
+                f'<div aria-hidden="true" style="position: absolute; left: 0; top: 0; width: {w}px; height: 124px; '
+                f'background-color: {t["paper"]}; background-image: linear-gradient({t["grid"]} 1px, transparent 1px), '
+                f'linear-gradient(90deg, {t["grid"]} 1px, transparent 1px); background-size: 24px 24px; '
+                f'background-position: -1px -1px; -webkit-mask-image: linear-gradient(#000 85%, transparent); '
+                f'mask-image: linear-gradient(#000 85%, transparent)"></div>')
+    parts = [page]
     parts.append(f'<div style="position: absolute; left: 70px; top: 26px">'
                  f'<div style="{LABEL}; color: {t["graphite"]}">World {world}</div>'
                  f'<div style="{DISPLAY}; color: {t["blue"]}">{name}</div>'
@@ -2801,22 +2903,14 @@ def map_frame(t, uid, extra="", done=3, world=1):
                  f'{icon(ICONS["calendar"], t["red"], 24)}<span style="display: flex; flex-direction: column">'
                  f'<span style="{HAND24}; white-space: nowrap">Today\'s puzzle</span>'
                  f'<span style="{SMALL}; font-weight: 700; color: {t["graphite"]}">Streak 6</span></span></button>')
-    icons = "".join(
-        f'<button type="button" style="width: 56px; height: 52px; border: none; background: transparent; padding: 0; '
-        f'display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; '
-        f'font-family: inherit; {SMALL}; font-weight: 700; color: {t["graphite"]}">{icon(ICONS[n], t["blue"], 24)}{lab}</button>'
-        for n, lab in (("shop", "Shop"), ("stats", "Stats"), ("help", "Rules")))
+    icons = "".join(margin_icon(t, icon(ICONS[n], t["blue"], 24), lab)
+                    for n, lab in (("shop", "Shop"), ("stats", "Stats"), ("help", "Rules")))
+    if play == "icon":
+        icons = margin_icon(t, board_icon(t), VS_HEAD, f"{VS_HEAD}: {VS_LINES[0]}") + icons
     parts.append(f'<div style="position: absolute; left: 1px; bottom: 22px; display: flex; flex-direction: column; '
                  f'gap: 4px">{icons}</div>')
-    people = svg(28, 22, el("circle", cx=9, cy=7, r=4, fill="none", stroke=t["red"], stroke_width=1.8) +
-                 el("path", d="M2 21 q7 -10 14 0", fill="none", stroke=t["red"], stroke_width=1.8) +
-                 el("circle", cx=19, cy=7, r=4, fill="none", stroke=t["blue"], stroke_width=1.8) +
-                 el("path", d="M12 21 q7 -10 14 0", fill="none", stroke=t["blue"], stroke_width=1.8), view="0 0 28 22")
-    parts.append(f'<button type="button" style="position: absolute; right: 16px; bottom: 26px; height: 52px; '
-                 f'box-sizing: border-box; border: 2px solid {t["graphite"]}; {BUTTON_SHAPE}; background: {t["card"]}; '
-                 f'color: {t["pencil"]}; font-family: inherit; {LABEL}; display: flex; align-items: center; gap: 8px; '
-                 f'padding: 0 16px">{people}Play a game</button>')
-    return root(t, "".join(parts) + extra, grid=True, margin=True)
+    parts.append(map_play(t, uid, play))
+    return root(t, "".join(parts) + extra, grid=True, margin=True, w=w, h=h)
 
 
 # The level cards: Level 7, Siege; Reef, 4-18, whose board has holes (D-32); and Rocky Shore, 4-6, the first
@@ -3039,6 +3133,23 @@ FRAMES = [  # file stem, canvas name, title, drawer, size
 ]
 
 
+# Play a game on the map (D-42): the options not chosen, on World 1's page. The one chosen, 1 vs 1 on a taped note,
+# is map_frame's default, so the map frames show it; it is drawn once more on a small phone (320 x 568), where the
+# path moves up to keep the next level near the thumb.
+PLAY_FRAMES = [  # file stem, canvas name, title, drawer, size
+    ("map-play-keep", "MapPlayKeep", "Play a game, option 1: keep the button",
+     lambda t, u: map_frame(t, u, play="button"), (W, H)),
+    ("map-play-doodle", "MapPlayDoodle", "Play a game, option 3: a doodle on the map",
+     lambda t, u: map_frame(t, u, play="doodle"), (W, H)),
+    ("map-play-icon", "MapPlayIcon", "Play a game, option 4: a small labelled icon in the margin",
+     lambda t, u: map_frame(t, u, play="icon"), (W, H)),
+    ("map-play-words", "MapPlayWords", "Play a game, option 5: the button with new words and icon",
+     lambda t, u: map_frame(t, u, play="words"), (W, H)),
+    ("small-map-play-note", "SmallMapPlayNote", "Small phone: 1 vs 1 on the map",
+     lambda t, u: map_frame(t, u, w=SMALL_PHONE[0], h=SMALL_PHONE[1], shift=260), SMALL_PHONE),
+]
+
+
 # The board themes draw the game frames only, plus the threat with high-contrast pieces.
 THEME_STEMS = ("game-start", "game-threat", "game-big-capture", "game-drag", "result-win", "small-game-threat", "game-reef")
 THEME_FRAMES = [fr for stem in THEME_STEMS for fr in FRAMES if fr[0] == stem] + [
@@ -3184,6 +3295,11 @@ def jobs(only=None):
                          f"How to play, scrolled to its end: holes, {version}",
                          lambda t, u: rules_frame(t, u, ("end", "rocks-and-pearls", "holes")), (W, H), t,
                          f"HolesRules{version[0]}"))
+    if only in (None, "play"):
+        for stem, name, title, draw, size in PLAY_FRAMES:
+            for version, t in THEMES.items():
+                out.append((f"{stem}-{version}", name + ("" if version == "light" else "Dark"), f"{title}, {version}",
+                            draw, size, t, f"{name}{version[0]}"))
     if only in (None, "level-note"):
         for stem, name, title, key, size in NOTE_FRAMES:
             for version, t in THEMES.items():
