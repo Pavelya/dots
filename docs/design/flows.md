@@ -163,7 +163,7 @@ over the map or the board, which stay visible around it.
 | Level card | A level on the map, Next on Result | Over the map: the mission in one line, a small picture of the board, the computer's face for its strength, its head start and, where it has more dots than the player, how many ("has 28 dots"), allowed boosters with how many are left for the level (a level's own booster, once used, is gone for good, decision 0040; a kind used up shows ×0 in grey; three or more share one row under the picture, like the tool bar) and star targets, which name the dots or moves to use ("Using 3 dots or fewer"; [game-screens.md, "Star targets"](game-screens.md#star-targets)). A rescue adds how a dot is saved, under its mission. A boss level adds the boss's name, face and rule. One button: Start, or Resume when the level's game is saved. Tapping a booster opens Boosters. | A-03 |
 | Boosters | A booster on the Level card | Wall, Hint, Bomb, Double dot and Undo: how many the player has for this level (the level's own left after earlier attempts, plus their own), what each does, how to earn more. A kind the player owns but this level doesn't allow shows, in pencil, "You have 2. Levels allow it from 3-1." in place of ×0. Close returns to where it opened. | A-05, A-27 |
 | Chest | Next on the Result of every 10th level | Over the map: one or two rewards. Pick one of two; one reward shows alone with **Keep it**. A reward the very next level can't use says "from level 2-1" under it, in pencil. When both of two are boosters, an ad offer can keep both ([`money.md`](money.md)). | A-04, C-03, G-32, A-27 |
-| Game board | Start, Play, Resume, Retry, Play again | The opponent above the board, with a face and a tally; the player below it, with a tally and the tool bar. Whose turn, each side's dots left (the computer's at the right end of its line, straight above the player's; [game-screens.md, "The computer's dots left"](game-screens.md#the-computers-dots-left)), the last move (A-14), the mission note (with a star counter where the stars count dots or moves: the stars still in reach and a small dot for each one still allowed; an (i) in its first row, and a tap opens the level note), special points and any boss countdown. In the campaign, the boosters sit in the tool bar, Undo among them (decision 0023), with what is left for the level: Retry and Restart do not bring back one used (decision 0040). In free play, the tool bar holds an Undo button with no count; two players and the daily puzzle have no undo. An open-ended game adds Stop, and after a stop the side that collects gets Done (see [Free play and two players](#free-play-and-two-players)). When the player runs out of dots and the computer still has two or more to place, the tool bar slides away and an "Out of dots!" note takes its place until the game ends. A pause icon opens Pause. | A-03, A-05, A-13, A-14, A-28 |
+| Game board | Start, Play, Resume, Retry, Play again | The opponent above the board, with a tally and, against the computer, a face; the player below it, with a tally and the tool bar. Whose turn, each side's dots left (the computer's at the right end of its line, straight above the player's; [game-screens.md, "The computer's dots left"](game-screens.md#the-computers-dots-left)), the last move (A-14), the mission note (with a star counter where the stars count dots or moves: the stars still in reach and a small dot for each one still allowed; an (i) in its first row, and a tap opens the level note), special points and any boss countdown. In the campaign, the boosters sit in the tool bar, Undo among them (decision 0023), with what is left for the level: Retry and Restart do not bring back one used (decision 0040). In free play, the tool bar holds an Undo button with no count; two players and the daily puzzle have no undo. An open-ended game adds Stop, and after a stop the side that collects gets Done (see [Free play and two players](#free-play-and-two-players)). When the player runs out of dots and the computer still has two or more to place, the tool bar slides away and an "Out of dots!" note takes its place until the game ends. A pause icon opens Pause. | A-03, A-05, A-13, A-14, A-28 |
 | Booster preview | A booster on a campaign board | Over the board: one line on what the booster does, the points it can act on, and its effect at the chosen point. Confirm or Cancel. One booster per turn. Undo has no point: its preview shows the turn it takes back, pale in dashed rings, and does not count as the turn's booster. | A-05 |
 | Level note | A tap on the mission note, campaign and daily puzzle | Over the board, anchored at the bottom: the level's rules as the Level card gives them, in its order: the level's name, a boss's rule, the mission and how a rescue is won, a line for each kind of special point on the board (holes, rocks, pearls), the star targets. No board picture, computer or boosters: the board shows them. One button: Resume. Back or a tap around it also closes it. The game waits while it is open. See [game-screens.md, "The level note"](game-screens.md#the-level-note). | A-36 |
 | Pause | Pause icon or Back on the board | Over the board: Resume, Restart (asks first, where the mode allows it) and To the map. Small icons for sound on or off and How to play. | A-01 |
@@ -437,8 +437,11 @@ The first tap a new player makes is a move on the board.
 - The 1 vs 1 note on the map opens one note in two steps: who plays, then the board. First two
   cards, each with the board and length its game starts with ("15 × 15 · Short"), or "resume your
   game". A card opens the second step, that mode's own setup and one Start.
-- Two players on one phone shows whose turn it is with both names in their inks and the piece
-  shape (D-04), and a banner at each change of turn.
+- Two players on one phone or tablet shows whose turn it is with both names in their inks and the
+  piece shape (D-04), and a pen loop round the piece and name of the side to move. Nothing is laid
+  over the board at a change of turn, and there is no photo above it: the photo is for the
+  computer's face. The board and both lines sit in the middle of the screen. TalkBack says "Blue's turn" once ([game-screens.md, "Whose
+  turn between two players"](game-screens.md#whose-turn-between-two-players)).
 - Play again keeps the same setup.
 - A game has a dot budget by default (Game length Short or Long). Game length also offers an
   open-ended game, as on paper: a player stops and the opponent ends it with done (decision 0025).
@@ -460,14 +463,15 @@ The first tap a new player makes is a move on the board.
   their open dots stay circled. The side that collects places dots without passing the turn. In
   place of the tool bar it sees "Capture what is left, then tap Done." and Done, the one big
   button (with Undo in free play). Done ends the game, and Result follows. Between two people,
-  the turn banner says "Blue collects" (or "Red collects").
+  the loop goes round the collector, and TalkBack says "Blue collects" (or "Red collects").
 - **The computer stopping.** The computer stops once it can't lose. Its face turns smug and its
   speech bubble says "I'll stop here." On a small phone, where the bubble has no room, the chip
   and the line by Done say it. When the player stops, the line "The computer captures what is left." takes the
   tool bar's place, and the computer collects on its own, one dot at a time as in its turns, and
   ends the game itself.
-- The frames are on the canvas: [the note](canvas/README.md#1-vs-1-who-plays-then-the-board) and
-  [the game](canvas/README.md#free-play-and-two-players).
+- The frames are on the canvas: [the note](canvas/README.md#1-vs-1-who-plays-then-the-board),
+  [the game](canvas/README.md#free-play-and-two-players) and
+  [whose turn](canvas/README.md#whose-turn-between-two-players).
 
 ## Shop and rewarded ads
 

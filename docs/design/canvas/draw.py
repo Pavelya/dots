@@ -11,10 +11,12 @@ two Google Fonts):
     python3 docs/design/canvas/draw.py --only count       # the computer's dots left (D-35)
     python3 docs/design/canvas/draw.py --only stars       # star targets and the star counter (D-44)
     python3 docs/design/canvas/draw.py --only level-note  # the level's rules during play (D-38) and the step that teaches them (D-45)
+    python3 docs/design/canvas/draw.py --only turn        # whose turn between two players, phone and tablet (D-40)
 
 Every frame is 360 x 800 dp, the size of a common Android phone, or 320 x 568 dp for a small phone,
 drawn in the light and the dark
-version. The PNGs are 3 px per dp (1080 x 2400). Every colour and size comes from
+version. The PNGs are 3 px per dp (1080 x 2400); the tablet frames, 1280 x 800 dp, are 2 px per dp. Every
+colour and size comes from
 docs/design/theme-notebook.md and docs/design/pieces.md. The game frames are drawn again in each
 board theme, from docs/design/theme-star-chart.md and docs/design/theme-neon-arcade.md. Set CHROME to
 use another Chrome binary.
@@ -2334,14 +2336,6 @@ def stop_note(t, mode, side=10, bottom=10, pad=6, angle=-0.6):
             f'{main_button(t, "Stop here")}</div></div>')
 
 
-def two_photo(t, size):
-    """Between two people, Blue's photo holds its piece, as in the app."""
-    h = size * 0.42
-    c = size / 2
-    return svg(size, size, el("path", d=f"M{f(c)} {f(c - h)}L{f(c + h)} {f(c)}L{f(c)} {f(c + h)}L{f(c - h)} {f(c)}Z",
-                              fill=t["blue"]))
-
-
 def free_frame(t, key, uid):
     m = FREE_MOMENTS[key]
     mode, stopper = m["mode"], m["stopper"]
@@ -2350,22 +2344,29 @@ def free_frame(t, key, uid):
     parts = [f'<div style="position: absolute; left: 4px; top: 28px">{icon_button(t, "pause", "Pause", isize=30)}</div>',
              f'<div style="position: absolute; left: 0; right: 0; top: 40px; text-align: center; {LABEL}; '
              f'color: {t["graphite"]}">{"Free play" if mode == "free" else "Two players"}</div>']
-    photo = face(t, m["mood"], 108) if mode == "free" else two_photo(t, 108)
-    parts.append(f'<div style="position: absolute; left: 64px; top: 100px; width: 124px; height: 124px; '
-                 f'box-sizing: border-box; padding: 8px; {note_style(t, -3)}">{tape(t, 36, -9, 52, 4)}{photo}</div>')
+    # The photo holds the computer's face. Between two people there is none, and Blue's line, the board and Red's
+    # line are centred between the top row and the tool bar (D-40).
+    lift = 0 if mode == "free" else TWO_LIFT
     if mode == "free":
+        parts.append(f'<div style="position: absolute; left: 64px; top: 100px; width: 124px; height: 124px; '
+                     f'box-sizing: border-box; padding: 8px; {note_style(t, -3)}">{tape(t, 36, -9, 52, 4)}'
+                     f'{face(t, m["mood"], 108)}</div>')
         parts.append(bubble(t, m["bubble"], 198, 132))
     chip = stopped_chip(t) if stopper == "blue" else ""
-    parts.append(f'<div style="position: absolute; left: 0; right: 0; top: 242px; display: flex; justify-content: center; '
-                 f'align-items: center; gap: 12px">{side_row(t, "blue", opp_name, them, m["turn"] == "blue", "center")}'
-                 f'{chip}</div>')
-    parts.append(f'<div style="position: absolute; left: 0; top: {BOARD_TOP}px">'
+    # Between two people the side to move is circled (D-40); against the computer the stroke under the name stays.
+    opp_line = (turn_line(t, "blue", opp_name, them, m["turn"] == "blue", "loop") if mode == "two" else
+                side_row(t, "blue", opp_name, them, m["turn"] == "blue", "center"))
+    parts.append(f'<div style="position: absolute; left: 0; right: 0; top: {242 - lift}px; display: flex; justify-content: center; '
+                 f'align-items: center; gap: 12px">{opp_line}{chip}</div>')
+    parts.append(f'<div style="position: absolute; left: 0; top: {BOARD_TOP - lift}px">'
                  f'{board_svg(t, FREE_POSITION[key], uid)}</div>')
     chip = stopped_chip(t) if stopper == "red" else ""
     noted = key == "free-stop"
+    you_line = (turn_line(t, "red", you_name, you, m["turn"] == "red", "loop") if mode == "two" else
+                side_row(t, "red", you_name, you, m["turn"] == "red", "flex-start"))
     if not noted:
-        parts.append(f'<div style="position: absolute; left: 16px; right: 16px; top: 682px; display: flex; '
-                     f'align-items: center; gap: 12px">{side_row(t, "red", you_name, you, m["turn"] == "red", "flex-start")}'
+        parts.append(f'<div style="position: absolute; left: 16px; right: 16px; top: {682 - lift}px; display: flex; '
+                     f'align-items: center; gap: 12px">{you_line}'
                      f'{chip}<span style="margin-left: auto; {LABEL}; color: {t["graphite"]}">no limit</span></div>')
     if noted:
         parts.append(stop_note(t, mode))
@@ -2374,6 +2375,156 @@ def free_frame(t, key, uid):
     else:
         parts.append(free_toolbar(t, mode))
     return root(t, "".join(parts))
+
+
+# ------------------------------------------------- whose turn, two players ----
+# Between two people on one phone (D-40): the side to move is circled, never named over the board. A pen
+# loop in its ink goes round its piece and name, in place of the stroke under the name. The frames show it on a
+# phone (360 x 800) and a tablet held sideways (1280 x 800), at a change of turn and when Blue collects, and the
+# options not chosen: the banner as it was, a banner in the top row, and strips along the screen's edges. There is
+# no photo above the board: it is for the computer's face. On a phone, Blue's line, the board and Red's line are
+# centred between the top row and the tool bar, so the room the photo would take is shared above and below them.
+# The game is the free play position (open-ended, 15 x 15, Red 4, Blue 1); Blue is always the side to move.
+
+POSITIONS["two-turn"] = dict(FREE, last=(6, 12))  # Red has just placed (6, 12); Blue to move
+TABLET = (1280, 800)
+TABLET_SP = 39            # the largest whole-dp spacing that fits 15 points under the top row, above the line and tool bar
+TABLET_BOARD = TABLET_SP * 15
+TABLET_LEFT = (TABLET[0] - TABLET_BOARD) // 2
+TABLET_TOP = 83           # 24 dp status bar, 56 dp top row, 3 dp spare
+BANNER_AT = 0.38          # the old banner's top, as a share of the app's height (GameBoard.kt)
+# How far a two-player phone frame lifts Blue's line (top 242), the board and Red's line (bottom 722) from where they
+# sit under the computer's photo, to centre them between the top row (bottom 80) and the tool bar (top 730): 77 dp.
+TWO_LIFT = 242 - (80 + ((730 - 80) - (722 - 242)) // 2)
+
+
+def turn_loop(ink):
+    """The pen loop round the side to move: once round from its lower left, clockwise, and a little past its start,
+    the end running just inside it as a pen does. It stretches to the box it is laid over; its line keeps 2.2 dp."""
+    pts = []
+    n = 64
+    for i in range(n + 1):
+        a = math.radians(165 + 380 * i / n)
+        k = 1 - 0.09 * i / n + 0.025 * math.sin(3 * a)
+        pts.append((50 + 48 * k * math.cos(a), 20 + 18 * k * math.sin(a) - 1.2 * math.cos(a)))
+    d = "M" + " L".join(f"{f(x)} {f(y)}" for x, y in pts)
+    return (f'<svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true" style="position: absolute; '
+            f'left: -10px; top: -7px; width: calc(100% + 20px); height: calc(100% + 14px); overflow: visible">'
+            + el("path", d=d, fill="none", stroke=ink, stroke_width=2.2, stroke_linecap="round", stroke_linejoin="round",
+                 vector_effect="non-scaling-stroke") + "</svg>")
+
+
+def turn_piece(t, side, size):
+    if t.get("style"):
+        return theme_piece(t, side, size)
+    h = size / 2
+    return svg(size, size, el("circle", cx=f(h), cy=f(h), r=f(h * 6 / 7), fill=t["red"]) if side == "red" else
+               el("path", d=f"M{f(h)} 0 L{f(size)} {f(h)} L{f(h)} {f(size)} L0 {f(h)} Z", fill=t["blue"]))
+
+
+def turn_line(t, side, name, score, mover, design, compact=False):
+    """A side's line. The side to move is circled (design "loop"), or has the pen stroke under its name (the rest)."""
+    ink = t[side]
+    shape = turn_piece(t, side, 11 if compact else 14)
+    text = "font-weight: 700; font-size: 16px; line-height: 24px" if compact else TITLE
+    ul = (f'<span style="position: absolute; left: -4px; bottom: -7px">{underline(ink, len(name) * (9 if compact else 11) + 10)}'
+          f'</span>') if mover and design != "loop" else ""
+    named = f'<span style="position: relative; {text}; color: {ink}">{name}{ul}</span>'
+    loop = turn_loop(ink) if mover and design == "loop" else ""
+    gap = 6 if compact else 8
+    who = (f'<span style="position: relative; display: inline-flex; align-items: center; gap: {gap}px">'
+           f'{loop}{shape}{named}</span>')
+    count = "" if compact else tally(score, ink)
+    number = f'<span style="{SCORE}; {"font-size: 18px; " if compact else ""}color: {ink}">{score}</span>'
+    label = f'{name}, score {score}{", to move" if mover else ""}'
+    return (f'<div role="group" aria-label="{label}" style="display: flex; align-items: center; gap: {(10 if compact else 18) if mover and design == "loop" else gap}px">'
+            f'{who}{count}{number}</div>')
+
+
+def edge_marks(t, side, p, sp):
+    """The marks of the last dot: a short stroke on the board's top edge above its column and one on the left edge
+    beside its row, 8 dp long and 2.5 dp thick, in its side's ink (motion.md, The computer's move). Between two
+    people every dot leaves them, until the next dot lands."""
+    x, y = sp / 2 + p[0] * sp, sp / 2 + p[1] * sp
+    ink = t[side]
+    return (el("line", x1=f(x), y1=0, x2=f(x), y2=8, stroke=ink, stroke_width=2.5, stroke_linecap="butt") +
+            el("line", x1=0, y1=f(y), x2=8, y2=f(y), stroke=ink, stroke_width=2.5, stroke_linecap="butt"))
+
+
+def turn_board(t, key, uid, left, top, size, sp):
+    pos = POSITIONS[key]
+    last_side = "red" if pos["last"] in pos["red"] else "blue"
+    board = any_board_svg(t, key, uid, size, sp) if t.get("style") else board_svg(t, key, uid, size, sp)
+    marks = svg(size, size, edge_marks(t, last_side, pos["last"], sp))
+    return (f'<div style="position: absolute; left: {left}px; top: {top}px; width: {size}px; height: {size}px">{board}'
+            f'<div style="position: absolute; left: 0; top: 0">{marks}</div></div>')
+
+
+def turn_banner(t, top):
+    """The banner as it was: across the screen, 64 dp, 94% card, a line in Blue's ink above and below."""
+    return (f'<div role="status" style="position: absolute; left: 0; right: 0; top: {top}px; height: 64px; '
+            f'box-sizing: border-box; background: {t["card"]}F0; border-top: 2px solid {t["blue"]}; '
+            f'border-bottom: 2px solid {t["blue"]}; display: flex; align-items: center; justify-content: center; '
+            f'gap: 12px">{turn_piece(t, "blue", 22)}<span style="font-family: Caveat, cursive; font-weight: 700; '
+            f'font-size: 34px; line-height: 40px; color: {t["blue"]}">Blue’s turn</span></div>')
+
+
+def turn_top_banner(t, centre):
+    """Option 2: a short banner in the top row, in place of the game's name."""
+    return (f'<div role="status" style="position: absolute; left: {centre - 80}px; width: 160px; top: 32px; height: 40px; '
+            f'box-sizing: border-box; background: {t["card"]}; border: 2px solid {t["blue"]}; border-radius: 20px; '
+            f'display: flex; align-items: center; justify-content: center; gap: 8px">{turn_piece(t, "blue", 14)}'
+            f'<span style="font-family: Caveat, cursive; font-weight: 700; font-size: 24px; line-height: 28px; '
+            f'color: {t["blue"]}">Blue’s turn</span></div>')
+
+
+def turn_edges(t, w, h):
+    """Option 3: a 6 dp strip of Blue's ink down each side of the screen, under the status bar."""
+    strip = f'position: absolute; top: 24px; bottom: 0; width: 6px; background: {t["blue"]}'
+    return (f'<div aria-hidden="true" style="{strip}; left: 0"></div>'
+            f'<div aria-hidden="true" style="{strip}; right: 0"></div>')
+
+
+def turn_frame(t, uid, design="loop", moment="turn", tablet=False):
+    collect = moment == "collect"
+    key = "two-done" if collect else "two-turn"
+    w, h = TABLET if tablet else (W, H)
+    blue = turn_line(t, "blue", "Blue", 1, True, design, compact=tablet)
+    red = turn_line(t, "red", "Red", 4, False, design)
+    chip = stopped_chip(t) if collect else ""
+    parts = [f'<div style="position: absolute; left: 4px; top: 28px">{icon_button(t, "pause", "Pause", isize=30)}</div>']
+    if tablet:
+        # Held sideways the board fills the height, so Blue's line moves into the top row (game-screens.md, step 4).
+        parts.append(f'<div style="position: absolute; left: 66px; top: 24px; height: 56px; display: flex; '
+                     f'align-items: center">{blue}</div>')
+        parts.append(turn_board(t, key, uid, TABLET_LEFT, TABLET_TOP, TABLET_BOARD, TABLET_SP))
+        line_top, bar_top = TABLET_TOP + TABLET_BOARD + 8, TABLET_TOP + TABLET_BOARD + 60
+    else:
+        if design != "top":
+            parts.append(f'<div style="position: absolute; left: 0; right: 0; top: 40px; text-align: center; {LABEL}; '
+                         f'color: {t["graphite"]}">Two players</div>')
+        # No photo between two people: it would hold Blue's piece on every turn. Blue's line, the board and Red's
+        # line are centred instead. The banner as it was keeps today's layout, with Blue's piece in the photo.
+        lift = 0 if design == "banner" else TWO_LIFT
+        if design == "banner":
+            photo = svg(108, 108, el("path", d="M54 8.64L99.36 54L54 99.36L8.64 54Z", fill=t["blue"]))
+            parts.append(f'<div style="position: absolute; left: 64px; top: 100px; width: 124px; height: 124px; '
+                         f'box-sizing: border-box; padding: 8px; {note_style(t, -3)}">{tape(t, 36, -9, 52, 4)}{photo}</div>')
+        parts.append(f'<div style="position: absolute; left: 0; right: 0; top: {242 - lift}px; display: flex; '
+                     f'justify-content: center">{blue}</div>')
+        parts.append(turn_board(t, key, uid, 0, BOARD_TOP - lift, W, 24))
+        line_top, bar_top = 682 - lift, 730
+    parts.append(f'<div style="position: absolute; left: 16px; right: 16px; top: {line_top}px; height: 40px; display: flex; '
+                 f'align-items: center; gap: 12px">{red}{chip}<span style="margin-left: auto; {LABEL}; '
+                 f'color: {t["graphite"]}">no limit</span></div>')
+    parts.append(collect_bar(t, "two", top=bar_top) if collect else free_toolbar(t, "two", top=bar_top))
+    if design == "banner":
+        parts.append(turn_banner(t, round(24 + BANNER_AT * (h - 36))))
+    elif design == "top":
+        parts.append(turn_top_banner(t, w // 2))
+    elif design == "edge":
+        parts.append(turn_edges(t, w, h))
+    return root(t, "".join(parts), w=w, h=h)
 
 
 # ---------------------------------------------------- Play a game: the setup ----
@@ -3334,6 +3485,33 @@ VS_FRAMES = [  # file stem, canvas name, title, drawer, size
 ]
 
 
+# Whose turn between two players (D-40): the design chosen, on a phone and a tablet held sideways, at a change of
+# turn and when Blue collects; then the options not chosen. Option 1 is the design; option 4, the banner only at
+# some moments, looks like the banner as it was.
+TURN_FRAMES = [  # file stem, canvas name, title, drawer, size
+    ("turn-phone", "TurnPhone", "Two players: Blue's turn, Blue circled",
+     lambda t, u: turn_frame(t, u), (W, H)),
+    ("turn-phone-collect", "TurnPhoneCollect", "Two players: Red stopped, Blue collects, Blue circled",
+     lambda t, u: turn_frame(t, u, moment="collect"), (W, H)),
+    ("turn-tablet", "TurnTablet", "Tablet: Blue's turn, Blue circled in the top row",
+     lambda t, u: turn_frame(t, u, tablet=True), TABLET),
+    ("turn-tablet-collect", "TurnTabletCollect", "Tablet: Red stopped, Blue collects",
+     lambda t, u: turn_frame(t, u, moment="collect", tablet=True), TABLET),
+    ("turn-banner-phone", "TurnBannerPhone", "Two players, the banner as it was: Blue's turn over the board",
+     lambda t, u: turn_frame(t, u, "banner"), (W, H)),
+    ("turn-banner-tablet", "TurnBannerTablet", "Tablet, the banner as it was: across the whole board",
+     lambda t, u: turn_frame(t, u, "banner", tablet=True), TABLET),
+    ("turn-top-phone", "TurnTopPhone", "Option 2, not chosen: a short banner in the top row",
+     lambda t, u: turn_frame(t, u, "top"), (W, H)),
+    ("turn-top-tablet", "TurnTopTablet", "Option 2 on a tablet",
+     lambda t, u: turn_frame(t, u, "top", tablet=True), TABLET),
+    ("turn-edge-phone", "TurnEdgePhone", "Option 3, not chosen: Blue's ink along the screen's edges",
+     lambda t, u: turn_frame(t, u, "edge"), (W, H)),
+    ("turn-edge-tablet", "TurnEdgeTablet", "Option 3 on a tablet",
+     lambda t, u: turn_frame(t, u, "edge", tablet=True), TABLET),
+]
+
+
 # The board themes draw the game frames only, plus the threat with high-contrast pieces.
 THEME_STEMS = ("game-start", "game-threat", "game-big-capture", "game-drag", "result-win", "small-game-threat", "game-reef")
 THEME_FRAMES = [fr for stem in THEME_STEMS for fr in FRAMES if fr[0] == stem] + [
@@ -3489,6 +3667,17 @@ def jobs(only=None):
             for version, t in THEMES.items():
                 out.append((f"{stem}-{version}", name + ("" if version == "light" else "Dark"), f"{title}, {version}",
                             draw, size, t, f"{name}{version[0]}"))
+    if only in (None, "turn"):
+        for stem, name, title, draw, size in TURN_FRAMES:
+            for version, t in THEMES.items():
+                out.append((f"{stem}-{version}", name + ("" if version == "light" else "Dark"), f"{title}, {version}",
+                            draw, size, t, f"{name}{version[0]}"))
+        for theme, versions in BOARD_THEMES.items():
+            camel, label = THEME_NAMES[theme]
+            for version, t in versions.items():
+                out.append((f"turn-phone-{theme}-{version}", "TurnPhone" + camel + ("" if version == "light" else "Dark"),
+                            f"Two players: Blue's turn, Blue circled, {label}, {version}", lambda t, u: turn_frame(t, u),
+                            (W, H), t, f"TurnPhone{camel[0]}{version[0]}"))
     if only in (None, "level-note"):
         for stem, name, title, key, size in NOTE_FRAMES:
             for version, t in THEMES.items():
@@ -3529,7 +3718,7 @@ def main():
                 fh.write(page(body, full))
             out = os.path.join(HERE, f"{stem}.png")
             subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars",
-                            f"--force-device-scale-factor={SCALE}", f"--window-size={size[0]},{size[1]}",
+                            f"--force-device-scale-factor={2 if size == TABLET else SCALE}", f"--window-size={size[0]},{size[1]}",
                             "--virtual-time-budget=15000", f"--screenshot={out}", "file://" + src],
                            check=True, capture_output=True)
             print(out)

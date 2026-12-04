@@ -128,7 +128,7 @@ These moments have no sound on purpose:
 | Aiming Wall or Bomb by drag: the mark and guides following the finger, and lifting to choose the point | The booster's own sound plays on Confirm; choosing a point is not using it. |
 | Chain lines growing | They grow with every dot; the dot's sound covers them. |
 | The computer's ripples and edge marks | The blue dot's own sound announces the move. |
-| The pen stroke under the name of the side to move | It moves every turn. |
+| The pen stroke under the name of the side to move, and between two people the loop round it | It moves every turn. |
 | The cuts across captured dots, +N flying, the score swelling | The ring and its closing sound already make the capture heard. |
 | The opponent's face changing | Faces have no voices. |
 | Threat rings around the opponent's groups | Threats come often on a crowded board; only danger to the player's own dots is worth a sound. |

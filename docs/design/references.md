@@ -16,7 +16,7 @@ their rules.
 | [Board](#board) | 14 | Can I read dots, turns, boundaries and a crowded board? Can a level teach a rule? |
 | [Map](#map) | 7 | Can I find my next level, or replay an earlier one? Where does everything else wait? |
 | [Moment](#moment) | 11 | Do I see what changed and why? Captures, bosses, boosters, results. |
-| [Menus](#menus) | 13 | Can I start a level or a game with a friend, change settings, read a result? |
+| [Menus](#menus) | 17 | Can I start a level or a game with a friend, change settings, read a result? |
 | [Paper](#paper) | 3 | What should survive from ink on squared paper? |
 
 Where to look first:
@@ -34,6 +34,7 @@ Where to look first:
 | Result | M05, M06, U06 |
 | Daily puzzle | P03, M11, M12, U06 |
 | Playing with a friend | U09, U07 |
+| Whose turn, two people on one device | U15, U16, U17, U18 |
 | A way to play outside the levels | P08, U10, U11, U05 |
 | Setting up a quick game | U07, U12, U13, U14 |
 
@@ -575,6 +576,54 @@ and its number of mines, and picking one starts a new board at once.
 **For Pinfold:** with no opponent to choose, one setting can stay in sight beside the game. Pinfold
 has two choices to make, who plays and the board, so it takes the two-step way of U12 and U13
 instead.
+
+### U15 Chess.com: the board turns to face the side to move
+
+[Source page](https://support.chess.com/en/articles/8583716-how-do-i-play-in-person-against-a-friend-on-the-app) ·
+A help page; no image is given
+
+**Shows:** in "Play in Person", two people share one phone. The "Board Flips" setting turns the
+board after each move so the pieces face "the player whose turn it is"; "No flip" leaves it. The
+page names no banner or label for the turn.
+
+**For Pinfold:** the turn can be shown by what the players already look at, with nothing laid
+over the board. Dots pieces have no top or bottom, so turning the board would tell nobody
+anything; take the lesson, not the flip.
+
+### U16 Lichess: pieces that face the side to play, a clock that lights up
+
+[Source page](https://github.com/lichess-org/mobile/blob/main/lib/src/view/over_the_board/over_the_board_screen.dart) ·
+The source of the Lichess app's over-the-board screen; no image is given
+
+**Shows:** two people on one phone. A setting turns the pieces to face the side to play; the
+board itself stays put. In a timed game the running clock is the one marked active. An untimed
+game shows no label for the turn at all.
+
+**For Pinfold:** the side to move is marked on its own part of the screen, off the board, and the
+mark changes in place at every move.
+
+### U17 Board Game Arena: the active player's panel changes
+
+[Source page](https://www.slideshare.net/slideshow/bga-studio-focus-on-bga-game-state-machine/15295660) ·
+Slides for game makers on the site; no image is given
+
+**Shows:** when a player becomes active, the icon in their panel turns into an hourglass, their
+time starts running, and a short "it's your turn" sound plays if they were not active before.
+
+**For Pinfold:** the turn shows on the player's own line, as a small change to it, not as a new
+thing on top of the game.
+
+### U18 I Love Mahj: a box round the player whose turn it is
+
+[Source page](https://ilovemahj.freshdesk.com/support/solutions/articles/67000193801-how-do-i-know-whose-turn-it-is-) ·
+A help page; no image is given
+
+**Shows:** "The active player will have a light blue rectangle around them (or an orange rectangle
+when it's YOUR turn)." The rectangle "will move to each player in turn".
+
+**For Pinfold:** a line drawn round the side to move is enough to read the turn, and moving it at
+each turn is the whole sign. Pinfold draws it as a pen loop, the way the map circles the next
+level.
 
 ## Paper
 

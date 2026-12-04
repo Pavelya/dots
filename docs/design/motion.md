@@ -74,6 +74,7 @@ does while the animation runs.
 | [Double dot](#boosters) | Confirm | 300 ms, then 250 ms per dot | 0 | counts as usual | the chip at once |
 | [Undo](#boosters) | Confirm | 600 ms | 0 | finishes it | the turn gone at once |
 | [Stop](#stop-and-done) | the second tap, Stop here, or the computer stops | 550 ms | 0 | counts as usual | chip, circles and Done at once |
+| [Whose turn](#whose-turn-between-two-people), two people | a dot is placed, or a side stops | 300 ms | 0 | counts as usual | the loop at once |
 | [End of game](#end-of-game) | the game is over and the last move has played out | 1400 ms to the result note | the game is over | jumps to the note | the note at once |
 | [Star reveal](#star-reveal) | the result note has settled | 1100 ms | 0: the buttons work at once | finishes it | the stars at once |
 | [Level unlock](#level-unlock) | the map shows after Next | 2100 ms | 0 | jumps to the Level card | the new state and the card at once |
@@ -159,7 +160,7 @@ Settings, and in the tutorial's linking level ([theme page](theme-notebook.md#th
 | 0 | The preview ring goes. The dot starts to grow from nothing. The dots-left count goes down by one. Light vibration. | |
 | 0 to 120 | The dot grows to 115% of its size. | ease out |
 | 120 to 200 | It settles to 100%. | ease in-out |
-| 0 to 200 | The pen stroke under the name moves to the side to move: it is drawn left to right under the new name. | ease out |
+| 0 to 200 | The pen stroke under the name moves to the side to move: it is drawn left to right under the new name. Between two people the loop moves instead ([Whose turn between two people](#whose-turn-between-two-people)). | ease out |
 | 80 to 230 | A link grows from each neighbouring dot of the same side to the new dot. Several links grow together. | ease out |
 | 200 | The last-move pinhole moves to the new dot. | |
 
@@ -420,14 +421,37 @@ comes at least 500 ms after the player's dot, as its move would (rule 2).
 | 0 to 200 | Stop's note slides down and away. When the computer stopped, the player's tool bar slides down instead. | ease in |
 | 0 to 300 | The "stopped" chip grows in beside the stopper's name, from 60% to 100%, as Double dot's chip does. | ease out |
 | 0 to 150 | The stopper's open dots get their dashed rings, if they don't have them yet. | ease out |
-| 250 to 550 | The collector's row slides up in place of the tool bar: the line and Done (and Undo in free play). Between two people the turn banner "Blue collects" shows meanwhile, as at any change of turn. When the player stopped against the computer, only the line "The computer captures what is left." slides up. | ease out |
+| 250 to 550 | The collector's row slides up in place of the tool bar: the line and Done (and Undo in free play). When the player stopped against the computer, only the line "The computer captures what is left." slides up. | ease out |
+| 0 to 300 | Between two people, the loop is drawn round the collector, as at any change of turn. | ease out |
 
-The pen stroke moves under the collector's name with the banner, as at a change of turn. While the
-side collects, each dot lands as usual and the stroke stays. A captured open dot loses its ring
+Against the computer the pen stroke moves under the collector's name, as at a change of turn;
+between two people the loop goes round it. While the side collects, each dot lands as usual and the
+stroke or the loop stays. A captured open dot loses its ring
 with its cut. **Done** starts [End of game](#end-of-game) at once.
 
 When the player stops, the computer collects with the same timing as its moves: each dot at
 least 500 ms after the last one has played out, then End of game.
+
+## Whose turn between two people
+
+Between two people on one device, the side to move has its piece and name circled by a pen loop in
+its ink, in place of the pen stroke under the name. Nothing is laid over the board at a change of
+turn ([game-screens.md, "Whose turn between two players"](game-screens.md#whose-turn-between-two-players)).
+The canvas frames ([Whose turn between two players](canvas/README.md#whose-turn-between-two-players))
+show the still state. This has no GIF.
+
+0 ms is the moment the dot that ends the turn is placed, or a side stops.
+
+| Time | What moves | Easing |
+| --- | --- | --- |
+| 0 | The loop round the side that has just moved is gone. | |
+| 0 to 300 | The loop is drawn round the new side's piece and name, like a pen: from the lower left, clockwise, once round and a little past its start. | ease out |
+
+The loop is silent, as the stroke under the name is ([Sound](sound.md)): each side's dot already
+sounds different. A tap meanwhile counts as usual: the next dot ends the turn, and the loop starts
+again round the other side. A dot placed while collecting does not pass the turn, so the loop
+stays where it is. With animations removed the loop is there at
+once.
 
 ## End of game
 
@@ -703,6 +727,8 @@ These looks are new here. They are proposals for the owner to accept or change:
   apart.
 - Stop and Done: Stop asks in a note, the stopper's open dots in dashed Highlighter rings, the
   "stopped" chip, and the collector's row with Done sliding up in place of the tool bar.
+- Whose turn between two people: the pen loop drawn round the new side in 300 ms, in place of the
+  turn banner.
 - The wall: a square in pencil, hatched.
 - The hint: the point circled twice, like the next level on the map.
 - The double dot: the "×2" chip beside the player's name.

@@ -45,7 +45,7 @@ the code names them: gold and ice in Star chart, magenta and cyan in Neon arcade
 ## Where they show
 
 Wherever the theme's pieces and rings show: the game board, the pieces beside the names in the
-score rows, the two players' turn banner, and the Shop's small boards. Like the theme, they do not
+score rows, and the Shop's small boards. Like the theme, they do not
 reach the map pages, the Level card's small board or How to play, which stay Notebook's
 ([`theme-star-chart.md`](theme-star-chart.md), Outside the game screen). The Double dot booster's
 icon keeps Notebook's circle and diamond, as in every theme.
