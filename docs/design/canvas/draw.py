@@ -2336,14 +2336,6 @@ def stop_note(t, mode, side=10, bottom=10, pad=6, angle=-0.6):
             f'{main_button(t, "Stop here")}</div></div>')
 
 
-def two_photo(t, size):
-    """Between two people, Blue's photo holds its piece, as in the app."""
-    h = size * 0.42
-    c = size / 2
-    return svg(size, size, el("path", d=f"M{f(c)} {f(c - h)}L{f(c + h)} {f(c)}L{f(c)} {f(c + h)}L{f(c - h)} {f(c)}Z",
-                              fill=t["blue"]))
-
-
 def free_frame(t, key, uid):
     m = FREE_MOMENTS[key]
     mode, stopper = m["mode"], m["stopper"]
@@ -2352,10 +2344,11 @@ def free_frame(t, key, uid):
     parts = [f'<div style="position: absolute; left: 4px; top: 28px">{icon_button(t, "pause", "Pause", isize=30)}</div>',
              f'<div style="position: absolute; left: 0; right: 0; top: 40px; text-align: center; {LABEL}; '
              f'color: {t["graphite"]}">{"Free play" if mode == "free" else "Two players"}</div>']
-    photo = face(t, m["mood"], 108) if mode == "free" else two_photo(t, 108)
-    parts.append(f'<div style="position: absolute; left: 64px; top: 100px; width: 124px; height: 124px; '
-                 f'box-sizing: border-box; padding: 8px; {note_style(t, -3)}">{tape(t, 36, -9, 52, 4)}{photo}</div>')
+    # The photo holds the computer's face; between two people there is none (D-40), and the paper above Blue's line stays empty.
     if mode == "free":
+        parts.append(f'<div style="position: absolute; left: 64px; top: 100px; width: 124px; height: 124px; '
+                     f'box-sizing: border-box; padding: 8px; {note_style(t, -3)}">{tape(t, 36, -9, 52, 4)}'
+                     f'{face(t, m["mood"], 108)}</div>')
         parts.append(bubble(t, m["bubble"], 198, 132))
     chip = stopped_chip(t) if stopper == "blue" else ""
     # Between two people the side to move is circled (D-40); against the computer the stroke under the name stays.
@@ -2386,7 +2379,8 @@ def free_frame(t, key, uid):
 # Between two people on one phone (D-40): the side to move is circled, never named over the board. A pen
 # loop in its ink goes round its piece and name, in place of the stroke under the name. The frames show it on a
 # phone (360 x 800) and a tablet held sideways (1280 x 800), at a change of turn and when Blue collects, and the
-# options not chosen: the banner as it was, a banner in the top row, and strips along the screen's edges.
+# options not chosen: the banner as it was, a banner in the top row, and strips along the screen's edges. There is
+# no photo above the board: it is for the computer's face.
 # The game is the free play position (open-ended, 15 x 15, Red 4, Blue 1); Blue is always the side to move.
 
 POSITIONS["two-turn"] = dict(FREE, last=(6, 12))  # Red has just placed (6, 12); Blue to move
@@ -2503,12 +2497,13 @@ def turn_frame(t, uid, design="loop", moment="turn", tablet=False):
         if design != "top":
             parts.append(f'<div style="position: absolute; left: 0; right: 0; top: 40px; text-align: center; {LABEL}; '
                          f'color: {t["graphite"]}">Two players</div>')
-        # The photo holds Blue's piece; a comet's head sits low and to the right, its tail reaching up and left.
-        comet = t.get("style") == "star"
-        photo = (svg(108, 108, el("path", d=piece_d(t, "blue", *((70, 70, 44) if comet else (54, 54, 66))), fill=t["blue"]))
-                 if t.get("style") else two_photo(t, 108))
-        parts.append(f'<div style="position: absolute; left: 64px; top: 100px; width: 124px; height: 124px; '
-                     f'box-sizing: border-box; padding: 8px; {note_style(t, -3)}">{tape(t, 36, -9, 52, 4)}{photo}</div>')
+        # No photo between two people: it would hold Blue's piece on every turn. Blue's line stays where it sits
+        # under the computer's photo, so the board does not move between modes, and the paper above it stays empty.
+        # The banner as it was keeps the photo as the app draws it today, Blue's piece in it.
+        if design == "banner":
+            photo = svg(108, 108, el("path", d="M54 8.64L99.36 54L54 99.36L8.64 54Z", fill=t["blue"]))
+            parts.append(f'<div style="position: absolute; left: 64px; top: 100px; width: 124px; height: 124px; '
+                         f'box-sizing: border-box; padding: 8px; {note_style(t, -3)}">{tape(t, 36, -9, 52, 4)}{photo}</div>')
         parts.append(f'<div style="position: absolute; left: 0; right: 0; top: 242px; display: flex; '
                      f'justify-content: center">{blue}</div>')
         parts.append(turn_board(t, key, uid, 0, BOARD_TOP, W, 24))

@@ -41,7 +41,9 @@ phone and the board. The room is what is left between the 56 dp top row and the 
 56 dp player line and the 64 dp tool bar. On a 360 dp phone it is about 100 dp on a 640 dp screen
 and about 190 dp on a 720 dp screen. The opponent's face stays in every campaign level whenever the
 screen is at least 252 dp taller than it is wide: 360 × 640, 393 × 645 or 412 × 664 dp and up. It
-gets smaller in steps:
+gets smaller in steps. A two-player game has no photo
+([Whose turn between two players](#whose-turn-between-two-players)): its steps are only the line
+above the board, or in the top row when less than 76 dp is left.
 
 | Step | Room it needs | What shows above the board |
 | --- | --- | --- |
@@ -632,6 +634,14 @@ The waiting side's line stays as it is. Dimming it was part of option 1 and was 
 score falls under the 4.5:1 contrast text needs, and the whole line would flicker at every move.
 A larger name was left out too: the line would jump at every move.
 
+**No photo between two people.** The taped photo above the board is for the computer's face
+(principle 3). Between two people there is no face, and the photo held Blue's piece: the biggest
+mark above the board, a blue diamond on every turn, Red's included. It said "Blue" when Red was to
+move, and it gave Blue a picture that Red did not get, though neither side is the opponent. So a
+two-player game has no photo. Blue's line keeps its place, right above the board, and the board
+keeps its place too, so it sits where it does in every other game; the paper above Blue's line
+stays empty. The loop is then the only turn sign above the board.
+
 **The loop.** A pen loop in the side's ink, 2.2 dp, the pen of the stroke it replaces: once round
 the piece and the name from the lower left, clockwise, ending a little past its start, just inside
 it, as a pen does. About 10 dp clear of the name at each end and 7 dp above and below it. The tally
@@ -662,6 +672,8 @@ hand-drawn line in every theme, like the stroke it replaces: only the board chan
 - **Nothing over the board.** In the frames `turn-phone-*` and `turn-tablet-*`, no part of the sign
   touches a point, at a change of turn or while Blue collects.
 - **Greyscale.** In a greyscale print of `turn-phone-light`, the side to move is the circled one.
+- **No photo** in any two-player frame, at any size: only the top row and the paper above Blue's
+  line.
 - **TalkBack** says one sentence at each change of turn.
 
 ## Fidelity

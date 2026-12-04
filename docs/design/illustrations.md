@@ -357,7 +357,7 @@ crisp at any size. The canvas frames `game-world-2` to `game-world-4` show them;
 
 | Picture | Where | Size on screen |
 | --- | --- | --- |
-| The computer's moods | Above the board in every game; the face changes with the moment | 108 dp; 56 to 107 dp when the full photo doesn't fit |
+| The computer's moods | Above the board in every game against the computer; the face changes with the moment | 108 dp; 56 to 107 dp when the full photo doesn't fit |
 | The computer's strengths | On the level card, next to the opponent's name; above the board between moods | 48 dp; 108 dp, or 56 to 107 dp |
 | The bosses of Worlds 1 to 4 | Above the board on the boss level; on the boss's level card | 108 dp, or 56 to 107 dp; 48 dp |
 | Landscape doodles | Beside the path on the World 1 map page; `MapPages` in the app lists where each one sits | 17 to 84 dp wide |
@@ -374,7 +374,8 @@ moves beside the opponent's line as a 62 dp photo with a 56 dp face. The face le
 screen only when less than 76 dp is left above the board, which happens only on a screen less
 than 252 dp taller than it is wide, or in a tutorial level, whose note takes that room first. [game-screens.md, "When the photo
 doesn't fit"](game-screens.md#when-the-photo-doesnt-fit) gives the steps; the canvas frames `fit-*`
-show them.
+show them. A game between two people has no photo: there is no face to show
+([game-screens.md, "Whose turn between two players"](game-screens.md#whose-turn-between-two-players)).
 
 At 48 dp a face is small: check that the eyes and the mouth still read at that size before
 keeping a picture.
