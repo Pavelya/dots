@@ -539,7 +539,7 @@ class MotionScreenshotTest(private val case: ThemeCase) {
         return CampaignParts(
             title = "Level 7",
             mission = missionNote(CanvasGame.level, CanvasGame.level.status(ui.state)),
-            boosters = { BoosterBar(tools, Palette.current) {} },
+            boosters = BoosterParts(tools) {},
             world = CanvasGame.level.world,
         )
     }

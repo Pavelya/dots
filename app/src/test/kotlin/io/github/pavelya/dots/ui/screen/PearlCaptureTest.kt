@@ -34,7 +34,6 @@ import io.github.pavelya.dots.ui.motion.onPearl
 import io.github.pavelya.dots.ui.motion.rememberMomentTimeline
 import io.github.pavelya.dots.ui.theme.DotsTheme
 import io.github.pavelya.dots.ui.theme.GameTheme
-import io.github.pavelya.dots.ui.theme.Palette
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
@@ -146,7 +145,7 @@ class PearlCaptureTest {
             CampaignParts(
                 title = stringResource(R.string.level_number, level.number),
                 mission = missionNote(level, mission, starCounter(level, ui, mission)),
-                boosters = { BoosterBar(boosterTools(ui, human), Palette.current) {} },
+                boosters = BoosterParts(boosterTools(ui, human)) {},
                 missionBefore = missionWhileCapturing(level, ui, counted = true),
                 world = level.world,
             )

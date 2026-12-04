@@ -28,7 +28,6 @@ import io.github.pavelya.dots.game.OpponentLook
 import io.github.pavelya.dots.ui.board.BoardInput
 import io.github.pavelya.dots.ui.theme.DotsTheme
 import io.github.pavelya.dots.ui.theme.GameTheme
-import io.github.pavelya.dots.ui.theme.Palette
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -55,48 +54,9 @@ class ComputerCountScreenshotTest {
 
     private val human = Player.RED
 
-    /**
-     * What the screen shows after [move] in [level], as the view model makes it, with the threat
-     * highlight off (the setting's default): the computer's face, the boss's numbered dots, the
-     * boosters the player may use, and when the player is out of dots, the computer's [outOfDots].
-     */
-    private fun ui(level: Level, move: MoveResult, moves: List<Pos>, outOfDots: Int? = null): GameUiState {
-        val state = move.state
-        val capture = move.captures.takeIf { it.isNotEmpty() }?.let { LastCapture(it.first().by, it.sumOf { c -> c.points }) }
-        fun inDanger(player: Player) = Hints.dangers(state, player, maxDots = 1).isNotEmpty()
-        val humanTurn = state.toMove == human
-        return GameUiState(
-            state = state,
-            lastMove = moves.lastOrNull(),
-            thinking = !humanTurn,
-            vsComputer = true,
-            opponent = OpponentLook.of(state, human, capture, inDanger(human), ending = null, computerInDanger = inDanger(human.opponent)),
-            strength = level.strength,
-            level = level,
-            mission = level.status(state),
-            usable = if (humanTurn) Booster.entries.filter { state.canUse(it) }.toSet() else emptySet(),
-            bossDots = bossDots(level, moves),
-            outOfDots = outOfDots,
-        )
-    }
+    private fun ui(level: Level, move: MoveResult, moves: List<Pos>, outOfDots: Int? = null): GameUiState = CountUi.of(level, move, moves, human, outOfDots)
 
-    private fun ui(played: CountGames.Played, outOfDots: Int? = null): GameUiState = ui(played.level, played.last, played.moves, outOfDots)
-
-    /** The boss's dots of its last turn of two, numbered until the player's next dot, as the view model keeps them. */
-    private fun bossDots(level: Level, moves: List<Pos>): List<Pos> {
-        var state: GameState = level.newGame()
-        var numbered = emptyList<Pos>()
-        for (dot in moves) {
-            val mover = state.toMove
-            numbered = when {
-                mover == human || !OpponentLook.bossTurn(state, mover) -> emptyList()
-                state.dotsThisTurn == 2 -> listOf(dot)
-                else -> numbered + dot
-            }
-            state = state.play(dot).state
-        }
-        return numbered
-    }
+    private fun ui(played: CountGames.Played, outOfDots: Int? = null): GameUiState = CountUi.of(played, human, outOfDots)
 
     /** The game screen as GameScreen lays it, with the mission in the corner unless the level opening shows it. */
     @Composable
@@ -108,7 +68,7 @@ class ComputerCountScreenshotTest {
             campaign = CampaignParts(
                 title = stringResource(R.string.level_number, level.number),
                 mission = if (opening) null else missionNote(level, ui.mission!!, starCounter(level, ui, ui.mission!!)),
-                boosters = { BoosterBar(boosterTools(ui, human), Palette.current) {} },
+                boosters = BoosterParts(boosterTools(ui, human)) {},
                 world = level.world,
             ),
             input = BoardInput.NONE,
@@ -227,4 +187,50 @@ class ComputerCountScreenshotTest {
     @Test
     @Config(qualifiers = "w320dp-h532dp-xhdpi")
     fun fewSeedsInTheTopRowDark() = topRow(dark = true)
+}
+
+/** The games of [CountGames] as the screen shows them, for the tests of the computer's count and of a screen held sideways. */
+internal object CountUi {
+    /**
+     * What the screen shows after [move] in [level], as the view model makes it, with the threat
+     * highlight off (the setting's default): the computer's face, the boss's numbered dots, the
+     * boosters the player may use, and when the player is out of dots, the computer's [outOfDots].
+     */
+    fun of(level: Level, move: MoveResult, moves: List<Pos>, human: Player, outOfDots: Int? = null): GameUiState {
+        val state = move.state
+        val capture = move.captures.takeIf { it.isNotEmpty() }?.let { LastCapture(it.first().by, it.sumOf { c -> c.points }) }
+        fun inDanger(player: Player) = Hints.dangers(state, player, maxDots = 1).isNotEmpty()
+        val humanTurn = state.toMove == human
+        return GameUiState(
+            state = state,
+            lastMove = moves.lastOrNull(),
+            thinking = !humanTurn,
+            vsComputer = true,
+            opponent = OpponentLook.of(state, human, capture, inDanger(human), ending = null, computerInDanger = inDanger(human.opponent)),
+            strength = level.strength,
+            level = level,
+            mission = level.status(state),
+            usable = if (humanTurn) Booster.entries.filter { state.canUse(it) }.toSet() else emptySet(),
+            bossDots = bossDots(level, moves, human),
+            outOfDots = outOfDots,
+        )
+    }
+
+    fun of(played: CountGames.Played, human: Player, outOfDots: Int? = null): GameUiState = of(played.level, played.last, played.moves, human, outOfDots)
+
+    /** The boss's dots of its last turn of two, numbered until the player's next dot, as the view model keeps them. */
+    private fun bossDots(level: Level, moves: List<Pos>, human: Player): List<Pos> {
+        var state: GameState = level.newGame()
+        var numbered = emptyList<Pos>()
+        for (dot in moves) {
+            val mover = state.toMove
+            numbered = when {
+                mover == human || !OpponentLook.bossTurn(state, mover) -> emptyList()
+                state.dotsThisTurn == 2 -> listOf(dot)
+                else -> numbered + dot
+            }
+            state = state.play(dot).state
+        }
+        return numbered
+    }
 }

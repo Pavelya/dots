@@ -23,7 +23,6 @@ import io.github.pavelya.dots.game.GameUiState
 import io.github.pavelya.dots.ui.board.BoardInput
 import io.github.pavelya.dots.ui.theme.DotsTheme
 import io.github.pavelya.dots.ui.theme.GameTheme
-import io.github.pavelya.dots.ui.theme.Palette
 import kotlin.math.roundToInt
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -72,7 +71,7 @@ class PhotoFitTest {
             campaign = CampaignParts(
                 title = stringResource(R.string.level_number, level.number),
                 mission = missionNote(level, ui.mission!!, starCounter(level, ui, ui.mission!!)),
-                boosters = { BoosterBar(boosterTools(ui, human), Palette.current) {} },
+                boosters = BoosterParts(boosterTools(ui, human)) {},
                 world = level.world,
             ),
             input = BoardInput.NONE,

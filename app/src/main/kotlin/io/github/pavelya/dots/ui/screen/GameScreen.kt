@@ -7,9 +7,9 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -32,7 +32,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.isSpecified
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dots.campaign.Level
 import dots.campaign.MissionStatus
@@ -71,7 +73,7 @@ import kotlinx.coroutines.flow.first
 /**
  * What only a campaign level or the daily puzzle adds to the board: the [title] in the top row,
  * the [mission] note's content ([MissionNoteContent]; null while the opening shows the mission
- * big) and, in a level, the [boosters] in the tool bar (A-05, with Undo among them, decision
+ * big) and, in a level, the [boosters] for the tool bar (A-05, with Undo among them, decision
  * 0023). The daily puzzle has no tool bar ([boosters] null). Free play and two players leave it out.
  * While a capture plays, the note shows [missionBefore] until the points land: the move already
  * spent, but the boxes as they were ([missionWhileCapturing]). A level's [world] adds its board
@@ -80,10 +82,10 @@ import kotlinx.coroutines.flow.first
  * says, from 0 to 1. A tap on the note calls [onMission], which opens the level note; the note tells
  * [onMissionPlaced] where it is on the screen, for the level note to grow out of.
  */
-class CampaignParts(
+internal class CampaignParts(
     val title: String,
     val mission: (@Composable () -> Unit)?,
-    val boosters: (@Composable RowScope.() -> Unit)?,
+    val boosters: BoosterParts?,
     val missionBefore: (@Composable () -> Unit)? = null,
     val world: Int? = null,
     val missionShown: () -> Float = { 1f },
@@ -146,6 +148,10 @@ private fun rememberEndTimeline(ui: GameUiState, moment: Timeline): Timeline {
  *
  * In an open-ended game (decision 0025) Stop opens Stop's note in the same place: Stop here stops,
  * Cancel or Back closes it, and the game goes on.
+ *
+ * Held sideways, when the board lays out beside its sides ([gameLayout]), the booster preview's note
+ * and Stop's lie over the right column; the level opening, the level note, Pause and Result stay
+ * over the board's middle, no wider than on a phone held upright.
  *
  * In the tutorial's levels (A-06) the guided steps show once the level opening has gone, unless
  * [guidesSkipped]. Skip hides them and calls [onSkipGuides], which saves that. In a practice game
@@ -271,7 +277,7 @@ fun GameScreen(
         level != null -> CampaignParts(
             title = stringResource(R.string.level_number, level.number),
             mission = if (holding || mission == null) null else missionNote(level, mission, starCounter(level, ui, mission)),
-            boosters = { BoosterBar(boosterTools(ui, viewModel.human), style, viewModel::chooseBooster) },
+            boosters = BoosterParts(boosterTools(ui, viewModel.human), viewModel::chooseBooster),
             missionBefore = if (holding) null else missionWhileCapturing(level, ui, counted = true),
             world = level.world,
             missionShown = missionShown,
@@ -324,6 +330,21 @@ fun GameScreen(
         }
     }
     BoxWithConstraints(endOpening) {
+        // The notes follow the board's layout (game-screens.md, "A screen held sideways"). A booster preview's note and
+        // Stop's lie over the player's line and the tool bar, or over the right column beside the board. The notes over
+        // the board's middle are no wider than on a phone held upright, nor wider than the board.
+        val layout = gameLayout(maxWidth, maxHeight, ui, campaign, guided)
+        val screenWidth = maxWidth
+        val overTools = when (layout) {
+            is GameLayout.Side -> Modifier.align(Alignment.TopEnd).width(layout.column).overColumn(layout.lineTop - 8.dp, maxHeight)
+            is GameLayout.Upright -> Modifier.align(Alignment.BottomCenter).then(if (layout.width < screenWidth) Modifier.width(layout.width) else Modifier)
+        }
+        val noteWidth = when (layout) {
+            is GameLayout.Side -> minOf(PHONE_WIDTH, layout.spacing * ui.state.width)
+            is GameLayout.Upright -> if (layout.width < screenWidth) layout.width else Dp.Unspecified
+        }
+        // The mission note's right edge, at the right of the parts above the board.
+        val cornerEnd = (screenWidth + if (layout is GameLayout.Upright) layout.width else screenWidth) / 2 - OPENING_CORNER_END
         GameBoard(
             ui = ui,
             human = viewModel.human,
@@ -368,6 +389,7 @@ fun GameScreen(
         }
         if (openingShown) {
             val top = maxHeight * 0.26f
+            val openingRight = (screenWidth + if (noteWidth.isSpecified) minOf(screenWidth, noteWidth) else screenWidth) / 2 - OPENING_SIDE
             // It shrinks into the corner note's place: their top right corners meet, at the corner note's width and slant.
             val shrinking = Modifier.graphicsLayer {
                 val p = OpeningNote.shrink(opens.now)
@@ -376,13 +398,13 @@ fun GameScreen(
                     transformOrigin = TransformOrigin(1f, 0f)
                     scaleX = scale
                     scaleY = scale
-                    translationX = (OPENING_SIDE - OPENING_CORNER_END).toPx() * p
+                    translationX = (cornerEnd - openingRight).toPx() * p
                     translationY = (OPENING_CORNER_TOP - top).toPx() * p
                     rotationZ = OPENING_TURN * p
                     alpha = 1f - OpeningNote.handOver(opens.now)
                 }
             }
-            val place = Modifier.align(Alignment.TopCenter).padding(top = top, start = OPENING_SIDE, end = OPENING_SIDE).then(shrinking)
+            val place = Modifier.align(Alignment.TopCenter).noWiderThan(noteWidth).padding(top = top, start = OPENING_SIDE, end = OPENING_SIDE).then(shrinking)
             if (level != null) LevelOpening(level, place, teaches = teachesLevelNote(level, knowsNote, skipped)) else if (daily != null) DailyOpening(daily, place)
         }
         val aim = aimOpen ?: lastAim[0]
@@ -393,7 +415,7 @@ fun GameScreen(
                 style = style,
                 onCancel = viewModel::cancelBooster,
                 onConfirm = viewModel::confirmBooster,
-                modifier = Modifier.align(Alignment.BottomCenter).slideUp { aiming.up }.padding(start = 10.dp, end = 10.dp, bottom = 8.dp),
+                modifier = overTools.slideUp { aiming.up }.padding(start = 10.dp, end = 10.dp, bottom = 8.dp),
                 motion = aiming,
             )
         }
@@ -404,13 +426,13 @@ fun GameScreen(
                 style = style,
                 onCancel = viewModel::cancelStop,
                 onStop = viewModel::stop,
-                modifier = Modifier.align(Alignment.BottomCenter).slideUp { asking.up }.padding(start = 10.dp, end = 10.dp, bottom = 10.dp),
+                modifier = overTools.slideUp { asking.up }.padding(start = 10.dp, end = 10.dp, bottom = 10.dp),
                 motion = asking,
             )
         }
         val rules = level ?: daily?.level
         if (rules != null && (noteShown || !noting.gone)) {
-            LevelNote(rules, daily, onResume = { noteOpen = false }, motion = noting, corner = { corner[0] })
+            LevelNote(rules, daily, onResume = { noteOpen = false }, motion = noting, corner = { corner[0] }, noteWidth = noteWidth)
         }
         if (pauseOpen || !pausing.gone) {
             PauseNote(
@@ -421,6 +443,7 @@ fun GameScreen(
                 onToMap = onToMap,
                 onRules = onRules,
                 motion = pausing,
+                noteWidth = noteWidth,
             )
         }
         val end = ui.levelEnd
@@ -451,6 +474,7 @@ fun GameScreen(
                 sounds = endedHere,
                 adOffer = adOffer,
                 onWatchAd = onWatchAd,
+                noteWidth = noteWidth,
             )
         }
     }
@@ -485,6 +509,9 @@ private fun GameSounds(ui: GameUiState, viewModel: GameViewModel, moment: Timeli
     val endStarted by remember(ending) { derivedStateOf { ending.now > 0f } }
     PlayCues(ui.round.takeIf { ui.isOver && endedHere && !reduce && endStarted }, ending) { Cues.ending(EndOfGame(ui.captureOrder.size)) }
 }
+
+/** The width a phone held upright gives the notes over the board's middle. */
+private val PHONE_WIDTH = 360.dp
 
 /** The level opening's note: 36 dp from each side of the screen, turned −1.5° ([LevelOpening]). */
 private val OPENING_SIDE = 36.dp
