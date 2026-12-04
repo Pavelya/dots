@@ -70,7 +70,11 @@
     <string name="screen_leaderboards">Leaderboards and achievements</string>
     <string name="map_daily">Today’s puzzle</string>
     <string name="map_streak">Streak %1$d</string>
-    <string name="map_play">Play a game</string>
+    <!-- 1 vs 1, the note on the map for games outside the levels. The first 1 is drawn in red, the last in blue: keep two 1s. -->
+    <string name="map_vs_title">1 vs 1</string>
+    <string name="map_vs_who">the computer or a friend</string>
+    <string name="map_vs_what">no levels, any board</string>
+    <string name="map_vs_talkback">1 vs 1: the computer or a friend. No levels, any board.</string>
     <string name="map_rules">How to play</string>
     <string name="map_stats">Stats</string>
     <string name="map_shop">Shop</string>

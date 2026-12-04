@@ -3,7 +3,9 @@ package io.github.pavelya.dots.ui.screen
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.lightColorScheme
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -30,6 +32,9 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
+/** What TalkBack reads on the map's 1 vs 1 note (game-screens.md, "1 vs 1", The words). */
+internal const val VS_NOTE = "1 vs 1: the computer or a friend. No levels, any board."
+
 /**
  * The world map at different points of the campaign. Reference images in
  * app/src/test/screenshots; they are recorded in CI (CLAUDE.md, "Recording screenshots").
@@ -43,12 +48,13 @@ class MapScreenTest {
 
     private val opened = mutableListOf<Level>()
     private val chests = mutableListOf<Chest>()
+    private var played = 0
 
     private fun show(progress: Progress, theme: GameTheme = GameTheme.NOTEBOOK, dark: Boolean = false) {
         val map = Campaign.map(progress)
         val actions = MapActions(
             onLevel = { opened += it },
-            onDaily = {}, onPlay = {}, onRules = {}, onStats = {}, onShop = {}, onSettings = {},
+            onDaily = {}, onPlay = { played++ }, onRules = {}, onStats = {}, onShop = {}, onSettings = {},
             onChest = { chests += it },
         )
         compose.setContent {
@@ -227,13 +233,58 @@ class MapScreenTest {
         compose.setContent { MaterialTheme(colorScheme = lightColorScheme()) { Surface { MapScreen(map, actions) } } }
 
         compose.onNodeWithText("Today’s puzzle").performClick()
-        compose.onNodeWithText("Play a game").performClick()
+        compose.onNodeWithContentDescription(VS_NOTE).performClick()
         compose.onNodeWithText("Rules").performClick()
         compose.onNodeWithText("Stats").performClick()
         compose.onNodeWithText("Shop").performClick()
         compose.onNodeWithContentDescription("Settings").performClick()
 
         assertEquals(listOf("daily", "play", "rules", "stats", "shop", "settings"), tapped)
+    }
+
+    @Test
+    fun `1 vs 1 is one button, read as one sentence, and there is no Play a game button`() {
+        show(canvasProgress)
+
+        compose.onNodeWithContentDescription(VS_NOTE).assertIsDisplayed().performClick()
+        assertEquals(1, played)
+        // The title and the two lines are read once, as one sentence, not one by one.
+        assertTrue(compose.onAllNodes(hasText("1 vs 1")).fetchSemanticsNodes().isEmpty())
+        assertTrue(compose.onAllNodes(hasText("the computer or a friend")).fetchSemanticsNodes().isEmpty())
+        assertTrue(compose.onAllNodes(hasText("Play a game")).fetchSemanticsNodes().isEmpty())
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h800dp-xhdpi")
+    fun `1 vs 1 sits in the bottom right corner, and the next level opens above it`() = vsNoteClear(SampleProgress.midWorld, top = 697f)
+
+    @Test
+    @Config(qualifiers = "w320dp-h568dp-xhdpi")
+    fun `on a small phone 1 vs 1 keeps its size and corner, and the next level opens above it`() {
+        vsNoteClear(canvasProgress, top = 465f)
+        capture("map_small_vs_note")
+    }
+
+    @Test
+    @Config(qualifiers = "w320dp-h568dp-xhdpi")
+    fun `on a small phone a new player's first level opens above 1 vs 1`() = vsNoteClear(Progress.NONE, top = 465f)
+
+    /**
+     * The note is about 160 x 80 dp, 12 dp from the right edge and 24 dp from the bottom, turned -2°
+     * (its corner rises about 3 dp), with its top near [top]; the next level, its rings included
+     * (about 34 dp round its middle), opens above it.
+     */
+    private fun vsNoteClear(progress: Progress, top: Float) {
+        show(progress)
+        val screen = compose.onRoot().getBoundsInRoot()
+        val note = compose.onNodeWithContentDescription(VS_NOTE).assertIsDisplayed().getBoundsInRoot()
+        assertEquals("the note's top: $note", top, note.top.value, 4f)
+        assertEquals("12 dp from the right edge: $note", (screen.right - 12.dp).value, note.right.value, 4f)
+        assertEquals("24 dp from the bottom: $note", (screen.bottom - 24.dp).value, note.bottom.value, 4f)
+        assertEquals("about 160 dp wide: $note", 160f, note.width.value, 16f)
+        val next = compose.onNode(hasContentDescription(", next", substring = true)).assertIsDisplayed().getBoundsInRoot()
+        val rings = (next.top + next.bottom) / 2 + 34.dp
+        assertTrue("the next level ($next, rings to $rings) above the note ($note)", rings < note.top)
     }
 
     @Test

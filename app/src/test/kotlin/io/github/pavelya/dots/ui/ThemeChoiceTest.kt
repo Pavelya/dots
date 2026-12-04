@@ -28,6 +28,7 @@ import io.github.pavelya.dots.data.AppSettings
 import io.github.pavelya.dots.data.ThemeId
 import io.github.pavelya.dots.ui.board.BoardGeometry
 import io.github.pavelya.dots.ui.screen.BOARD_TAG
+import io.github.pavelya.dots.ui.screen.VS_NOTE
 import io.github.pavelya.dots.ui.theme.GameTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -149,7 +150,7 @@ class ThemeChoiceTest {
      * placing sound played, then goes back to the map.
      */
     private fun placingSound(x: Int): String {
-        tap("Play a game")
+        tap(VS_NOTE)
         tap("Two players")
         at(Routes.GAME)
         waitFor(hasContentDescription("to move", substring = true))
