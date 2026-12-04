@@ -27,7 +27,7 @@ one frame shows them turned on in Settings.
 | **Game: a threat.** Your pair and blue's six are each one move from capture. Highlighter rings mark them, and a small circle marks the point that closes each ring. Your move. | <img src="game-threat-light.png" width="180" alt="Light: a threat"> | <img src="game-threat-dark.png" width="180" alt="Dark: a threat"> |
 | **Game: right after a big capture.** Six blue dots at once: the ring, the wash and hatching, the cuts, +6 on its way to your tally, the mission note full, the opponent's face falls. | <img src="game-big-capture-light.png" width="180" alt="Light: right after a big capture"> | <img src="game-big-capture-dark.png" width="180" alt="Dark: right after a big capture"> |
 | **Result.** A note taped over the final board: two stars of three, Next as the one big button, Retry as a small one. | <img src="result-win-light.png" width="180" alt="Light: result with two stars"> | <img src="result-win-dark.png" width="180" alt="Dark: result with two stars"> |
-| **World map, the home screen.** The game opens here. World 1's path, finished levels with their stars, level 7 circled near the thumb, the boss castle and the chest, today's puzzle, and in the margin four small labelled icons: Versus, Shop, Stats and Rules. | <img src="map-light.png" width="180" alt="Light: the world map"> | <img src="map-dark.png" width="180" alt="Dark: the world map"> |
+| **World map, the home screen.** The game opens here. World 1's path, finished levels with their stars, level 7 circled near the thumb, the boss castle and the chest, today's puzzle, the 1 vs 1 note in the bottom right corner, and in the margin three small labelled icons: Shop, Stats and Rules. | <img src="map-light.png" width="180" alt="Light: the world map"> | <img src="map-dark.png" width="180" alt="Dark: the world map"> |
 | **Level card.** Tapping level 7 lays this page over the map: the mission, the board at the start, the opponent's face, the boosters, the star targets and one button, Start. | <img src="level-card-light.png" width="180" alt="Light: the level card"> | <img src="level-card-dark.png" width="180" alt="Dark: the level card"> |
 | **Game: Undo's preview.** From the threat, the player taps Undo. Their last dot and the computer's answer, which put their pair in danger, show pale in dashed rings. The note over the tool bar: "Undo takes back the pale dots.", Cancel and Take back. | <img src="game-undo-light.png" width="180" alt="Light: Undo's preview"> | <img src="game-undo-dark.png" width="180" alt="Dark: Undo's preview"> |
 | **Boosters.** Tapping a booster on the Level card lays this note over the map: each booster's icon, name, one line and count, and how boosters are earned. | <img src="boosters-light.png" width="180" alt="Light: the Boosters screen"> | <img src="boosters-dark.png" width="180" alt="Dark: the Boosters screen"> |
@@ -213,24 +213,25 @@ sunflowers sit beside the old sun. The path is `ICONS["settings"]` in `draw.py` 
 
 <img src="settings-icon-options.png" width="900" alt="The sheet: today's sun and four cogs, A to D, each large, in the top of the map and beside Shop, Stats, Rules and the calendar, light and dark.">
 
-## Versus on the map
+## 1 vs 1 on the map
 
 The map's way to a game outside the levels, against the computer or two players
-([game-screens.md, "Versus"](../game-screens.md#versus-games-outside-the-levels)). It is
-**Versus**, a small labelled icon at the top of the margin column, above Shop, Stats and Rules:
-a scrap of board, two lines each way in Graphite, with a red dot and a blue dot. Every frame that
-draws the map draws it: `map`, `map-world-2` to `map-world-4`, and the map under the Level card,
-Boosters and the setup, where a note may cover it. The frames below are the options that were not chosen, each
-on World 1's map, then Versus on a small phone. They sit after How to play's holes on the canvas.
+([game-screens.md, "1 vs 1"](../game-screens.md#1-vs-1-games-outside-the-levels)). It is
+**1 vs 1**, a taped note in the bottom right corner, like Today's puzzle at the top: "1 vs 1" in
+handwriting, a red 1 and a blue 1, and two small lines, "the computer or a friend" and "no levels,
+any board". Every frame that draws the map draws it: `map`, `map-world-2` to `map-world-4`, and
+the map under the Level card, Boosters and the setup, where a note may cover it. The frames below
+are the options that were not chosen, each on World 1's map, then 1 vs 1 on a small phone. They
+sit after How to play's holes on the canvas.
 
 | Frame | Light | Dark |
 | --- | --- | --- |
 | **Option 1: keep the button.** The big white pill in the bottom right corner, "Play a game" with two people in red and blue, as the app draws it. | <img src="map-play-keep-light.png" width="160" alt="Light: the map with the Play a game button"> | <img src="map-play-keep-dark.png" width="160" alt="Dark: the map with the Play a game button"> |
-| **Option 2: a taped note.** "Play a game" in handwriting and "computer or a friend" under it, on a note taped where the button was, like Today's puzzle. | <img src="map-play-note-light.png" width="160" alt="Light: the map with a taped Play a game note in the bottom right corner"> | <img src="map-play-note-dark.png" width="160" alt="Dark: the map with a taped Play a game note"> |
+| **Option 2, chosen: 1 vs 1 on a taped note.** The `map` frame above. | <img src="map-light.png" width="160" alt="Light: the map with the 1 vs 1 note in the bottom right corner"> | <img src="map-dark.png" width="160" alt="Dark: the map with the 1 vs 1 note in the bottom right corner"> |
 | **Option 3: a doodle on the map.** A table with a game on it, a sheet of squared paper with two red and two blue dots, two stools, and "Play a game" in pencil. | <img src="map-play-doodle-light.png" width="160" alt="Light: the map with a doodled table and game in the bottom right corner"> | <img src="map-play-doodle-dark.png" width="160" alt="Dark: the map with a doodled table and game"> |
-| **Option 4, chosen: Versus in the margin column.** The `map` frame above. | <img src="map-light.png" width="160" alt="Light: the map with Versus at the top of the margin column"> | <img src="map-dark.png" width="160" alt="Dark: the map with Versus at the top of the margin column"> |
-| **Option 5: the button with new words and icon.** The same pill, with the Versus icon, "Versus" and "the computer or a friend". | <img src="map-play-words-light.png" width="160" alt="Light: the map with a Versus button in the bottom right corner"> | <img src="map-play-words-dark.png" width="160" alt="Dark: the map with a Versus button"> |
-| **Small phone: Versus.** At 320 x 568 the column of four icons starts 326 dp down, under the header and Today's puzzle. The path moves up 220 dp, so the next level stays near the thumb, and passes under the header's paper as in the app. | <img src="small-map-play-icon-light.png" width="160" alt="Light: the map on a small phone, Versus at the top of the margin column"> | <img src="small-map-play-icon-dark.png" width="160" alt="Dark: the map on a small phone with Versus"> |
+| **Option 4: a small labelled icon in the margin.** "1 vs 1" under a scrap of board with a red dot and a blue dot, at the top of the margin column, above Shop, Stats and Rules. | <img src="map-play-icon-light.png" width="160" alt="Light: the map with a 1 vs 1 icon at the top of the margin column"> | <img src="map-play-icon-dark.png" width="160" alt="Dark: the map with a 1 vs 1 icon in the margin column"> |
+| **Option 5: the button with new words and icon.** The same pill, with a red dot, "vs" and a blue dot, "1 vs 1" and "the computer or a friend". | <img src="map-play-words-light.png" width="160" alt="Light: the map with a 1 vs 1 button in the bottom right corner"> | <img src="map-play-words-dark.png" width="160" alt="Dark: the map with a 1 vs 1 button"> |
+| **Small phone: 1 vs 1.** At 320 x 568 the note keeps its size and corner; its top is about 465 dp down. The path moves up 260 dp, so the next level stays near the thumb, above the note, and passes under the header's paper as in the app. | <img src="small-map-play-note-light.png" width="160" alt="Light: the map on a small phone with the 1 vs 1 note"> | <img src="small-map-play-note-dark.png" width="160" alt="Dark: the map on a small phone with the 1 vs 1 note"> |
 
 ## Star chart
 
@@ -383,7 +384,7 @@ python3 docs/design/canvas/draw.py --only stars         # star targets and the s
 python3 docs/design/canvas/draw.py --only level-note    # the level note and its step
 python3 docs/design/canvas/draw.py --only pearls        # teaching rocks and pearls
 python3 docs/design/canvas/draw.py --only holes         # How to play's holes entry
-python3 docs/design/canvas/draw.py --only play          # the options for Versus on the map
+python3 docs/design/canvas/draw.py --only play          # the options for 1 vs 1 on the map
 ```
 
 It needs Python 3, Google Chrome and a network connection (the fonts come from Google Fonts). The

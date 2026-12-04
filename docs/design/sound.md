@@ -426,7 +426,7 @@ the map into a level without a jolt.
 
 | File to save | Plays on | Loop length | Key, speed | Mood |
 | --- | --- | --- | --- | --- |
-| `music_map.wav` | The map and everything over it: Level card, chest, Today's puzzle, Versus, Rules, Stats, Shop, Settings | 68 s | C major, 90 BPM | warm, playful, inviting |
+| `music_map.wav` | The map and everything over it: Level card, chest, Today's puzzle, 1 vs 1, Rules, Stats, Shop, Settings | 68 s | C major, 90 BPM | warm, playful, inviting |
 | `music_notebook.wav` | Boards of World 1, the tutorial included | 141 s | F major, 80 BPM | calm focus, a little playful |
 | `music_garden.wav` | Boards of World 2 | 114 s | G major, 84 BPM | gentle, sunny |
 | `music_night_sky.wav` | Boards of World 3 | 146 s | D major, 70 BPM | dreamy, peaceful, awake |

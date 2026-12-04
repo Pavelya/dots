@@ -16,7 +16,7 @@ their rules.
 | [Board](#board) | 14 | Can I read dots, turns, boundaries and a crowded board? Can a level teach a rule? |
 | [Map](#map) | 7 | Can I find my next level, or replay an earlier one? Where does everything else wait? |
 | [Moment](#moment) | 11 | Do I see what changed and why? Captures, bosses, boosters, results. |
-| [Menus](#menus) | 9 | Can I start a level or a game with a friend, change settings, read a result? |
+| [Menus](#menus) | 10 | Can I start a level or a game with a friend, change settings, read a result? |
 | [Paper](#paper) | 3 | What should survive from ink on squared paper? |
 
 Where to look first:
@@ -34,7 +34,7 @@ Where to look first:
 | Result | M05, M06, U06 |
 | Daily puzzle | P03, M11, M12, U06 |
 | Playing with a friend | U09, U07 |
-| A way to play outside the levels | P08, U10, U05 |
+| A way to play outside the levels | P08, U10, U11, U05 |
 
 The IDs match the names of the private image files. Some numbers are unused because weaker
 references were left out.
@@ -285,9 +285,9 @@ Screenshot of the map, numbered, in a TechWiser guide to the game's icons
 row of four small labelled icons at the bottom: Map, Events, Friends and Shop. One event also
 waits as a small picture beside the path. The next level is the biggest thing on the screen.
 
-**For Pinfold:** every way out of the map, a way to play outside the levels included, is a small
-labelled icon, never as big as the next level. Pinfold has no tab bar, so they share the margin
-column (Versus, Shop, Stats, Rules).
+**For Pinfold:** the next level stays the biggest thing on the map. Something to play off the path
+waits beside it, smaller and in a look of its own: Pinfold's two taped notes, Today's puzzle at the
+top and 1 vs 1 in the bottom right corner. The ways out of the map are small labelled icons.
 
 ## Moment
 
@@ -524,7 +524,20 @@ Help pages with screenshots of the app; their image links expire, so none is giv
 screen, and "Play a Friend" under Play.
 
 **For Pinfold:** name the way to play outside the levels by the two sides, not by "game", which
-the levels are too: Versus, then Against the computer or Two players.
+the levels are too: 1 vs 1, then Against the computer or Two players.
+
+### U11 Chess.com and Monopoly: plain names for two people on one phone
+
+[Source page](https://support.chess.com/article/1227-how-do-i-pass-and-play-on-my-mobile-device-android) ·
+[Second page](https://apps.apple.com/us/app/-/id1477966166) ·
+A help page and an App Store listing; no image is given
+
+**Shows:** Chess.com calls two people sharing one phone "Play in Person"; it used to be "Pass &
+Play", the name Monopoly's app uses, next to "Single Player" against the computer. Each name says
+what happens, not how it feels.
+
+**For Pinfold:** label a way to play in plain words that say who plays and what kind of game it
+is: "1 vs 1", "the computer or a friend", "no levels, any board".
 
 ## Paper
 

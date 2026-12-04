@@ -13,13 +13,14 @@ Leaderboards, achievements and the Play Games backup also come after the launch 
 - **The map is home.** The game opens on the world map, at the world the player is in, with the
   next level low on the screen, near the thumb. There is no tab bar.
 - **No Play buttons on the map.** Tapping a level opens its Level card; Start is there.
-- **Small labelled icons on the map** lead to everything else: Today's puzzle (a note pinned to the
-  page), Versus (games outside the levels, against the computer or two players), How to play,
-  Stats, Shop and Settings. After launch, Online joins them.
+- **Two notes and small labelled icons on the map** lead to everything else. The notes are pinned
+  to the page: Today's puzzle at the top, and 1 vs 1 (games outside the levels, against the
+  computer or two players) in the bottom right corner. The icons are How to play, Stats, Shop and
+  Settings. After launch, Online joins them.
 - **One main action.** Every card and note has one big button. Anything else is a small icon or
   link. On the board, the only button above it is the pause icon.
 - **Over the map or the board, not instead of it.** The Level card, the chest, Today's puzzle,
-  Versus, Pause, the level note, the booster preview and Result are laid over the map or the board, so the player
+  1 vs 1, Pause, the level note, the booster preview and Result are laid over the map or the board, so the player
   always sees where they are. Rules, Stats, Shop and Settings are full screens on the same paper.
 - **Two taps.** From the map, a player reaches every feature in at most two taps. Settings details
   are the only exception. The full count is under [The two-tap check](#the-two-tap-check).
@@ -38,7 +39,7 @@ flowchart TD
     card["Level card"]
     boosters["Boosters"]
     daily["Today's puzzle"]
-    play["Versus"]
+    play["1 vs 1"]
     rules["Rules"]
     settings["Settings"]
     details["Settings details"]
@@ -55,7 +56,7 @@ flowchart TD
     loading -->|"very first start"| board
     map -->|"a level"| card
     map -->|"Today's puzzle"| daily
-    map -->|"Versus"| play
+    map -->|"1 vs 1"| play
     map -->|"How to play"| rules
     map -->|"Settings"| settings
     map -->|"Stats"| stats
@@ -157,7 +158,7 @@ over the map or the board, which stay visible around it.
 | Screen | Opens from | What the player sees and does | Built in |
 | --- | --- | --- | --- |
 | Loading | App start | The app icon on paper, as on Android's own start-up screen, with its red ring drawing itself as the game loads, and a one-line tip. No buttons. Then the map; until Level 1 is finished, Level 1 instead. | A-01, A-06, A-18 |
-| World map (home) | Loading; Back from Rules, Stats, Shop or Settings; leaving a game | One scrolling map with a section per world. Finished levels with their stars, the next level circled and marked "next", boss levels as fortresses, a chest every 10 levels, locked worlds with the stars they need. No Play buttons: a level opens its Level card. Today's puzzle as a note pinned to the page; small labelled icons in the margin for Versus (first, in red and blue ink), Shop, Stats and How to play; Settings at the top; the player's title and stars ([game-screens.md, "Versus"](game-screens.md#versus-games-outside-the-levels)). | A-01, A-02, A-04, A-44 |
+| World map (home) | Loading; Back from Rules, Stats, Shop or Settings; leaving a game | One scrolling map with a section per world. Finished levels with their stars, the next level circled and marked "next", boss levels as fortresses, a chest every 10 levels, locked worlds with the stars they need. No Play buttons: a level opens its Level card. Today's puzzle as a note pinned to the top of the page; 1 vs 1 as a note pinned to the bottom right corner, "the computer or a friend, no levels, any board" ([game-screens.md, "1 vs 1"](game-screens.md#1-vs-1-games-outside-the-levels)); small labelled icons in the margin for Shop, Stats and How to play; Settings at the top; the player's title and stars. | A-01, A-02, A-04, A-44 |
 | Level card | A level on the map, Next on Result | Over the map: the mission in one line, a small picture of the board, the computer's face for its strength, its head start and, where it has more dots than the player, how many ("has 28 dots"), allowed boosters with how many are left for the level (a level's own booster, once used, is gone for good, decision 0040; a kind used up shows ×0 in grey; three or more share one row under the picture, like the tool bar) and star targets, which name the dots or moves to use ("Using 3 dots or fewer"; [game-screens.md, "Star targets"](game-screens.md#star-targets)). A rescue adds how a dot is saved, under its mission. A boss level adds the boss's name, face and rule. One button: Start, or Resume when the level's game is saved. Tapping a booster opens Boosters. | A-03 |
 | Boosters | A booster on the Level card | Wall, Hint, Bomb, Double dot and Undo: how many the player has for this level (the level's own left after earlier attempts, plus their own), what each does, how to earn more. A kind the player owns but this level doesn't allow shows, in pencil, "You have 2. Levels allow it from 3-1." in place of ×0. Close returns to where it opened. | A-05, A-27 |
 | Chest | Next on the Result of every 10th level | Over the map: one or two rewards. Pick one of two; one reward shows alone with **Keep it**. A reward the very next level can't use says "from level 2-1" under it, in pencil. When both of two are boosters, an ad offer can keep both ([`money.md`](money.md)). | A-04, C-03, G-32, A-27 |
@@ -168,7 +169,7 @@ over the map or the board, which stay visible around it.
 | Result | The end of a game, View result on Today's puzzle | Over the final board: the captured areas light up and the score counts up, then a note with the outcome, score, stars, below three stars the next star's target in the Level card's words, and anything newly unlocked. Campaign win: Next, with a small Retry. Campaign failure: Retry, with a small Map, and from World 2 an ad offer of one booster for the retry ([`money.md`](money.md)). Daily: Share, or Retry after a failed attempt, with a small Map. Free play and two players: Play again, with a small Map. | A-03, A-07, A-08, C-03 |
 | Tutorial | Levels 1 to 3 of World 1, Play tutorial on Rules, Replay tutorial in Settings | The game board with a few dots placed and one sentence at a time: placing, linking, capturing. Threat highlights are on. Hints can be skipped. A replay is practice and does not change campaign progress. From 1-4, until the player first opens the level note, one more step on a level's first turn: "Tap the mission note to see the rules again.", with the hand on the mission note ([game-screens.md, "The step that teaches the tap"](game-screens.md#the-step-that-teaches-the-tap)). | A-06, A-38 |
 | Today's puzzle | The puzzle's note on the map | Over the map: the date, the mission, the streak, whether a freeze is left this week, and the time to the next puzzle. Play, Resume or View result. | A-07 |
-| Versus | Versus on the map | Over the map, under the title Versus: two big cards, Free play (against the computer) and Two players (two people on one phone). A card starts a game at once with the defaults, or resumes the saved one. A small link opens the setup in the same note: board size and game length; then a card starts a new game, asking first if one is saved. The computer plays at the strength reached in the campaign; two players use the pure rules. | A-08, A-44 |
+| 1 vs 1 | The 1 vs 1 note on the map | Over the map, under the title 1 vs 1: two big cards, Free play (against the computer) and Two players (two people on one phone). A card starts a game at once with the defaults, or resumes the saved one. A small link opens the setup in the same note: board size and game length; then a card starts a new game, asking first if one is saved. The computer plays at the strength reached in the campaign; two players use the pure rules. | A-08, A-44 |
 | Rules | How to play on the map or in Pause | Placing, capturing, empty rings, the border, how a game ends, rocks and pearls, and holes, with small board pictures. Play tutorial. | A-06 |
 | Stats | Stats on the map | Games played and won, captures, best capture, longest streak, stars per world, the player's title. After launch, it also opens Leaderboards and achievements. | A-11 |
 | Shop | Shop on the map | Themes, piece styles and ring effects, each on a small board, with its price, or how to earn it where Google Play can't sell; owned items marked. Restore purchases. The catalogue and prices are in [`money.md`](money.md). | C-02 |
@@ -333,8 +334,8 @@ the developer menu are left out.
 | Boosters | A level → a booster | 2 |
 | Daily puzzle and streak | Today's puzzle | 1 |
 | The daily board or today's result | Today's puzzle → Play, Resume or View result | 2 |
-| A free play board | Versus → Against the computer | 2 |
-| A two-player board | Versus → Two players | 2 |
+| A free play board | 1 vs 1 → Against the computer | 2 |
+| A two-player board | 1 vs 1 → Two players | 2 |
 | Rules | How to play | 1 |
 | Tutorial | How to play → Play tutorial | 2 |
 | Stats | Stats | 1 |
@@ -432,7 +433,7 @@ The first tap a new player makes is a move on the board.
 
 ## Free play and two players
 
-- Versus on the map opens one sheet with two cards. A card starts a game at once with the
+- The 1 vs 1 note on the map opens one sheet with two cards. A card starts a game at once with the
   defaults, or resumes the saved one. A small link changes board size and game length first.
 - Two players on one phone shows whose turn it is with both names in their inks and the piece
   shape (D-04), and a banner at each change of turn.
@@ -529,7 +530,7 @@ The words (the booster, the prices and the star counts are examples):
 
 These tasks change what some screens show:
 
-- **G-18** decides on timed games. A timed mode would be a new choice in Versus.
+- **G-18** decides on timed games. A timed mode would be a new choice in 1 vs 1.
 - **X-08** sets the gate for ranked games.
 
 ## Wireframes
@@ -577,7 +578,7 @@ The frames follow these layout rules:
 - **Bars.** 24 dp at the top for the status bar and at least 12 dp at the bottom for the gesture
   bar. With three-button navigation the bottom bar is 48 dp, and the board takes the next smaller
   spacing.
-- **Notes over the map or the board.** The Level card, the chest, Today's puzzle, Versus,
+- **Notes over the map or the board.** The Level card, the chest, Today's puzzle, 1 vs 1,
   Pause, the level note and Result are notes laid over what the player was looking at, with their main button at
   the bottom.
 
