@@ -264,7 +264,7 @@ the board glows.
 | The tool bar | Booster buttons as Notebook: icons in Cyan ink, counts in Paper on Magenta ink, empty boosters dashed in Dim text. |
 | The notes: mission, level opening, level note, Pause, booster preview, Undo, tutorial | Card, with Magenta glow tape. Ticks in the mission note in Magenta ink. Main buttons Paper on Cyan ink. |
 | The result note and the star reveal, the daily result | Card. Headlines in Magenta ink where Notebook uses Red ink (a win), in Cyan ink where it uses Blue ink (a loss). Earned stars in Magenta ink, stars not earned in Dim text outline. |
-| Two players' turn banner | The side's ink. |
+| Two players: the loop round the side to move | The side's ink, without glow, in Notebook's hand-drawn line. |
 | The opponent's photo and speech bubble | Card, with Magenta glow tape; the bubble's outline and words in Cyan ink. |
 | The computer's faces and the bosses' | Recoloured by a script, not redrawn: see below. |
 | Board touches | Drawn in code in the theme's pale inks, as on every theme: Magenta glow and Cyan glow. They sit beside the opponent, never next to the board, so no doodle is taken for a piece. |

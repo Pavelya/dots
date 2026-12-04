@@ -66,7 +66,7 @@ edge. After a stop, only dots in groups like that can still be captured.
 | **Free play: an open-ended game.** The tool bar holds Stop at the left and Undo at the right, where the campaign keeps its Undo. Each has its icon and its name. Where the dots left would be, the player's line says "no limit". | <img src="game-free-open-light.png" width="180" alt="Light: free play, open-ended, with Stop and Undo"> | <img src="game-free-open-dark.png" width="180" alt="Dark: free play, open-ended, with Stop and Undo"> |
 | **Free play: Stop's note.** Stop does not stop at once: it opens a note over the player's line and the tool bar, as a booster preview does, and the board stays where it is. "Stop? The computer takes what is left." The player's dots that are not joined to the edge get a dashed Highlighter ring, and the note counts them. Cancel, or Stop here. | <img src="game-free-stop-light.png" width="180" alt="Light: Stop's note, three red dots circled"> | <img src="game-free-stop-dark.png" width="180" alt="Dark: Stop's note, three red dots circled"> |
 | **Free play: the computer stopped.** It leads 4 to 1 with two dots not joined to the edge, so it cannot lose and stops. Its face turns smug, it says "I'll stop here.", and a "stopped" chip with a flag sits beside its name until the game ends. Its two open dots are circled. In place of the tool bar: Undo, "Capture what is left, then tap Done." and Done, the one big button. | <img src="game-computer-stops-light.png" width="180" alt="Light: the computer stopped, the player collects"> | <img src="game-computer-stops-dark.png" width="180" alt="Dark: the computer stopped, the player collects"> |
-| **Two players: Red stopped, Blue collects.** The same position after Red stopped. The chip sits beside Red, the pen stroke under Blue, and Red's three open dots are circled. "Blue, capture what is left, then tap Done." No Undo between two people. | <img src="game-two-done-light.png" width="180" alt="Light: two players, Red stopped, Blue collects"> | <img src="game-two-done-dark.png" width="180" alt="Dark: two players, Red stopped, Blue collects"> |
+| **Two players: Red stopped, Blue collects.** The same position after Red stopped. The chip sits beside Red, the pen loop round Blue ([Whose turn between two players](#whose-turn-between-two-players)), and Red's three open dots are circled. "Blue, capture what is left, then tap Done." No Undo between two people. | <img src="game-two-done-light.png" width="180" alt="Light: two players, Red stopped, Blue collects"> | <img src="game-two-done-dark.png" width="180" alt="Dark: two players, Red stopped, Blue collects"> |
 | **Small phone: the setup.** At 320 x 568 the note keeps every choice and both cards, with smaller choices and cards. The map's top shows behind it. | <img src="small-play-setup-light.png" width="160" alt="Light: the setup on a small phone"> | <img src="small-play-setup-dark.png" width="160" alt="Dark: the setup on a small phone"> |
 
 ## The face when the photo doesn't fit
@@ -262,6 +262,32 @@ that were not chosen; option 1 is [the setup](#free-play-and-two-players) frame.
 | **Option 3, not chosen: the setup on each card.** Each card says its board and length and has a settings icon of its own, 48 dp, at its right end. | <img src="vs-option-card-light.png" width="160" alt="Light: each card with its setup and a settings icon"> | <img src="vs-option-card-dark.png" width="160" alt="Dark: each card with a settings icon"> |
 | **Option 3 on a small phone.** The icon takes the room the name needs: "Against the computer" no longer fits. | <img src="small-vs-option-card-light.png" width="160" alt="Light: option 3 on a small phone, the name cut off"> | <img src="small-vs-option-card-dark.png" width="160" alt="Dark: option 3 on a small phone"> |
 
+## Whose turn between two players
+
+How two people on one phone or tablet see whose turn it is
+([game-screens.md, "Whose turn between two players"](../game-screens.md#whose-turn-between-two-players)).
+The side to move is circled by a pen loop in its ink; nothing is laid over the board. The game is
+the open-ended position of [Free play and two players](#free-play-and-two-players), with Blue to
+move. The phone frames are 360 x 800 dp; the tablet frames are 1280 x 800 dp, a tablet held
+sideways. The first six frames are the design; the rest are the banner as it was and the options
+not chosen. Option 4, the banner only after a capture, a stop or a pause, looks like the banner. On
+the canvas they sit after the 1 vs 1 frames.
+
+| Frame | Light | Dark |
+| --- | --- | --- |
+| **A change of turn, on a phone.** Red has just placed the dot with the pinhole; its edge marks stay on the top and left edges. Blue is to move, so Blue's piece and name are circled by a pen loop in Blue's ink, in place of the stroke under the name. Nothing lies over the board. | <img src="turn-phone-light.png" width="160" alt="Light: Blue circled above the board"> | <img src="turn-phone-dark.png" width="160" alt="Dark: Blue circled above the board"> |
+| **Blue collects, on a phone.** Red stopped. The loop goes round Blue, the collector; the chip sits beside Red, Red's three open dots are circled, and the collector's row says "Blue, capture what is left, then tap Done." | <img src="turn-phone-collect-light.png" width="160" alt="Light: Red stopped, Blue circled, Done"> | <img src="turn-phone-collect-dark.png" width="160" alt="Dark: Red stopped, Blue circled, Done"> |
+| **A change of turn, on a tablet held sideways.** 1280 x 800 dp. The board fills the height at 39 dp spacing, so Blue's line moves into the top row and the loop goes round it there. Red's line, the tool bar and the paper beside the board stretch as the app draws them today. | <img src="turn-tablet-light.png" width="320" alt="Light: the tablet sideways, Blue circled in the top row"> | <img src="turn-tablet-dark.png" width="320" alt="Dark: the tablet sideways, Blue circled in the top row"> |
+| **Blue collects, on a tablet held sideways.** | <img src="turn-tablet-collect-light.png" width="320" alt="Light: the tablet, Red stopped, Blue collects"> | <img src="turn-tablet-collect-dark.png" width="320" alt="Dark: the tablet, Red stopped, Blue collects"> |
+| **Star chart.** The loop in Ice ink, round the comet and the name. | <img src="turn-phone-star-chart-light.png" width="160" alt="Light: Star chart, Blue circled"> | <img src="turn-phone-star-chart-dark.png" width="160" alt="Dark: Star chart, Blue circled"> |
+| **Neon arcade.** The loop in Cyan ink, round the triangle and the name, without glow. | <img src="turn-phone-neon-arcade-light.png" width="160" alt="Light: Neon arcade, Blue circled"> | <img src="turn-phone-neon-arcade-dark.png" width="160" alt="Dark: Neon arcade, Blue circled"> |
+| **The banner as it was, on a phone.** "Blue's turn" across the screen at 38% of its height for 1.2 s after every move: here over the top three rows of points. | <img src="turn-banner-phone-light.png" width="160" alt="Light: the old banner over the top of the board"> | <img src="turn-banner-phone-dark.png" width="160" alt="Dark: the old banner over the top of the board"> |
+| **The banner as it was, on a tablet.** It crosses the whole board through its middle. | <img src="turn-banner-tablet-light.png" width="320" alt="Light: the old banner across the middle of the board"> | <img src="turn-banner-tablet-dark.png" width="320" alt="Dark: the old banner across the middle of the board"> |
+| **Option 2, not chosen: a short banner in the top row.** In place of the game's name. It covers no point, but it is a status line at the top, far from the thumb, and still flashes every move. | <img src="turn-top-phone-light.png" width="160" alt="Light: a small Blue's turn banner at the top"> | <img src="turn-top-phone-dark.png" width="160" alt="Dark: a small Blue's turn banner at the top"> |
+| **Option 2 on a tablet.** | <img src="turn-top-tablet-light.png" width="320" alt="Light: a small banner centred in the top row"> | <img src="turn-top-tablet-dark.png" width="320" alt="Dark: a small banner centred in the top row"> |
+| **Option 3, not chosen: Blue's ink along the screen's edges.** Colour alone, and the left strip sits on the last dot's edge mark. | <img src="turn-edge-phone-light.png" width="160" alt="Light: blue strips down both screen edges"> | <img src="turn-edge-phone-dark.png" width="160" alt="Dark: blue strips down both screen edges"> |
+| **Option 3 on a tablet.** The strips are far from the board. | <img src="turn-edge-tablet-light.png" width="320" alt="Light: blue strips down the tablet's edges"> | <img src="turn-edge-tablet-dark.png" width="320" alt="Dark: blue strips down the tablet's edges"> |
+
 ## Star chart
 
 Gold stars for you, ice-blue comets for the computer, on a chart with a small point at every
@@ -330,8 +356,9 @@ Every frame is 360 x 800 dp, the screen of a common Android phone. The board is 
 24 dp spacing, edge to edge, and all text uses the theme's sizes. The small-phone frames are
 320 x 568 dp with 21 dp spacing (a 315 dp board), as on the wireframes. The `fit-*` frames are
 360 x 640, 360 x 720 and 412 x 800 dp, without the system bars; the small `level-note-*` frames
-are 320 x 532 dp, a 320 x 568 phone without them. The PNGs are 3 px per dp
-(1080 x 2400 px, and 960 x 1704 px for a small phone).
+are 320 x 532 dp, a 320 x 568 phone without them. The `turn-*-tablet` frames are 1280 x 800 dp, a
+tablet held sideways. The PNGs are 3 px per dp (1080 x 2400 px, and 960 x 1704 px for a small
+phone); the tablet frames are 2 px per dp (2560 x 1600 px).
 
 **On a phone.** Open a PNG on the phone and fit it to the screen width. On a phone about 360 dp
 wide (most phones with a 1080 px screen) it then shows at the size the game will have. Check that
@@ -345,7 +372,8 @@ These choices are new here. They are proposals for the owner to accept or change
 - **The opponent is a face with a name, a tally and a speech bubble.** The computer is drawn as a
   round blot of blue ink, taped into the notebook like a photo. Its face changes with the game:
   happy at the start, smug at a threat, upset after a capture.
-- **Whose turn it is** shows as a pen stroke under the name of the side to move.
+- **Whose turn it is** shows as a pen stroke under the name of the side to move. Between two
+  people, a pen loop goes round the piece and name of the side to move instead.
 - **The mission note** shows one box per dot to capture, ticked as they fall.
 - **The one big button** on a card or note uses the Title style (Nunito 700, 20 sp). The theme
   gives buttons the Label style (14 sp), which the smaller buttons keep.
@@ -415,6 +443,7 @@ python3 docs/design/canvas/draw.py --only pearls        # teaching rocks and pea
 python3 docs/design/canvas/draw.py --only holes         # How to play's holes entry
 python3 docs/design/canvas/draw.py --only play          # the options for 1 vs 1 on the map
 python3 docs/design/canvas/draw.py --only vs            # the 1 vs 1 note: who plays, then the board
+python3 docs/design/canvas/draw.py --only turn          # whose turn between two players, phone and tablet
 ```
 
 It needs Python 3, Google Chrome and a network connection (the fonts come from Google Fonts). The

@@ -437,8 +437,10 @@ The first tap a new player makes is a move on the board.
 - The 1 vs 1 note on the map opens one note in two steps: who plays, then the board. First two
   cards, each with the board and length its game starts with ("15 × 15 · Short"), or "resume your
   game". A card opens the second step, that mode's own setup and one Start.
-- Two players on one phone shows whose turn it is with both names in their inks and the piece
-  shape (D-04), and a banner at each change of turn.
+- Two players on one phone or tablet shows whose turn it is with both names in their inks and the
+  piece shape (D-04), and a pen loop round the piece and name of the side to move. Nothing is laid
+  over the board at a change of turn; TalkBack says "Blue's turn" once ([game-screens.md, "Whose
+  turn between two players"](game-screens.md#whose-turn-between-two-players)).
 - Play again keeps the same setup.
 - A game has a dot budget by default (Game length Short or Long). Game length also offers an
   open-ended game, as on paper: a player stops and the opponent ends it with done (decision 0025).
@@ -460,14 +462,15 @@ The first tap a new player makes is a move on the board.
   their open dots stay circled. The side that collects places dots without passing the turn. In
   place of the tool bar it sees "Capture what is left, then tap Done." and Done, the one big
   button (with Undo in free play). Done ends the game, and Result follows. Between two people,
-  the turn banner says "Blue collects" (or "Red collects").
+  the loop goes round the collector, and TalkBack says "Blue collects" (or "Red collects").
 - **The computer stopping.** The computer stops once it can't lose. Its face turns smug and its
   speech bubble says "I'll stop here." On a small phone, where the bubble has no room, the chip
   and the line by Done say it. When the player stops, the line "The computer captures what is left." takes the
   tool bar's place, and the computer collects on its own, one dot at a time as in its turns, and
   ends the game itself.
-- The frames are on the canvas: [the note](canvas/README.md#1-vs-1-who-plays-then-the-board) and
-  [the game](canvas/README.md#free-play-and-two-players).
+- The frames are on the canvas: [the note](canvas/README.md#1-vs-1-who-plays-then-the-board),
+  [the game](canvas/README.md#free-play-and-two-players) and
+  [whose turn](canvas/README.md#whose-turn-between-two-players).
 
 ## Shop and rewarded ads
 

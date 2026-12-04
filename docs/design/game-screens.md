@@ -570,6 +570,100 @@ drawn as the replace note draws it today.
 - **A small phone.** At 320 x 568 every step fits in the 532 dp the app gets without scrolling:
   frames `small-vs-*`.
 
+### Whose turn between two players
+
+Two people share one phone or tablet. After each move the side to move has its piece and name
+**circled**: a pen loop in its ink, in place of the stroke under the name. Nothing is laid over the
+board to say whose turn it is.
+
+**What bothered testers.** Testers playing two players on one device said the "Blue's turn" banner
+covered the board after every move. It was worst on tablets, and it bothered players who move
+quickly. The banner showed for 1.2 s after every move but the first: a 64 dp band across the full
+width, 94% opaque, at 38% of the screen's height. The trouble was where it sat and how often it
+came, not its words:
+
+- **On a phone** it lies over the top rows of the board, or, where the photo has more room, over
+  the opponent's line: the line that already says whose turn it is. On the 360 x 800 frame it
+  hides the top three rows, 45 of 225 points.
+- **On a tablet held sideways** (1280 x 800) it crosses the whole board through its middle, two
+  rows of 15 points, where play is. Taps reach the board under it, so a fast player places a dot
+  on a point they cannot see.
+- **Every move**, so a player who moves quickly sees it almost all the time.
+
+The testers' exact words and devices are not recorded here; the owner can add them to D-40.
+
+**What already shows the turn.** Both names in their inks, with their piece shapes (D-04); the pen
+stroke under the side to move; the preview, the mover's piece in the mover's ink, under the finger
+before a dot lands; and the last dot's ripples and edge marks in its side's ink
+([motion.md](motion.md#the-computers-move)). Each side's dot also sounds different
+([sound.md](sound.md), rule 10). The banner said nothing these did not.
+
+**How other games do it.** Games for two people on one device mark the side to move on its own part
+of the screen and change that mark at each move: Chess.com turns the board to face the mover
+(U15), Lichess lights the mover's clock (U16), Board Game Arena changes the icon on the active
+player's panel (U17), and I Love Mahj draws a box round the player whose turn it is (U18). None of
+them lays a banner over the board at every move. See [references.md](references.md#menus).
+
+**The options**, each drawn on a phone and a tablet held sideways
+([canvas README](canvas/README.md#whose-turn-between-two-players)):
+
+| Option | Frames | On a phone | On a tablet | For | Against |
+| --- | --- | --- | --- | --- | --- |
+| The banner as it was | `turn-banner-*` | Over the top rows or the opponent's line, 1.2 s, every move. | Across the whole board, through its middle. | Big and plain. | The testers' complaint. It hides what it names, and it is a second live region for TalkBack. |
+| **1. No banner; the turn plainer where it already shows** | **`turn-phone`, `turn-tablet`** | **The loop round Blue's piece and name, above the board. Nothing over a point.** | **The loop in the top row, where Blue's line moves when the board fills the height.** | **Nothing covers the board, ever. Reads at a glance, in shape as well as colour. Costs no room.** | **Smaller than a banner, so a player must look at the side lines. On a tablet held sideways the lines sit in the corners, far from the board's middle; D-48 looks at that layout.** |
+| 2. A short banner in the top row | `turn-top-*` | In place of the game's name, 40 dp. | Centred in the top row. | Covers no point. | A status line at the top, which principle 3 rules out. The top third is the farthest part from the thumb and from the board's middle. It still flashes every move. |
+| 3. Ink along the screen's edges, or a tint | `turn-edge-*` | 6 dp strips beside the board's edge points, against the edge marks of the last dot. | Far from the board, in the side margins. | Covers no point. | Colour alone: a player who can't tell red from blue gets nothing. It sits on the edge marks every two-player dot leaves. A tint would change the whole paper at every move. |
+| 4. The banner only when it helps: after a capture, a stop, or a pause | as the banner | As the banner, less often. | As the banner, less often. | Fewer interruptions. | It covers the board at the moments players look hardest: a capture's ring and score, the stop's circled dots. After a pause it nags the player who is thinking. |
+
+**The choice: option 1, the loop.**
+
+- **The board is the stage** (principle 1). Nothing is laid over it at a change of turn, on any
+  screen.
+- **The turn shows on the side** (principle 3), where it always did. The loop makes it plainer than
+  the stroke under the name: a closed shape round the piece and the name, readable across a table.
+- **Pinfold's own sign.** The map circles the next level, and Hint circles a point: a circle in
+  Pinfold already means "this one, now".
+- **Shape, not only colour.** The loop, the piece shape and the name all tell the sides apart in
+  greyscale.
+- **The board still says it under the finger.** The preview shows the mover's piece in the mover's
+  ink before a dot lands, so a player who reaches out of turn sees the other side's piece first.
+
+The waiting side's line stays as it is. Dimming it was part of option 1 and was left out: a dimmed
+score falls under the 4.5:1 contrast text needs, and the whole line would flicker at every move.
+A larger name was left out too: the line would jump at every move.
+
+**The loop.** A pen loop in the side's ink, 2.2 dp, the pen of the stroke it replaces: once round
+the piece and the name from the lower left, clockwise, ending a little past its start, just inside
+it, as a pen does. About 10 dp clear of the name at each end and 7 dp above and below it. The tally
+and the score stay outside it. In the top row, on a small phone or a tablet held sideways, it goes
+round the smaller line the same way. Against the computer the stroke under the name stays: the
+computer's turn passes by itself.
+
+**Blue collects.** After a stop the turn passes to the side that collects, so the loop goes round
+it, as at any change of turn. The rest already says what happens: the "stopped" chip beside the
+stopper's name, the stopper's open dots circled on the board, and in place of the tool bar "Blue,
+capture what is left, then tap Done." and Done. While Blue collects the loop
+stays round Blue. No banner says "Blue collects".
+
+**TalkBack.** The banner was a live region, and so is each side's line, so a change of turn was
+heard up to three times. Now it is heard once: at each change of turn TalkBack politely says "Blue's
+turn", or after a stop "Blue collects". Each side's line still ends in "to move" when focus reaches
+it, and still speaks when its score changes, but not at a change of turn.
+
+**Reduced motion.** The loop is drawn round the new side in 300 ms
+([motion.md](motion.md#whose-turn-between-two-people)). With animations removed it is there at once.
+
+**In the three themes.** The loop is in the side's ink: red or blue in Notebook, gold or ice in Star
+chart, magenta or cyan in Neon arcade, without glow, as the score rows are. It keeps Notebook's
+hand-drawn line in every theme, like the stroke it replaces: only the board changes shape.
+
+**Checks**
+
+- **Nothing over the board.** In the frames `turn-phone-*` and `turn-tablet-*`, no part of the sign
+  touches a point, at a change of turn or while Blue collects.
+- **Greyscale.** In a greyscale print of `turn-phone-light`, the side to move is the circled one.
+- **TalkBack** says one sentence at each change of turn.
+
 ## Fidelity
 
 The wireframes are sketches in the Notebook theme: squared paper, red and blue ink, hand-drawn
@@ -609,7 +703,7 @@ mark where art goes; the art itself comes later (D-07 and phase 5).
 | Win | The captured areas light up in turn and the score counts up; then a taped note with stars over the final board: Next, and a small Retry. | M04, M05, M06; mood board 6 |
 | Loss | "Missed by one capture" on the note; Retry is the big action. After a third try, a hint or booster. | M06; investigation section 4 |
 | Tutorial level | A few dots placed, one sentence, a hand pointing at the point to tap. From 1-4, until the level note is first opened, one more step on the first turn: the hand points at the mission note. | B11 |
-| Two players | Both names in their inks; a turn banner at each change. | U09 |
+| Two players | Both names in their inks; the side to move circled by a pen loop, nothing over the board (see [Whose turn between two players](#whose-turn-between-two-players)). | U09, U15, U16, U17, U18 |
 | Pause | A note over the board: Resume, Restart, To the map; small icons for sound and How to play. | U04 |
 | Level note | A tap on the mission note: the level's rules over the board, as on the Level card, without the board picture or Start. Resume. | B12, B13, M08 |
 
