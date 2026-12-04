@@ -202,6 +202,10 @@ count (`Grounding`). The rules call a diagonal step a link ("Your dots link diag
   of two dots counted once. When the last piece goes and the mission has not passed, that star is
   out of reach: it turns to an outline, and the next star's pieces show. One star has no limit, so
   ★☆☆ shows no pieces.
+- **During a capture.** The note counts the move at once: the moves left and the counter come
+  from the position after it, the capture counted. Only the boxes wait, and tick when the points
+  land (1100 ms). On 4-2 after d9: "2 moves left" and ★★★, with no pieces (canvas frame
+  `pearls-capture`).
 - **At the end.** The row shows the stars earned, with no pieces.
 - **Room.** The note grows by one row, 19 dp. In the full or smaller photo the speech bubble moves
   down to sit 10 dp under the note, still beside the photo. With the photo beside the line, the

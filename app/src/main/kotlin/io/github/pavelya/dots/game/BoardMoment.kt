@@ -19,7 +19,7 @@ import dots.engine.Pos
  * - Until the new dot settles the pinhole stays on [pinholeBefore]; the edge marks of an earlier
  *   dot, at [marksGone], shrink back.
  * - [freshThreats] are the threats that are new with this dot: only they draw in and pulse.
- * - Until the capture's points land, the screen shows the mission as it was ([missionBefore]),
+ * - Until the capture's points land, the mission note keeps its boxes as they were ([missionBefore]),
  *   and until the face changes, the opponent's old look ([opponentBefore]).
  * - A Hint's circles round [hintBefore] shrink away as the dot lands. After a Double dot,
  *   [doubleDots] is how many dots the turn still had before this one (2, then 1): the dot sparks,
