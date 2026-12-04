@@ -457,8 +457,8 @@ outside the levels. Six wordings were drawn on the note; "1 vs 1" won:
   the next level sits above and to the left of it. When the map opens, the app must scroll so that
   the next level is above the note, never under it.
 - **A new player finds it.** From the first time the map shows, after Level 1, the note is in the
-  same corner on every world. A two-player game is two taps from the map, 1 vs 1 then Two players,
-  as before.
+  same corner on every world. A two-player game is three taps from the map: 1 vs 1, Two players,
+  then Start (see [1 vs 1: who plays, then the board](#1-vs-1-who-plays-then-the-board)).
 - **A small phone.** At 320 x 568 the note keeps its size and its corner; its top is about 465 dp
   down, and the path moves up 260 dp so the next level stays near the thumb, above the note. Frame
   `small-map-play-note`.
@@ -474,9 +474,101 @@ outside the levels. Six wordings were drawn on the note; "1 vs 1" won:
 | TalkBack | 1 vs 1: the computer or a friend. No levels, any board. |
 | The title of the note it opens | 1 vs 1 |
 
-The cards it opens keep their words, Against the computer and Two players; D-39 decides the rest
-of that note. The map frames on the canvas (`map`, `map-world-2` to `map-world-4`) show 1 vs 1,
-and so do the frames that draw the map under a note.
+The cards it opens keep their words, Against the computer and Two players; the rest of that note
+is in [1 vs 1: who plays, then the board](#1-vs-1-who-plays-then-the-board). The map frames on
+the canvas (`map`, `map-world-2` to `map-world-4`) show 1 vs 1, and so do the frames that draw the
+map under a note.
+
+### 1 vs 1: who plays, then the board
+
+The note that 1 vs 1 opens has two steps. First **who plays**: the two cards, Against the computer
+and Two players. Each card says the board and game length its game starts with. A card opens the
+second step, **that mode's setup**: Board, Game length and one Start. Each mode remembers its own
+setup.
+
+**What testers missed.** Testers found the link under the two cards, "Board 15 × 15 · Short ·
+change", but did not take it for something to tap. It is grey, underlined and 13 sp, under two big
+coloured cards that already start a game. The setting they wanted was the board size. Nobody asked
+for the computer's strength. It stays the strength reached in the campaign, with no picker
+([decision 0003](../decisions/0003-difficulty-by-levels-not-a-picker.md)).
+
+**How other games do it.** Games against an opponent mostly ask who you play first, then show the
+setup with one button that starts: Polytopia (U07), Chess.com's bots (U12) and dots-and-boxes apps
+(U13). A puzzle with no opponent can keep its one setting above the board (U14). See
+[references.md](references.md#menus).
+
+**The options**, each drawn light and dark ([canvas README](canvas/README.md#1-vs-1-who-plays-then-the-board)):
+
+| Option | Frame | Taps in the note to a new game | On a 320 x 568 phone | For | Against |
+| --- | --- | --- | --- | --- | --- |
+| 1. Always show the setup above the cards | `play-setup`, `small-play-setup` | 1 (2 from the map) | The note takes about 500 of 568 dp and hides the map; the cards shrink to 64 dp. | Nothing to find. | Six choices before every game, also for players who don't care. With a saved game, a card that says "resume" sits under choices that don't apply to it. |
+| 2. The link becomes a button | `vs-option-button` | 1 (2 from the map) | Costs nothing: 48 dp, as the link. | The cheapest; it reads as a button. | Still a second layer that most players skip. The cards still don't say which board they start. A third button competes with the two cards. |
+| 3. The setup on each card, with a settings icon | `vs-option-card`, `small-vs-option-card` | 1 (2 from the map) | The 48 dp icon takes the name's room: "Against the computer" no longer fits. | The board is in sight before any tap; each mode has its own. | A small target inside a big one, so a miss starts a game. Testers already passed over one small control. |
+| **4. Who plays, then the setup, then Start** | **`vs-*`** | **2 (3 from the map)** | **Fits: the tallest step is about 400 dp.** | **Every new game goes through the setup, so nobody has to find it. One big button per step.** | **One more tap before each game: three from the map, past the two-tap rule.** |
+
+**The choice: option 4,** with option 3's line on each card but not its icon:
+
+- **Nothing to find.** The setup is a step on the way to every new game. A player who wants
+  20 × 20 sees it at once; a player who doesn't care taps Start.
+- **One clear action per step** (principle 5): two cards, then Start or Resume. No link, and no
+  small target inside a big one.
+- **Still quick.** Start sits at the bottom of the note, near the thumb, so a quick start is two
+  taps close together. Play again on Result keeps the setup and skips both steps.
+- **Three taps from the map, on purpose.** 1 vs 1, a card, then Start or Resume: one more than a
+  level (the level, then Start) and the only game past the two-tap rule
+  ([flows.md, "The two-tap check"](flows.md#the-two-tap-check)). The extra tap is the price of
+  picking the board before every new game.
+- **The cards say what they start**, "15 × 15 · Short", so the board is in sight before the
+  first tap, and the player sees that the two modes can differ.
+- **Room on a small phone.** Each step holds less than option 1's note, so nothing scrolls.
+
+**One setup per mode.** Against the computer and Two players each remember their own board and
+length. The setup now sits inside the mode's step, so a change there changes only that mode, and
+people often want a quick board against the computer and a big, open-ended one with a friend. Both
+start at 15 × 15 and Short; a player who already chose a setup keeps it in both.
+
+**A saved game.**
+
+- Its card says "resume your game" in place of the setup.
+- The card opens the saved game: on a small board, with its board, length, dots left and score.
+  **Resume** is the big button; **New game** sits beside it, smaller, as Keep it sits beside New
+  game today.
+- New game opens the setup, with a red line above Start: "Your saved game ends when this one
+  starts." That line is the question before a saved game is replaced (flows.md, "Saved games"),
+  so the second note that asked it, `play-replace`, goes. Back returns to the saved game.
+
+**The words**
+
+| Place | Words |
+| --- | --- |
+| The note's title, both steps | 1 vs 1 (a red 1 and a blue 1, as on the map) |
+| The cards | Against the computer · Two players |
+| Under a card's name | 15 × 15 · Short (its board and length), or resume your game |
+| Under the mode's name, second step | plays at your campaign strength · pass the phone, pure rules |
+| The setup | Board: 12 × 12, 15 × 15, 20 × 20 · Game length: Short, Long, Open-ended, and the line on the length chosen, as today |
+| The big button | Start (no saved game, or after New game) · Resume (a saved game) |
+| Beside Resume | New game |
+| Above Start after New game | Your saved game ends when this one starts. |
+| The Back icon (TalkBack) | Back to who plays |
+| A card (TalkBack) | Against the computer, 15 × 15, Short · Two players, resume your game |
+
+**How it moves** ([motion.md](motion.md#level-opening-notes-and-cards)): the note slides up over the
+map as before. A card's tap turns it into the second step in 300 ms: the card's picture and name
+move to their place under the title while its colour shrinks into the round badge, the other card
+slides down and fades, the note's height eases to the new step's, and the setup fades in over the
+last 150 ms. Back plays it backward in 200 ms. Start and Resume work at once.
+
+**In the three themes.** The note is laid over the map, so it is Notebook's in every theme
+(decision 0028): the frames hold for Star chart and Neon arcade too. The saved game's small board is
+drawn as the replace note draws it today.
+
+**Checks**
+
+- **The brief.** One big button per step, the rest small icons; the note is laid over the map.
+- **Touch and TalkBack.** Every choice, Back and Close is at least 48 dp. Each step has its pane
+  title; the choices are radio buttons in a group, as today.
+- **A small phone.** At 320 x 568 every step fits in the 532 dp the app gets without scrolling:
+  frames `small-vs-*`.
 
 ## Fidelity
 
@@ -496,7 +588,7 @@ mark where art goes; the art itself comes later (D-07 and phase 5).
 | Level card | A page torn from the notebook, over the map: the mission in one line, the board picture, the opponent's face and head start (and its dots, where it has more than the player), the boosters allowed with how many are left for the level (a used one never comes back, decision 0040; tap one to see what it does; one or two sit beside the board picture, three to five share one row under it), the star targets. One button: Start. | U01, P04 |
 | Boss card | The level card with the boss's name, face and rule as a banner. | U01, M07 |
 | Chest | Every 10 levels: one or two rewards, each a booster the next levels allow. Pick one of two, or keep the only one. | U04 |
-| 1 vs 1 | A small sheet from the map: against the computer, or with a friend on one phone. One tap starts with the defaults. | U05, U07, U09, U10 |
+| 1 vs 1 | A small sheet from the map: against the computer, or with a friend on one phone. A card opens its mode's setup, board and length, with Start, or its saved game with Resume (see [1 vs 1: who plays, then the board](#1-vs-1-who-plays-then-the-board)). | U05, U07, U09, U10, U12, U13 |
 | Today's puzzle | The puzzle's note: date, mission, streak, time to the next one. Play. | P03, M11 |
 
 ### The play

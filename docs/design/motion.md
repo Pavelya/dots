@@ -500,6 +500,13 @@ These have no GIF. The canvas frame "Game: the level opens" shows the opening.
 - **Notes and cards** over the map or the board (Level card, Pause, Result, Chest, Today's
   puzzle, 1 vs 1, the booster preview): they slide up from below in 300 ms (ease out) while
   the background dims; they leave by sliding down in 200 ms (ease in). Their buttons work at once.
+- **1 vs 1's two steps.** A card's tap turns the note into that mode's step in 300 ms (ease
+  in-out): the card's picture and name move to their place under the title while its colour
+  shrinks into the round badge, the other card slides down and fades out, and the note's height
+  eases to the new step's. The setup, or the saved game, fades in over the last 150 ms. Back plays
+  it backward in 200 ms (ease in). New game swaps the saved game for the setup: one fades out in
+  150 ms, the other in, while the height eases in 300 ms. Start, Resume and the choices work at
+  once. With animations removed, the steps change at once. No sound.
 - **The level note** grows out of the mission note, the opening's shrink played backward: from the
   corner note's place, size and turn to its own, at the bottom, in 300 ms (ease in-out), while the
   board dims. Its words fade in over the last 150 ms; Resume works at once. It leaves the same way
