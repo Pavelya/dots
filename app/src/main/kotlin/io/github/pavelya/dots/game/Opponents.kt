@@ -12,7 +12,7 @@ import dots.daily.DailyRecord
 import dots.engine.Booster
 import dots.engine.GameRecord
 import dots.log.GameLogEntry
-import io.github.pavelya.dots.data.AppSettings
+import io.github.pavelya.dots.data.FreeSetup
 import kotlin.random.Random
 
 /** The computer never thinks longer than this, even on a slow phone. */
@@ -43,13 +43,14 @@ fun Strength.computer(random: Random = Random.Default): Ai =
     SearchAi(config.copy(timeLimitMillis = COMPUTER_TIME_LIMIT_MILLIS), random)
 
 /**
- * A new free game in [settings]' board size and game length, from fresh crosses: against the
- * computer at [strength], or between two people on one phone when [strength] is null.
+ * A new free game in [setup]'s board size and game length, from fresh crosses: against the
+ * computer at [strength], or between two people on one phone when [strength] is null. Threats
+ * show as [threatHighlight] says.
  */
-fun freeGame(settings: AppSettings, strength: Strength?, now: Long, seed: Long = Random.nextLong()): GameLogEntry = GameLogEntry.start(
-    settings = settings.gameSettings(seed),
+fun freeGame(setup: FreeSetup, threatHighlight: Boolean, strength: Strength?, now: Long, seed: Long = Random.nextLong()): GameLogEntry = GameLogEntry.start(
+    settings = setup.gameSettings(seed),
     opponent = strength?.text ?: GameLogEntry.HUMAN,
-    threatHighlight = settings.threatHighlight,
+    threatHighlight = threatHighlight,
     now = now,
 )
 

@@ -77,6 +77,19 @@ fun rememberNoteMotion(open: Boolean = true, times: NoteTimes = NoteSlide): Note
 }
 
 /**
+ * The motion between two states of one note, such as 1 vs 1's two steps ([VsStep]): it stands at
+ * rest where [open] puts it when first shown, also when the screen is recreated, and moves with
+ * [times] at each change. A new [key] starts it again at rest.
+ */
+@Composable
+fun rememberStepMotion(open: Boolean, times: NoteTimes, key: Any? = null): NoteMotion {
+    val still = LocalReduceMotion.current
+    val motion = remember(key) { NoteMotion(open, still = true, times) }
+    LaunchedEffect(motion, open, still) { motion.go(open, still) }
+    return motion
+}
+
+/**
  * Slides this note below the bottom of the screen as [up] goes from 1 to 0. Put it on the part
  * that sits on the screen's bottom edge, before its padding, so that the whole note, its shadow
  * and its slant go out of sight.

@@ -19,8 +19,12 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
     suspend fun update(change: (AppSettings) -> AppSettings) {
         store.edit { prefs ->
             val next = change(read(prefs))
-            prefs[BOARD] = next.boardSize.name
-            prefs[LENGTH] = next.length.name
+            prefs[COMPUTER_BOARD] = next.computerSetup.boardSize.name
+            prefs[COMPUTER_LENGTH] = next.computerSetup.length.name
+            prefs[TWO_BOARD] = next.twoPlayerSetup.boardSize.name
+            prefs[TWO_LENGTH] = next.twoPlayerSetup.length.name
+            prefs.remove(OLD_BOARD)
+            prefs.remove(OLD_LENGTH)
             prefs[THREATS] = next.threatHighlight
             prefs[SOUND] = next.sound
             prefs[MUSIC_VOLUME] = next.musicVolume
@@ -55,9 +59,16 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
 
     private fun read(prefs: Preferences): AppSettings {
         val defaults = AppSettings()
+        // The one setup saved before each mode had its own (A-45) becomes both modes' setup.
+        val board = enumOrNull<BoardSize>(prefs[OLD_BOARD])
+        val length = enumOrNull<GameLength>(prefs[OLD_LENGTH])
+        fun setup(boardKey: Preferences.Key<String>, lengthKey: Preferences.Key<String>, default: FreeSetup) = FreeSetup(
+            boardSize = enumOrNull<BoardSize>(prefs[boardKey]) ?: board ?: default.boardSize,
+            length = enumOrNull<GameLength>(prefs[lengthKey]) ?: length ?: default.length,
+        )
         return AppSettings(
-            boardSize = enumOrNull<BoardSize>(prefs[BOARD]) ?: defaults.boardSize,
-            length = enumOrNull<GameLength>(prefs[LENGTH]) ?: defaults.length,
+            computerSetup = setup(COMPUTER_BOARD, COMPUTER_LENGTH, defaults.computerSetup),
+            twoPlayerSetup = setup(TWO_BOARD, TWO_LENGTH, defaults.twoPlayerSetup),
             threatHighlight = prefs[THREATS] ?: defaults.threatHighlight,
             sound = prefs[SOUND] ?: defaults.sound,
             musicVolume = volumeOrNull(prefs[MUSIC_VOLUME]) ?: defaults.musicVolume,
@@ -81,8 +92,18 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
         enumValues<E>().firstOrNull { it.name == name }
 
     private companion object {
-        val BOARD = stringPreferencesKey("board_size")
-        val LENGTH = stringPreferencesKey("game_length")
+        val COMPUTER_BOARD = stringPreferencesKey("computer_board_size")
+        val COMPUTER_LENGTH = stringPreferencesKey("computer_game_length")
+        val TWO_BOARD = stringPreferencesKey("two_players_board_size")
+        val TWO_LENGTH = stringPreferencesKey("two_players_game_length")
+
+        /**
+         * The one board size and game length both modes shared before each kept its own. Every
+         * save wrote them, chosen or not, so a player who had the app gets them in both modes;
+         * the next save removes them.
+         */
+        val OLD_BOARD = stringPreferencesKey("board_size")
+        val OLD_LENGTH = stringPreferencesKey("game_length")
         val THREATS = booleanPreferencesKey("threat_highlight")
         val SOUND = booleanPreferencesKey("sound")
         val MUSIC_VOLUME = intPreferencesKey("music_volume")

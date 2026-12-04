@@ -53,6 +53,7 @@ import io.github.pavelya.dots.ReviewPrompt
 import java.util.TimeZone
 import java.util.concurrent.atomic.AtomicReference
 import io.github.pavelya.dots.data.AppSettings
+import io.github.pavelya.dots.data.FreeSetup
 import io.github.pavelya.dots.data.GameLength
 import io.github.pavelya.dots.data.GameMode
 import io.github.pavelya.dots.data.PlacingMethod
@@ -251,6 +252,7 @@ class NavigationTest {
 
         tap(VS_NOTE)
         tap("Against the computer")
+        startOrResume(GameMode.FREE_PLAY)
         at(Routes.GAME)
         waitForSide("You, score 0, to move")
         compose.onNodeWithContentDescription("Pause").performClick()
@@ -308,6 +310,7 @@ class NavigationTest {
         launch()
         tap(VS_NOTE)
         tap("Two players")
+        tap("Start")
         at(Routes.GAME)
         waitForSide("Red, score 0, to move")
 
@@ -414,10 +417,14 @@ class NavigationTest {
     /** Whether the game board on screen draws the links between touching dots of one side. */
     private fun linksShown() = compose.onNodeWithTag(BOARD_TAG).fetchSemanticsNode().config[LinksShown]
 
+    /** On a mode's step of 1 vs 1: Resume opens its saved game, or Start a new one. */
+    private fun startOrResume(mode: GameMode) = tap(if (app.games.saved(mode) != null) "Resume" else "Start")
+
     /** Opens the saved free game, or a new one, from the map. */
     private fun freePlay() {
         tap(VS_NOTE)
         tap("Against the computer")
+        startOrResume(GameMode.FREE_PLAY)
         at(Routes.GAME)
         waitForSide("You, score 0, to move")
     }
@@ -493,10 +500,11 @@ class NavigationTest {
     }
 
     @Test
-    fun `free play and two players each keep their own saved game, and their cards resume them`() {
+    fun `free play and two players each keep their own saved game, and Resume on their step resumes them`() {
         launch()
         tap(VS_NOTE)
         tap("Against the computer")
+        tap("Start")
         at(Routes.GAME)
         waitForSide("You, score 0, to move")
         val free = app.games.saved(GameMode.FREE_PLAY)
@@ -504,6 +512,7 @@ class NavigationTest {
 
         tap(VS_NOTE)
         tap("Two players")
+        tap("Start")
         at(Routes.GAME)
         waitForSide("Red, score 0, to move")
         val two = app.games.saved(GameMode.TWO_PLAYERS)
@@ -514,6 +523,7 @@ class NavigationTest {
         tap(VS_NOTE)
         compose.waitUntil(timeoutMillis = 5_000) { compose.onAllNodes(hasText("resume your game")).fetchSemanticsNodes().size == 2 }
         tap("Against the computer")
+        tap("Resume")
         at(Routes.GAME)
         waitForSide("You, score 0, to move")
         assertSame(free, app.games.saved(GameMode.FREE_PLAY))
@@ -521,20 +531,48 @@ class NavigationTest {
 
         tap(VS_NOTE)
         tap("Two players")
+        tap("Resume")
         waitForSide("Red, score 0, to move")
         assertSame(two, app.games.saved(GameMode.TWO_PLAYERS))
+        toMap()
+
+        // New game, then Start, replaces the saved game with a new one.
+        tap(VS_NOTE)
+        tap("Two players")
+        tap("New game")
+        waitFor("Your saved game ends when this one starts.")
+        tap("Start")
+        at(Routes.GAME)
+        waitForSide("Red, score 0, to move")
+        compose.waitUntil(timeoutMillis = 5_000) { app.games.saved(GameMode.TWO_PLAYERS).let { it != null && it !== two } }
+        assertSame(free, app.games.saved(GameMode.FREE_PLAY))
+    }
+
+    @Test
+    fun `1 vs 1 closed on a mode's step opens on who plays the next time`() {
+        launch()
+        tap(VS_NOTE)
+        tap("Two players")
+        waitFor("pass the phone, pure rules")
+        tap("Close")
+        at(Routes.MAP)
+        gone("pass the phone, pure rules")
+
+        tap(VS_NOTE)
+        compose.waitUntil(timeoutMillis = 5_000) { compose.onAllNodes(hasContentDescription("Two players, 15 × 15, Short")).fetchSemanticsNodes().isNotEmpty() }
+        assertTrue(compose.onAllNodes(hasText("pass the phone, pure rules")).fetchSemanticsNodes().isEmpty())
     }
 
     @Test
     @Config(qualifiers = "w360dp-h800dp")
-    fun `free play uses the strength reached in the campaign and the board size and length chosen on the note`() {
+    fun `free play uses the strength reached in the campaign and the board size and length chosen on its step`() {
         launch(SampleProgress.midWorld)
         tap(VS_NOTE)
-        tap("Board 15 × 15 · Short · change")
+        tap("Against the computer")
         tap("12 × 12")
         tap("Open-ended")
-        compose.waitUntil(timeoutMillis = 5_000) { runBlocking { app.settings.settings.first() }.length == GameLength.OPEN_ENDED }
-        tap("Against the computer")
+        compose.waitUntil(timeoutMillis = 5_000) { runBlocking { app.settings.settings.first() }.computerSetup.length == GameLength.OPEN_ENDED }
+        tap("Start")
         at(Routes.GAME)
         waitForSide("You, score 0, to move")
 
@@ -544,6 +582,8 @@ class NavigationTest {
         assertEquals(12, settings.width)
         assertEquals(null, settings.dotsPerPlayer)
         compose.onNodeWithText("Stop").assertExists()
+        // Two players kept its own board and length.
+        assertEquals(FreeSetup(), runBlocking { app.settings.settings.first() }.twoPlayerSetup)
     }
 
     @Test

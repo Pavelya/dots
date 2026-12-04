@@ -505,16 +505,16 @@ fun DotsApp(navController: NavHostController = rememberNavController()) {
                         val scope = rememberCoroutineScope()
                         val saved by app.games.saved.collectAsStateWithLifecycle()
                         val settings by app.settings.settings.collectAsStateWithLifecycle(initialValue = null)
-                        // A card resumes its mode's saved game, or writes a new game to the store before
-                        // the board opens: the board always plays the saved game of its mode, also after
-                        // Android restarts the app. Free play's computer plays at the campaign's strength.
+                        // Resume opens its mode's saved game; Start writes a new game, in the mode's own setup,
+                        // to the store before the board opens: the board always plays the saved game of its mode,
+                        // also after Android restarts the app. Free play's computer plays at the campaign's strength.
                         fun play(mode: GameMode, replace: Boolean) {
                             scope.launch {
                                 app.games.loaded.first { it }
                                 if (replace || app.games.saved(mode) == null) {
                                     val chosen = app.settings.settings.first()
                                     val strength = if (mode == GameMode.FREE_PLAY) Campaign.strengthReached(app.progress.progress.first()) else null
-                                    app.journal.start(freeGame(chosen, strength, now = System.currentTimeMillis()))
+                                    app.journal.start(freeGame(chosen.setup(mode), chosen.threatHighlight, strength, now = System.currentTimeMillis()))
                                 }
                                 navController.navigate(Routes.game(mode)) { popUpTo(Routes.MAP) }
                             }

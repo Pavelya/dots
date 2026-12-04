@@ -37,12 +37,36 @@ enum class FirstMeeting {
 }
 
 /**
- * What the player chose: in Settings, and the board size and game length of free play and two
- * players, chosen on Play a game and remembered for the next game.
+ * The board size and game length a 1 vs 1 game starts with. Against the computer and Two players
+ * each keep their own, chosen on the mode's step of the 1 vs 1 note (game-screens.md, "1 vs 1: who
+ * plays, then the board"); both start at 15 × 15 and Short.
  */
-data class AppSettings(
+data class FreeSetup(
     val boardSize: BoardSize = BoardSize.STANDARD,
     val length: GameLength = GameLength.SHORT,
+) {
+    /** Each player's dots, or null for an open-ended game. */
+    val dotsPerPlayer: Int? get() = AppSettings.dotsFor(boardSize, length)
+
+    /** A new free game in this setup, starting from four random crosses placed by [seed]. */
+    fun gameSettings(seed: Long): GameSettings = GameSettings(
+        width = boardSize.points,
+        height = boardSize.points,
+        dotsPerPlayer = dotsPerPlayer,
+        opening = Opening.CROSSES,
+        seed = seed,
+    )
+}
+
+/**
+ * What the player chose: in Settings, and each 1 vs 1 mode's board size and game length, chosen
+ * on its step of the 1 vs 1 note and remembered for its next game.
+ */
+data class AppSettings(
+    /** Against the computer's board size and game length. */
+    val computerSetup: FreeSetup = FreeSetup(),
+    /** Two players' board size and game length. */
+    val twoPlayerSetup: FreeSetup = FreeSetup(),
     val threatHighlight: Boolean = false,
     /** Sound on or off, from the icon in Pause. Off silences music and sound effects whatever their volumes. */
     val sound: Boolean = true,
@@ -90,17 +114,12 @@ data class AppSettings(
      */
     val adsInEu: Boolean = false,
 ) {
-    /** Each player's dots, or null for an open-ended game. */
-    val dotsPerPlayer: Int? get() = dotsFor(boardSize, length)
+    /** The setup [mode]'s next game starts with: Two players' own, or Against the computer's. */
+    fun setup(mode: GameMode): FreeSetup = if (mode == GameMode.TWO_PLAYERS) twoPlayerSetup else computerSetup
 
-    /** A new free game in these settings, starting from four random crosses placed by [seed]. */
-    fun gameSettings(seed: Long): GameSettings = GameSettings(
-        width = boardSize.points,
-        height = boardSize.points,
-        dotsPerPlayer = dotsPerPlayer,
-        opening = Opening.CROSSES,
-        seed = seed,
-    )
+    /** These settings with [setup] as [mode]'s; the other mode keeps its own. */
+    fun withSetup(mode: GameMode, setup: FreeSetup): AppSettings =
+        if (mode == GameMode.TWO_PLAYERS) copy(twoPlayerSetup = setup) else copy(computerSetup = setup)
 
     companion object {
         const val MAX_VOLUME = 100
