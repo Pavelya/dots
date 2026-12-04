@@ -33,16 +33,15 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
@@ -55,6 +54,7 @@ import androidx.compose.ui.graphics.PathMeasure
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.inset
@@ -70,6 +70,8 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsPropertyKey
+import androidx.compose.ui.semantics.SemanticsPropertyReceiver
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
@@ -119,6 +121,7 @@ import io.github.pavelya.dots.ui.motion.RunningOut
 import io.github.pavelya.dots.ui.motion.StopTimes
 import io.github.pavelya.dots.ui.motion.Timeline
 import io.github.pavelya.dots.ui.motion.UndoEffect
+import io.github.pavelya.dots.ui.motion.WhoseTurn
 import io.github.pavelya.dots.ui.motion.capturing
 import io.github.pavelya.dots.ui.motion.onPearl
 import io.github.pavelya.dots.ui.motion.phase
@@ -131,11 +134,13 @@ import io.github.pavelya.dots.ui.motion.slideUp
 import io.github.pavelya.dots.ui.motion.writeIn
 import io.github.pavelya.dots.ui.theme.BoardLook
 import io.github.pavelya.dots.ui.theme.Palette
+import kotlin.math.PI
 import kotlin.math.ceil
+import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
-import kotlinx.coroutines.delay
+import kotlin.math.sin
 import kotlinx.coroutines.flow.first
 
 /**
@@ -185,11 +190,15 @@ import kotlinx.coroutines.flow.first
  * after a Hint its point stays circled until the dot lands, and after a Double dot a chip beside
  * the player's name counts the dots still to place this turn.
  *
- * A pen stroke under a name marks the side to move. Between two people, a banner names the side to
- * play at each change of turn. Spare height goes to the opponent ([opponentFit]); when there is too
+ * A pen stroke under a name marks the side to move. Between two people a pen loop goes round the
+ * piece and name of the side to move instead, and nothing is laid over the board at a change of
+ * turn: TalkBack hears the turn once, from [TurnHeard] (game-screens.md, "Whose turn between two
+ * players"; the canvas frames `turn-*`). Spare height goes to the opponent ([opponentFit]); when there is too
  * little for the full photo, the board touches go and the photo gets smaller, then moves beside the
  * opponent's line without its bubble, and on a small phone the line moves into the top row in place
  * of the game's name (game-screens.md, "When the photo doesn't fit"; the canvas frames `fit-*`).
+ * Between two people there is no photo: Blue's line, the board and Red's line are centred between
+ * the top row and the tool bar ([twoPlayerFit]).
  *
  * Every ink, size and text style comes from the theme ([Palette], [BoardStyle], [NoteText]); the
  * opponent's face is a picture ([Faces]).
@@ -314,7 +323,8 @@ internal fun GameBoard(
     val above = below.opponent
     // The daily puzzle has no tool bar: no boosters and no undo (decision 0023).
     val toolBar = !guided && (if (campaign != null) campaign.boosters != null else ui.vsComputer || ui.openEnded)
-    val turnBanner = turnBanner(ui)
+    // Between two people the side to move is circled, and there is no photo: it is for the computer's face (decision 0045).
+    val twoPlayers = !ui.vsComputer
     val chipLeaving by remember(landed, moment) { derivedStateOf { landed?.doubleDots == 1 && moment.now < DoubleDotEffect.CHIP_OUT } }
     val toolMotion = remember(spots, used, boosting) {
         ToolMotion(
@@ -359,7 +369,10 @@ internal fun GameBoard(
         val guideRoom = if (guided && spare >= GUIDE_ROOM) GUIDE_ROOM else 0.dp
         val room = spare - guideRoom
         val countdown = if (ui.vsComputer && !ui.isOver) bossCountdown(state, above) else null
-        val fit = opponentFit(room, countdown != null)
+        val fit = if (twoPlayers) twoPlayerFit(room) else opponentFit(room, countdown != null)
+        // Centred between two people: the paper under the player's line, so that Red's line has as much paper under it
+        // as Blue's line has above it.
+        val centredBelow = if (fit == OpponentFit.Centred) (room - OPPONENT_LINE - (PLAYER_LINE - SIDE_LINE) / 2) / 2 else 0.dp
         // On a small phone the opponent's line moves into the top row, and the mission note narrows to make room.
         val compact = fit == OpponentFit.TopRow
         // The boss's counter sits right above the opponent's line; with the line in the top row, above the board when it fits.
@@ -373,7 +386,7 @@ internal fun GameBoard(
                 if (computerLeft == null) {
                     SideLine(
                         above, names.of(above), shownScore(above), toMove = isToMove(ui, above), style, compact = inTopRow,
-                        swell = { scoreSwell(above) }, onTally = { spots.tally[above] = it }, extra = pearlNote(above),
+                        swell = { scoreSwell(above) }, onTally = { spots.tally[above] = it }, extra = pearlNote(above), loop = twoPlayers,
                     )
                     stoppedChip(above)
                 } else {
@@ -395,7 +408,8 @@ internal fun GameBoard(
                     // The line ends short of the narrowed mission note.
                     opponentLine(true, true, Modifier.align(Alignment.CenterStart).fillMaxWidth().padding(start = 52.dp, end = TOP_ROW_NOTE))
                 } else if (compact) {
-                    Box(Modifier.align(Alignment.CenterStart).padding(start = 52.dp)) { opponentLine(true, true, Modifier) }
+                    // Between two people the loop reaches 10 dp left of the piece, so the line starts clear of the pause icon.
+                    Box(Modifier.align(Alignment.CenterStart).padding(start = if (twoPlayers) 66.dp else 52.dp)) { opponentLine(true, true, Modifier) }
                 } else {
                     Text(
                         title,
@@ -416,7 +430,7 @@ internal fun GameBoard(
                         // The world's board touches sit in the paper beside the full photo; they are the first to go.
                         val touches = if (fit.full) Modifier.boardTouches(campaign?.world, style) else Modifier
                         Box(Modifier.fillMaxWidth().then(touches), contentAlignment = Alignment.TopCenter) {
-                            Photo(fit.photo, above, if (stepShown || noBubble) look?.copy(bubble = null) else look, ui.strength, boss, style, noteBottom.takeIf { bubbleUnderNote })
+                            Photo(fit.photo, if (stepShown || noBubble) look?.copy(bubble = null) else look, ui.strength, boss, style, noteBottom.takeIf { bubbleUnderNote })
                         }
                         Spacer(Modifier.height(8.dp))
                         if (counter != null) {
@@ -427,7 +441,7 @@ internal fun GameBoard(
                         Spacer(Modifier.height(12.dp))
                     }
                     OpponentFit.Beside -> Box(Modifier.fillMaxWidth().height(BESIDE_ROOM)) {
-                        SmallPhoto(above, look, ui.strength, boss, style, Modifier.offset(x = 16.dp, y = 6.dp))
+                        SmallPhoto(look, ui.strength, boss, style, Modifier.offset(x = 16.dp, y = 6.dp))
                         // With a counter it takes the row's top and the line sits under it; without, the line is level with the photo.
                         val beside = Modifier.padding(start = 16.dp + SMALL_PHOTO + 14.dp, top = if (counter != null) 0.dp else 6.dp + (SMALL_PHOTO - 40.dp) / 2)
                         Column(if (levelLine) beside.fillMaxWidth().padding(end = 16.dp) else beside) {
@@ -437,6 +451,10 @@ internal fun GameBoard(
                             }
                             opponentLine(false, true, if (levelLine) Modifier.fillMaxWidth() else Modifier)
                         }
+                    }
+                    OpponentFit.Centred -> {
+                        opponentLine(false, false, Modifier)
+                        Spacer(Modifier.height(OPPONENT_LINE - SIDE_LINE))
                     }
                     OpponentFit.TopRow -> if (counter != null) {
                         BossCounter(counter, style.ink(above), style)
@@ -487,7 +505,7 @@ internal fun GameBoard(
             ) {
                 SideLine(
                     below, names.of(below), shownScore(below), toMove = isToMove(ui, below), style, swell = { scoreSwell(below) },
-                    onTally = { spots.tally[below] = it }, extra = pearlNote(below),
+                    onTally = { spots.tally[below] = it }, extra = pearlNote(below), loop = twoPlayers,
                 )
                 // The chip grows in with the booster, swells as it turns to ×1, and shrinks away after the second dot.
                 val chip = ui.doubleDots ?: 1.takeIf { chipLeaving }
@@ -514,6 +532,7 @@ internal fun GameBoard(
                     ui.openEnded -> Text(stringResource(R.string.length_open_detail), style = NoteText.label, color = style.graphite)
                 }
             }
+            Spacer(Modifier.height(centredBelow))
             if (toolBar) {
                 // Five boosters in the campaign, and the tools of an open-ended game, fit with less room around them
                 // (draw.py, `toolbar` and `free_toolbar`).
@@ -591,7 +610,7 @@ internal fun GameBoard(
             val place = Modifier.align(Alignment.BottomCenter).slideUp { levelStep.up }.padding(start = 10.dp, end = 10.dp, bottom = 6.dp)
             if (meeting != null) MeetingStep(meeting, style, onSkipStep, place) else LevelNoteStep(style, onSkipStep, place)
         }
-        turnBanner?.let { TurnBanner(it, collects = state.isCleanup, style, Modifier.offset(y = maxHeight * 0.38f)) }
+        if (twoPlayers) TurnHeard(ui, names, Modifier.align(Alignment.TopStart))
         CaptureOverlay(landed, moment, state, spots, style)
         GivenBackOverlay(used, boosting, state.width, state.height, spots)
     }
@@ -612,8 +631,11 @@ private val TOOL_BAR = 64.dp
 /** The room the tutorial's note takes above the board: a label and two lines of handwriting. */
 private val GUIDE_ROOM = 96.dp
 
-/** The opponent's line above the board, when it fits there. */
+/** The opponent's line above the board, when it fits there: the line and 12 dp of paper under it. */
 private val OPPONENT_LINE = 52.dp
+
+/** A side's line ([SideLine]). */
+private val SIDE_LINE = 40.dp
 
 /** The boss's counter above the opponent ([BossCounter]). */
 private val COUNTER = 24.dp
@@ -655,7 +677,20 @@ internal sealed interface OpponentFit {
 
     /** No photo: the opponent's line in the top row. */
     data object TopRow : OpponentFit
+
+    /**
+     * Between two people: no photo, and Blue's line, the board and Red's line centred between the
+     * top row and the tool bar, the room shared above Blue's line and under Red's.
+     */
+    data object Centred : OpponentFit
 }
+
+/**
+ * How Blue's line sits between two people, who have no photo (game-screens.md, "Whose turn between
+ * two players", "The board in the middle"): above the board, centred with it, unless the [room]
+ * above the board is less than the 76 dp the small photo's row would need; then in the top row.
+ */
+internal fun twoPlayerFit(room: Dp): OpponentFit = if (room >= BESIDE_ROOM) OpponentFit.Centred else OpponentFit.TopRow
 
 internal fun opponentFit(room: Dp, counter: Boolean): OpponentFit {
     val left = room - if (counter) COUNTER + COUNTER_GAP else 0.dp
@@ -684,30 +719,34 @@ private fun missionDot(mission: Mission): Pos? = when (mission) {
 }
 
 /**
- * Between two people, the side whose turn has just begun, for as long as the banner shows
- * ([BANNER_MILLIS]); null otherwise. The first turn of a game has no banner.
+ * Between two people, what TalkBack hears at each change of turn, once and politely: "Blue's turn",
+ * or after a stop "Blue collects" (game-screens.md, "Whose turn between two players", TalkBack).
+ * Nothing shows: the loop round the side to move is the sign on screen. The first turn of a game
+ * is not announced, and neither is a dot placed while collecting, which does not pass the turn.
  */
 @Composable
-private fun turnBanner(ui: GameUiState): Player? {
-    if (ui.vsComputer) return null
-    val toMove = ui.state.toMove
-    var lastSeen by rememberSaveable { mutableStateOf(toMove) }
-    var banner by remember { mutableStateOf<Player?>(null) }
-    LaunchedEffect(toMove, ui.state.isOver) {
-        if (ui.state.isOver) {
-            banner = null
-        } else if (toMove != lastSeen) {
-            lastSeen = toMove
-            banner = toMove
-            delay(BANNER_MILLIS)
-            banner = null
-        }
+private fun TurnHeard(ui: GameUiState, names: Names, modifier: Modifier) {
+    val state = ui.state
+    val toMove = state.toMove
+    val words = stringResource(if (state.isCleanup) R.string.turn_banner_collects else R.string.turn_banner, names.of(toMove))
+    val heard = remember(ui.round) { TurnSeen(toMove) }
+    if (!state.isOver && toMove != heard.toMove) {
+        heard.toMove = toMove
+        heard.words = words
     }
-    return banner
+    val said = heard.words
+    Box(
+        modifier.size(1.dp).clearAndSetSemantics {
+            if (said != null) contentDescription = said
+            liveRegion = LiveRegionMode.Polite
+        },
+    )
 }
 
-/** How long the turn banner shows. */
-internal const val BANNER_MILLIS = 1_200L
+/** The side [TurnHeard] last announced, and its [words]: none before the first change of turn. */
+private class TurnSeen(var toMove: Player) {
+    var words: String? = null
+}
 
 /** What the boosters add to the board: the open preview's marks and a Hint's point. */
 private fun boardMarks(ui: GameUiState): BoardMarks {
@@ -809,7 +848,7 @@ private fun Modifier.bossNumbers(dots: List<Pos>, state: GameState, spacing: Dp,
  */
 @Composable
 private fun TopRow(showPause: Boolean, style: Palette, onPause: () -> Unit, leaving: () -> Float = { 0f }, content: @Composable BoxScope.() -> Unit) {
-    Box(Modifier.fillMaxWidth().height(TOP_ROW)) {
+    Box(Modifier.fillMaxWidth().height(TOP_ROW).testTag(TOP_ROW_TAG)) {
         if (showPause) {
             val label = stringResource(R.string.pause)
             Box(
@@ -833,14 +872,14 @@ private fun TopRow(showPause: Boolean, style: Palette, onPause: () -> Unit, leav
 /**
  * The opponent taped in like a photo, [size] dp across: 124 dp with a 108 dp face when there is
  * room, down to 72 dp (illustrations.md, "Where each picture goes"), and its speech bubble beside
- * it: the computer's face for its [look] and [strength], or the [boss]'s own. Between two people,
- * the photo holds Blue's piece. A smaller photo keeps its 8 dp border and its tape, scaled with it,
+ * it: the computer's face for its [look] and [strength], or the [boss]'s own. Between two people
+ * there is no photo (decision 0045). A smaller photo keeps its 8 dp border and its tape, scaled with it,
  * so the tape never covers the face; its right edge stays put, and so does the bubble. Given the
  * bottom of the mission note, [noteBottom] in px from the top of the screen, the bubble sits at least
  * 10 dp under it.
  */
 @Composable
-private fun Photo(size: Dp, player: Player, look: OpponentLook?, strength: Strength?, boss: BossFaces?, style: Palette, noteBottom: Float? = null) {
+private fun Photo(size: Dp, look: OpponentLook?, strength: Strength?, boss: BossFaces?, style: Palette, noteBottom: Float? = null) {
     val scale = size / FULL_PHOTO
     var top by remember { mutableFloatStateOf(0f) }
     val density = LocalDensity.current
@@ -855,7 +894,7 @@ private fun Photo(size: Dp, player: Player, look: OpponentLook?, strength: Stren
                     .background(style.card)
                     .padding(8.dp),
             ) {
-                PhotoContent(player, look, strength, boss, style, size - 16.dp)
+                PhotoContent(look, strength, boss, size - 16.dp)
             }
             Tape(style, Modifier.offset(x = 36.dp * scale, y = (-9).dp).rotate(4f).size(width = 52.dp * scale, height = 16.dp))
         }
@@ -870,7 +909,7 @@ private fun Photo(size: Dp, player: Player, look: OpponentLook?, strength: Stren
  * a 3 dp border and thinner tape (game-screens.md, "When the photo doesn't fit"). No speech bubble.
  */
 @Composable
-private fun SmallPhoto(player: Player, look: OpponentLook?, strength: Strength?, boss: BossFaces?, style: Palette, modifier: Modifier) {
+private fun SmallPhoto(look: OpponentLook?, strength: Strength?, boss: BossFaces?, style: Palette, modifier: Modifier) {
     Box(modifier.rotate(-3f).testTag(OPPONENT_PHOTO_TAG)) {
         Box(
             contentAlignment = Alignment.Center,
@@ -880,21 +919,20 @@ private fun SmallPhoto(player: Player, look: OpponentLook?, strength: Strength?,
                 .background(style.card)
                 .padding(3.dp),
         ) {
-            PhotoContent(player, look, strength, boss, style, SMALL_PHOTO - 6.dp)
+            PhotoContent(look, strength, boss, SMALL_PHOTO - 6.dp)
         }
         Tape(style, Modifier.offset(x = 15.dp, y = (-6).dp).rotate(4f).size(width = 32.dp, height = 9.dp))
     }
 }
 
-/** What a photo holds, [face] dp across: the computer's face, or between two people Blue's piece at about half that. */
+/** What a photo holds, [face] dp across: the computer's face. Only a game against the computer has a photo. */
 @Composable
-private fun PhotoContent(player: Player, look: OpponentLook?, strength: Strength?, boss: BossFaces?, style: Palette, face: Dp) {
-    if (look != null) {
-        Face(Faces.of(look.mood, strength, boss), face)
-    } else {
-        Piece(player, style, Modifier.size(face * 56f / 108f))
-    }
+private fun PhotoContent(look: OpponentLook?, strength: Strength?, boss: BossFaces?, face: Dp) {
+    if (look != null) Face(Faces.of(look.mood, strength, boss), face)
 }
+
+/** The game screen's top row; tests measure from its bottom. */
+const val TOP_ROW_TAG = "top row"
 
 /** The opponent's photo above the board, in each of its sizes; tests find it by this tag. */
 const val OPPONENT_PHOTO_TAG = "opponent photo"
@@ -945,6 +983,11 @@ internal fun Tape(style: Palette, modifier: Modifier) {
  * capture on a pearl, "A pearl counts double"; the computer's dots left), and announces changes. A [compact] line, for the top row of a small phone,
  * is smaller and has no tally; when [nameMayGo], the name gives way if the line is too narrow for
  * it, and the piece and the ink still say whose line it is.
+ *
+ * Between two people ([loop]) a pen loop goes round the piece and name of the side to move in
+ * place of the stroke (game-screens.md, "Whose turn between two players"), with room for it before
+ * the tally on both lines, so neither line moves when the turn passes. The line then speaks when
+ * its score changes but not when the turn passes: [TurnHeard] says the turn once.
  */
 @Composable
 private fun SideLine(
@@ -959,33 +1002,63 @@ private fun SideLine(
     onTally: (LayoutCoordinates) -> Unit = {},
     nameMayGo: Boolean = false,
     extra: String? = null,
+    loop: Boolean = false,
 ) {
     val ink = style.ink(player)
-    // The pen stroke is drawn left to right under the side whose turn begins (motion.md, "Placing a dot").
-    val stroke = rememberChangeTimeline(toMove, Placing.PEN_STROKE) { old, new -> !old && new }
+    // The pen stroke is drawn left to right under the side whose turn begins (motion.md, "Placing a dot"); between two
+    // people the loop is drawn round it (motion.md, "Whose turn between two people").
+    val marked = rememberChangeTimeline(toMove, if (loop) WhoseTurn.LOOP else Placing.PEN_STROKE) { old, new -> !old && new }
     val side = stringResource(if (toMove) R.string.side_to_move else R.string.side_waiting, name, score)
     val description = if (extra == null) side else "$side, $extra"
+    val heard = remember { LineSeen(score, toMove) }
+    if (score != heard.score) {
+        heard.live = true
+    } else if (toMove != heard.toMove) {
+        heard.live = false
+    }
+    heard.score = score
+    heard.toMove = toMove
+    val live = !loop || heard.live
+    val circled = loop && toMove
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(if (loop) (if (compact) 10.dp else 18.dp) else if (compact) 4.dp else 8.dp),
         modifier = modifier
-            .height(40.dp)
+            .height(SIDE_LINE)
             .clearAndSetSemantics {
                 contentDescription = description
-                liveRegion = LiveRegionMode.Polite
+                if (live) liveRegion = LiveRegionMode.Polite
+                if (circled) turnLoop = true
             },
     ) {
         // A 12 dp dot, as on the board at 24 dp spacing; on a small phone 6/7 of that.
-        Piece(player, style, Modifier.size(pieceBox(if (compact) 72f / 7 else 12f)))
-        Text(
-            name,
-            style = if (compact) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold,
-            color = ink,
-            maxLines = 1,
-            modifier = (if (nameMayGo) Modifier.weight(1f, fill = false).givesWay() else Modifier)
-                .then(if (toMove) Modifier.penStroke(ink) { phase(stroke.now, 0f, Placing.PEN_STROKE, Ease.OUT) } else Modifier),
-        )
+        val piece = @Composable { Piece(player, style, Modifier.size(pieceBox(if (compact) 72f / 7 else 12f))) }
+        val named = @Composable { place: Modifier ->
+            Text(
+                name,
+                style = if (compact) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                color = ink,
+                maxLines = 1,
+                modifier = place,
+            )
+        }
+        if (loop) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(if (compact) 6.dp else 8.dp),
+                modifier = if (circled) Modifier.turnLoop(ink) { WhoseTurn.loop(marked.now) } else Modifier,
+            ) {
+                piece()
+                named(Modifier)
+            }
+        } else {
+            piece()
+            named(
+                (if (nameMayGo) Modifier.weight(1f, fill = false).givesWay() else Modifier)
+                    .then(if (toMove) Modifier.penStroke(ink) { phase(marked.now, 0f, Placing.PEN_STROKE, Ease.OUT) } else Modifier),
+            )
+        }
         if (!compact) Tally(score, ink, Modifier.onGloballyPositioned(onTally))
         Text(
             score.toString(),
@@ -1050,6 +1123,51 @@ private fun Modifier.penStroke(ink: Color, drawn: () -> Float = { 1f }): Modifie
         Path().also { measure.getSegment(0f, measure.length * part, it, true) }
     }
     drawPath(shown, ink, style = Stroke(width = 2.2f * unit, cap = StrokeCap.Round))
+}
+
+/** The score and turn a [SideLine] last showed, and whether its last change was to its score, which it speaks. */
+private class LineSeen(var score: Int, var toMove: Boolean) {
+    var live = false
+}
+
+/** Set on a side's line while the pen loop goes round it, for tests. */
+val TurnLoop = SemanticsPropertyKey<Boolean>("TurnLoop")
+private var SemanticsPropertyReceiver.turnLoop by TurnLoop
+
+/** The points of [turnLoop]'s line. */
+private const val LOOP_STEPS = 64
+
+/**
+ * The pen loop round the side to move between two people (draw.py, `turn_loop`; canvas frames
+ * `turn-*`): in [ink], 2.2 dp, once round the piece and the name from the lower left, clockwise,
+ * and a little past its start, the end running just inside it as a pen does. It reaches 10 dp past
+ * the box at each end and 7 dp above and below, and is drawn as far as [drawn] says. Every theme
+ * draws it the same: the hand-drawn line, without glow.
+ */
+private fun Modifier.turnLoop(ink: Color, drawn: () -> Float): Modifier = drawWithCache {
+    val left = -10.dp.toPx()
+    val top = -7.dp.toPx()
+    val wide = size.width + 20.dp.toPx()
+    val high = size.height + 14.dp.toPx()
+    // draw.py's loop in a 100 x 40 box, stretched over the piece and the name.
+    val path = Path()
+    for (i in 0..LOOP_STEPS) {
+        val a = (165.0 + 380.0 * i / LOOP_STEPS) * PI / 180
+        val k = 1 - 0.09 * i / LOOP_STEPS + 0.025 * sin(3 * a)
+        val x = left + (50 + 48 * k * cos(a)).toFloat() / 100 * wide
+        val y = top + (20 + 18 * k * sin(a) - 1.2 * cos(a)).toFloat() / 40 * high
+        if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+    }
+    val measure = PathMeasure().apply { setPath(path, false) }
+    val pen = Stroke(width = 2.2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
+    onDrawWithContent {
+        drawContent()
+        val part = drawn()
+        when {
+            part >= 1f -> drawPath(path, ink, style = pen)
+            part > 0f -> drawPath(Path().also { measure.getSegment(0f, measure.length * part, it, true) }, ink, style = pen)
+        }
+    }
 }
 
 /** The most marks a tally draws; the score beside it gives the rest. Keeps the line on a 320 dp phone. */
@@ -1201,30 +1319,6 @@ private fun MissionNote(
 
 /** The tutorial's hand is 48 x 56 dp ([PointingHand]). */
 private val HAND_HEIGHT = 56.dp
-
-/** Between two people, across the screen at each change of turn: the side to play now, or after a stop the side that collects. */
-@Composable
-private fun TurnBanner(player: Player, collects: Boolean, style: Palette, modifier: Modifier) {
-    val ink = style.ink(player)
-    val text = stringResource(if (collects) R.string.turn_banner_collects else R.string.turn_banner, playerName(player))
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier
-            .fillMaxWidth()
-            .height(64.dp)
-            .background(style.card.copy(alpha = 0.94f))
-            .drawBehind {
-                val line = 2.dp.toPx()
-                drawRect(ink, size = size.copy(height = line))
-                drawRect(ink, topLeft = Offset(0f, size.height - line), size = size.copy(height = line))
-            }
-            .semantics { liveRegion = LiveRegionMode.Polite },
-    ) {
-        Piece(player, style, Modifier.size(22.dp))
-        Text(text, style = HAND.copy(fontSize = 34.sp), color = ink)
-    }
-}
 
 /** Drawn only if it fits whole: a text that would be cut gives way, taking no room. */
 private fun Modifier.givesWay(): Modifier = layout { measurable, constraints ->
