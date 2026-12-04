@@ -672,13 +672,14 @@ class GameViewModel(
 
     /**
      * A rewarded ad has been watched on the Result of this failed level (docs/design/money.md): its
-     * booster, the level's [Level.adBooster], waits for the next attempt, which Retry starts. One per
-     * failed attempt; nothing outside a finished, failed campaign level.
+     * booster, the kind [Level.adBooster] gives for this failure in a row, waits for the next
+     * attempt, which Retry starts. One per failed attempt; nothing outside a finished, failed
+     * campaign level.
      */
     fun adWatched() {
         val level = level ?: return
-        val booster = level.adBooster ?: return
         val end = levelEnd ?: return
+        val booster = level.adBooster(end.failed) ?: return
         if (entry.practice || end.result.isPassed || adForRetry != null) return
         adForRetry = booster
         _ui.value = _ui.value.copy(adForRetry = booster)

@@ -100,7 +100,7 @@ class LogCheckTest {
     @Test
     fun `a level game that used the booster from an ad replays, and only with it`() {
         val level = Campaign.level(2, 4) // wall 1, undo 1
-        val game = Game(LevelRecord(level, emptyList(), ad = level.adBooster))
+        val game = Game(LevelRecord(level, emptyList(), ad = level.adBooster(1)))
         fun wall() = game.apply(Action.Wall(game.state.legalMoves().first()))
         fun place() = game.apply(Action.Place(game.state.legalMoves().first()))
 

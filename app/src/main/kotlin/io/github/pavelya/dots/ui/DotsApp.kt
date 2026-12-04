@@ -584,11 +584,14 @@ fun DotsApp(navController: NavHostController = rememberNavController()) {
                                 val context = LocalContext.current
                                 // A rewarded ad's offer on the Result of a failed level from World 2 (money.md):
                                 // an ad is made ready while the level is played, and offered only when ready.
-                                val retryAd = shown.level?.let { AdPlaces.retry(it, shown.practice) }
-                                LaunchedEffect(retryAd) { if (retryAd != null) app.offers.prepare() }
+                                val offersRetry = shown.level?.let { AdPlaces.offersRetry(it, shown.practice) } ?: false
+                                LaunchedEffect(offersRetry) { if (offersRetry) app.offers.prepare() }
                                 val adInputs by app.offers.inputs.collectAsStateWithLifecycle()
                                 val canOffer = remember(adInputs, shown.round, shown.levelEnd) { app.offers.canOffer() }
-                                val failed = shown.levelEnd?.result?.isPassed == false
+                                // The kind changes from failure to failure (G-45).
+                                val retryAd = shown.levelEnd?.takeIf { !it.result.isPassed }?.let { end ->
+                                    shown.level?.let { AdPlaces.retry(it, shown.practice, end.failed) }
+                                }
                                 DotsTheme(
                                     GameTheme.of(themeInUse),
                                     dark = GameTheme.isDark,
@@ -619,7 +622,7 @@ fun DotsApp(navController: NavHostController = rememberNavController()) {
                                         onLevelResult = { level, end, practice ->
                                             activity?.let { over -> appScope.launch { askForReview(app, over, level, end, practice, System.currentTimeMillis()) } }
                                         },
-                                        adOffer = retryAd?.takeIf { failed && canOffer },
+                                        adOffer = retryAd?.takeIf { canOffer },
                                         // The booster waits for the retry once the ad is watched; closed early, the offer stays.
                                         onWatchAd = { activity?.let { over -> app.offers.watch(over, reward = game::adWatched) } },
                                         // Next goes back to the map, which plays the level's unlock and opens the

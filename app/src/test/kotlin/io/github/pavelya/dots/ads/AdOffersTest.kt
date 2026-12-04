@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -111,14 +112,35 @@ class AdOffersTest {
     fun `no offers in World 1, in practice, or on a level with no booster but Undo`() {
         val world1 = Campaign.levels.filter { it.world == 1 }
         assertTrue(world1.isNotEmpty())
-        for (level in world1) assertNull(level.code, AdPlaces.retry(level, practice = false))
+        for (level in world1) {
+            assertFalse(level.code, AdPlaces.offersRetry(level, practice = false))
+            for (failed in 1..4) assertNull(level.code, AdPlaces.retry(level, practice = false, failed = failed))
+        }
 
         val level21 = Campaign.level(2, 1)
-        assertEquals("the level's first booster, never Undo", level21.adBooster, AdPlaces.retry(level21, practice = false))
-        assertEquals(Booster.WALL, AdPlaces.retry(level21, practice = false))
-        assertNull("a practice game", AdPlaces.retry(level21, practice = true))
+        assertTrue(AdPlaces.offersRetry(level21, practice = false))
+        for (failed in 1..4) assertEquals("World 2 allows only Wall", Booster.WALL, AdPlaces.retry(level21, practice = false, failed = failed))
+        assertFalse("a practice game", AdPlaces.offersRetry(level21, practice = true))
+        assertNull("a practice game", AdPlaces.retry(level21, practice = true, failed = 1))
         for (level in Campaign.levels.filter { it.boosters.keys.all { kind -> kind == Booster.UNDO } }) {
-            assertNull(level.code, AdPlaces.retry(level, practice = false))
+            assertFalse(level.code, AdPlaces.offersRetry(level, practice = false))
+            assertNull(level.code, AdPlaces.retry(level, practice = false, failed = 1))
+        }
+    }
+
+    @Test
+    fun `the next failure offers another kind the level allows`() {
+        val level48 = Campaign.level(4, 8) // hint 1, double-dot 1, undo 1
+        assertEquals(
+            listOf(Booster.HINT, Booster.DOUBLE_DOT, Booster.HINT),
+            (1..3).map { AdPlaces.retry(level48, practice = false, failed = it) },
+        )
+        for (level in Campaign.levels.filter { AdPlaces.offersRetry(it, practice = false) }) {
+            for (failed in 1..6) {
+                val offered = AdPlaces.retry(level, practice = false, failed = failed)!!
+                assertTrue("${level.code} offers ${offered.text}", offered != Booster.UNDO && offered in level.boosters)
+                if (level.adBoosters.size >= 2) assertNotEquals(level.code, offered, AdPlaces.retry(level, practice = false, failed = failed + 1))
+            }
         }
     }
 

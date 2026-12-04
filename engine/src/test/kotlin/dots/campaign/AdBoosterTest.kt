@@ -19,15 +19,60 @@ class AdBoosterTest {
     private fun actions(text: String) = text.split(' ').map(Action::parse)
 
     @Test
-    fun `a level offers the first kind it allows, never undo`() {
-        assertEquals(Booster.WALL, Campaign.level(2, 1).adBooster, "wall 2, undo 1")
-        assertEquals(Booster.HINT, Campaign.level(4, 8).adBooster, "hint 1, double-dot 1, undo 1")
-        assertEquals(Booster.WALL, Campaign.level(4, 6).adBooster, "all five kinds")
-        assertNull(Campaign.level(1, 1).adBooster, "undo only")
-        assertNull(Campaign.level(1, 1).copy(boosters = emptyMap()).adBooster, "no boosters")
+    fun `the offer goes through the kinds a level allows in its file's order, never undo`() {
+        val level = Campaign.level(4, 6) // wall 1, hint 1, bomb 1, double-dot 1, undo 1
+        assertEquals(listOf(Booster.WALL, Booster.HINT, Booster.BOMB, Booster.DOUBLE_DOT), level.adBoosters)
+        assertEquals(
+            listOf(Booster.WALL, Booster.HINT, Booster.BOMB, Booster.DOUBLE_DOT, Booster.WALL, Booster.HINT),
+            (1..6).map(level::adBooster),
+        )
+        val bombFirst = level.copy(boosters = linkedMapOf(Booster.UNDO to 1, Booster.BOMB to 1, Booster.WALL to 1))
+        assertEquals(listOf(Booster.WALL, Booster.BOMB, Booster.WALL), (1..3).map(bombFirst::adBooster), "a level file's order, as LevelFormat writes it")
+        assertEquals(bombFirst.adBoosters, LevelFormat.parse(LevelFormat.write(bombFirst)).adBoosters)
+        assertEquals(listOf(Booster.HINT, Booster.DOUBLE_DOT, Booster.HINT), (1..3).map(Campaign.level(4, 8)::adBooster), "hint 1, double-dot 1, undo 1")
+    }
+
+    @Test
+    fun `a level that allows two kinds or more offers a different kind on the next failure`() {
+        val levels = Campaign.levels.filter { it.adBoosters.size >= 2 }
+        assertTrue(levels.size >= 20, "only ${levels.size} levels allow two kinds or more")
+        for (level in levels) {
+            for (failed in 1..12) {
+                val offered = level.adBooster(failed)
+                val next = level.adBooster(failed + 1)
+                assertTrue(offered != null && next != null && offered != next, "${level.code} offers ${offered?.text} then ${next?.text}")
+            }
+            assertEquals(level.adBoosters.toSet(), (1..level.adBoosters.size).map(level::adBooster).toSet(), "${level.code} offers every kind in turn")
+        }
+    }
+
+    @Test
+    fun `every offered kind is one the level allows`() {
         for (level in Campaign.levels) {
-            val offered = level.adBooster ?: continue
-            assertTrue(offered != Booster.UNDO && offered in level.boosters, "${level.code} offers ${offered.text}")
+            for (failed in 1..12) {
+                val offered = level.adBooster(failed) ?: continue
+                assertTrue(offered != Booster.UNDO && offered in level.boosters, "${level.code} offers ${offered.text}")
+                LevelRecord(level, emptyList(), ad = offered) // a record accepts it
+            }
+        }
+    }
+
+    @Test
+    fun `a level that allows only wall offers wall every time`() {
+        val wallOnly = Campaign.levels.filter { it.boosters.keys == setOf(Booster.WALL, Booster.UNDO) }
+        assertEquals(Campaign.levels.filter { it.world == 2 }, wallOnly.filter { it.world == 2 }, "all of World 2 allows only wall")
+        for (level in wallOnly) {
+            for (failed in 1..12) assertEquals(Booster.WALL, level.adBooster(failed), "${level.code}, failure $failed")
+        }
+    }
+
+    @Test
+    fun `an undo-only level, and World 1, offer none`() {
+        val undoOnly = Campaign.levels.filter { it.boosters.keys == setOf(Booster.UNDO) }
+        assertTrue(Campaign.levels.filter { it.world == 1 }.all { it in undoOnly }, "World 1 allows only undo")
+        for (level in undoOnly + Campaign.level(1, 1).copy(boosters = emptyMap())) {
+            assertEquals(emptyList(), level.adBoosters, level.code)
+            for (failed in 1..12) assertNull(level.adBooster(failed), "${level.code}, failure $failed")
         }
     }
 
@@ -103,7 +148,7 @@ class AdBoosterTest {
     @Test
     fun `games without the ad's booster earn the same stars with it`() {
         val random = Random(28)
-        val levels = Campaign.levels.filter { it.adBooster != null }
+        val levels = Campaign.levels.filter { it.adBoosters.isNotEmpty() }
         for (measure in StarMeasure.entries - StarMeasure.SAVED) {
             assertTrue(levels.count { it.stars?.measure == measure } >= 5, "only a few ${measure.text} levels")
         }
@@ -111,7 +156,7 @@ class AdBoosterTest {
         for (level in levels) {
             repeat(3) { i ->
                 val without = LevelRecord(level, play(level, SearchAi(level.ai, Random(i)), random))
-                val with = LevelRecord(level, without.actions, ad = level.adBooster)
+                val with = LevelRecord(level, without.actions, ad = level.adBooster(i + 1))
                 assertEquals(without.result(without.replay()), with.result(with.replay()), "${level.code}: ${without.toText()}")
                 if (without.actions.any { it is Action.UseBooster && it !is Action.Undo }) boosted++
             }
@@ -137,6 +182,23 @@ class AdBoosterTest {
         assertFailsWith<IllegalArgumentException> { LevelRecord.parse("level/2 2-1 !undo |") }
         assertFailsWith<IllegalArgumentException> { LevelRecord.parse("level/2 2-1 !bomb |") }
         assertFailsWith<IllegalArgumentException> { LevelRecord.parse("level/2 2-1 !boom |") }
+    }
+
+    @Test
+    fun `a record with each offered kind round-trips and replays`() {
+        val level = Campaign.level(4, 6) // every kind
+        val random = Random(45)
+        for (failed in 1..level.adBoosters.size) {
+            val ad = level.adBooster(failed)!!
+            val record = LevelRecord(level, play(level, SearchAi(level.ai, Random(failed)), random, ad), ad = ad)
+            val end = record.replay()
+            assertEquals(0, end.boostersLeft(level.human, ad), "${ad.text}: the level's own and the ad's used")
+            val read = LevelRecord.parse(record.toText())
+            assertEquals(record, read, record.toText())
+            assertEquals(ad, read.ad)
+            assertEquals(end.toAscii(), read.replay().toAscii(), ad.text)
+            assertEquals(record.result(end), read.result(read.replay()), ad.text)
+        }
     }
 
     /** Red's d3 encloses both blue dots, c3 and e3, at once. Six red dots, none in danger. */
@@ -167,7 +229,7 @@ class AdBoosterTest {
         )
         for ((level, play, usual) in cases) {
             val name = level.stars!!.measure.text
-            assertEquals(Booster.WALL, level.adBooster, name)
+            assertEquals(Booster.WALL, level.adBooster(1), name)
             val record = LevelRecord(level, actions(play), ad = Booster.WALL)
             val end = record.replay()
             assertTrue(level.isOver(end) && level.isPassed(end), "$name passes:\n${end.toAscii()}")
@@ -221,13 +283,17 @@ class AdBoosterTest {
         assertEquals(2, result.stars, "G-28's count earns 2 stars, not the 1 of the other measures")
     }
 
-    /** The human plays at random and uses a booster now and then; the computer answers with [ai]. */
-    private fun play(level: Level, ai: SearchAi, random: Random): List<Action> {
+    /**
+     * The human plays at random and uses a booster now and then; the computer answers with [ai].
+     * With [ad], the game has the ad's booster of that kind and uses that kind whenever it can.
+     */
+    private fun play(level: Level, ai: SearchAi, random: Random, ad: Booster? = null): List<Action> {
         val actions = ArrayList<Action>()
-        var state = level.newGame()
+        var state = if (ad == null) level.newGame() else LevelRecord(level, emptyList(), ad = ad).start()
         while (!level.isOver(state)) {
             val action = if (state.toMove == level.human) {
-                val booster = if (random.nextInt(3) == 0) randomBooster(state, random) else null
+                val booster = (if (ad != null) adKind(state, ad, random) else null)
+                    ?: if (random.nextInt(3) == 0) randomBooster(state, random) else null
                 val moves = state.legalMoves()
                 booster ?: if (moves.isEmpty()) Action.Pass else Action.Place(moves.random(random))
             } else {
@@ -239,7 +305,13 @@ class AdBoosterTest {
         return actions
     }
 
-    private fun randomBooster(state: GameState, random: Random): Action.UseBooster? {
+    private fun randomBooster(state: GameState, random: Random): Action.UseBooster? =
+        boosterActions(state).filter { state.isLegal(it) }.randomOrNull(random)
+
+    private fun adKind(state: GameState, ad: Booster, random: Random): Action.UseBooster? =
+        boosterActions(state).filter { it.booster == ad && state.isLegal(it) }.randomOrNull(random)
+
+    private fun boosterActions(state: GameState): List<Action.UseBooster> {
         val points = state.legalMoves()
         return buildList {
             addAll(points.map(Action::Wall))
@@ -247,6 +319,6 @@ class AdBoosterTest {
             addAll(points.map(Action::Bomb))
             add(Action.DoubleDot)
             add(Action.Undo)
-        }.filter { state.isLegal(it) }.randomOrNull(random)
+        }
     }
 }
