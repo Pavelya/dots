@@ -290,6 +290,29 @@ the canvas they sit after the 1 vs 1 frames.
 | **Option 3, not chosen: Blue's ink along the screen's edges.** Colour alone, and the left strip sits on the last dot's edge mark. | <img src="turn-edge-phone-light.png" width="160" alt="Light: blue strips down both screen edges"> | <img src="turn-edge-phone-dark.png" width="160" alt="Dark: blue strips down both screen edges"> |
 | **Option 3 on a tablet.** The strips are far from the board. | <img src="turn-edge-tablet-light.png" width="320" alt="Light: blue strips down the tablet's edges"> | <img src="turn-edge-tablet-dark.png" width="320" alt="Dark: blue strips down the tablet's edges"> |
 
+## A screen held sideways
+
+The game board on a tablet and a phone held sideways
+([game-screens.md, "A screen held sideways"](../game-screens.md#a-screen-held-sideways)). The tablet
+frames are 1280 x 800 dp and the phone frames 800 x 360 dp, each with the 24 dp status bar at the
+top and the gesture bar at the bottom. The level is the boss 2-20 (14 × 14) or 2-18 (13 × 13) in
+the middle of a game, as in [The computer's dots left](#the-computers-dots-left); the two-player
+game is the open-ended position of [Whose turn between two players](#whose-turn-between-two-players),
+Blue to move. The first five frames are the design, option 2; then the app as it lays out a level
+today, and option 1. The two-player game as the app lays it out today is `turn-tablet`. On the
+canvas they sit after the whose-turn frames.
+
+| Frame | Light | Dark |
+| --- | --- | --- |
+| **A boss level, on a tablet.** The board takes the full height at 53 dp spacing. The left column holds the pause icon and the level's name, the full photo with the bubble above it, the boss's counter, the computer's line and its dots left. The right column holds the mission note, the player's line, its dots left and the boosters in two rows, Undo in the corner. Both lines are level with the board's middle row. | <img src="wide-side-boss-light.png" width="320" alt="Light: the tablet sideways, the computer at the left of the board and the player at the right"> | <img src="wide-side-boss-dark.png" width="320" alt="Dark: the tablet sideways, the computer at the left of the board and the player at the right"> |
+| **Two players, on a tablet.** Blue's line at the left, circled, and Red's at the right, level with the board's middle row; "no limit" and Stop under Red's line. 50 dp spacing. | <img src="wide-side-two-light.png" width="320" alt="Light: the tablet sideways, Blue circled at the left of the board"> | <img src="wide-side-two-dark.png" width="320" alt="Dark: the tablet sideways, Blue circled at the left of the board"> |
+| **Blue collects, on a tablet.** The "stopped" chip under Red's line, Red's open dots circled, and in Stop's place the collector's row with a full-width Done. | <img src="wide-side-collect-light.png" width="320" alt="Light: the tablet sideways, Red stopped, Blue collects"> | <img src="wide-side-collect-dark.png" width="320" alt="Dark: the tablet sideways, Red stopped, Blue collects"> |
+| **A level, on a phone.** 2-18 at 24 dp spacing, where the phone's layout would give 11 dp. The 62 dp photo with the bubble beside it, the boosters 48 dp tall. | <img src="wide-phone-level-light.png" width="320" alt="Light: a phone sideways, a level with the parts beside the board"> | <img src="wide-phone-level-dark.png" width="320" alt="Dark: a phone sideways, a level with the parts beside the board"> |
+| **Two players, on a phone.** 15 × 15 at 21 dp spacing, where the phone's layout would give 9 dp. | <img src="wide-phone-two-light.png" width="320" alt="Light: a phone sideways, two players"> | <img src="wide-phone-two-dark.png" width="320" alt="Dark: a phone sideways, two players"> |
+| **Today: a boss level on a tablet.** The phone's layout across the whole width. The board fills the height at 41 dp, so there is no room above it: no photo, no bubble, and the computer's line, without its name, in the top row. The player's line and the five boosters run to the screen's edges. | <img src="wide-today-boss-light.png" width="320" alt="Light: today, a level on a tablet with no photo and stretched boosters"> | <img src="wide-today-boss-dark.png" width="320" alt="Dark: today, a level on a tablet with no photo and stretched boosters"> |
+| **Option 1, not chosen: a boss level at the board's width.** The phone's layout kept to the board's 574 dp. Nothing stretches, but the photo is still gone and the board stays at 41 dp. | <img src="wide-column-boss-light.png" width="320" alt="Light: option 1, the level kept to the board's width"> | <img src="wide-column-boss-dark.png" width="320" alt="Dark: option 1, the level kept to the board's width"> |
+| **Option 1, not chosen: two players at the board's width.** Blue's line in the top row and Red's line and Stop under the board, at its edges. | <img src="wide-column-two-light.png" width="320" alt="Light: option 1, two players kept to the board's width"> | <img src="wide-column-two-dark.png" width="320" alt="Dark: option 1, two players kept to the board's width"> |
+
 ## Star chart
 
 Gold stars for you, ice-blue comets for the computer, on a chart with a small point at every
@@ -446,10 +469,11 @@ python3 docs/design/canvas/draw.py --only holes         # How to play's holes en
 python3 docs/design/canvas/draw.py --only play          # the options for 1 vs 1 on the map
 python3 docs/design/canvas/draw.py --only vs            # the 1 vs 1 note: who plays, then the board
 python3 docs/design/canvas/draw.py --only turn          # whose turn between two players, phone and tablet
+python3 docs/design/canvas/draw.py --only wide          # the board on a tablet or phone held sideways
 ```
 
 It needs Python 3, Google Chrome and a network connection (the fonts come from Google Fonts). The
-`fit-*`, `count-*`, `stars-*`, `level-note-*` and `pearls-*` frames take their faces from the app's pictures in `app/src/main/res/drawable-nodpi/`. The
+`fit-*`, `count-*`, `stars-*`, `level-note-*`, `pearls-*` and `wide-*` frames take their faces from the app's pictures in `app/src/main/res/drawable-nodpi/`. The
 canvas does not take pictures written into a page, so before those canvas files go up, each
 face is uploaded to the canvas and its `data:` address in the file is replaced by the upload's
 address. The

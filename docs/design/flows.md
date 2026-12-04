@@ -440,7 +440,8 @@ The first tap a new player makes is a move on the board.
 - Two players on one phone or tablet shows whose turn it is with both names in their inks and the
   piece shape (D-04), and a pen loop round the piece and name of the side to move. Nothing is laid
   over the board at a change of turn, and there is no photo above it: the photo is for the
-  computer's face. The board and both lines sit in the middle of the screen. TalkBack says "Blue's turn" once ([game-screens.md, "Whose
+  computer's face. The board and both lines sit in the middle of the screen; held sideways, Blue's
+  line sits left of the board and Red's right of it. TalkBack says "Blue's turn" once ([game-screens.md, "Whose
   turn between two players"](game-screens.md#whose-turn-between-two-players)).
 - Play again keeps the same setup.
 - A game has a dot budget by default (Game length Short or Long). Game length also offers an
@@ -587,6 +588,13 @@ The frames follow these layout rules:
   board, edge to edge) and 21 dp on 320 x 568 (315 dp). The player's line and tool bar sit under
   the board, near the thumb. Spare height goes above the board, to the opponent's face and name.
   Opening a booster preview does not move the board.
+- **Held sideways.** On a tablet or a phone held sideways the parts above and below the board move
+  into the paper beside it: the opponent's photo, counter and line at the left, the mission note,
+  the player's line and the boosters at the right, both lines level with the board's middle row. The
+  board then takes the full height, at least 240 dp of paper on each side: 50 dp spacing for
+  15 points on a 1280 x 800 tablet, 21 dp on an 800 x 360 phone. Where that would make the board
+  more than 2 dp smaller than the upright layout, the upright layout stays, kept to the board's
+  width. See [game-screens.md, "A screen held sideways"](game-screens.md#a-screen-held-sideways).
 - **Bars.** 24 dp at the top for the status bar and at least 12 dp at the bottom for the gesture
   bar. With three-button navigation the bottom bar is 48 dp, and the board takes the next smaller
   spacing.
@@ -617,6 +625,9 @@ On the prototype (D-10), and later on the app:
 - [Android predictive Back](https://developer.android.com/guide/navigation/custom-back/predictive-back-gesture)
   and [saving screen state in Compose](https://developer.android.com/develop/ui/compose/state-saving):
   predictable Back and coming back after an interruption.
+- [Android: app orientation, aspect ratio and resizability](https://developer.android.com/develop/adaptive-apps/guides/app-orientation-aspect-ratio-resizability)
+  and [Android 17: orientation restrictions ignored](https://developer.android.com/about/versions/17/changes/ff-restrictions-ignored):
+  large screens turn every app, and parts get a maximum width so they don't stretch.
 - [Compose accessibility defaults](https://developer.android.com/develop/ui/compose/accessibility/api-defaults):
   touch targets and screen-reader labels.
 - [Android settings design](https://developer.android.com/design/ui/mobile/guides/patterns/settings):
