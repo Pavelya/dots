@@ -1,10 +1,8 @@
 package io.github.pavelya.dots.ui.screen
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -77,6 +75,9 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -144,8 +145,9 @@ data class Unlock(val level: Level, val starsBefore: Int, val stars: Int, val ne
  * Home: the world map, laid out as the canvas's map frame (docs/design/canvas, "World map"). One
  * path through every world scrolls from World 1 at the bottom upwards. Over it stay the world in
  * view with its stars (top left), Settings (top right), Today's puzzle as a taped note, Shop, Stats
- * and Rules in the left margin, and Play a game at the bottom right. The map opens with the next
- * level low on the screen, near the thumb. A level opens its Level card; a locked level or world
+ * and Rules in the left margin, and 1 vs 1, the games outside the levels, as a taped note in the
+ * bottom right corner. The map opens with the next level low on the screen, near the thumb and
+ * above that note. A level opens its Level card; a locked level or world
  * says what opens it. There are no Play buttons on levels.
  *
  * After every 10th level a chest sits on the path: closed with rays until it is opened, then open
@@ -234,7 +236,7 @@ fun MapScreen(
             MarginIcon(Doodles.STATS, stringResource(R.string.map_stats), style, actions.onStats)
             MarginIcon(Doodles.HELP, stringResource(R.string.map_rules_icon), style, actions.onRules)
         }
-        PlayAGame(style, actions.onPlay, Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = 26.dp))
+        VsNote(style, actions.onPlay, Modifier.align(Alignment.BottomEnd).padding(end = 12.dp, bottom = 24.dp))
         if (shown != null) Box(Modifier.fillMaxSize().pointerInput(clock) { detectTapGestures { clock.finish() } })
     }
     lock?.let { LockNote(it, onClose = { lock = null }) }
@@ -422,7 +424,7 @@ private fun MapPath(
     LazyColumn(
         state = state,
         reverseLayout = true,
-        // Room for the header and the puzzle note above, and Play a game below.
+        // Room for the header and the puzzle note above, and below for the next level to open above 1 vs 1.
         contentPadding = PaddingValues(top = 184.dp, bottom = 84.dp),
         modifier = Modifier
             .fillMaxSize()
@@ -563,24 +565,50 @@ private fun MarginIcon(path: String, label: String, style: MapStyle, onClick: ()
     }
 }
 
-/** The canvas's hand-cut button shape. */
-private val BUTTON_SHAPE = RoundedCornerShape(topStart = 16.dp, topEnd = 20.dp, bottomEnd = 14.dp, bottomStart = 22.dp)
-
+/**
+ * 1 vs 1, the games outside the levels: a note taped to the page's bottom right corner, drawn like
+ * Today's puzzle (canvas frame `map`; game-screens.md, "1 vs 1"). Its picture is its title, a red 1
+ * against a blue 1. The whole note is one button, read by TalkBack as one sentence.
+ */
 @Composable
-private fun PlayAGame(style: MapStyle, onClick: () -> Unit, modifier: Modifier) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = modifier
-            .height(52.dp)
-            .clip(BUTTON_SHAPE)
-            .background(style.card)
-            .border(BorderStroke(2.dp, style.graphite), BUTTON_SHAPE)
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 16.dp),
-    ) {
-        Icon(remember(style) { Doodles.people(style.next, style.done) }, contentDescription = null, tint = Color.Unspecified, modifier = Modifier.size(width = 28.dp, height = 22.dp))
-        Text(stringResource(R.string.map_play), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = style.pencil)
+private fun VsNote(style: MapStyle, onOpen: () -> Unit, modifier: Modifier) {
+    val head = stringResource(R.string.map_vs_title)
+    val title = remember(head, style) { sides(head, style) }
+    val talkBack = stringResource(R.string.map_vs_talkback)
+    Box(modifier.rotate(-2f)) {
+        Column(
+            Modifier
+                .shadow(4.dp, RectangleShape, clip = false)
+                .background(style.card)
+                .clickable(role = Role.Button, onClick = onOpen)
+                .clearAndSetSemantics {
+                    contentDescription = talkBack
+                    role = Role.Button
+                    onClick { onOpen(); true }
+                }
+                .padding(start = 12.dp, top = 4.dp, end = 12.dp, bottom = 8.dp),
+        ) {
+            Text(title, style = HAND24.copy(fontSize = 28.sp, lineHeight = 32.sp), color = style.pencil, maxLines = 1, softWrap = false)
+            for (line in listOf(R.string.map_vs_who, R.string.map_vs_what)) {
+                Text(stringResource(line), style = NoteText.small, fontWeight = FontWeight.Bold, color = style.graphite, maxLines = 1, softWrap = false)
+            }
+        }
+        // The strip of tape.
+        Box(Modifier.offset(x = 62.dp, y = (-8).dp).rotate(3f).size(width = 44.dp, height = 16.dp).background(style.tape))
+    }
+}
+
+/**
+ * The title of 1 vs 1 in the two inks: its first 1 in the next level's red, its last in the passed
+ * levels' blue, the rest in pencil. It looks for the digits, so a translation can move the words.
+ */
+private fun sides(title: String, style: MapStyle): AnnotatedString = buildAnnotatedString {
+    append(title)
+    val first = title.indexOf('1')
+    val last = title.lastIndexOf('1')
+    if (first >= 0 && last > first) {
+        addStyle(SpanStyle(color = style.next), first, first + 1)
+        addStyle(SpanStyle(color = style.done), last, last + 1)
     }
 }
 

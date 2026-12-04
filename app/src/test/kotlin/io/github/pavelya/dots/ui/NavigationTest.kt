@@ -63,6 +63,7 @@ import io.github.pavelya.dots.ui.board.BoardGeometry
 import io.github.pavelya.dots.ui.board.LinksShown
 import io.github.pavelya.dots.ui.screen.BOARD_TAG
 import io.github.pavelya.dots.ui.screen.DEVELOPER_TAPS
+import io.github.pavelya.dots.ui.screen.VS_NOTE
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -180,7 +181,7 @@ class NavigationTest {
         launch()
 
         visit("Today’s puzzle", Routes.DAILY)
-        visit("Play a game", Routes.PLAY)
+        visit(VS_NOTE, Routes.PLAY)
         visit("Rules", Routes.RULES)
         visit("Stats", Routes.STATS)
         visit("Shop", Routes.SHOP)
@@ -248,7 +249,7 @@ class NavigationTest {
         back()
         at(Routes.MAP)
 
-        tap("Play a game")
+        tap(VS_NOTE)
         tap("Against the computer")
         at(Routes.GAME)
         waitForSide("You, score 0, to move")
@@ -305,7 +306,7 @@ class NavigationTest {
     @Test
     fun `on the board, Back opens Pause, and How to play returns to Pause`() {
         launch()
-        tap("Play a game")
+        tap(VS_NOTE)
         tap("Two players")
         at(Routes.GAME)
         waitForSide("Red, score 0, to move")
@@ -415,7 +416,7 @@ class NavigationTest {
 
     /** Opens the saved free game, or a new one, from the map. */
     private fun freePlay() {
-        tap("Play a game")
+        tap(VS_NOTE)
         tap("Against the computer")
         at(Routes.GAME)
         waitForSide("You, score 0, to move")
@@ -494,14 +495,14 @@ class NavigationTest {
     @Test
     fun `free play and two players each keep their own saved game, and their cards resume them`() {
         launch()
-        tap("Play a game")
+        tap(VS_NOTE)
         tap("Against the computer")
         at(Routes.GAME)
         waitForSide("You, score 0, to move")
         val free = app.games.saved(GameMode.FREE_PLAY)
         toMap()
 
-        tap("Play a game")
+        tap(VS_NOTE)
         tap("Two players")
         at(Routes.GAME)
         waitForSide("Red, score 0, to move")
@@ -510,7 +511,7 @@ class NavigationTest {
         // Starting two players kept the free game.
         assertSame(free, app.games.saved(GameMode.FREE_PLAY))
 
-        tap("Play a game")
+        tap(VS_NOTE)
         compose.waitUntil(timeoutMillis = 5_000) { compose.onAllNodes(hasText("resume your game")).fetchSemanticsNodes().size == 2 }
         tap("Against the computer")
         at(Routes.GAME)
@@ -518,7 +519,7 @@ class NavigationTest {
         assertSame(free, app.games.saved(GameMode.FREE_PLAY))
         toMap()
 
-        tap("Play a game")
+        tap(VS_NOTE)
         tap("Two players")
         waitForSide("Red, score 0, to move")
         assertSame(two, app.games.saved(GameMode.TWO_PLAYERS))
@@ -528,7 +529,7 @@ class NavigationTest {
     @Config(qualifiers = "w360dp-h800dp")
     fun `free play uses the strength reached in the campaign and the board size and length chosen on the note`() {
         launch(SampleProgress.midWorld)
-        tap("Play a game")
+        tap(VS_NOTE)
         tap("Board 15 × 15 · Short · change")
         tap("12 × 12")
         tap("Open-ended")

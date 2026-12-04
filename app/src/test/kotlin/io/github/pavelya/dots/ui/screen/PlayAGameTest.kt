@@ -50,6 +50,7 @@ class PlayAGameTest {
     @Test
     fun `a card starts its game at once, with the defaults`() {
         show()
+        compose.onNodeWithText("1 vs 1").assertIsDisplayed()
         compose.onNodeWithText("at your campaign strength").assertIsDisplayed()
         compose.onNodeWithText("pass the phone, pure rules").assertIsDisplayed()
 

@@ -59,7 +59,7 @@ object Doodles {
         if (filled) fill(STAR, ink, stroke = 1.6f) else stroke(STAR, ink, 1.6f)
     }
 
-    /** Two people, one in each player's ink: Play a game. */
+    /** Two people, one in each player's ink: the Two players card of 1 vs 1. */
     fun people(red: Color, blue: Color): ImageVector = vector(28f, 22f) {
         stroke("M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0 M2 21 q7 -10 14 0", red, 1.8f)
         stroke("M15 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0 M12 21 q7 -10 14 0", blue, 1.8f)

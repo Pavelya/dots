@@ -93,10 +93,10 @@ import io.github.pavelya.dots.ui.theme.Palette
 private val CARD_SHAPE = RoundedCornerShape(topStart = 16.dp, topEnd = 20.dp, bottomEnd = 14.dp, bottomStart = 22.dp)
 
 /**
- * Play a game, over the map, as the wireframes' frame "Play a game" draws it: a ruled note taped at
- * the bottom of the screen with two big cards, Against the computer (free play) and Two players.
- * A card resumes its mode's [saved] game, or starts a new one at once with the board size and game
- * length in [settings].
+ * The note 1 vs 1 on the map opens, as the wireframes' frame "Play a game" draws it, under the
+ * title 1 vs 1: a ruled note taped at the bottom of the screen with two big cards, Against the
+ * computer (free play) and Two players. A card resumes its mode's [saved] game, or starts a new one
+ * at once with the board size and game length in [settings].
  *
  * The small link under the cards opens the setup on the same note (canvas frames `play-setup` and
  * `small-play-setup`): Board and Game length, each a row of three choices, and one line on the
@@ -123,7 +123,7 @@ fun PlayAGameNote(
     var askingKey by rememberSaveable { mutableStateOf<String?>(null) }
     val asking = GameMode.of(askingKey)?.takeIf { it in saved }
     BackHandler(enabled = asking != null) { askingKey = null }
-    val title = stringResource(R.string.map_play)
+    val title = stringResource(R.string.map_vs_title)
     fun choose(mode: GameMode) {
         when {
             !setup -> onPlay(mode, false)
