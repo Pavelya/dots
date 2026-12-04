@@ -61,7 +61,7 @@ edge. After a stop, only dots in groups like that can still be captured.
 
 | Frame | Light | Dark |
 | --- | --- | --- |
-| **Play a game: the setup.** The small link on Play a game opens the setup in the same note: Board, 12 x 12, 15 x 15 or 20 x 20, each with a small square of paper, denser for a bigger board; Game length, Short and Long with each side's dots, or Open-ended, "no limit". One line explains the length chosen. The two cards stay at the bottom, near the thumb, and start a new game with these choices. | <img src="play-setup-light.png" width="180" alt="Light: the setup open on Play a game"> | <img src="play-setup-dark.png" width="180" alt="Dark: the setup open on Play a game"> |
+| **Play a game: the setup.** Option 1 of [1 vs 1: who plays, then the board](#1-vs-1-who-plays-then-the-board). The small link on Play a game opens the setup in the same note: Board, 12 x 12, 15 x 15 or 20 x 20, each with a small square of paper, denser for a bigger board; Game length, Short and Long with each side's dots, or Open-ended, "no limit". One line explains the length chosen. The two cards stay at the bottom, near the thumb, and start a new game with these choices. | <img src="play-setup-light.png" width="180" alt="Light: the setup open on Play a game"> | <img src="play-setup-dark.png" width="180" alt="Dark: the setup open on Play a game"> |
 | **Play a game: replace the saved game?** With the setup open, a card starts a new game. When a game of that kind is saved, a second note is taped over the cards and asks first. It shows the saved game on a small board, with its setup, dots left and score, and says what starts instead. Keep it, or New game. | <img src="play-replace-light.png" width="180" alt="Light: the note asking to replace the saved game"> | <img src="play-replace-dark.png" width="180" alt="Dark: the note asking to replace the saved game"> |
 | **Free play: an open-ended game.** The tool bar holds Stop at the left and Undo at the right, where the campaign keeps its Undo. Each has its icon and its name. Where the dots left would be, the player's line says "no limit". | <img src="game-free-open-light.png" width="180" alt="Light: free play, open-ended, with Stop and Undo"> | <img src="game-free-open-dark.png" width="180" alt="Dark: free play, open-ended, with Stop and Undo"> |
 | **Free play: Stop's note.** Stop does not stop at once: it opens a note over the player's line and the tool bar, as a booster preview does, and the board stays where it is. "Stop? The computer takes what is left." The player's dots that are not joined to the edge get a dashed Highlighter ring, and the note counts them. Cancel, or Stop here. | <img src="game-free-stop-light.png" width="180" alt="Light: Stop's note, three red dots circled"> | <img src="game-free-stop-dark.png" width="180" alt="Dark: Stop's note, three red dots circled"> |
@@ -233,6 +233,35 @@ sit after How to play's holes on the canvas.
 | **Option 5: the button with new words and icon.** The same pill, with a red dot, "vs" and a blue dot, "1 vs 1" and "the computer or a friend". | <img src="map-play-words-light.png" width="160" alt="Light: the map with a 1 vs 1 button in the bottom right corner"> | <img src="map-play-words-dark.png" width="160" alt="Dark: the map with a 1 vs 1 button"> |
 | **Small phone: 1 vs 1.** At 320 x 568 the note keeps its size and corner; its top is about 465 dp down. The path moves up 260 dp, so the next level stays near the thumb, above the note, and passes under the header's paper as in the app. | <img src="small-map-play-note-light.png" width="160" alt="Light: the map on a small phone with the 1 vs 1 note"> | <img src="small-map-play-note-dark.png" width="160" alt="Dark: the map on a small phone with the 1 vs 1 note"> |
 
+## 1 vs 1: who plays, then the board
+
+The note that 1 vs 1 on the map opens, in two steps
+([game-screens.md, "1 vs 1: who plays, then the board"](../game-screens.md#1-vs-1-who-plays-then-the-board)).
+First the two cards, each with the board and game length it remembers. A card opens the second
+step, that mode's own setup: Board, Game length and one Start. With a saved game, the second step
+shows the game, with Resume; New game opens the setup. Against the computer remembers 15 x 15 and
+Short, Two players 20 x 20 and Open-ended, so the frames show that each mode keeps its own. The
+saved game is the free play position below, 15 x 15 and Short. The last three frames are options
+that were not chosen; option 1 is [the setup](#free-play-and-two-players) frame. They sit after the
+1 vs 1 on the map frames on the canvas.
+
+| Frame | Light | Dark |
+| --- | --- | --- |
+| **Who plays.** Title 1 vs 1, in the map note's red and blue, and Close. Two big cards, Against the computer and Two players; the line under each name is the board and length its game starts with. No link. | <img src="vs-pick-light.png" width="160" alt="Light: 1 vs 1 with two cards, 15 x 15 Short and 20 x 20 Open-ended"> | <img src="vs-pick-dark.png" width="160" alt="Dark: 1 vs 1 with two cards"> |
+| **Who plays, a game saved.** A game against the computer is saved: its card says "resume your game". | <img src="vs-pick-saved-light.png" width="160" alt="Light: 1 vs 1, the computer's card says resume your game"> | <img src="vs-pick-saved-dark.png" width="160" alt="Dark: 1 vs 1, a game saved"> |
+| **Against the computer.** The second step. Back at the left of the title. The mode where its card was, a round blue badge with the face, its name in blue and "plays at your campaign strength". Board and Game length with the line on the length, then Start, in blue, the one big button. | <img src="vs-setup-computer-light.png" width="160" alt="Light: Against the computer, Board 15 x 15, Short, Start"> | <img src="vs-setup-computer-dark.png" width="160" alt="Dark: Against the computer, Start"> |
+| **Two players.** The same step for two players, with their own board and length, 20 x 20 and Open-ended. Start in red, the card's ink. | <img src="vs-setup-two-light.png" width="160" alt="Light: Two players, 20 x 20, Open-ended, a red Start"> | <img src="vs-setup-two-dark.png" width="160" alt="Dark: Two players, a red Start"> |
+| **A saved game.** The second step when a game of the mode is saved: the game on a small board, "Your saved game", its board, length, dots left and score. Resume is the big button; New game sits beside it, smaller. | <img src="vs-saved-light.png" width="160" alt="Light: the saved game with New game and Resume"> | <img src="vs-saved-dark.png" width="160" alt="Dark: the saved game with New game and Resume"> |
+| **After New game.** The setup and Start, with a red line above Start: "Your saved game ends when this one starts." Back returns to the saved game. | <img src="vs-saved-new-light.png" width="160" alt="Light: the setup with the line that the saved game ends"> | <img src="vs-saved-new-dark.png" width="160" alt="Dark: the setup after New game"> |
+| **Small phone: who plays.** At 320 x 568 the cards are 72 dp tall. The map behind is the small phone's, as on the map. | <img src="small-vs-pick-light.png" width="160" alt="Light: who plays on a small phone"> | <img src="small-vs-pick-dark.png" width="160" alt="Dark: who plays on a small phone"> |
+| **Small phone: who plays, a game saved.** | <img src="small-vs-pick-saved-light.png" width="160" alt="Light: who plays on a small phone, a game saved"> | <img src="small-vs-pick-saved-dark.png" width="160" alt="Dark: who plays on a small phone, a game saved"> |
+| **Small phone: Against the computer.** 48 dp choices; the whole step fits without scrolling. | <img src="small-vs-setup-computer-light.png" width="160" alt="Light: Against the computer on a small phone"> | <img src="small-vs-setup-computer-dark.png" width="160" alt="Dark: Against the computer on a small phone"> |
+| **Small phone: a saved game.** An 80 dp board. | <img src="small-vs-saved-light.png" width="160" alt="Light: the saved game on a small phone"> | <img src="small-vs-saved-dark.png" width="160" alt="Dark: the saved game on a small phone"> |
+| **Small phone: after New game.** The tallest step, about 400 dp; it fits in the 532 dp the app gets. | <img src="small-vs-saved-new-light.png" width="160" alt="Light: after New game on a small phone"> | <img src="small-vs-saved-new-dark.png" width="160" alt="Dark: after New game on a small phone"> |
+| **Option 2, not chosen: a button.** The link becomes a 48 dp outlined button under the cards, a board picture, "Board and length" and the setup. | <img src="vs-option-button-light.png" width="160" alt="Light: a Board and length button under the cards"> | <img src="vs-option-button-dark.png" width="160" alt="Dark: a Board and length button"> |
+| **Option 3, not chosen: the setup on each card.** Each card says its board and length and has a settings icon of its own, 48 dp, at its right end. | <img src="vs-option-card-light.png" width="160" alt="Light: each card with its setup and a settings icon"> | <img src="vs-option-card-dark.png" width="160" alt="Dark: each card with a settings icon"> |
+| **Option 3 on a small phone.** The icon takes the room the name needs: "Against the computer" no longer fits. | <img src="small-vs-option-card-light.png" width="160" alt="Light: option 3 on a small phone, the name cut off"> | <img src="small-vs-option-card-dark.png" width="160" alt="Dark: option 3 on a small phone"> |
+
 ## Star chart
 
 Gold stars for you, ice-blue comets for the computer, on a chart with a small point at every
@@ -385,6 +414,7 @@ python3 docs/design/canvas/draw.py --only level-note    # the level note and its
 python3 docs/design/canvas/draw.py --only pearls        # teaching rocks and pearls
 python3 docs/design/canvas/draw.py --only holes         # How to play's holes entry
 python3 docs/design/canvas/draw.py --only play          # the options for 1 vs 1 on the map
+python3 docs/design/canvas/draw.py --only vs            # the 1 vs 1 note: who plays, then the board
 ```
 
 It needs Python 3, Google Chrome and a network connection (the fonts come from Google Fonts). The

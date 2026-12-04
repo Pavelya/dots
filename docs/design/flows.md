@@ -22,8 +22,9 @@ Leaderboards, achievements and the Play Games backup also come after the launch 
 - **Over the map or the board, not instead of it.** The Level card, the chest, Today's puzzle,
   1 vs 1, Pause, the level note, the booster preview and Result are laid over the map or the board, so the player
   always sees where they are. Rules, Stats, Shop and Settings are full screens on the same paper.
-- **Two taps.** From the map, a player reaches every feature in at most two taps. Settings details
-  are the only exception. The full count is under [The two-tap check](#the-two-tap-check).
+- **Two taps.** From the map, a player reaches every feature in at most two taps. There are two
+  exceptions: Settings details, and a 1 vs 1 game, which takes three because the player picks the
+  board before every new game. The full count is under [The two-tap check](#the-two-tap-check).
 - **One board, one result.** Every mode uses the same game board and the same Result. Only the
   controls differ: boosters appear only in the campaign.
 
@@ -169,7 +170,7 @@ over the map or the board, which stay visible around it.
 | Result | The end of a game, View result on Today's puzzle | Over the final board: the captured areas light up and the score counts up, then a note with the outcome, score, stars, below three stars the next star's target in the Level card's words, and anything newly unlocked. Campaign win: Next, with a small Retry. Campaign failure: Retry, with a small Map, and from World 2 an ad offer of one booster for the retry ([`money.md`](money.md)). Daily: Share, or Retry after a failed attempt, with a small Map. Free play and two players: Play again, with a small Map. | A-03, A-07, A-08, C-03 |
 | Tutorial | Levels 1 to 3 of World 1, Play tutorial on Rules, Replay tutorial in Settings | The game board with a few dots placed and one sentence at a time: placing, linking, capturing. Threat highlights are on. Hints can be skipped. A replay is practice and does not change campaign progress. From 1-4, until the player first opens the level note, one more step on a level's first turn: "Tap the mission note to see the rules again.", with the hand on the mission note ([game-screens.md, "The step that teaches the tap"](game-screens.md#the-step-that-teaches-the-tap)). | A-06, A-38 |
 | Today's puzzle | The puzzle's note on the map | Over the map: the date, the mission, the streak, whether a freeze is left this week, and the time to the next puzzle. Play, Resume or View result. | A-07 |
-| 1 vs 1 | The 1 vs 1 note on the map | Over the map, under the title 1 vs 1: two big cards, Free play (against the computer) and Two players (two people on one phone). A card starts a game at once with the defaults, or resumes the saved one. A small link opens the setup in the same note: board size and game length; then a card starts a new game, asking first if one is saved. The computer plays at the strength reached in the campaign; two players use the pure rules. | A-08, A-44 |
+| 1 vs 1 | The 1 vs 1 note on the map | Over the map, under the title 1 vs 1, in two steps. First two big cards, Against the computer (free play) and Two players (two people on one phone), each with the board and length it starts with, or "resume your game". A card opens its mode's step: its setup, board size and game length, with Start; or, when a game of that mode is saved, the game with Resume and a small New game. Each mode remembers its own setup ([game-screens.md, "1 vs 1: who plays, then the board"](game-screens.md#1-vs-1-who-plays-then-the-board)). The computer plays at the strength reached in the campaign; two players use the pure rules. | A-08, A-44, A-45 |
 | Rules | How to play on the map or in Pause | Placing, capturing, empty rings, the border, how a game ends, rocks and pearls, and holes, with small board pictures. Play tutorial. | A-06 |
 | Stats | Stats on the map | Games played and won, captures, best capture, longest streak, stars per world, the player's title. After launch, it also opens Leaderboards and achievements. | A-11 |
 | Shop | Shop on the map | Themes, piece styles and ring effects, each on a small board, with its price, or how to earn it where Google Play can't sell; owned items marked. Restore purchases. The catalogue and prices are in [`money.md`](money.md). | C-02 |
@@ -334,8 +335,8 @@ the developer menu are left out.
 | Boosters | A level → a booster | 2 |
 | Daily puzzle and streak | Today's puzzle | 1 |
 | The daily board or today's result | Today's puzzle → Play, Resume or View result | 2 |
-| A free play board | 1 vs 1 → Against the computer | 2 |
-| A two-player board | 1 vs 1 → Two players | 2 |
+| A free play board, new or saved | 1 vs 1 → Against the computer → Start or Resume | 3 |
+| A two-player board, new or saved | 1 vs 1 → Two players → Start or Resume | 3 |
 | Rules | How to play | 1 |
 | Tutorial | How to play → Play tutorial | 2 |
 | Stats | Stats | 1 |
@@ -433,18 +434,24 @@ The first tap a new player makes is a move on the board.
 
 ## Free play and two players
 
-- The 1 vs 1 note on the map opens one sheet with two cards. A card starts a game at once with the
-  defaults, or resumes the saved one. A small link changes board size and game length first.
+- The 1 vs 1 note on the map opens one note in two steps: who plays, then the board. First two
+  cards, each with the board and length its game starts with ("15 × 15 · Short"), or "resume your
+  game". A card opens the second step, that mode's own setup and one Start.
 - Two players on one phone shows whose turn it is with both names in their inks and the piece
   shape (D-04), and a banner at each change of turn.
 - Play again keeps the same setup.
 - A game has a dot budget by default (Game length Short or Long). Game length also offers an
   open-ended game, as on paper: a player stops and the opponent ends it with done (decision 0025).
-- **The setup.** The small link opens it inside the same note: Board (12, 15 or 20 points across)
-  and Game length (Short, Long or Open-ended), each a row of three choices above the cards, and one
-  line on the length chosen. The choices are remembered. With the setup open, a card starts a new
-  game; if a game of that kind is saved, a second note shows it on a small board and asks first:
-  Keep it or New game. Close leaves the note; the next time it opens with the link again.
+- **The setup.** The second step, under the mode's badge, name and one line: Board (12, 15 or 20
+  points across) and Game length (Short, Long or Open-ended), each a row of three choices, one line
+  on the length chosen, and Start in the mode's ink. Each mode remembers its own choices; both
+  start at 15 × 15 and Short. Back, or the Back icon, returns to the cards. Close leaves the note;
+  the next time it opens on the cards.
+- **A saved game.** When a game of the mode is saved, the second step shows it on a small board,
+  with its board, length, dots left and score: Resume is the big button, New game the small one
+  beside it. New game opens the setup, with "Your saved game ends when this one starts." above
+  Start; that line is the question before the saved game is replaced. Back returns to the saved
+  game.
 - **Stop.** In an open-ended game the tool bar holds Stop (and Undo in free play). Stop opens a
   note over the tool bar, as a booster preview does: "Stop? The computer takes what is left." (or
   "Blue takes what is left."), with the player's dots not joined to the edge circled on the board
@@ -459,7 +466,8 @@ The first tap a new player makes is a move on the board.
   and the line by Done say it. When the player stops, the line "The computer captures what is left." takes the
   tool bar's place, and the computer collects on its own, one dot at a time as in its turns, and
   ends the game itself.
-- The frames are on the [canvas](canvas/README.md#free-play-and-two-players).
+- The frames are on the canvas: [the note](canvas/README.md#1-vs-1-who-plays-then-the-board) and
+  [the game](canvas/README.md#free-play-and-two-players).
 
 ## Shop and rewarded ads
 

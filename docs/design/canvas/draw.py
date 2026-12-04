@@ -993,6 +993,8 @@ ICONS = {
     # Stop: a flag on its pole, waving, as a player plants it to say "my dots stay where they are".
     "flag": "M6 21.5V3 M6 4.5q3 -1.8 6 0t6.5 0v8.5q-3.5 1.8 -6.5 0t-6 0",
     "tick": "M4.5 12.5l4.5 4.5 10.5-10.5",
+    # A step back inside a note, as the app's Back icon (Doodles.BACK).
+    "left": "M15 5l-7 7 7 7",
     # Free play's plain Undo: the arrow alone.
     "back": "M9 14 L4 9 L9 4 M4 9 h10.5 a5.5 5.5 0 0 1 0 11 H11",
     # Undo: a dot at the bottom left, and a pen stroke from it that loops up and back to an arrowhead
@@ -2489,6 +2491,154 @@ def small_setup_frame(t, uid):
             f'{setup_note(t, small=True)}</div>')
 
 
+# 1 vs 1 (D-39): who plays, then the board. The note the map's 1 vs 1 opens has two steps. First the two cards,
+# each with the board and game length it remembers; a card opens the second step, that mode's own setup: Board,
+# Game length and one Start. With a saved game, the second step shows it with Resume, and New game opens the setup.
+VS_SETUPS = {"computer": ("15 × 15", "Short"), "two": ("20 × 20", "Open-ended")}  # what each mode remembers
+VS_MODES = {  # ink, name, the line under it on the second step, picture
+    "computer": ("blue", "Against the computer", "plays at your campaign strength", computer_pic),
+    "two": ("red", "Two players", "pass the phone, pure rules", people_pic),
+}
+VS_ENDS = "Your saved game ends when this one starts."
+
+
+def vs_title(t, back=False):
+    """The note's title row: 1 vs 1 in the map note's two inks, Close at the right; on the second step a Back
+    icon at the left."""
+    head = (f'<span style="color: {t["red"]}">1</span> <span style="color: {t["pencil"]}">vs</span> '
+            f'<span style="color: {t["blue"]}">1</span>')
+    left = icon_button(t, "left", "Back to who plays", style="margin-left: -12px") if back else ""
+    return (f'<div style="display: flex; align-items: center">{left}<span style="flex: 1; {DISPLAY}; '
+            f'white-space: nowrap">{head}</span>{icon_button(t, "close", "Close", style="margin-right: -10px")}</div>')
+
+
+def vs_note(t, inner, small, label="1 vs 1"):
+    pad = 12 if small else 16
+    return (f'<div role="dialog" aria-label="{label}" style="position: absolute; left: 10px; right: 10px; '
+            f'bottom: {12 if small else 16}px; box-sizing: border-box; padding: {pad - 4}px {pad}px {pad}px; '
+            f'display: flex; flex-direction: column; gap: {8 if small else 10}px; {note_style(t, 0.6)}">'
+            f'{tape(t, 40, -8, 56, -4)}{inner}</div>')
+
+
+def vs_card_line(mode, saved):
+    if saved:
+        return "resume your game"
+    size, length = VS_SETUPS[mode]
+    return f"{size} · {length}"
+
+
+def vs_pick_note(t, small=False, saved=False):
+    """The first step: who plays. Each card says the board and length its game starts with, or that it resumes
+    the saved one. No link: the setup is the next step of every card."""
+    height, pic, side = (72, 34, 12) if small else (88, 44, 16)
+    cards = "".join(play_card(t, VS_MODES[m][0], VS_MODES[m][1], vs_card_line(m, saved and m == "computer"),
+                              VS_MODES[m][3](t, pic), height, side) for m in ("computer", "two"))
+    return vs_note(t, vs_title(t) + f'<div style="display: flex; flex-direction: column; gap: 12px">{cards}</div>', small)
+
+
+def vs_mode_line(t, mode, small=False):
+    """The mode the player picked, where its card was: its picture and name in its ink, and one line on it."""
+    ink, name, line, pic = VS_MODES[mode]
+    holder = (f'<span style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 50%; background: {t[ink]}; '
+              f'display: flex; align-items: center; justify-content: center">{pic(t, 30)}</span>')
+    return (f'<div style="display: flex; align-items: center; gap: 10px; margin-top: -4px">{holder}'
+            f'<span style="display: flex; flex-direction: column; min-width: 0"><span style="{HAND24}; '
+            f'font-size: {26 if small else 28}px; line-height: 30px; color: {t[ink]}; white-space: nowrap">{name}</span>'
+            f'<span style="{SMALL}; font-weight: 700; color: {t["graphite"]}">{line}</span></span></div>')
+
+
+def vs_choices(t, small, size, length):
+    ch = 48 if small else 56
+    sizes = "".join(choice(t, f"{n} × {n}" == size, f"{n} × {n}", pic=lambda ink, k=k: size_pic(ink, k), height=ch)
+                    for n, k in ((12, 4), (15, 5), (20, 7)))
+    lengths = "".join(choice(t, name == length, name, sub, height=ch) for name, sub in LENGTHS)
+    gap = 8 if small else 10
+    label = f'{LABEL}; color: {t["graphite"]}; margin-bottom: -4px'
+    grid = f'display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: {gap}px'
+    return (f'<div style="{label}">Board</div><div style="{grid}">{sizes}</div>'
+            f'<div style="{label}">Game length</div><div style="{grid}">{lengths}</div>'
+            f'<div style="display: flex; align-items: center; gap: 6px; {SMALL}; font-weight: 700; color: {t["graphite"]}">'
+            f'{icon(ICONS["flag"], t["graphite"], 16, 2) if length == "Open-ended" else ""}{LENGTH_LINES[length]}</div>')
+
+
+def vs_start(t, mode, text="Start"):
+    """The one big button of the second step, in the mode's ink, where the card was."""
+    return main_button(t, text, extra=f'background: {t[VS_MODES[mode][0]]}; margin-top: 4px', icon_d=ICONS["next"])
+
+
+def vs_saved_game(t, uid, small=False):
+    """The saved game of the mode, as the replace question showed it: its small board, setup, dots left, score."""
+    size = 80 if small else 96
+    return (f'<div style="display: flex; gap: 12px; align-items: center">'
+            f'<div style="border: 1px solid {t["grid"]}; flex-shrink: 0">'
+            f'{board_svg(t, "free", uid + "m", size=size, sp=size / 15, mini=True)}</div>'
+            f'<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">'
+            f'<span style="{LABEL}">Your saved game</span>'
+            f'<span style="{SMALL}; color: {t["graphite"]}">15 × 15 · Short · {33 - len(FREE["red"])} dots left</span>'
+            f'<span style="{SMALL}; font-weight: 700"><span style="color: {t["red"]}">You 4</span> · '
+            f'<span style="color: {t["blue"]}">Computer 1</span></span></div></div>')
+
+
+def vs_setup_note(t, uid, mode="computer", small=False, saved=None):
+    """The second step, the mode's own setup. saved: None (no saved game), "saved" (the saved game with Resume
+    and a small New game) or "new" (after New game: the setup, the line on what ends, and Start)."""
+    size, length = VS_SETUPS[mode]
+    parts = vs_title(t, back=True) + vs_mode_line(t, mode, small)
+    if saved == "saved":
+        new = (f'<button type="button" style="height: 56px; box-sizing: border-box; border: 2px solid {t["blue"]}; '
+               f'{BUTTON_SHAPE}; background: {t["card"]}; color: {t["blue"]}; font-family: inherit; {LABEL}; '
+               f'padding: 0">New game</button>')
+        parts += (vs_saved_game(t, uid, small) +
+                  f'<div style="display: grid; grid-template-columns: 1fr 2fr; gap: 10px; margin-top: 4px">{new}'
+                  f'{main_button(t, "Resume", icon_d=ICONS["next"])}</div>')
+    else:
+        parts += vs_choices(t, small, size, length)
+        if saved == "new":
+            parts += (f'<div style="display: flex; align-items: center; gap: 6px; {SMALL}; font-weight: 700; '
+                      f'color: {t["red"]}">{icon(ICONS["info"], t["red"], 16, 2)}{VS_ENDS}</div>')
+        parts += vs_start(t, mode)
+    return vs_note(t, parts, small, VS_MODES[mode][1])
+
+
+def vs_frame(t, uid, note, small=False):
+    """A note over the map: on a 360 x 800 phone, or at 320 x 568 with the path moved up, as on the map."""
+    scrim = f'<div aria-hidden="true" style="position: absolute; inset: 0; background: {t["scrim"]}"></div>'
+    if small:
+        return map_frame(t, uid, scrim + note, w=SMALL_PHONE[0], h=SMALL_PHONE[1], shift=260)
+    return map_frame(t, uid, scrim + note)
+
+
+def vs_option_note(t, option, small=False):
+    """Options not chosen, drawn to compare: 2, the link becomes a button with an icon ("button"); 3, each card
+    shows its setup and has a small settings icon of its own ("card")."""
+    height, pic, side = (72, 34, 12) if small else (88, 44, 16)
+    if option == "button":
+        today = {"computer": "at your campaign strength", "two": "pass the phone, pure rules"}  # the cards' lines today
+        cards = "".join(play_card(t, VS_MODES[m][0], VS_MODES[m][1], today[m], VS_MODES[m][3](t, pic), height, side)
+                        for m in ("computer", "two"))
+        button = (f'<button type="button" style="height: 48px; box-sizing: border-box; border: 2px solid {t["blue_pale"]}; '
+                  f'{BUTTON_SHAPE}; background: {t["card"]}; color: {t["blue"]}; font-family: inherit; {LABEL}; '
+                  f'display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 16px">'
+                  f'{size_pic(t["blue"], 5)}Board and length<span style="{SMALL}; font-weight: 700; '
+                  f'color: {t["graphite"]}">15 × 15 · Short</span></button>')
+        inner = f'<div style="display: flex; flex-direction: column; gap: 12px">{cards}{button}</div>'
+        return vs_note(t, vs_title(t) + inner, small)
+    cards = []
+    for m in ("computer", "two"):
+        ink, name, _, pic_f = VS_MODES[m]
+        cog = (f'<span aria-label="Change the board" style="width: 48px; height: 48px; flex-shrink: 0; '
+               f'margin-right: -{side - 4}px; border-left: 1.5px solid {t["paper"]}; display: flex; '
+               f'align-items: center; justify-content: center">{icon(ICONS["settings"], t["paper"], 24, 1.6)}</span>')
+        cards.append(f'<button type="button" style="height: {height}px; box-sizing: border-box; border: none; '
+                     f'{BUTTON_SHAPE}; background: {t[ink]}; color: {t["paper"]}; font-family: inherit; '
+                     f'padding: 0 {side}px; display: flex; align-items: center; gap: {side - 4}px; text-align: left">'
+                     f'{pic_f(t, pic)}<span style="flex: 1; min-width: 0; display: flex; flex-direction: column">'
+                     f'<span style="{HAND24}; white-space: nowrap; overflow: hidden">{name}</span>'
+                     f'<span style="{SMALL}; font-weight: 700">{vs_card_line(m, False)}</span></span>{cog}</button>')
+    inner = f'<div style="display: flex; flex-direction: column; gap: 12px">{"".join(cards)}</div>'
+    return vs_note(t, vs_title(t) + inner, small)
+
+
 # -------------------------------------------------------------------- map ----
 
 STOPS = [  # (level, x, y, state, stars)
@@ -3150,6 +3300,40 @@ PLAY_FRAMES = [  # file stem, canvas name, title, drawer, size
 ]
 
 
+# 1 vs 1, who plays then the board (D-39): the chosen design on both phones, with and without a saved game, then
+# options 2 and 3, which were not chosen. Option 1 is the D-16 frame `play-setup`; option 4 is the design.
+VS_FRAMES = [  # file stem, canvas name, title, drawer, size
+    ("vs-pick", "VsPick", "1 vs 1: who plays, each card with its board and length",
+     lambda t, u: vs_frame(t, u, vs_pick_note(t)), (W, H)),
+    ("vs-pick-saved", "VsPickSaved", "1 vs 1: who plays, a game against the computer saved",
+     lambda t, u: vs_frame(t, u, vs_pick_note(t, saved=True)), (W, H)),
+    ("vs-setup-computer", "VsSetupComputer", "1 vs 1: Against the computer, its board and length, Start",
+     lambda t, u: vs_frame(t, u, vs_setup_note(t, u)), (W, H)),
+    ("vs-setup-two", "VsSetupTwo", "1 vs 1: Two players, their own board and length, Start",
+     lambda t, u: vs_frame(t, u, vs_setup_note(t, u, "two")), (W, H)),
+    ("vs-saved", "VsSaved", "1 vs 1: Against the computer with a saved game, Resume",
+     lambda t, u: vs_frame(t, u, vs_setup_note(t, u, saved="saved")), (W, H)),
+    ("vs-saved-new", "VsSavedNew", "1 vs 1: after New game, the setup and what ends",
+     lambda t, u: vs_frame(t, u, vs_setup_note(t, u, saved="new")), (W, H)),
+    ("small-vs-pick", "SmallVsPick", "Small phone: 1 vs 1, who plays",
+     lambda t, u: vs_frame(t, u, vs_pick_note(t, small=True), small=True), SMALL_PHONE),
+    ("small-vs-pick-saved", "SmallVsPickSaved", "Small phone: 1 vs 1, who plays, a game saved",
+     lambda t, u: vs_frame(t, u, vs_pick_note(t, small=True, saved=True), small=True), SMALL_PHONE),
+    ("small-vs-setup-computer", "SmallVsSetupComputer", "Small phone: 1 vs 1, Against the computer, Start",
+     lambda t, u: vs_frame(t, u, vs_setup_note(t, u, small=True), small=True), SMALL_PHONE),
+    ("small-vs-saved", "SmallVsSaved", "Small phone: 1 vs 1, a saved game, Resume",
+     lambda t, u: vs_frame(t, u, vs_setup_note(t, u, small=True, saved="saved"), small=True), SMALL_PHONE),
+    ("small-vs-saved-new", "SmallVsSavedNew", "Small phone: 1 vs 1, after New game",
+     lambda t, u: vs_frame(t, u, vs_setup_note(t, u, small=True, saved="new"), small=True), SMALL_PHONE),
+    ("vs-option-button", "VsOptionButton", "1 vs 1, option 2: the link becomes a button",
+     lambda t, u: vs_frame(t, u, vs_option_note(t, "button")), (W, H)),
+    ("vs-option-card", "VsOptionCard", "1 vs 1, option 3: the setup on each card, with a settings icon",
+     lambda t, u: vs_frame(t, u, vs_option_note(t, "card")), (W, H)),
+    ("small-vs-option-card", "SmallVsOptionCard", "Small phone: 1 vs 1, option 3",
+     lambda t, u: vs_frame(t, u, vs_option_note(t, "card", small=True), small=True), SMALL_PHONE),
+]
+
+
 # The board themes draw the game frames only, plus the threat with high-contrast pieces.
 THEME_STEMS = ("game-start", "game-threat", "game-big-capture", "game-drag", "result-win", "small-game-threat", "game-reef")
 THEME_FRAMES = [fr for stem in THEME_STEMS for fr in FRAMES if fr[0] == stem] + [
@@ -3297,6 +3481,11 @@ def jobs(only=None):
                          f"HolesRules{version[0]}"))
     if only in (None, "play"):
         for stem, name, title, draw, size in PLAY_FRAMES:
+            for version, t in THEMES.items():
+                out.append((f"{stem}-{version}", name + ("" if version == "light" else "Dark"), f"{title}, {version}",
+                            draw, size, t, f"{name}{version[0]}"))
+    if only in (None, "vs"):
+        for stem, name, title, draw, size in VS_FRAMES:
             for version, t in THEMES.items():
                 out.append((f"{stem}-{version}", name + ("" if version == "light" else "Dark"), f"{title}, {version}",
                             draw, size, t, f"{name}{version[0]}"))

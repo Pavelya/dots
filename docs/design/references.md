@@ -16,7 +16,7 @@ their rules.
 | [Board](#board) | 14 | Can I read dots, turns, boundaries and a crowded board? Can a level teach a rule? |
 | [Map](#map) | 7 | Can I find my next level, or replay an earlier one? Where does everything else wait? |
 | [Moment](#moment) | 11 | Do I see what changed and why? Captures, bosses, boosters, results. |
-| [Menus](#menus) | 10 | Can I start a level or a game with a friend, change settings, read a result? |
+| [Menus](#menus) | 13 | Can I start a level or a game with a friend, change settings, read a result? |
 | [Paper](#paper) | 3 | What should survive from ink on squared paper? |
 
 Where to look first:
@@ -35,6 +35,7 @@ Where to look first:
 | Daily puzzle | P03, M11, M12, U06 |
 | Playing with a friend | U09, U07 |
 | A way to play outside the levels | P08, U10, U11, U05 |
+| Setting up a quick game | U07, U12, U13, U14 |
 
 The IDs match the names of the private image files. Some numbers are unused because weaker
 references were left out.
@@ -538,6 +539,42 @@ what happens, not how it feels.
 
 **For Pinfold:** label a way to play in plain words that say who plays and what kind of game it
 is: "1 vs 1", "the computer or a friend", "no levels, any board".
+
+### U12 Chess.com: the opponent first, then the options and Play
+
+[Source page](https://support.chess.com/en/articles/8614091-how-can-i-play-against-the-chess-com-bots) ·
+A help page; its image links expire, so none is given
+
+**Shows:** Play Bots lists the opponents first. After the player picks one and a colour, Options
+sets the time control and the game type, and Play starts the game. On the app, Options is a tap
+away on the same screen.
+
+**For Pinfold:** in 1 vs 1, pick who you play first, then that game's setup, then one button that
+starts it. The setup sits on the way to the game, not behind a link.
+
+### U13 Dots-and-boxes apps: players and grid size before the game
+
+[Source page](https://apps.apple.com/us/app/id1317714354) ·
+[Second page](https://apps.apple.com/app/id1542318945) ·
+App Store listings; no image is given
+
+**Shows:** Dot And Box asks one player or two, then the grid size, from 7 × 7 to 12 × 12. Dots and
+Boxes Battle lets the player pick the number of squares across and down, from 3 to 7.
+
+**For Pinfold:** in a game on dots, the board size is the setting players expect to choose, next to
+who plays. It is chosen before the game, every time.
+
+### U14 Google's Minesweeper: one setting above the board
+
+[Source page](https://minesweeper.now/google-minesweeper) ·
+A guide to the game Google shows in search; no image is given
+
+**Shows:** Easy, Medium and Hard sit in a small menu above the board. Each changes the grid's size
+and its number of mines, and picking one starts a new board at once.
+
+**For Pinfold:** with no opponent to choose, one setting can stay in sight beside the game. Pinfold
+has two choices to make, who plays and the board, so it takes the two-step way of U12 and U13
+instead.
 
 ## Paper
 
