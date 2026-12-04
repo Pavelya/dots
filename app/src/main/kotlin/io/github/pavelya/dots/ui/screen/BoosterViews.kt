@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -49,6 +50,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dots.campaign.Campaign
@@ -79,21 +81,44 @@ internal fun boosterTools(ui: GameUiState, human: Player): List<BoosterTool> = B
     BoosterTool(booster, left, usable, waiting = booster == Booster.UNDO && left > 0 && !usable && ui.state.dotsPlaced(human) == 0)
 }
 
+/** The campaign's boosters on the game board: the [tools] in the tool bar, and what a tap on one does ([onBooster]). */
+internal class BoosterParts(val tools: List<BoosterTool>, val onBooster: (Booster) -> Unit)
+
 /**
  * The campaign's tool bar (canvas frame `game-start`; draw.py, `toolbar`): the five boosters as
- * icons with a count on each. A booster with none left is dashed and grey, with 0. One that cannot
+ * icons with a count on each, [height] dp tall. A booster with none left is dashed and grey, with 0. One that cannot
  * be used now (the computer's turn, a booster already used this turn, Undo before there is a turn
  * to take back) is grey on paper, with its count still red. A tap opens its preview ([onBooster]).
  * On the game board a used booster's count swells, and one Undo gives back counts up once it has
  * flown back ([ToolMotion]).
  */
 @Composable
-internal fun RowScope.BoosterBar(tools: List<BoosterTool>, style: Palette, onBooster: (Booster) -> Unit) {
-    for (tool in tools) BoosterButton(tool, style, Modifier.weight(1f)) { onBooster(tool.booster) }
+internal fun RowScope.BoosterBar(tools: List<BoosterTool>, style: Palette, height: Dp = 56.dp, onBooster: (Booster) -> Unit) {
+    for (tool in tools) BoosterButton(tool, style, Modifier.weight(1f), height) { onBooster(tool.booster) }
 }
 
+/**
+ * The boosters beside the board on a screen held sideways (canvas frames `wide-side-boss`,
+ * `wide-phone-level`): rows of three, the last row at the right, so the five sit three and two with
+ * Undo last, in the corner nearest the right thumb. Each is [height] dp tall, [gap] dp apart.
+ */
 @Composable
-private fun BoosterButton(tool: BoosterTool, style: Palette, modifier: Modifier, onClick: () -> Unit) {
+internal fun BoosterRows(boosters: BoosterParts, style: Palette, height: Dp, gap: Dp) {
+    Column(verticalArrangement = Arrangement.spacedBy(gap)) {
+        for (row in boosters.tools.chunked(BOOSTERS_IN_A_ROW)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
+                repeat(BOOSTERS_IN_A_ROW - row.size) { Spacer(Modifier.weight(1f)) }
+                BoosterBar(row, style, height, boosters.onBooster)
+            }
+        }
+    }
+}
+
+/** The boosters in a row beside the board. */
+private const val BOOSTERS_IN_A_ROW = 3
+
+@Composable
+private fun BoosterButton(tool: BoosterTool, style: Palette, modifier: Modifier, height: Dp, onClick: () -> Unit) {
     val any = tool.left > 0
     val name = boosterName(tool.booster)
     val motion = LocalToolMotion.current
@@ -103,7 +128,7 @@ private fun BoosterButton(tool: BoosterTool, style: Palette, modifier: Modifier,
         tool.waiting -> pluralStringResource(R.plurals.booster_tool_waiting, tool.left, name, tool.left)
         else -> pluralStringResource(R.plurals.booster_tool, tool.left, name, tool.left)
     }
-    Box(modifier.height(56.dp).onGloballyPositioned { motion?.spots?.tools?.set(tool.booster, it) }) {
+    Box(modifier.height(height).onGloballyPositioned { motion?.spots?.tools?.set(tool.booster, it) }) {
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier

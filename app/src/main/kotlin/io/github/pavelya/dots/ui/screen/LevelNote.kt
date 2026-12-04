@@ -33,6 +33,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dots.campaign.Level
 import dots.daily.DailyPuzzle
@@ -56,7 +57,7 @@ import io.github.pavelya.dots.ui.theme.Palette
  *
  * It grows out of the mission note, whose place on the screen [corner] gives, and goes back into it
  * ([motion], [NoteGrow]): the level opening's shrink played backward. Its words fade in as it
- * settles. While it leaves, the board takes taps again.
+ * settles. While it leaves, the board takes taps again. It is no wider than [noteWidth] ([noWiderThan]).
  */
 @Composable
 internal fun LevelNote(
@@ -65,6 +66,7 @@ internal fun LevelNote(
     onResume: () -> Unit,
     motion: NoteMotion,
     corner: () -> Rect?,
+    noteWidth: Dp = Dp.Unspecified,
 ) {
     val style = Palette.current
     val header = if (daily != null) stringResource(R.string.daily_title) else stringResource(R.string.level_title, level.world, level.number)
@@ -88,6 +90,7 @@ internal fun LevelNote(
         Box(
             contentAlignment = Alignment.TopCenter,
             modifier = Modifier
+                .noWiderThan(noteWidth)
                 .padding(start = side, end = side, bottom = bottom, top = 12.dp)
                 .onGloballyPositioned { own[0] = it.boundsInRoot() }
                 .grow(motion, corner) { own[0] }

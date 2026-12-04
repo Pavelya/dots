@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -48,6 +49,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.pavelya.dots.R
@@ -68,7 +70,7 @@ internal val BIG_BUTTON_SHAPE = RoundedCornerShape(topStart = 16.dp, topEnd = 20
  * Resume.
  *
  * It slides up as the board behind it dims, and down as it leaves ([motion]); while it leaves, the
- * board takes taps again.
+ * board takes taps again. It is no wider than [noteWidth] ([noWiderThan]).
  */
 @Composable
 internal fun PauseNote(
@@ -79,6 +81,7 @@ internal fun PauseNote(
     onToMap: () -> Unit,
     onRules: () -> Unit,
     motion: NoteMotion = rememberNoteMotion(),
+    noteWidth: Dp = Dp.Unspecified,
 ) {
     val style = Palette.current
     var asking by rememberSaveable { mutableStateOf(false) }
@@ -92,7 +95,7 @@ internal fun PauseNote(
             .then(if (motion.open) Modifier.pointerInput(Unit) { detectTapGestures { } } else Modifier) // the board under it takes no taps
             .semantics { paneTitle = title },
     ) {
-        TapedNote(style, Modifier.slideUp { motion.up }.padding(start = 30.dp, end = 30.dp, bottom = 40.dp)) {
+        TapedNote(style, Modifier.noWiderThan(noteWidth).slideUp { motion.up }.padding(start = 30.dp, end = 30.dp, bottom = 40.dp)) {
             if (asking && onRestart != null) {
                 Text(
                     stringResource(R.string.restart_question),
@@ -131,6 +134,12 @@ internal fun PauseNote(
         }
     }
 }
+
+/**
+ * A note over the board's middle no wider than [width], as on a phone held upright, when the board
+ * sits beside its sides or keeps to its own width (game-screens.md, "A screen held sideways").
+ */
+internal fun Modifier.noWiderThan(width: Dp): Modifier = if (width.isSpecified) widthIn(max = width) else this
 
 /** A note taped over the board: a card turned a little ([angle] degrees), with a strip of tape at the top. */
 @Composable

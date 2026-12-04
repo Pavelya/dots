@@ -93,7 +93,8 @@ import io.github.pavelya.dots.ui.theme.Palette
  *   ([onShare], with the share text), with a small Map.
  * - Daily puzzle failed: Retry, with a small Map, and the time to the next puzzle.
  *
- * Retry and Play again call [onAgain]. Back goes to the map ([onMap]).
+ * Retry and Play again call [onAgain]. Back goes to the map ([onMap]). The note is no wider than
+ * [noteWidth] ([noWiderThan]).
  *
  * With [sounds] (the game ended on this screen), the outcome's sound plays as the headline writes
  * in, and a stamp as each earned star lands; a solved daily puzzle's streak goes up with a sparkle
@@ -116,6 +117,7 @@ internal fun ResultNote(
     sounds: Boolean = false,
     adOffer: Booster? = null,
     onWatchAd: () -> Unit = {},
+    noteWidth: Dp = Dp.Unspecified,
 ) {
     val style = Palette.current
     BackHandler(onBack = onMap)
@@ -139,7 +141,7 @@ internal fun ResultNote(
             translationY = (1f - ResultReveal.slide(reveal.now)) * (size.height + 22.dp.toPx())
             rotationZ = ResultReveal.tip(reveal.now)
         }
-        TapedNote(style, coming.padding(start = 20.dp, end = 20.dp, bottom = 22.dp), angle = -1.5f) {
+        TapedNote(style, Modifier.noWiderThan(noteWidth).then(coming).padding(start = 20.dp, end = 20.dp, bottom = 22.dp), angle = -1.5f) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(6.dp),

@@ -228,7 +228,7 @@ class GameScreenshotTest(private val case: ThemeCase) {
         val parts = CampaignParts(
             title = "Level 15",
             mission = missionNote(level, level.status(state)),
-            boosters = { BoosterBar(listOf(BoosterTool(Booster.UNDO, 1, usable = true)), Palette.current) {} },
+            boosters = BoosterParts(listOf(BoosterTool(Booster.UNDO, 1, usable = true))) {},
             world = level.world,
         )
         return ui to parts
@@ -275,7 +275,7 @@ class GameScreenshotTest(private val case: ThemeCase) {
         val parts = CampaignParts(
             title = "Level 18",
             mission = missionNote(level, level.status(state)),
-            boosters = { BoosterBar(listOf(BoosterTool(Booster.WALL, 1, usable = true), BoosterTool(Booster.UNDO, 1, usable = true)), Palette.current) {} },
+            boosters = BoosterParts(listOf(BoosterTool(Booster.WALL, 1, usable = true), BoosterTool(Booster.UNDO, 1, usable = true))) {},
             world = level.world,
         )
         show(dark = dark) { Board(ui, campaign = parts) }
@@ -303,7 +303,7 @@ class GameScreenshotTest(private val case: ThemeCase) {
         val parts = CampaignParts(
             title = "Level 20",
             mission = missionNote(level, level.status(state)),
-            boosters = { BoosterBar(listOf(BoosterTool(Booster.UNDO, 1, usable = true)), Palette.current) {} },
+            boosters = BoosterParts(listOf(BoosterTool(Booster.UNDO, 1, usable = true))) {},
             world = level.world,
         )
         show(dark = dark) { Board(ui, campaign = parts) }
@@ -347,7 +347,7 @@ class GameScreenshotTest(private val case: ThemeCase) {
         val parts = CampaignParts(
             title = "Level 20",
             mission = missionNote(level, level.status(ui.state)),
-            boosters = { BoosterBar(level.boosters.map { (booster, left) -> BoosterTool(booster, left, usable = true) }, Palette.current) {} },
+            boosters = BoosterParts(level.boosters.map { (booster, left) -> BoosterTool(booster, left, usable = true) }) {},
             world = level.world,
         )
         show(dark = dark) { Board(ui, campaign = parts) }
@@ -786,7 +786,7 @@ internal object CanvasGame {
         return CampaignParts(
             title = "Level 7",
             mission = if (note) missionNote(level, status) else null,
-            boosters = { BoosterBar(tools, Palette.current) {} },
+            boosters = BoosterParts(tools) {},
             world = world,
         )
     }

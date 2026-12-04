@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -74,8 +75,10 @@ import androidx.compose.ui.semantics.SemanticsPropertyKey
 import androidx.compose.ui.semantics.SemanticsPropertyReceiver
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
@@ -200,6 +203,16 @@ import kotlinx.coroutines.flow.first
  * Between two people there is no photo: Blue's line, the board and Red's line are centred between
  * the top row and the tool bar ([twoPlayerFit]).
  *
+ * **Held sideways** (game-screens.md, "A screen held sideways"; the canvas frames `wide-*`), on a
+ * tablet or a phone, the board takes the full height and the parts above and below it move into the
+ * paper beside it ([gameLayout]). The left column holds the pause icon and the game's name, the
+ * opponent's photo with its bubble ([SidePhoto]), the boss's counter, the opponent's line and its
+ * dots left; the right column the mission note (or the tutorial's note), the player's line, its dots
+ * left and the tools: the boosters in rows of three ([BoosterRows]), Stop, or the collector's row.
+ * Both lines are level with the board's middle row. The level note's step and the out-of-dots note
+ * lie over the right column. TalkBack reads the left column, the board, then the right column. On a
+ * screen wider than the board where the upright layout wins, the parts keep to the board's width.
+ *
  * Every ink, size and text style comes from the theme ([Palette], [BoardStyle], [NoteText]); the
  * opponent's face is a picture ([Faces]).
  *
@@ -322,7 +335,7 @@ internal fun GameBoard(
     val below = if (ui.vsComputer) human else Player.RED
     val above = below.opponent
     // The daily puzzle has no tool bar: no boosters and no undo (decision 0023).
-    val toolBar = !guided && (if (campaign != null) campaign.boosters != null else ui.vsComputer || ui.openEnded)
+    val toolBar = hasToolBar(ui, campaign, guided)
     // Between two people the side to move is circled, and there is no photo: it is for the computer's face (decision 0045).
     val twoPlayers = !ui.vsComputer
     val chipLeaving by remember(landed, moment) { derivedStateOf { landed?.doubleDots == 1 && moment.now < DoubleDotEffect.CHIP_OUT } }
@@ -362,115 +375,25 @@ internal fun GameBoard(
     }
     BoxWithConstraints(modifier.fillMaxSize().background(style.paper).onGloballyPositioned { spots.screen = it }) {
         val bottom = PLAYER_LINE + if (toolBar) TOOL_BAR else 0.dp
-        val spacing = boardSpacing(maxWidth, maxHeight - TOP_ROW - bottom, state.width, state.height)
+        // Held sideways, the sides move into the paper beside the board (game-screens.md, "A screen held sideways").
+        val layout = gameLayout(maxWidth, maxHeight, state.width, state.height, bottom)
+        val spacing = layout.spacing
         val boardHeight = spacing * state.height
         val spare = maxHeight - TOP_ROW - bottom - boardHeight
-        // The tutorial's note takes the space just above the board, when there is that much.
-        val guideRoom = if (guided && spare >= GUIDE_ROOM) GUIDE_ROOM else 0.dp
-        val room = spare - guideRoom
         val countdown = if (ui.vsComputer && !ui.isOver) bossCountdown(state, above) else null
-        val fit = if (twoPlayers) twoPlayerFit(room) else opponentFit(room, countdown != null)
-        // Centred between two people: the paper under the player's line, so that Red's line has as much paper under it
-        // as Blue's line has above it.
-        val centredBelow = if (fit == OpponentFit.Centred) (room - OPPONENT_LINE - (PLAYER_LINE - SIDE_LINE) / 2) / 2 else 0.dp
-        // On a small phone the opponent's line moves into the top row, and the mission note narrows to make room.
-        val compact = fit == OpponentFit.TopRow
-        // The boss's counter sits right above the opponent's line; with the line in the top row, above the board when it fits.
-        val counter = countdown?.takeIf { !compact || room >= COUNTER + COUNTER_GAP }
         val boss = Faces.boss(ui.level)
         // In a level the computer's line runs the width, its dots left at the right end; free play keeps its line as it is.
         val computerLeft = shownState.dotsLeft(above).takeIf { ui.level != null && ui.vsComputer }
         val countText = computerLeft?.let { pluralStringResource(R.plurals.game_dots_left, it, it) }
-        val opponentLine = @Composable { inTopRow: Boolean, short: Boolean, place: Modifier ->
-            Row(place, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                if (computerLeft == null) {
-                    SideLine(
-                        above, names.of(above), shownScore(above), toMove = isToMove(ui, above), style, compact = inTopRow,
-                        swell = { scoreSwell(above) }, onTally = { spots.tally[above] = it }, extra = pearlNote(above), loop = twoPlayers,
-                    )
-                    stoppedChip(above)
-                } else {
-                    // In the top row the name gives way when the line and the mission note do not both fit.
-                    SideLine(
-                        above, names.of(above), shownScore(above), toMove = isToMove(ui, above), style, Modifier.weight(1f),
-                        compact = inTopRow, swell = { scoreSwell(above) }, onTally = { spots.tally[above] = it },
-                        nameMayGo = inTopRow, extra = listOfNotNull(pearlNote(above), countText).joinToString(", ").ifEmpty { null },
-                    )
-                    ComputerDotsLeft(computerLeft, short, style)
-                }
-            }
-        }
-        val levelLine = computerLeft != null
-        Column(Modifier.fillMaxSize()) {
-            val title = campaign?.title ?: stringResource(if (ui.vsComputer) R.string.play_free else R.string.play_two)
-            TopRow(showPause = !toolsGone, style = style, onPause = onPause, leaving = toolsOut) {
-                if (compact && levelLine) {
-                    // The line ends short of the narrowed mission note.
-                    opponentLine(true, true, Modifier.align(Alignment.CenterStart).fillMaxWidth().padding(start = 52.dp, end = TOP_ROW_NOTE))
-                } else if (compact) {
-                    // Between two people the loop reaches 10 dp left of the piece, so the line starts clear of the pause icon.
-                    Box(Modifier.align(Alignment.CenterStart).padding(start = if (twoPlayers) 66.dp else 52.dp)) { opponentLine(true, true, Modifier) }
-                } else {
-                    Text(
-                        title,
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = style.graphite,
-                        modifier = Modifier.align(Alignment.Center),
-                    )
-                }
-            }
-            Column(
-                modifier = Modifier.fillMaxWidth().weight(1f),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Bottom,
-            ) {
-                when (fit) {
-                    is OpponentFit.Above -> {
-                        // The world's board touches sit in the paper beside the full photo; they are the first to go.
-                        val touches = if (fit.full) Modifier.boardTouches(campaign?.world, style) else Modifier
-                        Box(Modifier.fillMaxWidth().then(touches), contentAlignment = Alignment.TopCenter) {
-                            Photo(fit.photo, if (stepShown || noBubble) look?.copy(bubble = null) else look, ui.strength, boss, style, noteBottom.takeIf { bubbleUnderNote })
-                        }
-                        Spacer(Modifier.height(8.dp))
-                        if (counter != null) {
-                            BossCounter(counter, style.ink(above), style)
-                            Spacer(Modifier.height(COUNTER_GAP))
-                        }
-                        opponentLine(false, false, if (levelLine) Modifier.fillMaxWidth().padding(horizontal = 16.dp) else Modifier)
-                        Spacer(Modifier.height(12.dp))
-                    }
-                    OpponentFit.Beside -> Box(Modifier.fillMaxWidth().height(BESIDE_ROOM)) {
-                        SmallPhoto(look, ui.strength, boss, style, Modifier.offset(x = 16.dp, y = 6.dp))
-                        // With a counter it takes the row's top and the line sits under it; without, the line is level with the photo.
-                        val beside = Modifier.padding(start = 16.dp + SMALL_PHOTO + 14.dp, top = if (counter != null) 0.dp else 6.dp + (SMALL_PHOTO - 40.dp) / 2)
-                        Column(if (levelLine) beside.fillMaxWidth().padding(end = 16.dp) else beside) {
-                            if (counter != null) {
-                                BossCounter(counter, style.ink(above), style)
-                                Spacer(Modifier.height(COUNTER_GAP))
-                            }
-                            opponentLine(false, true, if (levelLine) Modifier.fillMaxWidth() else Modifier)
-                        }
-                    }
-                    OpponentFit.Centred -> {
-                        opponentLine(false, false, Modifier)
-                        Spacer(Modifier.height(OPPONENT_LINE - SIDE_LINE))
-                    }
-                    OpponentFit.TopRow -> if (counter != null) {
-                        BossCounter(counter, style.ink(above), style)
-                        Spacer(Modifier.height(COUNTER_GAP))
-                    }
-                }
-                Spacer(Modifier.height(guideRoom))
-            }
+        val title = campaign?.title ?: stringResource(if (ui.vsComputer) R.string.play_free else R.string.play_two)
+        val board: @Composable (Modifier) -> Unit = { place ->
             PlayableBoard(
                 state = state,
                 style = boardStyle,
                 description = stringResource(R.string.board_description, state.width, state.height, status(ui, names)),
                 input = input,
                 preview = ui.preview,
-                modifier = Modifier
-                    .align(Alignment.CenterHorizontally)
+                modifier = place
                     .size(spacing * state.width, boardHeight)
                     .onGloballyPositioned { spots.board = it }
                     // A big capture and a bomb shake the board sideways (motion.md, "Big capture", "Boosters").
@@ -499,89 +422,42 @@ internal fun GameBoard(
                     onTouch()
                 },
             )
-            Row(
-                modifier = Modifier.fillMaxWidth().height(PLAYER_LINE).padding(horizontal = 16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                SideLine(
-                    below, names.of(below), shownScore(below), toMove = isToMove(ui, below), style, swell = { scoreSwell(below) },
-                    onTally = { spots.tally[below] = it }, extra = pearlNote(below), loop = twoPlayers,
-                )
-                // The chip grows in with the booster, swells as it turns to ×1, and shrinks away after the second dot.
-                val chip = ui.doubleDots ?: 1.takeIf { chipLeaving }
-                chip?.let {
-                    val scale = Modifier.graphicsLayer {
-                        val size = when {
-                            landed?.doubleDots == 2 -> DoubleDotEffect.chipSwell(moment.now)
-                            landed?.doubleDots == 1 -> DoubleDotEffect.chipOut(moment.now)
-                            used?.booster == Booster.DOUBLE_DOT -> DoubleDotEffect.chipIn(boosting.now)
-                            else -> 1f
-                        }
-                        scaleX = size
-                        scaleY = size
+        }
+        // The player's line: its piece, name, tally and score, and after a Double dot the chip beside the name.
+        val playerLine: @Composable () -> Unit = {
+            SideLine(
+                below, names.of(below), shownScore(below), toMove = isToMove(ui, below), style, swell = { scoreSwell(below) },
+                onTally = { spots.tally[below] = it }, extra = pearlNote(below), loop = twoPlayers,
+            )
+            // The chip grows in with the booster, swells as it turns to ×1, and shrinks away after the second dot.
+            val chip = ui.doubleDots ?: 1.takeIf { chipLeaving }
+            chip?.let {
+                val scale = Modifier.graphicsLayer {
+                    val size = when {
+                        landed?.doubleDots == 2 -> DoubleDotEffect.chipSwell(moment.now)
+                        landed?.doubleDots == 1 -> DoubleDotEffect.chipOut(moment.now)
+                        used?.booster == Booster.DOUBLE_DOT -> DoubleDotEffect.chipIn(boosting.now)
+                        else -> 1f
                     }
-                    DoubleDotChip(it, style, Modifier.padding(start = 10.dp).then(scale))
+                    scaleX = size
+                    scaleY = size
                 }
-                if (stopper == below) Spacer(Modifier.width(12.dp))
-                stoppedChip(below)
-                Spacer(Modifier.weight(1f))
-                val dotsLeft = shownState.dotsLeft(below)
-                when {
-                    dotsLeft != null -> DotsLeft(dotsLeft, below, style)
-                    // An open-ended game has no limit (canvas frame `game-free-open`).
-                    ui.openEnded -> Text(stringResource(R.string.length_open_detail), style = NoteText.label, color = style.graphite)
-                }
-            }
-            Spacer(Modifier.height(centredBelow))
-            if (toolBar) {
-                // Five boosters in the campaign, and the tools of an open-ended game, fit with less room around them
-                // (draw.py, `toolbar` and `free_toolbar`).
-                val tight = campaign != null || ui.openEnded
-                val side = if (tight) 12.dp else 18.dp
-                val gap = if (tight) 10.dp else 14.dp
-                Box(Modifier.fillMaxWidth().height(TOOL_BAR)) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .graphicsLayer { translationY = barAway() * size.height }
-                            .padding(start = side, end = side, bottom = 8.dp),
-                    ) {
-                        val tools = Modifier.fillMaxWidth().height(56.dp)
-                        // At the end the tools slide down and leave, and Result takes their place (motion.md, End of game).
-                        // Out of dots, they leave for the out-of-dots note.
-                        // A booster preview's note, and Stop's, covers them (canvas frames `game-undo`, `game-free-stop`).
-                        when {
-                            toolsGone || barGone || ui.aim != null || ui.askingStop -> Unit
-                            campaign != null -> Row(tools, horizontalArrangement = Arrangement.spacedBy(gap)) {
-                                CompositionLocalProvider(LocalToolMotion provides toolMotion) { campaign.boosters?.invoke(this) }
-                            }
-                            ui.openEnded && state.stopper != null -> AfterStop(ui, human, names, style, stopping, gap, onUndo, onDone, onStop, tools)
-                            ui.openEnded -> OpenEndedTools(ui, enabled = true, style, gap, onUndo, onStop, tools)
-                            else -> Row(tools, horizontalArrangement = Arrangement.spacedBy(gap)) {
-                                FreeTool(stringResource(R.string.game_undo), Doodles.UNDO, ui.canUndo && !ui.thinking, style, onUndo, Modifier.weight(1f))
-                                repeat(3) { Spacer(Modifier.weight(1f)) }
-                            }
-                        }
-                    }
-                    if (outOfDots != null && !toolsGone) {
-                        // It slides up into the tool bar's place, and at the end slides down as the tool bar would.
-                        OutOfDotsNote(
-                            outOfDots,
-                            style,
-                            written = { OutOfDots.head(outClock.now) },
-                            modifier = Modifier
-                                .align(Alignment.BottomCenter)
-                                .graphicsLayer { translationY = (1f - OutOfDots.noteIn(outClock.now) + toolsOut()) * size.height }
-                                .padding(start = 10.dp, end = 10.dp, bottom = 6.dp),
-                        )
-                    }
-                }
+                DoubleDotChip(it, style, Modifier.padding(start = 10.dp).then(scale))
             }
         }
-        if (guide == null) {
-            // The note ticks its boxes when the capture's points land, then swells; at 3 dots left it swings once.
-            // As the level opening shrinks into it, it shows through.
-            note?.let {
+        // The player's dots left, or "no limit" in an open-ended game (canvas frame `game-free-open`).
+        val playerLeft: @Composable () -> Unit = {
+            val dotsLeft = shownState.dotsLeft(below)
+            when {
+                dotsLeft != null -> DotsLeft(dotsLeft, below, style)
+                ui.openEnded -> Text(stringResource(R.string.length_open_detail), style = NoteText.label, color = style.graphite)
+                else -> Unit
+            }
+        }
+        // The note ticks its boxes when the capture's points land, then swells; at 3 dots left it swings once.
+        // As the level opening shrinks into it, it shows through. The tutorial's note shows in its place.
+        val missionNote: @Composable BoxScope.(Dp) -> Unit = { width ->
+            note?.takeIf { guide == null }?.let {
                 val shown = { campaign?.missionShown?.invoke() ?: 1f }
                 // The step's hand fades on its own, as the level note grows out of the note.
                 val hand = levelStep?.takeIf { stepShown && meeting == null }?.let { step -> { step.up } }
@@ -593,22 +469,286 @@ internal fun GameBoard(
                     alpha = if (hand == null) shown() else 1f
                 }
                 val measured = Modifier.align(Alignment.TopEnd).onGloballyPositioned { noteBottom = it.positionInRoot().y + it.size.height }
-                MissionNote(style, measured.then(swing), if (compact) 120.dp else 136.dp, campaign?.onMission, campaign?.onMissionPlaced, hand, shown, it)
+                MissionNote(style, measured.then(swing), width, campaign?.onMission, campaign?.onMissionPlaced, hand, shown, it)
             }
         }
-        if (guide != null) {
-            // Its bottom 4 dp above the board; with no room there, over the board's top rows.
-            val place = if (guideRoom > 0.dp) {
-                Modifier.align(Alignment.BottomCenter).padding(bottom = bottom + boardHeight + 4.dp)
-            } else {
-                Modifier.align(Alignment.TopCenter).padding(top = TOP_ROW + spare + 6.dp)
-            }
-            TutorialNote(guide, input.method, style, onSkipGuide, place.padding(horizontal = 14.dp))
-        }
-        if (levelStep != null && stepShown) {
-            // Over the player's line and the tool bar, 10 dp from the sides and 6 dp from the bottom (draw.py, `step_note`).
-            val place = Modifier.align(Alignment.BottomCenter).slideUp { levelStep.up }.padding(start = 10.dp, end = 10.dp, bottom = 6.dp)
+        // The level note's step, or the step that teaches rocks or pearls, over the player's line and the tool bar.
+        val stepNote: @Composable (Modifier) -> Unit = { place ->
             if (meeting != null) MeetingStep(meeting, style, onSkipStep, place) else LevelNoteStep(style, onSkipStep, place)
+        }
+        when (layout) {
+            is GameLayout.Side -> {
+                val lineTop = layout.lineTop
+                // TalkBack reads the left column, the board, then the right column.
+                Box(Modifier.align(Alignment.TopStart).width(layout.column).fillMaxHeight().semantics { isTraversalGroup = true; traversalIndex = 0f }) {
+                    TopRow(showPause = !toolsGone, style = style, onPause = onPause, leaving = toolsOut) {
+                        Text(
+                            title,
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = style.graphite,
+                            maxLines = 1,
+                            modifier = Modifier.align(Alignment.CenterStart).padding(start = 56.dp, end = 8.dp),
+                        )
+                    }
+                    // The boss's counter sits right above the opponent's line, and the photo above that.
+                    val counterTop = lineTop - COUNTER - COUNTER_GAP
+                    if (ui.vsComputer) {
+                        val photoBottom = if (countdown != null) counterTop else lineTop
+                        val bubbled = if (stepShown || noBubble) look?.copy(bubble = null) else look
+                        SidePhoto(photoBottom - TOP_ROW >= SIDE_FULL_PHOTO_ROOM, bubbled, ui.strength, boss, style, layout.column, photoBottom)
+                    }
+                    if (countdown != null) {
+                        Box(Modifier.fillMaxWidth().offset(y = counterTop), contentAlignment = Alignment.TopCenter) {
+                            BossCounter(countdown, style.ink(above), style)
+                        }
+                    }
+                    Column(Modifier.fillMaxWidth().offset(y = lineTop), horizontalAlignment = Alignment.CenterHorizontally) {
+                        SideLine(
+                            above, names.of(above), shownScore(above), toMove = isToMove(ui, above), style, swell = { scoreSwell(above) },
+                            onTally = { spots.tally[above] = it }, extra = listOfNotNull(pearlNote(above), countText).joinToString(", ").ifEmpty { null },
+                            loop = twoPlayers,
+                        )
+                        Row(
+                            modifier = Modifier.height(if (computerLeft != null) 24.dp else SIDE_UNDER_LINE),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            stoppedChip(above)
+                            computerLeft?.let { ComputerDotsLeft(it, short = false, style) }
+                        }
+                    }
+                }
+                Box(Modifier.align(Alignment.Center).semantics { isTraversalGroup = true; traversalIndex = 1f }) { board(Modifier) }
+                Box(Modifier.align(Alignment.TopEnd).width(layout.column).fillMaxHeight().semantics { isTraversalGroup = true; traversalIndex = 2f }) {
+                    missionNote(136.dp)
+                    guide?.let { TutorialNote(it, input.method, style, onSkipGuide, Modifier.align(Alignment.TopCenter).padding(top = 6.dp, start = 14.dp, end = 14.dp)) }
+                    Column(Modifier.fillMaxWidth().offset(y = lineTop), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Row(Modifier.height(SIDE_LINE), verticalAlignment = Alignment.CenterVertically) { playerLine() }
+                        Row(
+                            modifier = Modifier.height(SIDE_UNDER_LINE),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            stoppedChip(below)
+                            playerLeft()
+                        }
+                    }
+                    if (toolBar) {
+                        // At the end, and out of dots, the tools slide down off the screen.
+                        val away = layout.height - layout.toolsTop
+                        Box(
+                            Modifier
+                                .fillMaxWidth()
+                                .offset(y = layout.toolsTop)
+                                .graphicsLayer { translationY = barAway() * away.toPx() }
+                                .padding(horizontal = 16.dp),
+                        ) {
+                            val height = layout.toolHeight
+                            val gap = layout.toolGap
+                            val tools = Modifier.fillMaxWidth().height(height)
+                            when {
+                                toolsGone || barGone || ui.aim != null || ui.askingStop -> Unit
+                                campaign != null -> CompositionLocalProvider(LocalToolMotion provides toolMotion) {
+                                    campaign.boosters?.let { BoosterRows(it, style, height, gap) }
+                                }
+                                ui.openEnded && state.stopper != null ->
+                                    AfterStop(ui, human, names, style, stopping, gap, onUndo, onDone, onStop, Modifier.fillMaxWidth(), stacked = true, height = height)
+                                ui.openEnded -> OpenEndedTools(ui, enabled = true, style, gap, onUndo, onStop, tools, places = 3, height = height)
+                                else -> Row(tools, horizontalArrangement = Arrangement.spacedBy(gap)) {
+                                    repeat(2) { Spacer(Modifier.weight(1f)) }
+                                    FreeTool(stringResource(R.string.game_undo), Doodles.UNDO, ui.canUndo && !ui.thinking, style, onUndo, Modifier.weight(1f), height = height)
+                                }
+                            }
+                        }
+                        if (outOfDots != null && !toolsGone) {
+                            // It comes up in the tools' place, and at the end slides down as they would.
+                            OutOfDotsNote(
+                                outOfDots,
+                                style,
+                                written = { OutOfDots.head(outClock.now) },
+                                modifier = Modifier
+                                    .offset(y = layout.toolsTop)
+                                    .graphicsLayer { translationY = (1f - OutOfDots.noteIn(outClock.now)) * size.height + toolsOut() * away.toPx() }
+                                    .padding(start = 10.dp, end = 10.dp),
+                            )
+                        }
+                    }
+                    if (levelStep != null && stepShown) {
+                        stepNote(Modifier.overColumn(lineTop - 8.dp, layout.height).slideUp { levelStep.up }.padding(start = 10.dp, end = 10.dp, bottom = 6.dp))
+                    }
+                }
+            }
+            is GameLayout.Upright -> {
+                // The tutorial's note takes the space just above the board, when there is that much.
+                val guideRoom = if (guided && spare >= GUIDE_ROOM) GUIDE_ROOM else 0.dp
+                val room = spare - guideRoom
+                val fit = if (twoPlayers) twoPlayerFit(room) else opponentFit(room, countdown != null)
+                // Centred between two people: the paper under the player's line, so that Red's line has as much paper under it
+                // as Blue's line has above it.
+                val centredBelow = if (fit == OpponentFit.Centred) (room - OPPONENT_LINE - (PLAYER_LINE - SIDE_LINE) / 2) / 2 else 0.dp
+                // On a small phone the opponent's line moves into the top row, and the mission note narrows to make room.
+                val compact = fit == OpponentFit.TopRow
+                // The boss's counter sits right above the opponent's line; with the line in the top row, above the board when it fits.
+                val counter = countdown?.takeIf { !compact || room >= COUNTER + COUNTER_GAP }
+                val opponentLine = @Composable { inTopRow: Boolean, short: Boolean, place: Modifier ->
+                    Row(place, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        if (computerLeft == null) {
+                            SideLine(
+                                above, names.of(above), shownScore(above), toMove = isToMove(ui, above), style, compact = inTopRow,
+                                swell = { scoreSwell(above) }, onTally = { spots.tally[above] = it }, extra = pearlNote(above), loop = twoPlayers,
+                            )
+                            stoppedChip(above)
+                        } else {
+                            // In the top row the name gives way when the line and the mission note do not both fit.
+                            SideLine(
+                                above, names.of(above), shownScore(above), toMove = isToMove(ui, above), style, Modifier.weight(1f),
+                                compact = inTopRow, swell = { scoreSwell(above) }, onTally = { spots.tally[above] = it },
+                                nameMayGo = inTopRow, extra = listOfNotNull(pearlNote(above), countText).joinToString(", ").ifEmpty { null },
+                            )
+                            ComputerDotsLeft(computerLeft, short, style)
+                        }
+                    }
+                }
+                val levelLine = computerLeft != null
+                // On a screen wider than the board, as a foldable held sideways, the parts keep to the board's width.
+                Box(Modifier.align(Alignment.TopCenter).width(layout.width).fillMaxHeight()) {
+                    Column(Modifier.fillMaxSize()) {
+                        TopRow(showPause = !toolsGone, style = style, onPause = onPause, leaving = toolsOut) {
+                            if (compact && levelLine) {
+                                // The line ends short of the narrowed mission note.
+                                opponentLine(true, true, Modifier.align(Alignment.CenterStart).fillMaxWidth().padding(start = 52.dp, end = TOP_ROW_NOTE))
+                            } else if (compact) {
+                                // Between two people the loop reaches 10 dp left of the piece, so the line starts clear of the pause icon.
+                                Box(Modifier.align(Alignment.CenterStart).padding(start = if (twoPlayers) 66.dp else 52.dp)) { opponentLine(true, true, Modifier) }
+                            } else {
+                                Text(
+                                    title,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    color = style.graphite,
+                                    modifier = Modifier.align(Alignment.Center),
+                                )
+                            }
+                        }
+                        Column(
+                            modifier = Modifier.fillMaxWidth().weight(1f),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Bottom,
+                        ) {
+                            when (fit) {
+                                is OpponentFit.Above -> {
+                                    // The world's board touches sit in the paper beside the full photo; they are the first to go.
+                                    val touches = if (fit.full) Modifier.boardTouches(campaign?.world, style) else Modifier
+                                    Box(Modifier.fillMaxWidth().then(touches), contentAlignment = Alignment.TopCenter) {
+                                        Photo(fit.photo, if (stepShown || noBubble) look?.copy(bubble = null) else look, ui.strength, boss, style, noteBottom.takeIf { bubbleUnderNote })
+                                    }
+                                    Spacer(Modifier.height(8.dp))
+                                    if (counter != null) {
+                                        BossCounter(counter, style.ink(above), style)
+                                        Spacer(Modifier.height(COUNTER_GAP))
+                                    }
+                                    opponentLine(false, false, if (levelLine) Modifier.fillMaxWidth().padding(horizontal = 16.dp) else Modifier)
+                                    Spacer(Modifier.height(12.dp))
+                                }
+                                OpponentFit.Beside -> Box(Modifier.fillMaxWidth().height(BESIDE_ROOM)) {
+                                    SmallPhoto(look, ui.strength, boss, style, Modifier.offset(x = 16.dp, y = 6.dp))
+                                    // With a counter it takes the row's top and the line sits under it; without, the line is level with the photo.
+                                    val beside = Modifier.padding(start = 16.dp + SMALL_PHOTO + 14.dp, top = if (counter != null) 0.dp else 6.dp + (SMALL_PHOTO - 40.dp) / 2)
+                                    Column(if (levelLine) beside.fillMaxWidth().padding(end = 16.dp) else beside) {
+                                        if (counter != null) {
+                                            BossCounter(counter, style.ink(above), style)
+                                            Spacer(Modifier.height(COUNTER_GAP))
+                                        }
+                                        opponentLine(false, true, if (levelLine) Modifier.fillMaxWidth() else Modifier)
+                                    }
+                                }
+                                OpponentFit.Centred -> {
+                                    opponentLine(false, false, Modifier)
+                                    Spacer(Modifier.height(OPPONENT_LINE - SIDE_LINE))
+                                }
+                                OpponentFit.TopRow -> if (counter != null) {
+                                    BossCounter(counter, style.ink(above), style)
+                                    Spacer(Modifier.height(COUNTER_GAP))
+                                }
+                            }
+                            Spacer(Modifier.height(guideRoom))
+                        }
+                        board(Modifier.align(Alignment.CenterHorizontally))
+                        Row(
+                            modifier = Modifier.fillMaxWidth().height(PLAYER_LINE).padding(horizontal = 16.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            playerLine()
+                            if (stopper == below) Spacer(Modifier.width(12.dp))
+                            stoppedChip(below)
+                            Spacer(Modifier.weight(1f))
+                            playerLeft()
+                        }
+                        Spacer(Modifier.height(centredBelow))
+                        if (toolBar) {
+                            // Five boosters in the campaign, and the tools of an open-ended game, fit with less room around them
+                            // (draw.py, `toolbar` and `free_toolbar`).
+                            val tight = campaign != null || ui.openEnded
+                            val side = if (tight) 12.dp else 18.dp
+                            val gap = if (tight) 10.dp else 14.dp
+                            Box(Modifier.fillMaxWidth().height(TOOL_BAR)) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .graphicsLayer { translationY = barAway() * size.height }
+                                        .padding(start = side, end = side, bottom = 8.dp),
+                                ) {
+                                    val tools = Modifier.fillMaxWidth().height(56.dp)
+                                    // At the end the tools slide down and leave, and Result takes their place (motion.md, End of game).
+                                    // Out of dots, they leave for the out-of-dots note.
+                                    // A booster preview's note, and Stop's, covers them (canvas frames `game-undo`, `game-free-stop`).
+                                    when {
+                                        toolsGone || barGone || ui.aim != null || ui.askingStop -> Unit
+                                        campaign != null -> Row(tools, horizontalArrangement = Arrangement.spacedBy(gap)) {
+                                            CompositionLocalProvider(LocalToolMotion provides toolMotion) {
+                                                campaign.boosters?.let { BoosterBar(it.tools, style, onBooster = it.onBooster) }
+                                            }
+                                        }
+                                        ui.openEnded && state.stopper != null -> AfterStop(ui, human, names, style, stopping, gap, onUndo, onDone, onStop, tools)
+                                        ui.openEnded -> OpenEndedTools(ui, enabled = true, style, gap, onUndo, onStop, tools)
+                                        else -> Row(tools, horizontalArrangement = Arrangement.spacedBy(gap)) {
+                                            FreeTool(stringResource(R.string.game_undo), Doodles.UNDO, ui.canUndo && !ui.thinking, style, onUndo, Modifier.weight(1f))
+                                            repeat(3) { Spacer(Modifier.weight(1f)) }
+                                        }
+                                    }
+                                }
+                                if (outOfDots != null && !toolsGone) {
+                                    // It slides up into the tool bar's place, and at the end slides down as the tool bar would.
+                                    OutOfDotsNote(
+                                        outOfDots,
+                                        style,
+                                        written = { OutOfDots.head(outClock.now) },
+                                        modifier = Modifier
+                                            .align(Alignment.BottomCenter)
+                                            .graphicsLayer { translationY = (1f - OutOfDots.noteIn(outClock.now) + toolsOut()) * size.height }
+                                            .padding(start = 10.dp, end = 10.dp, bottom = 6.dp),
+                                    )
+                                }
+                            }
+                        }
+                    }
+                    missionNote(if (compact) 120.dp else 136.dp)
+                    if (guide != null) {
+                        // Its bottom 4 dp above the board; with no room there, over the board's top rows.
+                        val place = if (guideRoom > 0.dp) {
+                            Modifier.align(Alignment.BottomCenter).padding(bottom = bottom + boardHeight + 4.dp)
+                        } else {
+                            Modifier.align(Alignment.TopCenter).padding(top = TOP_ROW + spare + 6.dp)
+                        }
+                        TutorialNote(guide, input.method, style, onSkipGuide, place.padding(horizontal = 14.dp))
+                    }
+                    if (levelStep != null && stepShown) {
+                        // Over the player's line and the tool bar, 10 dp from the sides and 6 dp from the bottom (draw.py, `step_note`).
+                        stepNote(Modifier.align(Alignment.BottomCenter).slideUp { levelStep.up }.padding(start = 10.dp, end = 10.dp, bottom = 6.dp))
+                    }
+                }
+            }
         }
         if (twoPlayers) TurnHeard(ui, names, Modifier.align(Alignment.TopStart))
         CaptureOverlay(landed, moment, state, spots, style)
@@ -708,6 +848,102 @@ internal fun opponentFit(room: Dp, counter: Boolean): OpponentFit {
  */
 internal fun boardSpacing(width: Dp, height: Dp, columns: Int, rows: Int): Dp =
     floor(min(width.value / columns, height.value / rows)).coerceAtLeast(1f).dp
+
+/** Whether the game screen has a tool bar: the campaign's boosters, or the tools of free play and an open-ended game. */
+internal fun hasToolBar(ui: GameUiState, campaign: CampaignParts?, guided: Boolean): Boolean =
+    !guided && (if (campaign != null) campaign.boosters != null else ui.vsComputer || ui.openEnded)
+
+/** How [GameBoard] lays out [ui]'s game on a screen [width] x [height] dp, for the notes laid over it. */
+internal fun gameLayout(width: Dp, height: Dp, ui: GameUiState, campaign: CampaignParts?, guided: Boolean): GameLayout =
+    gameLayout(width, height, ui.state.width, ui.state.height, PLAYER_LINE + if (hasToolBar(ui, campaign, guided)) TOOL_BAR else 0.dp)
+
+/**
+ * How the game screen lays out on a screen [width] x [height] dp, the room between the system bars
+ * (game-screens.md, "A screen held sideways"; flows.md, Wireframes, the layout rules, "Held
+ * sideways"). The upright layout puts the opponent above a [columns] x [rows] board and the player's
+ * line and tool bar, [below] dp, under it; the side layout puts them beside it. The side layout is
+ * taken when its spacing is no more than 2 dp under the upright one's: on a tablet or a phone held
+ * sideways, and a 4 : 3 tablet held sideways, but never on a screen held upright.
+ */
+internal fun gameLayout(width: Dp, height: Dp, columns: Int, rows: Int, below: Dp): GameLayout {
+    val upright = boardSpacing(width, height - TOP_ROW - below, columns, rows)
+    val side = sideSpacing(width, height, columns, rows)
+    if (side != null && side >= upright - SIDE_GIVES) return GameLayout.Side(side, width, height, columns)
+    // A board narrower than the screen keeps the parts to its width, so nothing runs to the corners.
+    val keep = if (floor(width.value / columns) > upright.value) upright * columns else width
+    return GameLayout.Upright(upright, keep)
+}
+
+/**
+ * The side layout's spacing: the largest whole dp at which the board fills the [height] less
+ * [SIDE_GAP] above and below, and leaves [SIDE_COLUMN] of paper on each side; null when there is no
+ * such room.
+ */
+internal fun sideSpacing(width: Dp, height: Dp, columns: Int, rows: Int): Dp? {
+    val spacing = floor(min((height - SIDE_GAP * 2).value / rows, (width - SIDE_COLUMN * 2).value / columns))
+    return if (spacing >= 1f) spacing.dp else null
+}
+
+/** The game screen's layout ([gameLayout]): the board's [spacing] and where the parts round it go. */
+internal sealed interface GameLayout {
+    val spacing: Dp
+
+    /** The phone's layout: the opponent above the board, the player and the tool bar under it, all kept to [width]. */
+    data class Upright(override val spacing: Dp, val width: Dp) : GameLayout
+
+    /**
+     * The sides beside the board on a screen [width] x [height] dp (canvas frames `wide-side-*`,
+     * `wide-phone-*`): the board, [columns] points across, in the middle; the opponent in the
+     * paper to its left and the player in the paper to its right, both lines level with its middle.
+     */
+    data class Side(override val spacing: Dp, val width: Dp, val height: Dp, val columns: Int) : GameLayout {
+        /** Each side's column: the paper beside the board, in whole dp. */
+        val column: Dp get() = floor(((width - spacing * columns) / 2).value).dp
+
+        /** The top of both sides' lines, which centres them on the board's middle row. */
+        val lineTop: Dp get() = height / 2 - SIDE_LINE / 2
+
+        /** A phone held sideways has room for a shorter tool bar only. */
+        private val tall: Boolean get() = height >= SIDE_TALL
+
+        /** The top of the tools, under the player's line and its dots left. */
+        val toolsTop: Dp get() = lineTop + if (tall) 80.dp else 72.dp
+
+        /** The boosters, Stop and Done: 56 dp tall, 48 dp on a phone held sideways. */
+        val toolHeight: Dp get() = if (tall) 56.dp else 48.dp
+
+        /** The paper between the tools. */
+        val toolGap: Dp get() = if (tall) 10.dp else 8.dp
+    }
+}
+
+/** The least paper beside the board for each side's column. */
+private val SIDE_COLUMN = 240.dp
+
+/** The least paper between the board and the system bars above and below it, held sideways. */
+private val SIDE_GAP = 4.dp
+
+/** How much smaller the side layout's spacing may be than the upright one's, and still be taken. */
+private val SIDE_GIVES = 2.dp
+
+/** The least height that takes the side layout's full tool bar: a tablet's, not a phone's. */
+private val SIDE_TALL = 480.dp
+
+/** The row under a side's line: its dots left, "no limit", or the "stopped" chip. */
+private val SIDE_UNDER_LINE = 28.dp
+
+/** The room the full photo needs above the line beside the board: 8 dp of tape, the photo, 12 dp under it, and its bubble above. */
+private val SIDE_FULL_PHOTO_ROOM = 8.dp + FULL_PHOTO + 12.dp + 44.dp
+
+/**
+ * Lays a note over the right column beside the board, as it lies over the player's line and the tool
+ * bar on a phone: its top at [top], or higher when it would reach past the bottom of the room, [height].
+ */
+internal fun Modifier.overColumn(top: Dp, height: Dp): Modifier = layout { measurable, constraints ->
+    val placeable = measurable.measure(constraints.copy(minHeight = 0))
+    val y = min(top.roundToPx(), height.roundToPx() - placeable.height).coerceAtLeast(0)
+    layout(placeable.width, y + placeable.height) { placeable.place(0, y) }
+}
 
 private fun isToMove(ui: GameUiState, player: Player): Boolean = !ui.isOver && ui.state.toMove == player
 
@@ -885,22 +1121,58 @@ private fun Photo(size: Dp, look: OpponentLook?, strength: Strength?, boss: Boss
     val density = LocalDensity.current
     // The canvas places the full photo 64 dp from the left of a 360 dp screen and the bubble at 198 dp.
     Box(Modifier.width(296.dp).height(8.dp + size).onGloballyPositioned { top = it.positionInRoot().y }) {
-        Box(Modifier.offset(x = 32.dp + FULL_PHOTO - size, y = 8.dp).rotate(-3f).testTag(OPPONENT_PHOTO_TAG)) {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .size(size)
-                    .shadow(4.dp, RectangleShape, clip = false)
-                    .background(style.card)
-                    .padding(8.dp),
-            ) {
-                PhotoContent(look, strength, boss, size - 16.dp)
-            }
-            Tape(style, Modifier.offset(x = 36.dp * scale, y = (-9).dp).rotate(4f).size(width = 52.dp * scale, height = 16.dp))
-        }
+        PhotoCard(size, look, strength, boss, style, Modifier.offset(x = 32.dp + FULL_PHOTO - size, y = 8.dp))
         val beside = 8.dp + 32.dp * scale
         val under = noteBottom?.let { with(density) { (it - top).toDp() } + 10.dp }
         look?.bubble?.let { SpeechBubble(bubbleText(it), style, Modifier.offset(x = 166.dp, y = if (under != null) maxOf(beside, under) else beside)) }
+    }
+}
+
+/** The photo, [size] dp across with an 8 dp border, turned a little and taped at the top; its tape scales with it. */
+@Composable
+private fun PhotoCard(size: Dp, look: OpponentLook?, strength: Strength?, boss: BossFaces?, style: Palette, modifier: Modifier) {
+    val scale = size / FULL_PHOTO
+    Box(modifier.rotate(-3f).testTag(OPPONENT_PHOTO_TAG)) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .size(size)
+                .shadow(4.dp, RectangleShape, clip = false)
+                .background(style.card)
+                .padding(8.dp),
+        ) {
+            PhotoContent(look, strength, boss, size - 16.dp)
+        }
+        Tape(style, Modifier.offset(x = 36.dp * scale, y = (-9).dp).rotate(4f).size(width = 52.dp * scale, height = 16.dp))
+    }
+}
+
+/**
+ * The opponent's photo in the left column beside the board (game-screens.md, "A screen held
+ * sideways"; canvas frames `wide-side-boss`, `wide-phone-level`), its bottom [bottom] dp from the top
+ * of the [column]. With room, the [full] 124 dp photo, centred, 12 dp above what is under it, and
+ * the speech bubble above its right half. Else the 62 dp photo at the left, 8 dp above, with the
+ * bubble beside it. The bubble keeps 12 dp clear of the board.
+ */
+@Composable
+private fun SidePhoto(full: Boolean, look: OpponentLook?, strength: Strength?, boss: BossFaces?, style: Palette, column: Dp, bottom: Dp) {
+    val left = if (full) (column - FULL_PHOTO) / 2 else 16.dp
+    val top = bottom - if (full) 12.dp + FULL_PHOTO else 8.dp + SMALL_PHOTO
+    if (full) {
+        PhotoCard(FULL_PHOTO, look, strength, boss, style, Modifier.offset(x = left, y = top))
+    } else {
+        SmallPhoto(look, strength, boss, style, Modifier.offset(x = left, y = top))
+    }
+    look?.bubble?.let {
+        val x = if (full) left + 76.dp else left + SMALL_PHOTO + 10.dp
+        val y = if (full) top - 46.dp else top + 8.dp
+        val place = Modifier.layout { measurable, constraints ->
+            val placeable = measurable.measure(constraints.copy(minWidth = 0))
+            val at = min(x.roundToPx(), (column - 12.dp).roundToPx() - placeable.width).coerceAtLeast(0)
+            val down = y.roundToPx().coerceAtLeast(0)
+            layout(at + placeable.width, down + placeable.height) { placeable.place(at, down) }
+        }
+        SpeechBubble(bubbleText(it), style, place)
     }
 }
 
@@ -1206,14 +1478,29 @@ internal val TOOL_SHAPE = RoundedCornerShape(topStart = 14.dp, topEnd = 18.dp, b
 /**
  * An open-ended game's tool bar (canvas frame `game-free-open`; draw.py, `free_toolbar`): Stop at
  * the left, and in free play Undo at the right, where the campaign keeps its Undo, in a row of five
- * places. Stop opens Stop's note ([onStop]); it never stops on one tap.
+ * places, or of three beside the board (canvas frame `wide-side-two`). Stop opens Stop's note
+ * ([onStop]); it never stops on one tap.
  */
 @Composable
-private fun OpenEndedTools(ui: GameUiState, enabled: Boolean, style: Palette, gap: Dp, onUndo: () -> Unit, onStop: () -> Unit, modifier: Modifier) {
+private fun OpenEndedTools(
+    ui: GameUiState,
+    enabled: Boolean,
+    style: Palette,
+    gap: Dp,
+    onUndo: () -> Unit,
+    onStop: () -> Unit,
+    modifier: Modifier,
+    places: Int = 5,
+    height: Dp = 56.dp,
+) {
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(gap)) {
-        FreeTool(stringResource(R.string.game_stop), Doodles.FLAG, enabled && ui.canStop && !ui.thinking, style, onStop, Modifier.weight(1f))
-        repeat(3) { Spacer(Modifier.weight(1f)) }
-        if (ui.vsComputer) FreeTool(stringResource(R.string.game_undo), Doodles.UNDO, enabled && ui.canUndo && !ui.thinking, style, onUndo, Modifier.weight(1f)) else Spacer(Modifier.weight(1f))
+        FreeTool(stringResource(R.string.game_stop), Doodles.FLAG, enabled && ui.canStop && !ui.thinking, style, onStop, Modifier.weight(1f), height)
+        repeat(places - 2) { Spacer(Modifier.weight(1f)) }
+        if (ui.vsComputer) {
+            FreeTool(stringResource(R.string.game_undo), Doodles.UNDO, enabled && ui.canUndo && !ui.thinking, style, onUndo, Modifier.weight(1f), height)
+        } else {
+            Spacer(Modifier.weight(1f))
+        }
     }
 }
 
@@ -1221,7 +1508,8 @@ private fun OpenEndedTools(ui: GameUiState, enabled: Boolean, style: Palette, ga
  * The tool bar's place after a stop (motion.md, "Stop and Done"): the collector's row, which slides
  * up as the [stopping] clock plays; when the computer stopped, the player's tool bar first slides
  * down and away. When the player stopped against the computer, only the line "The computer captures
- * what is left." comes up: the computer collects by itself.
+ * what is left." comes up: the computer collects by itself. Beside the board the row is [stacked]
+ * and its tools [height] dp tall (canvas frame `wide-side-collect`).
  */
 @Composable
 private fun AfterStop(
@@ -1235,12 +1523,19 @@ private fun AfterStop(
     onDone: () -> Unit,
     onStop: () -> Unit,
     modifier: Modifier,
+    stacked: Boolean = false,
+    height: Dp = 56.dp,
 ) {
     val stop = ui.stopMoment
     val computerStopped = ui.vsComputer && stop != null && stop.by != human
     val barLeaving by remember(stopping, computerStopped) { derivedStateOf { computerStopped && stopping.now < StopTimes.TOOLS_OUT } }
     if (barLeaving) {
-        OpenEndedTools(ui, enabled = false, style, gap, onUndo, onStop, modifier.graphicsLayer { translationY = StopTimes.toolsOut(stopping.now) * size.height })
+        val leaving = modifier.graphicsLayer { translationY = StopTimes.toolsOut(stopping.now) * size.height }
+        if (stacked) {
+            OpenEndedTools(ui, enabled = false, style, gap, onUndo, onStop, leaving.height(height), places = 3, height = height)
+        } else {
+            OpenEndedTools(ui, enabled = false, style, gap, onUndo, onStop, leaving)
+        }
     }
     val comingUp = modifier.graphicsLayer { translationY = (1f - if (stop != null) StopTimes.row(stopping.now) else 1f) * size.height }
     val collector = ui.state.stopper?.opponent ?: return
@@ -1250,7 +1545,7 @@ private fun AfterStop(
         }
     } else {
         val line = if (ui.vsComputer) stringResource(R.string.game_collect) else stringResource(R.string.game_collect_named, names.of(collector))
-        CollectRow(line, onUndo.takeIf { ui.vsComputer }, undoEnabled = ui.canUndo && !ui.thinking, style, onDone, comingUp)
+        CollectRow(line, onUndo.takeIf { ui.vsComputer }, undoEnabled = ui.canUndo && !ui.thinking, style, onDone, comingUp, stacked, height)
     }
 }
 

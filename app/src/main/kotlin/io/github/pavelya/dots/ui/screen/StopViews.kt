@@ -46,6 +46,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.pavelya.dots.R
@@ -164,17 +165,17 @@ internal fun StoppedChip(name: String, style: Palette, modifier: Modifier = Modi
 
 /**
  * A tool of free play and two players (decision 0023; draw.py, `free_tool`): its icon ([path]) and
- * its [name], in the campaign's tool shape, with no count. When it cannot be used, its outline is
- * dashed and its ink grey, as an empty booster on the canvas.
+ * its [name], in the campaign's tool shape, with no count, [height] dp tall. When it cannot be used,
+ * its outline is dashed and its ink grey, as an empty booster on the canvas.
  */
 @Composable
-internal fun FreeTool(name: String, path: String, enabled: Boolean, style: Palette, onClick: () -> Unit, modifier: Modifier) {
+internal fun FreeTool(name: String, path: String, enabled: Boolean, style: Palette, onClick: () -> Unit, modifier: Modifier, height: Dp = 56.dp) {
     val ink = if (enabled) style.blue else style.graphite
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
         modifier = modifier
-            .height(56.dp)
+            .height(height)
             .clip(TOOL_SHAPE)
             .background(style.card)
             .toolOutline(if (enabled) style.bluePale else style.graphite, dashed = !enabled, TOOL_SHAPE)
@@ -188,18 +189,28 @@ internal fun FreeTool(name: String, path: String, enabled: Boolean, style: Palet
 /**
  * For the side that collects after the other stopped, in place of the tool bar (draw.py,
  * `collect_bar`): Undo in free play ([onUndo]; none between two people), what to do ([line]), and
- * Done, the one big button.
+ * Done, the one big button. Beside the board the row is [stacked] (canvas frame `wide-side-collect`):
+ * the line, then Undo and Done as wide as the column, each [height] dp tall.
  */
 @Composable
-internal fun CollectRow(line: String, onUndo: (() -> Unit)?, undoEnabled: Boolean, style: Palette, onDone: () -> Unit, modifier: Modifier = Modifier) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = modifier) {
+internal fun CollectRow(
+    line: String,
+    onUndo: (() -> Unit)?,
+    undoEnabled: Boolean,
+    style: Palette,
+    onDone: () -> Unit,
+    modifier: Modifier = Modifier,
+    stacked: Boolean = false,
+    height: Dp = 56.dp,
+) {
+    val undoButton = @Composable {
         onUndo?.let { undo ->
             val ink = if (undoEnabled) style.blue else style.graphite
             val label = stringResource(R.string.game_undo)
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
-                    .size(56.dp)
+                    .size(height)
                     .clip(TOOL_SHAPE)
                     .background(style.card)
                     .toolOutline(if (undoEnabled) style.bluePale else style.graphite, dashed = !undoEnabled, TOOL_SHAPE)
@@ -209,15 +220,31 @@ internal fun CollectRow(line: String, onUndo: (() -> Unit)?, undoEnabled: Boolea
                 Icon(remember(ink) { Doodles.icon(Doodles.UNDO, ink) }, contentDescription = null, tint = Color.Unspecified, modifier = Modifier.size(24.dp))
             }
         }
-        Text(line, style = NoteText.label, color = style.pencil, modifier = Modifier.weight(1f))
+    }
+    val done = @Composable { place: Modifier ->
         BigButton(
             stringResource(R.string.game_done),
             style,
             onDone,
-            Modifier.width(DONE_WIDTH),
+            place,
             after = Doodles.TICK,
             padding = PaddingValues(horizontal = 8.dp),
         )
+    }
+    if (stacked) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = modifier) {
+            Text(line, style = NoteText.label, color = style.pencil)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                undoButton()
+                done(Modifier.weight(1f).height(height))
+            }
+        }
+    } else {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = modifier) {
+            undoButton()
+            Text(line, style = NoteText.label, color = style.pencil, modifier = Modifier.weight(1f))
+            done(Modifier.width(DONE_WIDTH))
+        }
     }
 }
 
