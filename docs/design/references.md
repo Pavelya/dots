@@ -16,7 +16,7 @@ their rules.
 | [Board](#board) | 14 | Can I read dots, turns, boundaries and a crowded board? Can a level teach a rule? |
 | [Map](#map) | 7 | Can I find my next level, or replay an earlier one? Where does everything else wait? |
 | [Moment](#moment) | 11 | Do I see what changed and why? Captures, bosses, boosters, results. |
-| [Menus](#menus) | 17 | Can I start a level or a game with a friend, change settings, read a result? |
+| [Menus](#menus) | 19 | Can I start a level or a game with a friend, change settings, read a result? |
 | [Paper](#paper) | 3 | What should survive from ink on squared paper? |
 
 Where to look first:
@@ -35,6 +35,7 @@ Where to look first:
 | Daily puzzle | P03, M11, M12, U06 |
 | Playing with a friend | U09, U07 |
 | Whose turn, two people on one device | U15, U16, U17, U18 |
+| A wide screen: the sides beside the board | U19, U20 |
 | A way to play outside the levels | P08, U10, U11, U05 |
 | Setting up a quick game | U07, U12, U13, U14 |
 
@@ -624,6 +625,31 @@ when it's YOUR turn)." The rectangle "will move to each player in turn".
 **For Pinfold:** a line drawn round the side to move is enough to read the turn, and moving it at
 each turn is the whole sign. Pinfold draws it as a pen loop, the way the map circles the next
 level.
+
+### U19 Lichess: the clocks and players next to the board
+
+[Source page](https://github.com/ornicar/lichess-layout) ·
+The notes of the experiment behind the Lichess website's layout; no image is given
+
+**Shows:** a layout that runs "from 1 to 3 columns", from large desktop screens to a phone held
+upright. Its author writes that "having clocks next to the board (as opposed to around the board)
+has always been in lichess DNA".
+
+**For Pinfold:** on a wide screen the sides and their clocks belong beside the board, in its own
+height, not stretched along the screen's edges.
+
+### U20 Board Game Arena: player panels to the right of the board
+
+[Source page](https://en.doc.boardgamearena.com/Your_game_mobile_version) ·
+The guide for game makers on the site; no image is given
+
+**Shows:** on a wide screen each player's panel sits in a column to the right of the board; "on
+mobile, BGA moves player panels above the game". Its example game moves the panels "normally
+displayed to the right of the board" below it on a narrow screen.
+
+**For Pinfold:** the same game can put its sides beside the board on a wide screen and above and
+below it on a narrow one. Pinfold splits them, one side each side, because its two sides face each
+other.
 
 ## Paper
 

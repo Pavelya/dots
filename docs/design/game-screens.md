@@ -612,7 +612,7 @@ them lays a banner over the board at every move. See [references.md](references.
 | Option | Frames | On a phone | On a tablet | For | Against |
 | --- | --- | --- | --- | --- | --- |
 | The banner as it was | `turn-banner-*` | Over the top rows or the opponent's line, 1.2 s, every move. | Across the whole board, through its middle. | Big and plain. | The testers' complaint. It hides what it names, and it is a second live region for TalkBack. |
-| **1. No banner; the turn plainer where it already shows** | **`turn-phone`, `turn-tablet`** | **The loop round Blue's piece and name, above the board. Nothing over a point.** | **The loop in the top row, where Blue's line moves when the board fills the height.** | **Nothing covers the board, ever. Reads at a glance, in shape as well as colour. Costs no room.** | **Smaller than a banner, so a player must look at the side lines. On a tablet held sideways the lines sit in the corners, far from the board's middle; D-48 looks at that layout.** |
+| **1. No banner; the turn plainer where it already shows** | **`turn-phone`, `turn-tablet`** | **The loop round Blue's piece and name, above the board. Nothing over a point.** | **The loop in the top row, where Blue's line moves when the board fills the height.** | **Nothing covers the board, ever. Reads at a glance, in shape as well as colour. Costs no room.** | **Smaller than a banner, so a player must look at the side lines. On a tablet held sideways the lines sat in the corners, far from the board's middle; [A screen held sideways](#a-screen-held-sideways) moves them beside it.** |
 | 2. A short banner in the top row | `turn-top-*` | In place of the game's name, 40 dp. | Centred in the top row. | Covers no point. | A status line at the top, which principle 3 rules out. The top third is the farthest part from the thumb and from the board's middle. It still flashes every move. |
 | 3. Ink along the screen's edges, or a tint | `turn-edge-*` | 6 dp strips beside the board's edge points, against the edge marks of the last dot. | Far from the board, in the side margins. | Covers no point. | Colour alone: a player who can't tell red from blue gets nothing. It sits on the edge marks every two-player dot leaves. A tint would change the whole paper at every move. |
 | 4. The banner only when it helps: after a capture, a stop, or a pause | as the banner | As the banner, less often. | As the banner, less often. | Fewer interruptions. | It covers the board at the moments players look hardest: a capture's ring and score, the stop's circled dots. After a pause it nags the player who is thinking. |
@@ -653,9 +653,9 @@ which would fill the room with play instead, is a separate question (G-46).
 **The loop.** A pen loop in the side's ink, 2.2 dp, the pen of the stroke it replaces: once round
 the piece and the name from the lower left, clockwise, ending a little past its start, just inside
 it, as a pen does. About 10 dp clear of the name at each end and 7 dp above and below it. The tally
-and the score stay outside it. In the top row, on a small phone or a tablet held sideways, it goes
-round the smaller line the same way. Against the computer the stroke under the name stays: the
-computer's turn passes by itself.
+and the score stay outside it. In the top row, on a small phone, it goes round the smaller line the
+same way; on a screen held sideways it goes round the line beside the board. Against the computer
+the stroke under the name stays: the computer's turn passes by itself.
 
 **Blue collects.** After a stop the turn passes to the side that collects, so the loop goes round
 it, as at any change of turn. The rest already says what happens: the "stopped" chip beside the
@@ -684,6 +684,104 @@ hand-drawn line in every theme, like the stroke it replaces: only the board chan
 - **Centred.** In `turn-phone-*` the paper above Blue's line and the paper between Red's line and
   the tool bar differ by no more than 1 dp.
 - **TalkBack** says one sentence at each change of turn.
+
+### A screen held sideways
+
+A tablet is often held sideways, and the app turns with the screen, on phones too. The game board
+was laid out for a phone held upright: the opponent above the board, the player and the tool bar
+below it. Held sideways that layout fails in two ways
+([canvas README](canvas/README.md#a-screen-held-sideways)):
+
+- **On a tablet** (1280 x 800 dp) the board fills the height at about 39 dp spacing and leaves
+  about 350 dp of bare paper on each side. Nothing is left above the board, so a level loses the
+  computer's photo, its bubble and even the word "Computer": the line moves into the top row
+  (step 4 of [When the photo doesn't fit](#when-the-photo-doesnt-fit)). The player's line runs from
+  the left edge to the dots left at the right edge, and each of the five boosters is about 240 dp
+  wide. Between two people Blue's line sits in the top-left corner and Stop in the bottom-left one,
+  far from the board's middle, where the players look.
+- **On a phone** (800 x 360 dp) the rows above and below the board take 176 dp of the 324 dp the
+  app has, so a 15 × 15 board gets 9 dp between points: too close to tap.
+
+**How other games use a wide screen.** Lichess's website keeps the clocks and the players "next to
+the board (as opposed to around the board)" (U19). Board Game Arena puts each player's panel to the right of the board, and above it on a phone
+(U20). Android's guide for large screens says to give parts of a screen a maximum width, so they
+don't stretch (see [Sources](flows.md#sources)). The lesson: on a wide screen the sides sit beside
+the board, and nothing runs to the screen's corners.
+
+**The options**, each drawn on a 1280 x 800 tablet in a boss level (2-20, 14 × 14, with photo,
+bubble, counter, mission note and boosters) and between two people:
+
+| Option | Frames | The board | The opponent | The turn | For | Against |
+| --- | --- | --- | --- | --- | --- | --- |
+| Today: the phone's layout, stretched | `wide-today-boss`, `turn-tablet` | 41 dp (14 × 14), about 39 dp (15 × 15). | No photo, no bubble, no name: a piece, a tally and a score in the top row. | The lines in the top-left and bottom-left corners. | Nothing to build. | Loses the face, principle 3's other side. Bars run to the corners; Stop is about 245 dp wide. A phone held sideways can't be played. |
+| 1. The phone's layout kept to the board's width | `wide-column-boss`, `wide-column-two` | As today. | As today: in the top row. | Both lines at the board's edges, above and below it. | Easy to build: a maximum width. Nothing stretches. | The face is still gone. The board stays small, with 350 dp of bare paper each side. A phone held sideways still can't be played. |
+| **2. The sides beside the board** | **`wide-side-*`, `wide-phone-*`** | **53 dp (14 × 14), 50 dp (15 × 15): the full height.** | **The full photo, the bubble, the counter and the line, in the left column.** | **Both lines level with the board's middle row, one each side.** | **The board gets about 28% bigger. The face comes back. The two sides face each other across the board. A phone held sideways plays like a small phone upright.** | **A second layout to build and test. The mission note and the boosters are further apart.** |
+
+**The choice: option 2, the sides beside the board.**
+
+- **The board is the stage** (principle 1). It takes the whole height, the largest board the app
+  can draw on any screen, and nothing lies beside it but its two sides.
+- **Two sides face each other** (principle 3), now literally: the opponent at the left, the player
+  at the right, their lines on one level across the board's middle row. The opponent keeps its
+  face on every tablet, at its full size.
+- **The turn sits where the players look.** Between two people each line ends within about 80 dp of
+  the board's edge, at the height of its middle row, on either side. Nothing is in a corner.
+- **It works on a phone held sideways**, where the phone's layout does not work at all.
+
+**The layout** (frames `wide-side-boss`, `wide-side-two`, `wide-side-collect`):
+
+- **The board** fills the height between the status bar and the gesture bar, less 4 dp above and
+  below, at the largest whole-dp spacing that also leaves at least 240 dp of paper on each side. It
+  sits in the middle of the screen. On a 1280 x 800 tablet: 50 dp for 15 × 15 (750 dp across),
+  53 dp for 14 × 14; on an 800 x 360 phone: 21 dp (315 dp), and 24 dp for 13 × 13.
+- **Each side's paper is a column**, and its parts are centred in it. Both sides' lines are level
+  with the board's middle row; each side's dots left sit under its line, so the two counts can still
+  be compared at a glance (D-35).
+- **The left column: the opponent.** At the top, the pause icon and the game's name, as in the top
+  row. Above the opponent's line, the boss's counter and then the photo: the full 124 dp photo when
+  there is room for it and its bubble above it, which on a tablet there always is; the bubble sits
+  over the photo's right half, its point at the face, 12 dp clear of the board. With less room, on a
+  phone held sideways, the 62 dp photo with the bubble beside it, as in step 3 of [When the photo
+  doesn't fit](#when-the-photo-doesnt-fit). The world's board touches stay out.
+- **The right column: the player.** The mission note in the top right corner, as now, at its full
+  136 dp. The player's line, its dots left, and under them the boosters in two rows, three and two,
+  Undo last, in the corner nearest the right thumb. Each booster is 65 to 71 dp wide and 56 dp tall
+  (48 dp on a phone held sideways).
+- **Between two people** Blue takes the left column and Red the right, both lines circled in turn as
+  in [Whose turn between two players](#whose-turn-between-two-players). "no limit" sits under Red's
+  line, and Stop under that. After a stop the "stopped" chip sits under the stopper's line, and the
+  collector's row, "Blue, capture what is left, then tap Done." over a full-width Done, takes Stop's
+  place. There is no photo.
+- **Notes.** The level opening, the level note, Pause and Result lie over the board's middle, as on a
+  phone, no wider than they are there. A booster preview's note, Stop's note, the out-of-dots note
+  and the level note's step lie over the right column, its line and boosters, as they lie over the
+  player's line and the tool bar on a phone; their text may take two lines. The tutorial's note takes
+  the mission note's place at the top of the right column.
+- **TalkBack** reads the left column, the board, then the right column.
+
+**When it applies.** The app compares the two layouts on the screen it has and takes the side layout
+when its spacing is no more than 2 dp under the upright layout's. So a tablet or a phone held
+sideways gets the side layout, a 4 : 3 tablet held sideways too (36 dp either way for 15 × 15), and
+a screen held upright never does. Where the upright layout wins on a wide screen, as on a foldable's
+inner screen held sideways (30 dp against 24 dp), it is kept to the board's width as in option 1, so
+nothing runs to the corners. Turning the screen in the middle of a game changes only the layout; the
+game goes on where it was. A taller board on a tall phone is a separate question (G-46).
+
+**Locking the screen upright is not the answer.** Android 17 ignores an app's fixed orientation on
+screens more than 600 dp across, unless the app declares itself a game, and players hold tablets
+sideways.
+With the side layout a phone held sideways plays as well as a small phone held upright, so nothing
+needs locking.
+
+**Checks**
+
+- **Lines level.** In `wide-side-*` and `wide-phone-*` the middle of each side's line is within 1 dp
+  of the board's middle row.
+- **Nothing past the board's paper.** No part of a column comes within 12 dp of the board's edge.
+- **Photo.** `wide-side-boss` has the full 124 dp photo and the bubble; `wide-phone-level` the
+  62 dp photo and the bubble.
+- **Reach.** Every booster, Stop and Done is at least 48 x 48 dp and in the lower two thirds of the
+  screen.
 
 ## Fidelity
 
@@ -724,6 +822,7 @@ mark where art goes; the art itself comes later (D-07 and phase 5).
 | Win | The captured areas light up in turn and the score counts up; then a taped note with stars over the final board: Next, and a small Retry. | M04, M05, M06; mood board 6 |
 | Loss | "Missed by one capture" on the note; Retry is the big action. After a third try, a hint or booster. | M06; investigation section 4 |
 | Tutorial level | A few dots placed, one sentence, a hand pointing at the point to tap. From 1-4, until the level note is first opened, one more step on the first turn: the hand points at the mission note. | B11 |
+| Held sideways | On a tablet or a phone held sideways the board takes the full height, the opponent's photo, counter and line sit in the paper to its left, and the mission note, the player's line and the boosters to its right, both lines level with the board's middle row (see [A screen held sideways](#a-screen-held-sideways)). | U19, U20 |
 | Two players | Both names in their inks; the side to move circled by a pen loop, nothing over the board (see [Whose turn between two players](#whose-turn-between-two-players)). | U09, U15, U16, U17, U18 |
 | Pause | A note over the board: Resume, Restart, To the map; small icons for sound and How to play. | U04 |
 | Level note | A tap on the mission note: the level's rules over the board, as on the Level card, without the board picture or Start. Resume. | B12, B13, M08 |

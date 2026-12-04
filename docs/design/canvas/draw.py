@@ -12,6 +12,7 @@ two Google Fonts):
     python3 docs/design/canvas/draw.py --only stars       # star targets and the star counter (D-44)
     python3 docs/design/canvas/draw.py --only level-note  # the level's rules during play (D-38) and the step that teaches them (D-45)
     python3 docs/design/canvas/draw.py --only turn        # whose turn between two players, phone and tablet (D-40)
+    python3 docs/design/canvas/draw.py --only wide        # the board on a tablet or phone held sideways (D-48)
 
 Every frame is 360 x 800 dp, the size of a common Android phone, or 320 x 568 dp for a small phone,
 drawn in the light and the dark
@@ -2527,6 +2528,182 @@ def turn_frame(t, uid, design="loop", moment="turn", tablet=False):
     return root(t, "".join(parts), w=w, h=h)
 
 
+# ------------------------------------------------- a wide screen: sideways ----
+# D-48: the game board on a screen held sideways, a 1280 x 800 dp tablet and an 800 x 360 dp phone. The frames
+# include the 24 dp status bar and a gesture bar at the bottom. Three layouts are drawn: the app as it lays out a
+# level today (the phone's layout stretched: the board fills the height, the opponent's line moves into the top
+# row, the bars run to the corners); option 1, the phone's layout kept to the board's width; and option 2, the
+# design chosen: the parts above and below the board move into the paper beside it. The opponent, or Blue, takes
+# the left side, the player, or Red, the right; their lines sit level with the board's middle row, so the two
+# sides face each other across it. The board grows to the full height. The games are D-35's boss 2-20 and 2-18
+# and the free play position of D-40, Blue to move.
+
+STATUS_BAR = 24
+WIDE_NAV = {TABLET: 16, (800, 360): 12}     # the gesture bar at the bottom, held sideways
+PHONE_WIDE = (800, 360)
+SIDE_MIN = 240             # the least paper each side of the board needs for its column
+WIDE_GAP = 4               # the least paper between the board and the bars above and below it
+
+
+def wide_fit(w, h, n):
+    """The board beside its two columns: the largest whole-dp spacing that fits n points in the height between
+    the bars, and leaves SIDE_MIN on each side. Returns (spacing, board's left, board's top, the column's width,
+    the board's middle)."""
+    top, bottom = STATUS_BAR, h - WIDE_NAV[(w, h)]
+    sp = math.floor(min((bottom - top - 2 * WIDE_GAP) / n, (w - 2 * SIDE_MIN) / n))
+    size = n * sp
+    left, board_top = (w - size) // 2, top + (bottom - top - size) // 2
+    return sp, left, board_top, left, board_top + size / 2
+
+
+def column_toolbar(t, left, width, top, counts, undo_ready, height=56, gap=10):
+    """The campaign's five boosters in a column beside the board: three and two, Undo last, in the corner nearest
+    the right thumb, as on the phone."""
+    cells = []
+    for i, (name, ic, n, _) in enumerate(BOOSTERS):
+        n = counts[i]
+        waiting = name == "Undo" and not undo_ready
+        ink = t["blue"] if n and not waiting else t["graphite"]
+        border = f"2px solid {t['blue_pale']}" if n else f"2px dashed {t['graphite']}"
+        badge = (f'<span style="position: absolute; right: -6px; top: -7px; min-width: 22px; height: 22px; '
+                 f'border-radius: 11px; background: {t["red"] if n else t["graphite"]}; color: {t["paper"]}; '
+                 f'font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center">{n}</span>')
+        col = f"grid-column: {i - 1}; " if i >= 3 else ""
+        cells.append(f'<button type="button" aria-label="{name}, {n} left" style="{col}position: relative; '
+                     f'height: {height}px; box-sizing: border-box; border: {border}; border-radius: 14px 18px 12px 20px / '
+                     f'18px 12px 20px 14px; background: {t["paper"] if waiting else t["card"]}; padding: 0; display: flex; '
+                     f'align-items: center; justify-content: center">{booster_pic(t, ic, ink)}{badge}</button>')
+    return (f'<div role="toolbar" aria-label="Boosters" style="position: absolute; left: {left}px; width: {width}px; '
+            f'top: {f(top)}px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: {gap}px">'
+            f'{"".join(cells)}</div>')
+
+
+def centred_in(left, width, top, inner, height=40):
+    return (f'<div style="position: absolute; left: {left}px; width: {width}px; top: {f(top)}px; height: {height}px; '
+            f'display: flex; align-items: center; justify-content: center; gap: 10px">{inner}</div>')
+
+
+def wide_top(t, title):
+    """The top row's pause icon and the game's name, in the left column."""
+    return (f'<div style="position: absolute; left: 4px; top: {STATUS_BAR + 4}px">{icon_button(t, "pause", "Pause", isize=30)}</div>'
+            f'<div style="position: absolute; left: 56px; top: {STATUS_BAR + 18}px; {LABEL}; color: {t["graphite"]}">{title}</div>')
+
+
+def wide_frame(t, uid, key, size):
+    """Option 2 in a level: the computer's photo, bubble, boss counter, line and dots left in the left column; the
+    mission note, the player's line, dots left and boosters in the right. Both lines are level with the board's
+    middle row."""
+    w, h = size
+    level, game, k = COUNT_LEVELS[key]
+    pos = count_position(game)
+    n = pos["n"]
+    sp, left, top, col, mid = wide_fit(w, h, n)
+    right = left + n * sp
+    line_top = mid - 20
+    parts = [wide_top(t, k["title"]), mission_note(t, k["mission"], right=12, top=STATUS_BAR + 6)]
+    # The left column: the photo above the opponent's line, as large as the room above it allows (D-34's steps).
+    above = line_top - (COUNTER + COUNTER_GAP if k["counter"] else 0)
+    room = above - (STATUS_BAR + TOP_ROW)
+    if k["counter"]:
+        parts.append(centred_in(0, col, above, boss_counter(t, k["counter"], 0).replace(
+            "position: absolute; left: 0; right: 0; top: 0px; ", ""), height=COUNTER))
+    if room >= 8 + FULL_PHOTO + 12 + 44:
+        # The full photo, and the bubble above its right half, its corner pointing down at the face.
+        side = FULL_PHOTO
+        photo_left, photo_top = (col - side) // 2, above - 12 - side
+        parts.append(f'<div style="position: absolute; left: {photo_left}px; top: {f(photo_top)}px; width: {side}px; '
+                     f'height: {side}px; box-sizing: border-box; padding: 8px; {note_style(t, -3)}">'
+                     f'{tape(t, 36, -9, 52, 4)}{face_picture(t, k["face"], side - 16)}</div>')
+        if k["bubble"]:
+            # Its right end keeps 12 dp clear of the board.
+            parts.append(bubble(t, k["bubble"], min(photo_left + 76, col - 12 - 128), f(photo_top - 46)))
+    else:
+        # The small photo, with the bubble beside it.
+        side = BESIDE_PHOTO
+        photo_left, photo_top = 16, above - 8 - side
+        parts.append(f'<div style="position: absolute; left: {photo_left}px; top: {f(photo_top)}px; width: {side}px; '
+                     f'height: {side}px; box-sizing: border-box; padding: 3px; {note_style(t, -3)}">'
+                     f'{tape(t, 15, -6, 32, 4, h=9)}{face_picture(t, k["face"], side - 6)}</div>')
+        if k["bubble"]:
+            parts.append(bubble(t, k["bubble"], photo_left + side + 10, f(photo_top + 8)))
+    parts.append(centred_in(0, col, line_top, side_row(t, "blue", "Computer", k["opp"], k["to_move"] == "blue", "center")))
+    parts.append(centred_in(0, col, line_top + 40, dots_left(t, "blue", k["opp_left"], quiet=True), height=24))
+    parts.append(f'<div style="position: absolute; left: {left}px; top: {top}px">'
+                 f'{theme_board_svg(dict(t, style="notebook"), pos, uid, size=n * sp, sp=sp)}</div>')
+    # The right column: the player's line level with the computer's, its dots left under it, then the boosters.
+    parts.append(centred_in(right, col, line_top, side_row(t, "red", "You", k["you"], k["to_move"] == "red", "center")))
+    parts.append(centred_in(right, col, line_top + 40, dots_left(t, "red", k["you_left"]), height=28))
+    tall = h >= 600
+    parts.append(column_toolbar(t, right + 16, col - 32, line_top + (80 if tall else 72), k["counts"], k["undo_ready"],
+                                height=56 if tall else 48, gap=10 if tall else 8))
+    return root(t, "".join(parts), w=w, h=h)
+
+
+def wide_two_frame(t, uid, size, moment="turn"):
+    """Option 2 between two people: Blue's line in the left column and Red's in the right, level with the board's
+    middle row, the side to move circled. Stop, or after a stop the collector's row, under Red's line."""
+    w, h = size
+    collect = moment == "collect"
+    key = "two-done" if collect else "two-turn"
+    sp, left, top, col, mid = wide_fit(w, h, 15)
+    right = left + 15 * sp
+    line_top = mid - 20
+    parts = [wide_top(t, "Two players"),
+             centred_in(0, col, line_top, turn_line(t, "blue", "Blue", 1, True, "loop")),
+             turn_board(t, key, uid, left, top, 15 * sp, sp),
+             centred_in(right, col, line_top, turn_line(t, "red", "Red", 4, False, "loop"))]
+    under = (stopped_chip(t) if collect else "") + f'<span style="{LABEL}; color: {t["graphite"]}">no limit</span>'
+    parts.append(centred_in(right, col, line_top + 40, under, height=28))
+    tall = h >= 600
+    bar_top = line_top + (80 if tall else 72)
+    if collect:
+        parts.append(f'<div style="position: absolute; left: {right + 16}px; width: {col - 32}px; top: {f(bar_top)}px; '
+                     f'display: flex; flex-direction: column; gap: 10px"><span style="{LABEL}; color: {t["pencil"]}">'
+                     f'Blue, capture what is left, then tap Done.</span>{main_button(t, "Done", "", ICONS["tick"])}</div>')
+    else:
+        parts.append(f'<div role="toolbar" aria-label="Tools" style="position: absolute; left: {right + 16}px; '
+                     f'width: {col - 32}px; top: {f(bar_top)}px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); '
+                     f'gap: 10px">{free_tool(t, "Stop", "flag", 1)}</div>')
+    return root(t, "".join(parts), w=w, h=h)
+
+
+def wide_upright_frame(t, uid, key, column):
+    """A level on the tablet laid out as on a phone: today across the whole width, or (option 1) kept to the
+    board's width. The phone's own drawing (fitted_frame) in the app's height, under the status bar."""
+    w, h = TABLET
+    level, game, k = COUNT_LEVELS[key]
+    pos = count_position(game)
+    app = h - STATUS_BAR - WIDE_NAV[TABLET]
+    n = pos["n"]
+    sp = math.floor(min(w / n, (app - TOP_ROW - PLAYER_LINE - TOOL_BAR) / n))
+    width = n * sp if column else w
+    # The app draws the mission note over the board's paper; at the board's width the narrowed note reaches it.
+    inner = fitted_frame(t, k, pos, uid, width, app).replace(
+        'position: absolute; right: 12px; top: 6px;', 'position: absolute; z-index: 2; right: 12px; top: 6px;', 1)
+    return root(t, f'<div style="position: absolute; left: {(w - width) // 2}px; top: {STATUS_BAR}px">{inner}</div>',
+                w=w, h=h)
+
+
+def wide_column_two(t, uid, moment="turn"):
+    """Option 1 between two people: Blue's line, Red's line and the tool bar kept to the board's width."""
+    w, h = TABLET
+    collect = moment == "collect"
+    key = "two-done" if collect else "two-turn"
+    left, right = TABLET_LEFT, TABLET_LEFT + TABLET_BOARD
+    parts = [f'<div style="position: absolute; left: {left - 56}px; top: 28px">{icon_button(t, "pause", "Pause", isize=30)}</div>',
+             f'<div style="position: absolute; left: {left + 10}px; top: 24px; height: 56px; display: flex; '
+             f'align-items: center">{turn_line(t, "blue", "Blue", 1, True, "loop", compact=True)}</div>',
+             turn_board(t, key, uid, left, TABLET_TOP, TABLET_BOARD, TABLET_SP)]
+    line_top, bar_top = TABLET_TOP + TABLET_BOARD + 8, TABLET_TOP + TABLET_BOARD + 60
+    chip = stopped_chip(t) if collect else ""
+    parts.append(f'<div style="position: absolute; left: {left + 16}px; width: {TABLET_BOARD - 32}px; top: {line_top}px; '
+                 f'height: 40px; display: flex; align-items: center; gap: 12px">{turn_line(t, "red", "Red", 4, False, "loop")}'
+                 f'{chip}<span style="margin-left: auto; {LABEL}; color: {t["graphite"]}">no limit</span></div>')
+    bar = collect_bar(t, "two", top=bar_top) if collect else free_toolbar(t, "two", top=bar_top)
+    parts.append(f'<div style="position: absolute; left: {left}px; width: {TABLET_BOARD}px; top: 0; height: {h}px">{bar}</div>')
+    return root(t, "".join(parts), w=w, h=h)
+
+
 # ---------------------------------------------------- Play a game: the setup ----
 # The small link on Play a game opens the setup in the same note (D-16): board size and game length, each
 # a row of three choices, above the two cards. The choices are remembered for the next game.
@@ -3512,6 +3689,28 @@ TURN_FRAMES = [  # file stem, canvas name, title, drawer, size
 ]
 
 
+# A wide screen (D-48): option 2, the design chosen, on a tablet and a phone held sideways, in a level and between
+# two people; then the app today and option 1 on the tablet. The two-player game today is `turn-tablet` (D-40).
+WIDE_FRAMES = [  # file stem, canvas name, title, drawer, size
+    ("wide-side-boss", "WideSideBoss", "Tablet sideways, option 2: a boss level, the parts beside the board",
+     lambda t, u: wide_frame(t, u, "2-20", TABLET), TABLET),
+    ("wide-side-two", "WideSideTwo", "Tablet sideways, option 2: two players, Blue's turn",
+     lambda t, u: wide_two_frame(t, u, TABLET), TABLET),
+    ("wide-side-collect", "WideSideCollect", "Tablet sideways, option 2: Red stopped, Blue collects",
+     lambda t, u: wide_two_frame(t, u, TABLET, "collect"), TABLET),
+    ("wide-phone-level", "WidePhoneLevel", "Phone sideways, option 2: a level",
+     lambda t, u: wide_frame(t, u, "2-18", PHONE_WIDE), PHONE_WIDE),
+    ("wide-phone-two", "WidePhoneTwo", "Phone sideways, option 2: two players, Blue's turn",
+     lambda t, u: wide_two_frame(t, u, PHONE_WIDE), PHONE_WIDE),
+    ("wide-today-boss", "WideTodayBoss", "Tablet sideways, the app today: a boss level",
+     lambda t, u: wide_upright_frame(t, u, "2-20", column=False), TABLET),
+    ("wide-column-boss", "WideColumnBoss", "Tablet sideways, option 1: a boss level at the board's width",
+     lambda t, u: wide_upright_frame(t, u, "2-20", column=True), TABLET),
+    ("wide-column-two", "WideColumnTwo", "Tablet sideways, option 1: two players at the board's width",
+     lambda t, u: wide_column_two(t, u), TABLET),
+]
+
+
 # The board themes draw the game frames only, plus the threat with high-contrast pieces.
 THEME_STEMS = ("game-start", "game-threat", "game-big-capture", "game-drag", "result-win", "small-game-threat", "game-reef")
 THEME_FRAMES = [fr for stem in THEME_STEMS for fr in FRAMES if fr[0] == stem] + [
@@ -3678,6 +3877,11 @@ def jobs(only=None):
                 out.append((f"turn-phone-{theme}-{version}", "TurnPhone" + camel + ("" if version == "light" else "Dark"),
                             f"Two players: Blue's turn, Blue circled, {label}, {version}", lambda t, u: turn_frame(t, u),
                             (W, H), t, f"TurnPhone{camel[0]}{version[0]}"))
+    if only in (None, "wide"):
+        for stem, name, title, draw, size in WIDE_FRAMES:
+            for version, t in THEMES.items():
+                out.append((f"{stem}-{version}", name + ("" if version == "light" else "Dark"), f"{title}, {version}",
+                            draw, size, t, f"{name}{version[0]}"))
     if only in (None, "level-note"):
         for stem, name, title, key, size in NOTE_FRAMES:
             for version, t in THEMES.items():
