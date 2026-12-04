@@ -397,6 +397,86 @@ The canvas frames `level-note-step` and `level-note-step-open` show the step on 
 and the note it opens, at 360 x 720 and 320 x 532 dp, light and dark
 ([canvas README](canvas/README.md#the-level-notes-step)).
 
+### Versus: games outside the levels
+
+The map's way to a game outside the levels is **Versus**: a small labelled icon at the top of the
+margin column, above Shop, Stats and Rules. Its icon is a scrap of board with a red dot and a blue
+dot. It opens the note with the two ways to play: against the computer, or two players on one
+phone. The note's title is Versus too.
+
+**What it tells a player.** Three things, in one word and one picture:
+
+- **Two sides play.** Against the computer or against a friend; the word and the two inks say both.
+- **It is not a level.** No mission and no stars: the player picks the board and plays.
+- **It is there when wanted.** It waits in the margin with the other ways out of the map; the next
+  level stays the one big thing near the thumb.
+
+**What the old button got wrong.** It was a big white pill in the bottom right corner, "Play a
+game" with two people in red and blue:
+
+- **Too big.** The only app-style button on the map, next to "next", near the thumb: two big things
+  where principle 5 wants one. The brief always listed it among the small icons.
+- **The words.** Levels are games too, so "Play a game" did not say what is different.
+- **The icon.** Two people says "a friend", but the first choice it opens is the computer.
+- **The corner.** It covered the map's doodles in the bottom right corner of every world.
+
+**The options**, each drawn on World 1's map, light and dark
+([canvas README](canvas/README.md#versus-on-the-map)):
+
+| Option | Frame | For | Against |
+| --- | --- | --- | --- |
+| 1. Keep the button | `map-play-keep` | Found at once, by the thumb. | All four faults above. |
+| 2. A taped note, like Today's puzzle | `map-play-note` | In the map's own language; room for a second line, "computer or a friend". | Still the size of a button and still by "next"; two taped notes compete with each other. |
+| 3. A doodle on the map, a table with a game on it | `map-play-doodle` | The most charming; a game inside the world. | A doodle on the page moves with the path: it scrolls away, or every world needs its own. A picture is not read as a button, so new players miss it. |
+| **4. A small labelled icon in the margin** | **`map`** | **What the brief says. Small, always in the same place, read with Shop, Stats and Rules.** | **Smaller than the button, so it has to stand out by its picture.** |
+| 5. The button with new words and icon | `map-play-words` | Fixes the words and the icon. | Still big, still by "next", still over the corner. |
+
+**The choice: option 4, with option 5's word and icon.** The icon in the margin keeps the map the
+stage and the next level the one clear action (principles 1, 2 and 5). The word and the picture fix
+what the button said:
+
+- **"Versus"** says two sides play, which is true of both choices, and no level is called that.
+  One word fits the 56 dp column like Shop, Stats and Rules. The words not chosen: "Play a game"
+  (levels are games too), "Free play" (these pages' name for the game against the computer
+  alone, and "free" can read as "costs nothing" in a game with a Shop), "Quick game" (an
+  open-ended 20 x 20 game is not quick) and "Play a friend" (it leaves out the computer, the
+  first choice). Games have long
+  used "versus" for a match between two sides, and chess apps name their ways to play by the
+  opponent (U10).
+- **The icon** shows the game itself: a scrap of board, two lines each way in Graphite, a red dot
+  and a blue dot on it. It is the only icon in the column in two inks, so a player scanning for a
+  way to play finds it, as the red calendar sets Today's puzzle apart.
+- **Its place** is the top of the column: read first, the only way to play among them. Rules stays
+  at the bottom.
+
+**Checks**
+
+- **The brief.** The map is the stage: the bottom right corner shows the map again (World 1's hills,
+  World 2's fence). One clear action: the next level is the only big thing near the thumb.
+  Everything else small: Settings, Today's puzzle and four labelled icons.
+- **A new player finds it.** The column does not depend on progress: from the first time the map
+  shows, after Level 1, Versus is the first of four labelled icons, in two inks. A two-player game
+  is two taps from the map, Versus then Two players, as before.
+- **A small phone.** Four icons of 56 x 52 dp with 4 dp between them take 220 dp. With 22 dp under
+  them, the column's top is 326 dp down a 568 dp screen, well under the header (124 dp) and Today's
+  puzzle (176 dp). On a 360 x 800 phone its top is 558 dp down. Levels never come near the column:
+  the path's middle keeps at least 32% of the width in (102 dp on a 320 dp phone), so a level's
+  edge stays 80 dp in, clear of the 57 dp column. Frame `small-map-play-icon`.
+- **Touch and TalkBack.** The button is 56 x 52 dp, like its neighbours. TalkBack reads "Versus:
+  the computer or a friend".
+
+**The words**
+
+| Place | Words |
+| --- | --- |
+| The icon's label | Versus |
+| TalkBack | Versus: the computer or a friend |
+| The note's title | Versus |
+
+The note's cards keep their words, Against the computer and Two players; D-39 decides the rest of
+the note. The map frames on the canvas (`map`, `map-world-2` to `map-world-4`) show Versus, and so
+do the frames that draw the map under a note.
+
 ## Fidelity
 
 The wireframes are sketches in the Notebook theme: squared paper, red and blue ink, hand-drawn
@@ -410,12 +490,12 @@ mark where art goes; the art itself comes later (D-07 and phase 5).
 | Frame | What it shows | From |
 | --- | --- | --- |
 | Loading | The app icon on paper, its red ring drawing itself as the game loads, a one-line tip. No buttons. On the very first start it leads straight into Level 1; the map first appears after Level 1's result. | Brand (B-04); B11 |
-| Map (home) | The world's path through a doodled landscape. Finished stops with stars, the next stop circled twice and marked "next", near the thumb; tapping it opens its card. The boss fortress, a chest every 10 levels. Today's puzzle as a sticky note. Small icons: play a game, How to play, Stats, Shop, Settings. The player's title and stars. | P01, P06, P07, P03; mood boards 4 and 7 |
+| Map (home) | The world's path through a doodled landscape. Finished stops with stars, the next stop circled twice and marked "next", near the thumb; tapping it opens its card. The boss fortress, a chest every 10 levels. Today's puzzle as a sticky note. Small labelled icons: Versus (games outside the levels, see [Versus](#versus-games-outside-the-levels)), Shop, Stats, How to play; Settings. The player's title and stars. | P01, P06, P07, P03, P08; mood boards 4 and 7 |
 | Map: a world opens | After the last star needed: the next world's page turns and the path continues. | P02, P06 |
 | Level card | A page torn from the notebook, over the map: the mission in one line, the board picture, the opponent's face and head start (and its dots, where it has more than the player), the boosters allowed with how many are left for the level (a used one never comes back, decision 0040; tap one to see what it does; one or two sit beside the board picture, three to five share one row under it), the star targets. One button: Start. | U01, P04 |
 | Boss card | The level card with the boss's name, face and rule as a banner. | U01, M07 |
 | Chest | Every 10 levels: one or two rewards, each a booster the next levels allow. Pick one of two, or keep the only one. | U04 |
-| Play a game | A small sheet from the map: against the computer, or with a friend on one phone. One tap starts with the defaults. | U05, U07, U09 |
+| Versus | A small sheet from the map: against the computer, or with a friend on one phone. One tap starts with the defaults. | U05, U07, U09, U10 |
 | Today's puzzle | The puzzle's note: date, mission, streak, time to the next one. Play. | P03, M11 |
 
 ### The play

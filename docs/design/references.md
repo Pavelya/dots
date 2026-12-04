@@ -14,9 +14,9 @@ their rules.
 | Group | Entries | Question it answers |
 | --- | ---: | --- |
 | [Board](#board) | 14 | Can I read dots, turns, boundaries and a crowded board? Can a level teach a rule? |
-| [Map](#map) | 6 | Can I find my next level, or replay an earlier one? |
+| [Map](#map) | 7 | Can I find my next level, or replay an earlier one? Where does everything else wait? |
 | [Moment](#moment) | 11 | Do I see what changed and why? Captures, bosses, boosters, results. |
-| [Menus](#menus) | 8 | Can I start a level or a game with a friend, change settings, read a result? |
+| [Menus](#menus) | 9 | Can I start a level or a game with a friend, change settings, read a result? |
 | [Paper](#paper) | 3 | What should survive from ink on squared paper? |
 
 Where to look first:
@@ -34,6 +34,7 @@ Where to look first:
 | Result | M05, M06, U06 |
 | Daily puzzle | P03, M11, M12, U06 |
 | Playing with a friend | U09, U07 |
+| A way to play outside the levels | P08, U10, U05 |
 
 The IDs match the names of the private image files. Some numbers are unused because weaker
 references were left out.
@@ -274,6 +275,20 @@ above. Beside it, a "Level completed" screen with three stars.
 **For Pinfold:** show a world's star total next to its name, and 1 to 3 stars on each passed
 level, so players can spot levels worth replaying.
 
+### P08 Candy Crush Saga: everything but the path as small labelled icons
+
+[Source page](https://techwiser.com/all-candy-crush-saga-icons-and-symbols-meaning-complete-guide/) ·
+[Image](https://techwiser.com/wp-content/uploads/2025/07/Candy-Crush-Saga-Map-Screen-Icons.webp) ·
+Screenshot of the map, numbered, in a TechWiser guide to the game's icons
+
+**Shows:** the level path fills the screen between a slim top row (lives, gold, settings) and a
+row of four small labelled icons at the bottom: Map, Events, Friends and Shop. One event also
+waits as a small picture beside the path. The next level is the biggest thing on the screen.
+
+**For Pinfold:** every way out of the map, a way to play outside the levels included, is a small
+labelled icon, never as big as the next level. Pinfold has no tab bar, so they share the margin
+column (Versus, Shop, Stats, Rules).
+
 ## Moment
 
 ### M01 Two Dots: closed square and the whole board reacting
@@ -498,6 +513,18 @@ first".
 
 **For Pinfold:** before a game with a friend, show both names in their ink colours and say who
 places the first dot. During play, keep whose turn it is above the board.
+
+### U10 Chess.com: ways to play named by the opponent
+
+[Source page](https://support.chess.com/en/articles/8614091-how-can-i-play-against-the-chess-com-bots) ·
+[Second page](https://support.chess.com/article/1241-how-do-i-play-a-friend) ·
+Help pages with screenshots of the app; their image links expire, so none is given
+
+**Shows:** the app's ways to play are named by who the player plays: "Play Bots" on the home
+screen, and "Play a Friend" under Play.
+
+**For Pinfold:** name the way to play outside the levels by the two sides, not by "game", which
+the levels are too: Versus, then Against the computer or Two players.
 
 ## Paper
 
