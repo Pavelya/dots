@@ -576,7 +576,7 @@ drawn as the replace note draws it today.
 
 Two people share one phone or tablet. After each move the side to move has its piece and name
 **circled**: a pen loop in its ink, in place of the stroke under the name. Nothing is laid over the
-board to say whose turn it is.
+board to say whose turn it is ([decision 0045](../decisions/0045-whose-turn-two-players-no-banner.md)).
 
 **What bothered testers.** Testers playing two players on one device said the "Blue's turn" banner
 covered the board after every move. It was worst on tablets, and it bothered players who move
