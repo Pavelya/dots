@@ -5,8 +5,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
@@ -14,6 +15,8 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import dots.campaign.Campaign
 import dots.campaign.Progress
 import io.github.pavelya.dots.data.AppSettings
+import io.github.pavelya.dots.data.BoardSize
+import io.github.pavelya.dots.data.FreeSetup
 import io.github.pavelya.dots.data.GameLength
 import io.github.pavelya.dots.data.GameMode
 import io.github.pavelya.dots.game.FreeGame
@@ -26,9 +29,10 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * Play a game over the map (the wireframes' frame "Play a game", with and without a saved game),
- * and its setup as the canvas frames `play-setup`, `play-replace` and `small-play-setup` draw it,
- * with Open-ended chosen; each is shown next to its frame in the PR. Reference images in
+ * 1 vs 1 over the map, its two steps as the canvas frames `vs-*` draw them (D-39), light and dark,
+ * on a 360 x 800 phone and a 320 x 568 one (`small-vs-*`). As on the canvas, Against the computer
+ * remembers 15 x 15 and Short, Two players 20 x 20 and Open-ended, and the saved game is free
+ * play's. Each shot is named after its frame and shown next to it in the PR. Reference images in
  * app/src/test/screenshots; they are recorded in CI (CLAUDE.md, "Recording screenshots").
  */
 @RunWith(RobolectricTestRunner::class)
@@ -38,85 +42,127 @@ class PlayAGameScreenshotTest {
     @get:Rule
     val compose = createComposeRule()
 
-    /** The note over the map of a player halfway through World 1, the map dimmed behind it, with 24 dp of status bar and 12 of gesture bar. */
-    private fun note(saved: Set<GameMode> = emptySet(), settings: AppSettings = AppSettings(), dark: Boolean = false) {
-        val map = Campaign.map(Progress(Campaign.levels.take(6).associate { it.code to 2 }))
+    /** What each mode remembers in the frames. */
+    private val setups = AppSettings(
+        computerSetup = FreeSetup(BoardSize.STANDARD, GameLength.SHORT),
+        twoPlayerSetup = FreeSetup(BoardSize.LARGE, GameLength.OPEN_ENDED),
+    )
+
+    /** As the canvas's `map` frame: levels 1-5 and 1-6 passed with 2 stars and 1, 1-7 next. */
+    private val canvasProgress = Progress(
+        Campaign.levels.take(6).associate { it.code to if (it.number == 6) 1 else if (it.number == 5) 2 else 3 },
+    )
+
+    /**
+     * The note over the map, the map dimmed behind it, with 24 dp of status bar and 12 of gesture
+     * bar; a game against the computer is saved when [saved].
+     */
+    private fun note(dark: Boolean, saved: Boolean = false) {
+        val map = Campaign.map(canvasProgress)
         val actions = MapActions(onLevel = {}, onDaily = {}, onPlay = {}, onRules = {}, onStats = {}, onShop = {}, onSettings = {})
+        val games = if (saved) mapOf(GameMode.FREE_PLAY to FreeGame.saved) else emptyMap()
         compose.setContent {
             DotsTheme(dark = dark) {
                 Surface {
                     Box(Modifier.fillMaxSize().padding(top = 24.dp, bottom = 12.dp)) {
                         MapScreen(map, actions)
-                        PlayAGameNote(saved = saved.associateWith { FreeGame.saved }, settings = settings, onSettings = {}, onPlay = { _, _ -> }, onClose = {})
+                        PlayAGameNote(saved = games, settings = setups, onSettings = {}, onPlay = { _, _ -> }, onClose = {})
                     }
                 }
             }
         }
     }
 
-    private fun capture(name: String) = compose.onRoot().captureRoboImage("src/test/screenshots/$name.png")
+    private fun tap(text: String) = compose.onNode(hasText(text) or hasContentDescription(text)).performClick()
 
-    @Test
-    fun playAGame() {
-        note()
-        capture("play_a_game")
+    private fun capture(name: String, dark: Boolean) =
+        compose.onRoot().captureRoboImage("src/test/screenshots/$name${if (dark) "_dark" else ""}.png")
+
+    /** `vs-pick`: who plays, each card with its board and length. */
+    private fun pick(name: String, dark: Boolean) {
+        note(dark)
+        capture(name, dark)
     }
 
-    @Test
-    fun playAGameWithASavedGame() {
-        note(saved = setOf(GameMode.FREE_PLAY))
-        capture("play_a_game_saved")
+    /** `vs-pick-saved`: who plays, Against the computer's card says "resume your game". */
+    private fun pickSaved(name: String, dark: Boolean) {
+        note(dark, saved = true)
+        capture(name, dark)
     }
 
-    /** Canvas frame `play-setup`: the link opened the setup, with Open-ended chosen. */
-    private fun setup(dark: Boolean, saved: Set<GameMode> = emptySet()) {
-        note(saved, AppSettings(length = GameLength.OPEN_ENDED), dark)
-        compose.onNodeWithText("Board 15 × 15 · Open-ended · change").performClick()
+    /** `vs-setup-computer` and `vs-setup-two`: the mode's step with its setup and Start. */
+    private fun setup(name: String, card: String, dark: Boolean) {
+        note(dark)
+        tap(card)
+        capture(name, dark)
     }
 
-    @Test
-    fun playSetup() {
-        setup(dark = false)
-        capture("play_setup")
+    /** `vs-saved`: Against the computer's step with its saved game, New game and Resume. */
+    private fun saved(name: String, dark: Boolean) {
+        note(dark, saved = true)
+        tap("Against the computer")
+        capture(name, dark)
     }
 
-    @Test
-    fun playSetupDark() {
-        setup(dark = true)
-        capture("play_setup_dark")
+    /** `vs-saved-new`: after New game, the setup, the red line on the saved game, and Start. */
+    private fun savedNew(name: String, dark: Boolean) {
+        note(dark, saved = true)
+        tap("Against the computer")
+        tap("New game")
+        capture(name, dark)
     }
 
-    /** Canvas frame `play-replace`: with the setup open, Against the computer asks before it replaces the saved game. */
-    private fun replace(dark: Boolean) {
-        setup(dark, saved = setOf(GameMode.FREE_PLAY))
-        compose.onNodeWithText("Against the computer").performClick()
-        compose.onNodeWithText("Replace your saved game?").assertExists()
-    }
+    @Test fun vsPick() = pick("vs_pick", dark = false)
 
-    @Test
-    fun playReplace() {
-        replace(dark = false)
-        capture("play_replace")
-    }
+    @Test fun vsPickDark() = pick("vs_pick", dark = true)
 
-    @Test
-    fun playReplaceDark() {
-        replace(dark = true)
-        capture("play_replace_dark")
-    }
+    @Test fun vsPickSaved() = pickSaved("vs_pick_saved", dark = false)
 
-    /** Canvas frame `small-play-setup`: the setup at 320 x 568. */
-    @Test
-    @Config(qualifiers = "w320dp-h568dp-xhdpi")
-    fun smallPlaySetup() {
-        setup(dark = false)
-        capture("small_play_setup")
-    }
+    @Test fun vsPickSavedDark() = pickSaved("vs_pick_saved", dark = true)
 
-    @Test
-    @Config(qualifiers = "w320dp-h568dp-xhdpi")
-    fun smallPlaySetupDark() {
-        setup(dark = true)
-        capture("small_play_setup_dark")
-    }
+    @Test fun vsSetupComputer() = setup("vs_setup_computer", "Against the computer", dark = false)
+
+    @Test fun vsSetupComputerDark() = setup("vs_setup_computer", "Against the computer", dark = true)
+
+    @Test fun vsSetupTwo() = setup("vs_setup_two", "Two players", dark = false)
+
+    @Test fun vsSetupTwoDark() = setup("vs_setup_two", "Two players", dark = true)
+
+    @Test fun vsSaved() = saved("vs_saved", dark = false)
+
+    @Test fun vsSavedDark() = saved("vs_saved", dark = true)
+
+    @Test fun vsSavedNew() = savedNew("vs_saved_new", dark = false)
+
+    @Test fun vsSavedNewDark() = savedNew("vs_saved_new", dark = true)
+
+    @Test @Config(qualifiers = "w320dp-h568dp-xhdpi")
+    fun smallVsPick() = pick("small_vs_pick", dark = false)
+
+    @Test @Config(qualifiers = "w320dp-h568dp-xhdpi")
+    fun smallVsPickDark() = pick("small_vs_pick", dark = true)
+
+    @Test @Config(qualifiers = "w320dp-h568dp-xhdpi")
+    fun smallVsPickSaved() = pickSaved("small_vs_pick_saved", dark = false)
+
+    @Test @Config(qualifiers = "w320dp-h568dp-xhdpi")
+    fun smallVsPickSavedDark() = pickSaved("small_vs_pick_saved", dark = true)
+
+    @Test @Config(qualifiers = "w320dp-h568dp-xhdpi")
+    fun smallVsSetupComputer() = setup("small_vs_setup_computer", "Against the computer", dark = false)
+
+    @Test @Config(qualifiers = "w320dp-h568dp-xhdpi")
+    fun smallVsSetupComputerDark() = setup("small_vs_setup_computer", "Against the computer", dark = true)
+
+    @Test @Config(qualifiers = "w320dp-h568dp-xhdpi")
+    fun smallVsSaved() = saved("small_vs_saved", dark = false)
+
+    @Test @Config(qualifiers = "w320dp-h568dp-xhdpi")
+    fun smallVsSavedDark() = saved("small_vs_saved", dark = true)
+
+    @Test @Config(qualifiers = "w320dp-h568dp-xhdpi")
+    fun smallVsSavedNew() = savedNew("small_vs_saved_new", dark = false)
+
+    @Test @Config(qualifiers = "w320dp-h568dp-xhdpi")
+    fun smallVsSavedNewDark() = savedNew("small_vs_saved_new", dark = true)
 }

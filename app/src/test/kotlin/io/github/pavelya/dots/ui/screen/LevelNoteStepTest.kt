@@ -22,7 +22,7 @@ import dots.engine.Action
 import dots.engine.GameState
 import dots.engine.Pos
 import dots.log.GameLogEntry
-import io.github.pavelya.dots.data.AppSettings
+import io.github.pavelya.dots.data.FreeSetup
 import io.github.pavelya.dots.game.GameViewModel
 import io.github.pavelya.dots.game.dailyGame
 import io.github.pavelya.dots.game.freeGame
@@ -212,14 +212,14 @@ class LevelNoteStepTest {
 
     @Test
     fun `no step in free play`() {
-        show(game(freeGame(AppSettings(), Strength.EASY, now = 0, seed = 1)))
+        show(game(freeGame(FreeSetup(), threatHighlight = false, strength = Strength.EASY, now = 0, seed = 1)))
         settle()
         compose.onNode(step).assertDoesNotExist()
     }
 
     @Test
     fun `no step between two players`() {
-        show(game(freeGame(AppSettings(), strength = null, now = 0, seed = 1), computer = null))
+        show(game(freeGame(FreeSetup(), threatHighlight = false, strength = null, now = 0, seed = 1), computer = null))
         settle()
         compose.onNodeWithText("Two players").assertExists()
         compose.onNode(step).assertDoesNotExist()

@@ -25,6 +25,7 @@ import io.github.pavelya.dots.audio.Effect
 import io.github.pavelya.dots.audio.Sounding
 import io.github.pavelya.dots.audio.Track
 import io.github.pavelya.dots.data.AppSettings
+import io.github.pavelya.dots.data.GameMode
 import io.github.pavelya.dots.data.ThemeId
 import io.github.pavelya.dots.ui.board.BoardGeometry
 import io.github.pavelya.dots.ui.screen.BOARD_TAG
@@ -152,6 +153,8 @@ class ThemeChoiceTest {
     private fun placingSound(x: Int): String {
         tap(VS_NOTE)
         tap("Two players")
+        // The step resumes the game saved by an earlier call, as the card used to.
+        tap(if (app.games.saved(GameMode.TWO_PLAYERS) != null) "Resume" else "Start")
         at(Routes.GAME)
         waitFor(hasContentDescription("to move", substring = true))
         audio.played.clear()

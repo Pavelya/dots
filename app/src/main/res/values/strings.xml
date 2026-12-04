@@ -81,25 +81,30 @@
     <string name="play_free">Free play</string>
     <string name="play_two">Two players</string>
     <string name="play_card_computer">Against the computer</string>
-    <string name="play_card_computer_detail">at your campaign strength</string>
-    <string name="play_card_two_detail">pass the phone, pure rules</string>
+    <!-- 1 vs 1's first step: under a card's name, the board and game length its game starts with ("15 × 15 · Short"). -->
+    <string name="play_card_setup">%1$s · %2$s</string>
     <string name="play_card_resume">resume your game</string>
-    <string name="play_card_new">new game</string>
-    <string name="play_setup_link">Board %1$s · %2$s · change</string>
+    <!-- What TalkBack reads for a card: its name, board and length ("Against the computer, 15 × 15, Short"), or its name and "resume your game". -->
+    <string name="play_card_talkback_setup">%1$s, %2$s, %3$s</string>
+    <string name="play_card_talkback_resume">%1$s, %2$s</string>
+    <!-- 1 vs 1's second step: the line under the mode's name. -->
+    <string name="play_mode_computer_line">plays at your campaign strength</string>
+    <string name="play_mode_two_line">pass the phone, pure rules</string>
+    <string name="play_back">Back to who plays</string>
+    <string name="play_start">Start</string>
+    <string name="play_resume">Resume</string>
+    <string name="play_new_game">New game</string>
+    <string name="play_saved_title">Your saved game</string>
+    <string name="play_saved_ends">Your saved game ends when this one starts.</string>
     <string name="play_replace_question">Replace your saved game?</string>
-    <string name="play_replace_ends">It ends, and a new %1$s game starts.</string>
     <string name="play_saved_score">%1$s %2$d</string>
     <string name="play_saved_board">The saved game’s board</string>
-    <string name="play_replace">New game</string>
     <string name="play_keep">Keep it</string>
     <string name="level_replace_detail">Your unfinished game of level %1$s ends, and this level takes its place.</string>
     <string name="length_short">Short</string>
     <string name="length_long">Long</string>
     <string name="length_open">Open-ended</string>
     <string name="length_open_detail">no limit</string>
-    <string name="length_short_lower">short</string>
-    <string name="length_long_lower">long</string>
-    <string name="length_open_lower">open-ended</string>
     <string name="length_line_open">As on paper. Tap Stop once your dots are safe.</string>
     <string name="close">Close</string>
     <string name="pause">Pause</string>

@@ -763,3 +763,56 @@ object NoteGrow : NoteTimes {
     /** How far its words show as it leaves: gone in the first half. */
     fun wordsOut(t: Float): Float = 1f - phase(t, 0f, OUT / 2)
 }
+
+/**
+ * 1 vs 1's two steps (motion.md, "1 vs 1's two steps"; D-39): a card's tap turns the note into that
+ * mode's step in [IN] ms, the card's picture and name moving to their place under the title while
+ * its colour shrinks into the round badge and the note's height eases, and the step's words fade in
+ * over the last [WORDS] ms. Back plays it backward in [OUT] ms, the words fading out first. 0 ms is
+ * the moment a card or Back is tapped.
+ */
+object VsStep : NoteTimes {
+    const val IN = 300f
+    const val OUT = 200f
+    const val WORDS = 150f
+
+    override val inMillis: Float get() = IN
+    override val outMillis: Float get() = OUT
+
+    /** From the cards (0) to the mode's step (1). */
+    override fun coming(t: Float): Float = phase(t, 0f, IN, Ease.IN_OUT)
+
+    /** Back, from the mode's step (1) to the cards (0). */
+    override fun leaving(t: Float): Float = 1f - phase(t, 0f, OUT, Ease.IN)
+
+    /** How far the step's words show as it comes: 0 until the last [WORDS] ms, then up to 1. */
+    fun wordsIn(t: Float): Float = phase(t, IN - WORDS, IN)
+
+    /** How far the step's words show as it goes: gone in the first half. */
+    fun wordsOut(t: Float): Float = 1f - phase(t, 0f, OUT / 2)
+}
+
+/**
+ * New game on 1 vs 1's saved game (motion.md, "1 vs 1's two steps"): the saved game fades out in
+ * [FADE] ms, then the setup fades in, while the note's height eases over [LENGTH] ms. Back swaps
+ * them the other way at the same pace. 0 ms is the moment New game or Back is tapped.
+ */
+object VsSwap : NoteTimes {
+    const val FADE = 150f
+    const val LENGTH = 2 * FADE
+
+    override val inMillis: Float get() = LENGTH
+    override val outMillis: Float get() = LENGTH
+
+    /** From the saved game (0) to the setup (1). */
+    override fun coming(t: Float): Float = phase(t, 0f, LENGTH, Ease.IN_OUT)
+
+    /** From the setup (1) back to the saved game (0). */
+    override fun leaving(t: Float): Float = 1f - phase(t, 0f, LENGTH, Ease.IN_OUT)
+
+    /** How far the part that leaves still shows: gone after [FADE] ms. */
+    fun fadingOut(t: Float): Float = 1f - phase(t, 0f, FADE)
+
+    /** How far the part that comes shows: from [FADE] ms to [LENGTH]. */
+    fun fadingIn(t: Float): Float = phase(t, FADE, LENGTH)
+}

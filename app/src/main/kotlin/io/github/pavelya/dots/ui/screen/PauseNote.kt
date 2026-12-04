@@ -150,9 +150,9 @@ internal fun TapedNote(style: Palette, modifier: Modifier, angle: Float = -1f, c
 }
 
 /**
- * The one big button of a note: 56 dp, in blue ink, with the Title style (canvas README). An icon
- * may come [before] or [after] the text, as path data from [Doodles]. A narrow one takes less
- * [padding] at its sides.
+ * The one big button of a note: 56 dp, in blue ink or another [ink] (1 vs 1's mode), with the Title
+ * style (canvas README). An icon may come [before] or [after] the text, as path data from [Doodles].
+ * A narrow one takes less [padding] at its sides.
  */
 @Composable
 internal fun BigButton(
@@ -164,6 +164,7 @@ internal fun BigButton(
     after: String? = null,
     enabled: Boolean = true,
     padding: PaddingValues = ButtonDefaults.ContentPadding,
+    ink: Color = style.blue,
 ) {
     Button(
         onClick = onClick,
@@ -171,7 +172,7 @@ internal fun BigButton(
         contentPadding = padding,
         shape = BIG_BUTTON_SHAPE,
         colors = ButtonDefaults.buttonColors(
-            containerColor = style.blue,
+            containerColor = ink,
             contentColor = style.paper,
             disabledContainerColor = style.bluePale,
             disabledContentColor = style.blue,
@@ -214,7 +215,7 @@ internal fun SquareButton(path: String, label: String, style: Palette, onClick: 
     }
 }
 
-/** A button beside or under the big one: blue ink outlined on the note's card. */
+/** A button beside or under the big one: blue ink, or another [ink], outlined on the note's card. */
 @Composable
 internal fun SmallButton(
     text: String,
@@ -223,13 +224,14 @@ internal fun SmallButton(
     modifier: Modifier,
     height: Dp = 48.dp,
     padding: PaddingValues = ButtonDefaults.ContentPadding,
+    ink: Color = style.blue,
 ) {
     OutlinedButton(
         onClick = onClick,
         contentPadding = padding,
         shape = TOOL_SHAPE,
-        border = BorderStroke(2.dp, style.blue),
-        colors = ButtonDefaults.outlinedButtonColors(containerColor = style.card, contentColor = style.blue),
+        border = BorderStroke(2.dp, ink),
+        colors = ButtonDefaults.outlinedButtonColors(containerColor = style.card, contentColor = ink),
         modifier = modifier.height(height),
     ) {
         Text(text, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)

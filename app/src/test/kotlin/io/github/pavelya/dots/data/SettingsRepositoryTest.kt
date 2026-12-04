@@ -48,8 +48,8 @@ class SettingsRepositoryTest {
     fun `settings survive a restart`() = runBlocking {
         // Every setting away from its default, so a value that is not saved shows up.
         val chosen = AppSettings(
-            boardSize = BoardSize.LARGE,
-            length = GameLength.OPEN_ENDED,
+            computerSetup = FreeSetup(BoardSize.LARGE, GameLength.OPEN_ENDED),
+            twoPlayerSetup = FreeSetup(BoardSize.SMALL, GameLength.LONG),
             threatHighlight = true,
             sound = false,
             musicVolume = 0,
@@ -110,10 +110,56 @@ class SettingsRepositoryTest {
     }
 
     @Test
+    fun `each mode keeps its own board and length, also after a restart`() = runBlocking {
+        val first = Session(file())
+        first.repository.update { it.withSetup(GameMode.TWO_PLAYERS, FreeSetup(BoardSize.LARGE, GameLength.OPEN_ENDED)) }
+        assertEquals(FreeSetup(), first.repository.settings.first().setup(GameMode.FREE_PLAY))
+        first.repository.update { it.withSetup(GameMode.FREE_PLAY, FreeSetup(BoardSize.SMALL, GameLength.SHORT)) }
+        first.close()
+
+        val second = Session(file())
+        val settings = second.repository.settings.first()
+        assertEquals(FreeSetup(BoardSize.SMALL, GameLength.SHORT), settings.setup(GameMode.FREE_PLAY))
+        assertEquals(FreeSetup(BoardSize.LARGE, GameLength.OPEN_ENDED), settings.setup(GameMode.TWO_PLAYERS))
+        second.close()
+    }
+
+    @Test
+    fun `a player who chose a board and length before each mode had its own gets them in both modes`() = runBlocking {
+        // What the app saved before (A-45): one board size and game length for both modes, written
+        // at every save, here with the player's 20 x 20 and Open-ended.
+        val first = Session(file())
+        first.store.edit {
+            it[stringPreferencesKey("board_size")] = "LARGE"
+            it[stringPreferencesKey("game_length")] = "OPEN_ENDED"
+            it[booleanPreferencesKey("vibration")] = false
+        }
+        val upgraded = first.repository.settings.first()
+        val chosen = FreeSetup(BoardSize.LARGE, GameLength.OPEN_ENDED)
+        assertEquals(chosen, upgraded.computerSetup)
+        assertEquals(chosen, upgraded.twoPlayerSetup)
+        assertEquals(false, upgraded.vibration)
+
+        // The next save keeps them in each mode's own place and drops the old values; a change to
+        // one mode then leaves the other as it was, after a restart too.
+        first.repository.update { it.withSetup(GameMode.FREE_PLAY, FreeSetup(BoardSize.SMALL, GameLength.SHORT)) }
+        val stored = first.store.data.first()
+        assertEquals(null, stored[stringPreferencesKey("board_size")])
+        assertEquals(null, stored[stringPreferencesKey("game_length")])
+        first.close()
+
+        val second = Session(file())
+        val settings = second.repository.settings.first()
+        assertEquals(FreeSetup(BoardSize.SMALL, GameLength.SHORT), settings.computerSetup)
+        assertEquals(chosen, settings.twoPlayerSetup)
+        second.close()
+    }
+
+    @Test
     fun `a stored value the app no longer knows falls back to its default`() = runBlocking {
         val session = Session(file())
-        session.store.edit { it[stringPreferencesKey("board_size")] = "GIGANTIC" }
-        assertEquals(BoardSize.STANDARD, session.repository.settings.first().boardSize)
+        session.store.edit { it[stringPreferencesKey("computer_board_size")] = "GIGANTIC" }
+        assertEquals(BoardSize.STANDARD, session.repository.settings.first().computerSetup.boardSize)
         session.store.edit { it[intPreferencesKey("music_volume")] = 250 }
         assertEquals(AppSettings.DEFAULT_VOLUME, session.repository.settings.first().musicVolume)
         session.close()
@@ -148,7 +194,7 @@ class SettingsRepositoryTest {
         for ((key, dots) in expected) assertEquals("$key", dots, AppSettings.dotsFor(key.first, key.second))
         for (size in BoardSize.entries) assertEquals(null, AppSettings.dotsFor(size, GameLength.OPEN_ENDED))
 
-        val game = AppSettings(boardSize = BoardSize.SMALL).gameSettings(seed = 9)
+        val game = FreeSetup(boardSize = BoardSize.SMALL).gameSettings(seed = 9)
         assertEquals(12, game.width)
         assertEquals(21, game.dotsPerPlayer)
         assertEquals(Opening.CROSSES, game.opening)
