@@ -702,6 +702,96 @@ class Unlocking(val worldOpens: Boolean) {
 }
 
 /**
+ * The calls on arrival (motion.md, "A map that comes alive"): when the map shows after the app
+ * opens or after a level not passed, the [next] level is circled again, the ready [chest] rattles
+ * and Today's [puzzle] lifts, one after another, each [GAP] ms after the one before. A call that
+ * does not apply is skipped and the next one moves up. 0 ms is the moment the map shows.
+ */
+class ArrivalCalls(next: Boolean, chest: Boolean, puzzle: Boolean) {
+    /** When each call starts; null when it does not apply. */
+    val nextAt: Float?
+    val chestAt: Float?
+    val puzzleAt: Float?
+
+    /** The end of the last call: the map is still from then on. */
+    val length: Float
+
+    init {
+        var end = 0f
+        fun call(applies: Boolean, length: Float): Float? = if (!applies) null else (end + GAP).also { end = it + length }
+        nextAt = call(next, MapNudge.LENGTH)
+        chestAt = call(chest, ChestRattle.LENGTH)
+        puzzleAt = call(puzzle, PuzzleLift.LENGTH)
+        length = end
+    }
+
+    companion object {
+        const val GAP = 300f
+    }
+}
+
+/**
+ * The next level circled again (motion.md, "The calls on arrival" and "The nudge when the map sits
+ * still"): its outer ring drawn like a pen, once round, "next!" written in again, and the stop
+ * swelling to 106% and back. 0 ms is the start of the call. Without a touch, it plays [STILL] ms
+ * after the map last moved or was touched, and once more [AGAIN] ms later.
+ */
+object MapNudge {
+    const val LENGTH = 300f
+    const val STILL = 6_000f
+    const val AGAIN = 10_000f
+
+    /** How much of the outer ring is drawn, from its lower left, clockwise. */
+    fun ring(t: Float): Float = phase(t, 0f, LENGTH, Ease.LINEAR)
+
+    /** How much of "next!" is written, left to right. */
+    fun next(t: Float): Float = phase(t, 0f, LENGTH, Ease.LINEAR)
+
+    /** The stop's size, as a share of its own. */
+    fun scale(t: Float): Float = 1f + 0.06f * swell(t, 0f, LENGTH)
+}
+
+/**
+ * The ready chest rattling on its foot (motion.md, "The calls on arrival"): it turns −6°, +5°,
+ * −3.5°, +2° and back to straight, and rises 2 dp at the middle. 0 ms is the start of the call.
+ */
+object ChestRattle {
+    const val LENGTH = 500f
+
+    /** Its turn round its foot, in degrees. */
+    fun turn(t: Float): Float = keyed(t / LENGTH, 0f to 0f, 0.15f to -6f, 0.35f to 5f, 0.55f to -3.5f, 0.75f to 2f, 1f to 0f)
+
+    /** How far it has risen, in dp. */
+    fun rise(t: Float): Float = if (t <= 0f || t >= LENGTH) 0f else 2f * sin(PI * t / LENGTH).toFloat()
+}
+
+/**
+ * Today's puzzle lifting off the page (motion.md, "The calls on arrival"): round its tape it turns
+ * 2.5° up and squashes to 95% of its height by 210 ms, swings 1° past its slant, and lies flat
+ * again. 0 ms is the start of the call.
+ */
+object PuzzleLift {
+    const val LENGTH = 700f
+
+    /** Its turn beyond its slant, in degrees: up (against the slant) is negative. */
+    fun turn(t: Float): Float = keyed(t / LENGTH, 0f to 0f, 0.3f to -2.5f, 0.6f to 1f, 1f to 0f)
+
+    /** Its height, as a share of its own. */
+    fun height(t: Float): Float = keyed(t / LENGTH, 0f to 1f, 0.3f to 0.95f, 0.6f to 1.01f, 1f to 1f)
+}
+
+/** A value through [keys] (share of the move to value), eased in-out between each pair; the first and last values outside. */
+private fun keyed(u: Float, vararg keys: Pair<Float, Float>): Float {
+    if (u <= keys.first().first) return keys.first().second
+    for (i in 1 until keys.size) {
+        val (u0, v0) = keys[i - 1]
+        val (u1, v1) = keys[i]
+        if (u <= u1) return v0 + (v1 - v0) * Ease.IN_OUT.transform((u - u0) / (u1 - u0))
+    }
+    return keys.last().second
+}
+
+/**
  * The level opening (motion.md, "Level opening, notes and cards"): 0 ms is the moment the board
  * shows. The mission note sits big over the board until [HOLD], then shrinks into its corner by
  * [LENGTH]. A tap ends it at once.
