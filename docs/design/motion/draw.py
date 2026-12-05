@@ -1612,6 +1612,242 @@ def scene_unlock(theme, T, uid):
     return html, cap
 
 
+# --------------------------------------------------------- the map comes alive ----
+# D-43's prototypes (motion.md, "A map that comes alive"): World 1's map drawn with the app's own pictures
+# (illustrations.md) at the canvas's places, each picture moved as one piece, as the app would move it.
+
+APP_PICTURES = os.path.join(HERE, "..", "..", "..", "app", "src", "main", "res", "drawable-nodpi")
+
+
+def picture_size(name):
+    """The pixel size of the app's picture map_world_1_<name>.png."""
+    with open(os.path.join(APP_PICTURES, f"map_world_1_{name}.png"), "rb") as fh:
+        head = fh.read(24)
+    return int.from_bytes(head[16:20], "big"), int.from_bytes(head[20:24], "big")
+
+
+# (picture, centre x, bottom y, width in dp, move). Light things have a move of their own; heavy things only
+# give a little under a tap ("press"); the places on the path ("place") never move on their own.
+ALIVE_PICTURES = [
+    ("nature_mountains", 275, 238, 110, "press"),
+    ("nature_cloud", 88, 214, 46, "drift"),
+    ("places_castle", 150, 206, 61, "place"),
+    ("nature_pines", 88, 374, 66, "sway"),
+    ("places_chest", 192, 430, 50, "chest"),
+    ("nature_tree", 312, 508, 60, "sway"),
+    ("nature_grass_short", 340, 410, 20, "sway"),
+    ("nature_grass_tall", 80, 480, 22, "sway"),
+    ("nature_grass_small", 260, 528, 17, "sway"),
+    ("nature_grass_short", 340, 568, 20, "sway"),
+    ("nature_grass_tall", 170, 598, 22, "sway"),
+    ("nature_pond", 96, 618, 72, "bob"),
+    ("places_cottage", 306, 702, 54, "press"),
+    ("nature_hill", 196, 812, 150, "press"),
+]
+MOVE_LENGTH = {"sway": 900, "bob": 1200, "drift": 1600, "press": 200, "chest": 500}
+NUDGE = 300   # the next level circled again, and "next!" written again
+LIFT = 700    # Today's puzzle lifting off the page and settling
+
+
+def keyed(u, keys):
+    """A value through keyframes [(u, value)], eased in-out between each pair."""
+    if u <= keys[0][0]:
+        return keys[0][1]
+    for (u0, v0), (u1, v1) in zip(keys, keys[1:]):
+        if u <= u1:
+            return v0 + (v1 - v0) * EASE_IN_OUT((u - u0) / (u1 - u0))
+    return keys[-1][1]
+
+
+def move_transform(move, u, small=False):
+    """The transform of a picture u of the way (0 to 1) through its move: (rotate, dx, dy, scale, pivot)."""
+    if move == "sway":  # a tree in a breath of wind: three swings round its foot, each smaller
+        k = 1.6 if small else 1.0  # a grass tuft is light: it swings further
+        return keyed(u, [(0, 0), (0.22, 4 * k), (0.5, -3 * k), (0.76, 1.5 * k), (1, 0)]), 0, 0, 1, "bottom"
+    if move == "bob":  # water rocking: two slow tilts round its middle, rising a little
+        return (keyed(u, [(0, 0), (0.25, 2.5), (0.5, -2.5), (0.75, 1.2), (1, 0)]), 0,
+                -1.5 * math.sin(math.pi * u), 1, "centre")
+    if move == "drift":  # a cloud drifting a little way and back
+        return 0, keyed(u, [(0, 0), (0.5, 8), (1, 0)]), 0, 1, "centre"
+    if move == "press":  # a heavy thing gives under the finger and comes back
+        return 0, 0, 0, keyed(u, [(0, 1), (0.4, 0.94), (1, 1)]), "bottom"
+    if move == "chest":  # a ready chest rattles on its foot
+        return (keyed(u, [(0, 0), (0.15, -6), (0.35, 5), (0.55, -3.5), (0.75, 2), (1, 0)]), 0,
+                -2 * math.sin(math.pi * u), 1, "bottom")
+    return 0, 0, 0, 1, "bottom"
+
+
+def alive_art(t, moving, offset=0.0):
+    """The page's pictures as SVG images, each one moving if moving[i] gives how far through its move it is."""
+    dark = "_dark" if t["paper"] == cd.THEMES["dark"]["paper"] else ""
+    out = []
+    for i, (name, x, bottom, width, move) in enumerate(ALIVE_PICTURES):
+        pw, ph = picture_size(name)
+        height = width * ph / pw
+        left, top = x - width / 2, bottom - height + offset
+        rot, dx, dy, k, pivot = move_transform(move, moving.get(i, 0.0), small=name.startswith("nature_grass"))
+        px, py = (x, bottom + offset) if pivot == "bottom" else (x, top + height / 2)
+        transform = (f"translate({f(px + dx)} {f(py + dy)}) rotate({f(rot)}) scale({f(k)}) "
+                     f"translate({f(-px)} {f(-py)})")
+        href = "file://" + os.path.abspath(os.path.join(APP_PICTURES, f"map_world_1_{name}{dark}.png"))
+        out.append(f'<image href="{href}" x="{f(left)}" y="{f(top)}" width="{f(width)}" height="{f(height)}" '
+                   f'transform="{transform}"/>')
+        if move == "place":  # the boss stop's label, as on the canvas
+            out.append(f'<text x="{x}" y="{f(bottom + 16 + offset)}" text-anchor="middle" font-family="Nunito, sans-serif" '
+                       f'font-weight="700" font-size="14" fill="{t["pencil"]}">Boss 15</text>')
+    return "".join(out)
+
+
+def alive_map(t, uid, moving, offset=0.0, extra="", nudge=None, lift=None):
+    """The map of World 1 with the app's pictures, scrolled down by offset dp (the header stays). nudge is how far
+    through its 300 ms the next level's circling is, lift how far through its move Today's puzzle is."""
+    real_art, real_stops = cd.map_art, cd.map_stops
+
+    def stops_now(t_, done=3, world=1):
+        # The chest and the castle are pictures here, drawn with the rest of the page.
+        cd.STOPS = [(lv, x, y, "picture" if st in ("chest", "boss") else st, n) for lv, x, y, st, n in STOPS0]
+        try:
+            html = real_stops(t_, done, world)
+        finally:
+            cd.STOPS = STOPS0
+        if nudge is not None:
+            q = prog(nudge, 0, 1, linear)
+            k = 1 + 0.06 * math.sin(math.pi * q)
+            x, y = stop_xy(7)
+            html = html.replace(f'box-shadow: 0 0 0 4px {t_["paper"]}, 0 0 0 6.5px {t_["red"]}',
+                                f'box-shadow: 0 0 0 4px {t_["paper"]}; transform: scale({f(k)})')
+            html = html.replace(f'color: {t_["red"]}">next!',
+                                f'color: {t_["red"]}; clip-path: inset(0 {f(100 - 100 * q)}% 0 0)">next!')
+            if q > 0:
+                html += svg(W, H, el("circle", cx=x, cy=y, r=f(33.25 * k), fill="none", stroke=t_["red"], stroke_width=2.5,
+                                     pathLength=1, stroke_dasharray=f"{f(q)} 2", stroke_linecap="round",
+                                     transform=f"rotate(135 {x} {y})"),
+                            style="position: absolute; left: 0; top: 0")
+        if offset:
+            # Scrolled: the page moves, and squared paper lies behind the header, fading out at its foot, as in the app.
+            html = (f'<div style="position: absolute; left: 0; top: {f(offset)}px; width: {W}px; height: {H}px">{html}</div>'
+                    f'<div aria-hidden="true" style="position: absolute; left: 0; top: 0; width: {W}px; height: 124px; '
+                    f'background-color: {t_["paper"]}; background-image: linear-gradient({t_["grid"]} 1px, transparent 1px), '
+                    f'linear-gradient(90deg, {t_["grid"]} 1px, transparent 1px); background-size: 24px 24px; '
+                    f'background-position: -1px -1px; -webkit-mask-image: linear-gradient(#000 85%, transparent); '
+                    f'mask-image: linear-gradient(#000 85%, transparent)"></div>')
+        return html
+
+    cd.map_art = lambda t_, uid_, world=1: alive_art(t_, moving, offset)
+    cd.map_stops = stops_now
+    try:
+        html = cd.map_frame(t, uid, extra)
+    finally:
+        cd.map_art, cd.map_stops = real_art, real_stops
+    if offset:  # the path moves with the page
+        html = html.replace('<path d="M130 820', f'<path transform="translate(0 {f(offset)})" d="M130 820')
+    if lift is not None and 0 < lift < 1:
+        rot = 3 + keyed(lift, [(0, 0), (0.3, -2.5), (0.6, 1), (1, 0)])
+        sy = keyed(lift, [(0, 1), (0.3, 0.95), (0.6, 1.01), (1, 1)])
+        start = html.index("top: 120px; width: 158px")
+        end = html.index("</button>", start)
+        html = html[:start] + html[start:end].replace(
+            "transform: rotate(3deg)", f"transform-origin: 62px 0; transform: rotate({f(rot)}deg) scaleY({f(sy)})", 1) + html[end:]
+    return html
+
+
+def picture_at(name):
+    for i, (n, x, bottom, width, move) in enumerate(ALIVE_PICTURES):
+        if n == name:
+            return i, x, bottom, width, move
+    raise KeyError(name)
+
+
+def moves_at(T, starts):
+    """How far through its move each picture is at T, from [(start ms, picture index)]."""
+    moving = {}
+    for start, i in starts:
+        length = MOVE_LENGTH[ALIVE_PICTURES[i][4]]
+        if start <= T < start + length:
+            moving[i] = (T - start) / length
+    return moving
+
+
+SCROLL = (0, 1000, 220)   # the player scrolls the path up 220 dp in the first second
+ALIVE_TAPS = [  # (ms, picture, where the finger lands)
+    (2200, "nature_tree", (312, 478)),
+    (3600, "nature_cloud", (88, 204)),
+    (5600, "nature_mountains", (285, 222)),
+    (6400, "nature_pines", (88, 350)),
+]
+
+
+def scroll_offset(T):
+    a, b, d = SCROLL
+    return d * (1 - prog(T, a, b, EASE_IN_OUT))
+
+
+def scene_alive_tap(theme, T, uid):
+    """Prototype 1: doodles wake once as they scroll into view, and answer a tap."""
+    t = LOOKS[theme]
+    starts, woken = [], []
+    # A light doodle wakes the first time all of it comes into view; one already in view when the map shows does not.
+    for i, (name, x, bottom, width, move) in enumerate(ALIVE_PICTURES):
+        if move in ("press", "place", "chest") or bottom + SCROLL[2] <= H:
+            continue
+        for ms in range(0, SCROLL[1] + STEP, 10):
+            if bottom + scroll_offset(ms) <= H:
+                starts.append((ms, i))
+                woken.append(name)
+                break
+    for ms, name, _ in ALIVE_TAPS:
+        starts.append((ms, picture_at(name)[0]))
+    over = []
+    off = scroll_offset(T)
+    if T < SCROLL[1] + 120:
+        over.append(thumb(200, 520 + off))
+    for ms, name, (x, y) in ALIVE_TAPS:
+        if ms - 260 <= T < ms + 160:
+            over.append(thumb(x, y))
+        over.append(touch(x, y, (T - ms) / 400, t))
+    html = alive_map(t, uid, moves_at(T, starts), off, "".join(over))
+    cap = ("The player scrolls up the path", "")
+    if starts and T >= SCROLL[1]:
+        cap = ("Doodles that came into view moved once", "")
+    if T < SCROLL[1] + 600 and T >= min(ms for ms, i in starts):
+        cap = ("A doodle coming into view moves once", f"+{T} ms")
+    words = {"nature_tree": "The round tree sways", "nature_cloud": "The cloud drifts",
+             "nature_mountains": "Mountains only give a little", "nature_pines": "The pines sway"}
+    for ms, name, _ in ALIVE_TAPS:
+        if T >= ms - 300:
+            cap = (f"A tap: {words[name].lower()}" if T < ms else words[name], f"+{max(0, T - ms)} ms")
+    return html, cap
+
+
+ARRIVE = {"nudge": 300, "chest": 900, "lift": 1700, "idle": 8400}  # each call 300 ms after the last; then 6 s of stillness
+
+
+def scene_alive_arrive(theme, T, uid):
+    """Prototypes 2 and 3: the map shows, and calls for attention one thing at a time; then, with no touch, it waits
+    6 s and circles the next level once more."""
+    t = LOOKS[theme]
+    nudge = None
+    for start in (ARRIVE["nudge"], ARRIVE["idle"]):
+        if start <= T < start + NUDGE:
+            nudge = (T - start) / NUDGE
+    lift = (T - ARRIVE["lift"]) / LIFT if ARRIVE["lift"] <= T < ARRIVE["lift"] + LIFT else None
+    moving = moves_at(T, [(ARRIVE["chest"], picture_at("places_chest")[0])])
+    html = alive_map(t, uid, moving, nudge=nudge, lift=lift)
+    if T < ARRIVE["nudge"]:
+        cap = ("The map shows", f"+{T} ms")
+    elif T < ARRIVE["chest"]:
+        cap = ("The next level is circled again", f"+{T} ms")
+    elif T < ARRIVE["lift"]:
+        cap = ("The ready chest rattles once", f"+{T} ms")
+    elif T < ARRIVE["lift"] + LIFT + 300:
+        cap = ("Today's puzzle is new: its note lifts", f"+{T} ms")
+    elif T < ARRIVE["idle"]:
+        cap = ("No touch: the map is still", f"+{T} ms")
+    else:
+        cap = ("6 s with no touch: level 7 circled again", f"+{T} ms")
+    return html, cap
+
+
 # ------------------------------------------------------------------ output ----
 
 _taken = set(TR) | set(TB) | {(5, 7)}
@@ -1631,6 +1867,8 @@ SCENES = {  # name: (drawer, length in ms, crop x, y, w, h)
     "boosters": (scene_boosters, sum(lead + n + HOLD for _, lead, n in BOOSTER_PARTS), (0, 296, W, 494)),
     "end": (scene_end, 4300, FULL),
     "unlock": (scene_unlock, 3600, FULL),
+    "alive-tap": (scene_alive_tap, 7400, FULL),
+    "alive-arrive": (scene_alive_arrive, 9100, FULL),
 }
 
 

@@ -18,6 +18,7 @@ their rules.
 | [Moment](#moment) | 11 | Do I see what changed and why? Captures, bosses, boosters, results. |
 | [Menus](#menus) | 19 | Can I start a level or a game with a friend, change settings, read a result? |
 | [Paper](#paper) | 3 | What should survive from ink on squared paper? |
+| [Motion research](#motion-research) | 16 | What should move on the map and the still screens, and when does motion annoy, exclude or slow the phone? |
 
 Where to look first:
 
@@ -38,6 +39,9 @@ Where to look first:
 | A wide screen: the sides beside the board | U19, U20 |
 | A way to play outside the levels | P08, U10, U11, U05 |
 | Setting up a quick game | U07, U12, U13, U14 |
+| Motion on the map and still screens | L01, L02, L05, L06, L08 |
+| Motion and accessibility | L01 to L04, L06 |
+| Motion and speed or battery | L12 to L15 |
 
 The IDs match the names of the private image files. Some numbers are unused because weaker
 references were left out.
@@ -686,3 +690,185 @@ single dots.
 
 **For Pinfold:** check that captures draw well with narrow necks and tiny pockets, and that captured
 dots stay visible under the fill.
+
+## Motion research
+
+Articles, guidelines and measurements behind [motion.md, "A map that comes alive"](motion.md#a-map-that-comes-alive)
+(D-43). These are texts, not screens, so there are no image files. No public source describes how
+map games tune their idle motion; the game lessons here come from their makers' own notes, and the
+feel is for the owner to judge on a phone.
+
+### L01 W3C: Pause, Stop, Hide (WCAG 2.2.2)
+
+[Source page](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide)
+
+**Says:** moving or blinking content that starts on its own, lasts more than 5 seconds and sits
+beside other content needs a way to pause, stop or hide it. Motion that stops within 5 seconds
+needs none. The aim is to cut distraction.
+
+**For Pinfold:** the reason behind motion rule 4. Nothing on the map loops: each move ends within
+1.6 seconds, and the map goes still on its own.
+
+### L02 W3C: Animation from Interactions (WCAG 2.3.3)
+
+[Source page](https://www.w3.org/WAI/WCAG21/Understanding/animation-from-interactions)
+
+**Says:** motion that a player's own action starts, and that is not needed, should be possible to
+turn off. Parallax scrolling, where a background moves at another speed from the front, is the
+common example of motion that makes people with vestibular disorders dizzy or sick.
+
+**For Pinfold:** no parallax between the paper and the doodles, and every new move is off when
+the phone's Remove animations setting is on.
+
+### L03 W3C: Three Flashes or Below Threshold (WCAG 2.3.1)
+
+[Source page](https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html)
+
+**Says:** nothing may flash more than three times in any one second, unless the flash is small or
+dim enough.
+
+**For Pinfold:** Neon arcade's flicker stays a single 40 ms dip on a capture. It never becomes an
+idle flicker.
+
+### L04 Val Head: Designing safer web animation for motion sensitivity
+
+[Source page](https://alistapart.com/article/designing-safer-web-animation-for-motion-sensitivity) ·
+A List Apart
+
+**Says:** accessibility does not mean removing animation, but using it with care. Large movements,
+parallax, and motion across the whole screen are what trigger people. Colour changes, fades and
+small movements are rarely a problem.
+
+**For Pinfold:** each new move is small and stays inside its picture's corner of the screen: a few
+degrees of sway, a few dp of drift. The page itself never moves except when the player scrolls it.
+
+### L05 Game Accessibility Guidelines: an option to turn off background movement
+
+[Source page](https://gameaccessibilityguidelines.com/provide-an-option-to-turn-off-hide-background-movement/)
+
+**Says:** background animation can distract players a great deal, most of all players with
+attention difficulties such as ADHD. Games should let it be turned off.
+
+**For Pinfold:** the map has no background animation running on its own. The phone's Remove
+animations setting turns off the rest.
+
+### L06 Xbox Accessibility Guideline 117: visual distractions and motion settings
+
+[Source page](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/117)
+
+**Says:** moving content that is not needed should be avoided, or be possible to pause, hide or
+turn off. Camera shake and motion blur should be avoidable too.
+
+**For Pinfold:** the same rule from a game maker. Pinfold's shakes stay on the board's big
+capture and the bomb, short, and off with Remove animations.
+
+### L07 Nielsen Norman Group: animation and usability
+
+[Source page](https://www.nngroup.com/articles/animation-usability/) ·
+[Video: distracting animations](https://www.nngroup.com/videos/distracting-animations/)
+
+**Says:** motion in the corner of the eye pulls attention whether the person wants it or not. Before
+adding an animation, ask where the person's attention is at that moment, how often they will see
+it, and what it is for: to draw the eye or to explain a change. No animation is the least
+distracting choice.
+
+**For Pinfold:** motion on the map either points the way (the next level) or answers the player
+(a tap, a scroll). Nothing moves on the game screen while the player thinks.
+
+### L08 Apple Human Interface Guidelines: Motion
+
+[Source page](https://developer.apple.com/design/human-interface-guidelines/motion)
+
+**Says:** avoid adding motion to things people do often; don't make people wait for an animation,
+above all one they see again and again; never let motion be the only way information is given.
+
+**For Pinfold:** the map's calls for attention play once per visit, the doodles once per visit, and
+every state still shows when nothing moves.
+
+### L09 Martin Jonasson and Petri Purho: Juice It or Lose It
+
+[Source page](https://gdcvault.com/play/1016789/Juice-It-or-Lose) · GDC Europe 2012 ·
+[A later talk against overdoing it](https://gamedeveloper.com/design/video-indies-resist-the-urge-to-juice-it-or-lose-it-)
+
+**Says:** small reactions to everything the player does (a wobble, a bounce, a sound) make a game
+feel alive and well made. The later talk warns that piling them on costs clarity and calm.
+
+**For Pinfold:** every doodle answers a tap, which is the cheapest kind of juice. Pinfold keeps it
+off the board, where calm and clarity matter most.
+
+### L10 NULLPTR: breathing life into game elements
+
+[Source page](https://www.indiedb.com/games/nullptr/features/nullptr-breathing-life-to-game-elements) ·
+the developers' notes on their puzzle game
+
+**Says:** a small, slow change in size marks the map's nodes that can be tapped and sets them apart
+from the scenery.
+
+**For Pinfold:** motion can say "tap here". Pinfold's next level gets the pen loop it already has,
+played once on arrival and once or twice when the map sits still, never as a loop.
+
+### L11 Squigglevision and line boil
+
+[Source page](https://www.foxrenderfarm.com/share/what-is-squigglevision/)
+
+**Says:** hand-drawn animation shimmers because each frame is traced again by hand, a little off.
+Squigglevision made a style of it with a loop of five drawings.
+
+**For Pinfold:** the hand-drawn way to make a still picture live, and the one ruled out: it is a
+loop that never stops, it needs a frame per drawing, and on a still map it would draw every frame
+and use the battery.
+
+### L12 Android: slow rendering
+
+[Source page](https://developer.android.com/topic/performance/vitals/render)
+
+**Says:** a frame must be drawn in under 16 ms for 60 frames a second. Slower frames stutter; frames
+over 700 ms are frozen, and the app looks stuck. Android vitals counts both.
+
+**For Pinfold:** the frame budget of the new moves, measured on the cheap phone of Q-02.
+
+### L13 Jetpack Compose: performance best practices
+
+[Source page](https://developer.android.com/develop/ui/compose/performance/bestpractices) ·
+[Compose phases](https://developer.android.com/develop/ui/compose/performance/phases)
+
+**Says:** read fast-changing values as late as possible, in lambdas such as `drawBehind` or the
+lambda forms of `offset` and `graphicsLayer`, so a frame skips composition and layout and only
+draws again.
+
+**For Pinfold:** every new move is a draw-only change of a picture already on the screen, read
+from a `Timeline` inside the draw step, as the board's moments are.
+
+### L14 Android: adaptive refresh rate
+
+[Source page](https://developer.android.com/develop/ui/views/animations/adaptive-refresh-rate)
+
+**Says:** when an animation starts, the screen often switches to its highest refresh rate. Slow or
+small animations can run at a lower rate to save power.
+
+**For Pinfold:** a move that runs keeps the screen and the graphics chip at full speed. A map that
+stops moving lets them rest, so the map has no idle loops.
+
+### L15 Apple: energy efficiency, avoid extraneous graphics and animations
+
+[Source page](https://developer.apple.com/library/archive/documentation/Performance/Conceptual/EnergyGuide-iOS/AvoidExtraneousGraphicsAndAnimations.html)
+
+**Says:** each time an app draws, the processor, the graphics chip and the screen must work. Stop
+drawing when nothing changes.
+
+**For Pinfold:** the check that a still map draws no frames at all.
+
+### L16 Animation libraries and shaders on Android
+
+[Lottie for Android](https://github.com/airbnb/lottie-android) (Apache 2.0) ·
+[Rive for Android](https://github.com/rive-app/rive-android) (MIT) ·
+[AGSL shaders](https://developer.android.com/develop/ui/views/graphics/agsl) (Android 13 and up) ·
+[Remove animations in Compose](https://dev.to/eevajonnapanula/android-animations-and-reduced-motion-2em2)
+
+**Says:** Lottie plays animations exported from After Effects; Rive plays animations made in its own
+editor, with a native library for each kind of processor. AGSL shaders change pixels as they are
+drawn, but only from Android 13 (API 33). Android has no "reduce motion" flag of its own: apps read
+the animation duration scale, which Remove animations sets to 0.
+
+**For Pinfold:** the sizes measured for the comparison in motion.md. Pinfold already reads the
+duration scale (`animationsRemoved` in `ui/motion/Motion.kt`).
