@@ -677,8 +677,10 @@ ready (above).
 
 **The photo rocks when the face changes** (game screen). When the opponent's face changes mood (a
 capture, a threat, the end of the game), its photo turns 2° round its tape and back, in 300 ms (ease
-in-out), as the new face shows. Only the photo moves, never the face inside it, and the board stays
-still. With animations removed the face just changes.
+in-out), as the new face shows. It turns clockwise, towards straight from its slant. Only the photo
+moves, never the face inside it, and the board stays still. A mood change that keeps the same face,
+as a boss's one beaten face for surprised and upset, does not rock it. With animations removed the
+face just changes.
 
 ### What stays still on purpose
 

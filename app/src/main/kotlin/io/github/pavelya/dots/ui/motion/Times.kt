@@ -782,6 +782,20 @@ object PuzzleLift {
 }
 
 /**
+ * The opponent's photo rocking as its face changes (motion.md, "The photo rocks when the face
+ * changes"): round its tape it turns [TURN] degrees and back, ease in-out each way. It turns
+ * clockwise, towards straight from its −3° slant, as if the face's reaction jolted it. 0 ms is the
+ * moment the new face shows.
+ */
+object PhotoRock {
+    const val LENGTH = 300f
+    const val TURN = 2f
+
+    /** Its turn round its tape, in degrees; clockwise is positive. Exactly 0 outside the move. */
+    fun turn(t: Float): Float = keyed(t / LENGTH, 0f to 0f, 0.5f to TURN, 1f to 0f)
+}
+
+/**
  * A doodle's move on the map (motion.md, "A map that comes alive", the doodles' table). Every map
  * picture names one ([io.github.pavelya.dots.ui.screen.Picture.move]); its [length], its pivot
  * ([foot] or middle) and its key frames come from here, so a world only names moves. A move turns,

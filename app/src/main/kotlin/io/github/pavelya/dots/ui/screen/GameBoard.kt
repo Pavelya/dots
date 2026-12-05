@@ -119,6 +119,7 @@ import io.github.pavelya.dots.ui.motion.EndOfGame
 import io.github.pavelya.dots.ui.motion.LocalReduceMotion
 import io.github.pavelya.dots.ui.motion.NoteMotion
 import io.github.pavelya.dots.ui.motion.OutOfDots
+import io.github.pavelya.dots.ui.motion.PhotoRock
 import io.github.pavelya.dots.ui.motion.Placing
 import io.github.pavelya.dots.ui.motion.RunningOut
 import io.github.pavelya.dots.ui.motion.StopTimes
@@ -310,6 +311,9 @@ internal fun GameBoard(
         undone != null && !ownGone -> undone.opponentBefore ?: ui.opponent
         else -> ui.opponent
     }
+    // The photo rocks round its tape as the face changes (motion.md, "The photo rocks when the face changes"); only drawing reads it.
+    val rockClock = rememberPhotoRock(look, ui.strength, Faces.boss(ui.level))
+    val rock = remember(rockClock) { { PhotoRock.turn(rockClock.now) } }
     val toolsOut = { if (ending != null && ui.isOver) endTimes.toolsOut(ending.now) else if (ui.isOver) 1f else 0f }
     // Out of dots: the tool bar slides away and the note comes up in its place (motion.md, "Out of dots").
     val outOfDots = ui.outOfDots
@@ -496,7 +500,7 @@ internal fun GameBoard(
                     if (ui.vsComputer) {
                         val photoBottom = if (countdown != null) counterTop else lineTop
                         val bubbled = if (stepShown || noBubble) look?.copy(bubble = null) else look
-                        SidePhoto(photoBottom - TOP_ROW >= SIDE_FULL_PHOTO_ROOM, bubbled, ui.strength, boss, style, layout.column, photoBottom)
+                        SidePhoto(photoBottom - TOP_ROW >= SIDE_FULL_PHOTO_ROOM, bubbled, ui.strength, boss, style, layout.column, photoBottom, rock)
                     }
                     if (countdown != null) {
                         Box(Modifier.fillMaxWidth().offset(y = counterTop), contentAlignment = Alignment.TopCenter) {
@@ -641,7 +645,7 @@ internal fun GameBoard(
                                     // The world's board touches sit in the paper beside the full photo; they are the first to go.
                                     val touches = if (fit.full) Modifier.boardTouches(campaign?.world, style) else Modifier
                                     Box(Modifier.fillMaxWidth().then(touches), contentAlignment = Alignment.TopCenter) {
-                                        Photo(fit.photo, if (stepShown || noBubble) look?.copy(bubble = null) else look, ui.strength, boss, style, noteBottom.takeIf { bubbleUnderNote })
+                                        Photo(fit.photo, if (stepShown || noBubble) look?.copy(bubble = null) else look, ui.strength, boss, style, rock, noteBottom.takeIf { bubbleUnderNote })
                                     }
                                     Spacer(Modifier.height(8.dp))
                                     if (counter != null) {
@@ -652,7 +656,7 @@ internal fun GameBoard(
                                     Spacer(Modifier.height(12.dp))
                                 }
                                 OpponentFit.Beside -> Box(Modifier.fillMaxWidth().height(BESIDE_ROOM)) {
-                                    SmallPhoto(look, ui.strength, boss, style, Modifier.offset(x = 16.dp, y = 6.dp))
+                                    SmallPhoto(look, ui.strength, boss, style, rock, Modifier.offset(x = 16.dp, y = 6.dp))
                                     // With a counter it takes the row's top and the line sits under it; without, the line is level with the photo.
                                     val beside = Modifier.padding(start = 16.dp + SMALL_PHOTO + 14.dp, top = if (counter != null) 0.dp else 6.dp + (SMALL_PHOTO - 40.dp) / 2)
                                     Column(if (levelLine) beside.fillMaxWidth().padding(end = 16.dp) else beside) {
@@ -1112,27 +1116,30 @@ private fun TopRow(showPause: Boolean, style: Palette, onPause: () -> Unit, leav
  * there is no photo (decision 0045). A smaller photo keeps its 8 dp border and its tape, scaled with it,
  * so the tape never covers the face; its right edge stays put, and so does the bubble. Given the
  * bottom of the mission note, [noteBottom] in px from the top of the screen, the bubble sits at least
- * 10 dp under it.
+ * 10 dp under it. The photo turns [rock] degrees round its tape as the face changes; the bubble stays.
  */
 @Composable
-private fun Photo(size: Dp, look: OpponentLook?, strength: Strength?, boss: BossFaces?, style: Palette, noteBottom: Float? = null) {
+private fun Photo(size: Dp, look: OpponentLook?, strength: Strength?, boss: BossFaces?, style: Palette, rock: () -> Float, noteBottom: Float? = null) {
     val scale = size / FULL_PHOTO
     var top by remember { mutableFloatStateOf(0f) }
     val density = LocalDensity.current
     // The canvas places the full photo 64 dp from the left of a 360 dp screen and the bubble at 198 dp.
     Box(Modifier.width(296.dp).height(8.dp + size).onGloballyPositioned { top = it.positionInRoot().y }) {
-        PhotoCard(size, look, strength, boss, style, Modifier.offset(x = 32.dp + FULL_PHOTO - size, y = 8.dp))
+        PhotoCard(size, look, strength, boss, style, rock, Modifier.offset(x = 32.dp + FULL_PHOTO - size, y = 8.dp))
         val beside = 8.dp + 32.dp * scale
         val under = noteBottom?.let { with(density) { (it - top).toDp() } + 10.dp }
         look?.bubble?.let { SpeechBubble(bubbleText(it), style, Modifier.offset(x = 166.dp, y = if (under != null) maxOf(beside, under) else beside)) }
     }
 }
 
-/** The photo, [size] dp across with an 8 dp border, turned a little and taped at the top; its tape scales with it. */
+/**
+ * The photo, [size] dp across with an 8 dp border, turned a little and taped at the top; its tape
+ * scales with it. It rocks [rock] degrees round its tape as the face changes.
+ */
 @Composable
-private fun PhotoCard(size: Dp, look: OpponentLook?, strength: Strength?, boss: BossFaces?, style: Palette, modifier: Modifier) {
+private fun PhotoCard(size: Dp, look: OpponentLook?, strength: Strength?, boss: BossFaces?, style: Palette, rock: () -> Float, modifier: Modifier) {
     val scale = size / FULL_PHOTO
-    Box(modifier.rotate(-3f).testTag(OPPONENT_PHOTO_TAG)) {
+    Box(modifier.slanted(rock).testTag(OPPONENT_PHOTO_TAG)) {
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
@@ -1155,13 +1162,13 @@ private fun PhotoCard(size: Dp, look: OpponentLook?, strength: Strength?, boss: 
  * bubble beside it. The bubble keeps 12 dp clear of the board.
  */
 @Composable
-private fun SidePhoto(full: Boolean, look: OpponentLook?, strength: Strength?, boss: BossFaces?, style: Palette, column: Dp, bottom: Dp) {
+private fun SidePhoto(full: Boolean, look: OpponentLook?, strength: Strength?, boss: BossFaces?, style: Palette, column: Dp, bottom: Dp, rock: () -> Float) {
     val left = if (full) (column - FULL_PHOTO) / 2 else 16.dp
     val top = bottom - if (full) 12.dp + FULL_PHOTO else 8.dp + SMALL_PHOTO
     if (full) {
-        PhotoCard(FULL_PHOTO, look, strength, boss, style, Modifier.offset(x = left, y = top))
+        PhotoCard(FULL_PHOTO, look, strength, boss, style, rock, Modifier.offset(x = left, y = top))
     } else {
-        SmallPhoto(look, strength, boss, style, Modifier.offset(x = left, y = top))
+        SmallPhoto(look, strength, boss, style, rock, Modifier.offset(x = left, y = top))
     }
     look?.bubble?.let {
         val x = if (full) left + 76.dp else left + SMALL_PHOTO + 10.dp
@@ -1179,10 +1186,11 @@ private fun SidePhoto(full: Boolean, look: OpponentLook?, strength: Strength?, b
 /**
  * The photo beside the opponent's line when the one above it doesn't fit: 62 dp with a 56 dp face,
  * a 3 dp border and thinner tape (game-screens.md, "When the photo doesn't fit"). No speech bubble.
+ * It rocks [rock] degrees round its tape as the face changes.
  */
 @Composable
-private fun SmallPhoto(look: OpponentLook?, strength: Strength?, boss: BossFaces?, style: Palette, modifier: Modifier) {
-    Box(modifier.rotate(-3f).testTag(OPPONENT_PHOTO_TAG)) {
+private fun SmallPhoto(look: OpponentLook?, strength: Strength?, boss: BossFaces?, style: Palette, rock: () -> Float, modifier: Modifier) {
+    Box(modifier.slanted(rock).testTag(OPPONENT_PHOTO_TAG)) {
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
@@ -1196,6 +1204,38 @@ private fun SmallPhoto(look: OpponentLook?, strength: Strength?, boss: BossFaces
         Tape(style, Modifier.offset(x = 15.dp, y = (-6).dp).rotate(4f).size(width = 32.dp, height = 9.dp))
     }
 }
+
+/** Every photo's slant, in degrees: turned a little to the left. */
+private const val PHOTO_SLANT = -3f
+
+/**
+ * A photo's slant, and its [rock] round its tape: one layer that turns round the photo's middle and
+ * shifts so the middle of its top edge, under the tape, stays where the slant alone puts it. Read
+ * only while drawing; at rest it is the slant alone.
+ */
+private fun Modifier.slanted(rock: () -> Float): Modifier = graphicsLayer {
+    val turn = rock()
+    rotationZ = PHOTO_SLANT + turn
+    if (turn != 0f) {
+        // The top edge's middle sits half the height above the photo's middle; turned by a, it moves to (h sin a, -h cos a).
+        val half = size.height / 2
+        val rest = PHOTO_SLANT * PI.toFloat() / 180f
+        val now = (PHOTO_SLANT + turn) * PI.toFloat() / 180f
+        translationX = half * (sin(rest) - sin(now))
+        translationY = half * (cos(now) - cos(rest))
+    }
+}
+
+/**
+ * The clock of the photo's rock (motion.md, "The photo rocks when the face changes"): it plays each
+ * time the photo shows another face, whatever the mood or the boss behind it, and never while the
+ * face stays the same, as when a boss's one beaten face stands for three moods. Not as the game
+ * opens, and not between two people, who have no photo. With animations removed the face just
+ * changes.
+ */
+@Composable
+private fun rememberPhotoRock(look: OpponentLook?, strength: Strength?, boss: BossFaces?): Timeline =
+    rememberChangeTimeline(look?.let { Faces.of(it.mood, strength, boss) }, PhotoRock.LENGTH) { old, new -> old != null && new != null }
 
 /** What a photo holds, [face] dp across: the computer's face. Only a game against the computer has a photo. */
 @Composable
