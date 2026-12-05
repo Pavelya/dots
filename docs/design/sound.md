@@ -144,6 +144,8 @@ These moments have no sound on purpose:
 | The tool bar and pause icon leaving at the end of a game | The areas lighting up start right after. |
 | A star not earned | No sound for what was missed. |
 | On the map: stars flying, the level's stop filling, the path inking in, the next level circled, "next!" | The map's music carries it; these play after every level. |
+| On the map as it shows: the next level circled again and "next!" written again, the ready chest rattling, Today's puzzle lifting | They point the eye on almost every visit to the map; a sound each time would nag ([motion.md](motion.md#a-map-that-comes-alive), rule 8). |
+| On the map when it sits still: the next level circled again after 6 s and 16 s | The player is resting or thinking; a sound would call them back too hard. |
 | Buttons, switches, and notes or cards sliding in and out | Interface sounds are what players find most annoying. |
 | The loading screen | The app often opens in public places. |
 | Scrolling the map | It happens all the time. |
@@ -177,6 +179,8 @@ Every moment on the [motion page](motion.md) has a sound or a deliberate silence
 | Level unlock | silent; when a world opens, `sfx_world_open` with the page turn |
 | Level opening | silent |
 | Notes and cards | silent |
+| Calls on arrival | silent |
+| The nudge | silent |
 
 If G-06 adds special points with their own animation, they need a row here too. Star chart and
 Neon arcade check their own sounds against their motion sections

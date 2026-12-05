@@ -299,6 +299,80 @@ class MotionTimesTest {
     }
 
     @Test
+    fun `the calls on arrival circle the next level from 300 ms, rattle the chest from 900 ms and lift the puzzle from 1700 ms`() {
+        val all = ArrivalCalls(next = true, chest = true, puzzle = true)
+        near(300f, all.nextAt!!)
+        near(900f, all.chestAt!!)
+        near(1700f, all.puzzleAt!!)
+        near(2400f, all.length)
+        // Each 300 ms after the one before, so never two at once.
+        assertEquals(all.nextAt!! + MapNudge.LENGTH + 300f, all.chestAt!!)
+        assertEquals(all.chestAt!! + ChestRattle.LENGTH + 300f, all.puzzleAt!!)
+        assertEquals(all.puzzleAt!! + PuzzleLift.LENGTH, all.length)
+    }
+
+    @Test
+    fun `a call that does not apply is skipped and the next one moves up`() {
+        val noChest = ArrivalCalls(next = true, chest = false, puzzle = true)
+        assertNull(noChest.chestAt)
+        near(900f, noChest.puzzleAt!!)
+        near(1600f, noChest.length)
+        val chestOnly = ArrivalCalls(next = false, chest = true, puzzle = false)
+        assertNull(chestOnly.nextAt)
+        near(300f, chestOnly.chestAt!!)
+        assertNull(chestOnly.puzzleAt)
+        near(800f, chestOnly.length)
+        assertEquals(0f, ArrivalCalls(next = false, chest = false, puzzle = false).length)
+    }
+
+    @Test
+    fun `the next level's ring and next! are drawn again in 300 ms, while the stop swells to 106 percent`() {
+        assertEquals(0f, MapNudge.ring(0f))
+        near(300f, ends { MapNudge.ring(it) })
+        assertEquals(0.5f, MapNudge.ring(150f), 0.001f)
+        near(300f, ends { MapNudge.next(it) })
+        assertEquals(1f, MapNudge.scale(0f))
+        assertEquals(1.06f, MapNudge.scale(150f), 0.001f)
+        assertEquals(1f, MapNudge.scale(300f))
+        assertEquals(1f, MapNudge.scale(5_000f))
+        // Without a touch: 6 s after the map is still, then 10 s later.
+        assertEquals(6_000f, MapNudge.STILL)
+        assertEquals(16_000f, MapNudge.STILL + MapNudge.AGAIN)
+    }
+
+    @Test
+    fun `the ready chest turns -6, +5, -3,5, +2 degrees and back in 500 ms, rising 2 dp at the middle`() {
+        assertEquals(0f, ChestRattle.turn(-1f))
+        assertEquals(-6f, ChestRattle.turn(75f), 0.001f)
+        assertEquals(5f, ChestRattle.turn(175f), 0.001f)
+        assertEquals(-3.5f, ChestRattle.turn(275f), 0.001f)
+        assertEquals(2f, ChestRattle.turn(375f), 0.001f)
+        assertEquals(0f, ChestRattle.turn(500f))
+        assertEquals(0f, ChestRattle.turn(5_000f))
+        assertEquals(2f, ChestRattle.rise(250f), 0.001f)
+        assertEquals(0f, ChestRattle.rise(0f))
+        assertEquals(0f, ChestRattle.rise(500f))
+        near(500f, ChestRattle.LENGTH)
+    }
+
+    @Test
+    fun `Today's puzzle turns 2,5 degrees up and squashes to 95 percent by 210 ms, swings 1 degree past, and settles at 700 ms`() {
+        assertEquals(0f, PuzzleLift.turn(-1f))
+        assertEquals(-2.5f, PuzzleLift.turn(210f), 0.001f)
+        assertEquals(0.95f, PuzzleLift.height(210f), 0.001f)
+        assertEquals(1f, PuzzleLift.turn(420f), 0.001f)
+        assertEquals(0f, PuzzleLift.turn(700f))
+        assertEquals(1f, PuzzleLift.height(700f))
+        assertEquals(1f, PuzzleLift.height(-1f))
+        near(700f, PuzzleLift.LENGTH)
+    }
+
+    @Test
+    fun `the map's moves stay under the 1600 ms of its longest`() {
+        for (length in listOf(MapNudge.LENGTH, ChestRattle.LENGTH, PuzzleLift.LENGTH)) assertTrue(length <= 1_600f)
+    }
+
+    @Test
     fun `when the stars open a world, its page turns in 600 ms and the rest moves 600 ms later`() {
         val world = Unlocking(worldOpens = true)
         assertEquals(0f, world.page(799f))

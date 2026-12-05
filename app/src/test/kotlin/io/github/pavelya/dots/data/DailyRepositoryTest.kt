@@ -171,4 +171,30 @@ class DailyRepositoryTest {
         assertEquals(Day(2027, 11, 15), session.daily.today()?.day)
         runBlocking { session.close() }
     }
+
+    @Test
+    fun `Today's puzzle lifts once a day, also after a restart, and not once it is played`() = runBlocking {
+        now = at(monday, 9)
+        val first = Session(file())
+        assertTrue("the first time the map shows on Monday", first.daily.liftsToday(started = false))
+        assertFalse("the second time", first.daily.liftsToday(started = false))
+        first.close()
+        val second = Session(file())
+        assertFalse("after a restart, the same day", second.daily.liftsToday(started = false))
+        now = at(monday + 1, 9)
+        assertFalse("Tuesday's attempt is under way", second.daily.liftsToday(started = true))
+        second.daily.finished(puzzle(monday + 1), now, emptyList(), passed = false)
+        assertFalse("Tuesday's puzzle was played", second.daily.liftsToday(started = false))
+        now = at(monday + 2, 9)
+        assertTrue("a new day, a new puzzle", second.daily.liftsToday(started = false))
+        second.close()
+    }
+
+    @Test
+    fun `with no puzzle today nothing lifts`() = runBlocking {
+        now = at(Day(2026, 11, 15), 12)
+        val session = Session(file())
+        assertFalse(session.daily.liftsToday(started = false))
+        session.close()
+    }
 }

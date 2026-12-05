@@ -95,6 +95,7 @@ import io.github.pavelya.dots.ui.screen.GameScreen
 import io.github.pavelya.dots.ui.screen.LevelCard
 import io.github.pavelya.dots.ui.screen.LoadingScreen
 import io.github.pavelya.dots.ui.screen.MapActions
+import io.github.pavelya.dots.ui.screen.MapArrival
 import io.github.pavelya.dots.ui.screen.boostersLeft
 import io.github.pavelya.dots.ui.screen.boostersWaiting
 import io.github.pavelya.dots.ui.screen.MapScreen
@@ -268,6 +269,16 @@ fun DotsApp(navController: NavHostController = rememberNavController()) {
     }
     // The level just passed, whose unlock the map plays after Next.
     var unlock by remember { mutableStateOf<Unlock?>(null) }
+    // The map shows after the app opens or after a level not passed: it points the way (motion.md,
+    // "The calls on arrival"). Not after Settings, the Shop, Stats or the rules: the map was just seen.
+    var arrival by remember { mutableStateOf<MapArrival?>(null) }
+    val arrive = {
+        appScope.launch {
+            val started = (app.games.saved(GameMode.DAILY)?.record as? DailyRecord)?.puzzle?.day == app.clock.today()
+            arrival = MapArrival(puzzle = app.daily.liftsToday(started))
+        }
+        Unit
+    }
     CompositionLocalProvider(LocalReduceMotion provides reduceMotion.value, LocalAudio provides audio, LocalHaptics provides haptics) {
         DotsTheme(highContrast = appSettings?.highContrast ?: false) {
             Scaffold(
@@ -299,6 +310,7 @@ fun DotsApp(navController: NavHostController = rememberNavController()) {
                                 app.journal.start(levelGame(Campaign.levels.first(), settings.threatHighlight, now = System.currentTimeMillis(), progress = progress))
                             }
                             snapshotFlow { drawn }.first { it }
+                            if (opening == Routes.MAP) arrive()
                             navController.navigate(opening) { popUpTo(Routes.LOADING) { inclusive = true } }
                         }
                     }
@@ -323,6 +335,8 @@ fun DotsApp(navController: NavHostController = rememberNavController()) {
                             streak = daily?.streak(app.clock.today())?.days ?: 0,
                             unlock = unlock,
                             onUnlocked = { unlock = null },
+                            arrival = arrival,
+                            onArrived = { arrival = null },
                             covered = top?.destination?.route != Routes.MAP,
                             shopNew = shownInShop?.let { (owned.earned - it).isNotEmpty() } ?: false,
                         )
@@ -601,7 +615,11 @@ fun DotsApp(navController: NavHostController = rememberNavController()) {
                                 ) {
                                     GameScreen(
                                         game,
-                                        onToMap = toMap,
+                                        // Leaving a level not passed (from Pause or Result), the map points the way.
+                                        onToMap = {
+                                            if (mode == GameMode.CAMPAIGN && game.ui.value.levelEnd?.result?.isPassed != true) arrive()
+                                            toMap()
+                                        },
                                         onRules = { navController.navigate(Routes.RULES) },
                                         sound = settings.value?.sound ?: AppSettings().sound,
                                         onSound = { on -> scope.launch { app.settings.update { it.copy(sound = on) } } },
