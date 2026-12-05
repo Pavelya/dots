@@ -567,8 +567,13 @@ private fun DrawScope.drawPosition(
     }
     drawHalos(state, geometry, style, areas, strokes, frame)
     drawGlows(state, geometry, style, frame)
-    // A tube is drawn in three passes, every ring's glow before any tube, so no glow lies over another ring's tube.
-    val layers = if (style.look.ringGlow.dp > 0f || style.look.ringCore > 0f) RingLayer.entries else listOf(RingLayer.TUBE)
+    // A tube is drawn in up to three passes, every ring's glow before any tube, so no glow lies over another ring's tube.
+    // Without a glow (Neon arcade's light version) there is no glow pass, so nothing pale lies under the tube's edges.
+    val layers = buildList {
+        if (style.look.ringGlow.dp > 0f) add(RingLayer.GLOW)
+        add(RingLayer.TUBE)
+        if (style.look.ringCore > 0f) add(RingLayer.CORE)
+    }
     // A ring effect's ring on its way to its place: the loose rope, the stamp coming down (cosmetics.md).
     val moving = areas.indices.associateWith { i -> effectRing(areas[i], strokes[i], frame.capturing[i], frame, geometry, style) }
     for (layer in layers) {

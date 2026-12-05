@@ -32,6 +32,7 @@ data class GameTheme(
     val name: String,
     val light: Palette,
     val dark: Palette,
+    /** The board's sizes, in the dark version, and in the light one unless [lightBoard] differs. */
     val board: BoardLook,
     val type: TypeScale,
     /** The board with the player's "High-contrast pieces" setting on (pieces.md, "High contrast"). */
@@ -47,11 +48,23 @@ data class GameTheme(
      * themes"). The map and its notes, the level card among them, stay Notebook's (decision 0028).
      */
     val faceInks: FaceInks = FaceInks.NOTEBOOK,
+    /**
+     * The board in the light version, where it differs from the dark one: Neon arcade's has no
+     * glow (theme-neon-arcade.md, "Why the light version has no glow").
+     */
+    val lightBoard: BoardLook = board,
+    /** [lightBoard] with high-contrast pieces. */
+    val lightHighContrastBoard: BoardLook = highContrastBoard,
 ) {
     fun palette(dark: Boolean): Palette = if (dark) this.dark else light
 
-    /** The board's look, with high-contrast pieces when [highContrast]. */
-    fun board(highContrast: Boolean): BoardLook = if (highContrast) highContrastBoard else board
+    /** The board's look in the dark version when [dark], with high-contrast pieces when [highContrast]. */
+    fun board(highContrast: Boolean, dark: Boolean): BoardLook = when {
+        dark && highContrast -> highContrastBoard
+        dark -> board
+        highContrast -> lightHighContrastBoard
+        else -> lightBoard
+    }
 
     /** The file this look plays for [effect]: its own, if it has one, or Notebook's. */
     fun sound(effect: Effect): String = sounds[effect] ?: effect.file

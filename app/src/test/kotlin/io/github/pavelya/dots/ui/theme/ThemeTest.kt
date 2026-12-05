@@ -139,12 +139,13 @@ class ThemeTest {
         assertEquals(0f, look.halo.px(24f, 1f))
         assertEquals(0f, look.previewOutline.px(24f, 1f))
         assertEquals(0f, look.guideCasing.px(24f, 1f))
-        assertEquals(look, notebook.board(highContrast = false))
+        assertEquals(look, notebook.board(highContrast = false, dark = false))
+        assertEquals(look, notebook.board(highContrast = false, dark = true))
     }
 
     @Test
     fun `high-contrast pieces as pieces md draws them`() {
-        val look = notebook.board(highContrast = true)
+        val look = notebook.board(highContrast = true, dark = false)
         fun px(measure: Measure, spacing: Float) = measure.px(spacing, density = 1f)
         // 0.6 of the spacing, at least 9 dp, at most 24 dp: 1.2 times the usual dot size from 18 dp spacing up.
         assertEquals(9f, px(look.dot, 12f), 0.001f)
@@ -166,7 +167,7 @@ class ThemeTest {
             look.copy(dot = usual.dot, halo = usual.halo, previewOutline = usual.previewOutline, guide = usual.guide, guideCasing = usual.guideCasing),
         )
         // A theme without high-contrast pieces draws its usual board.
-        assertEquals(GameTheme.PLAIN.board, GameTheme.PLAIN.board(highContrast = true))
+        assertEquals(GameTheme.PLAIN.board, GameTheme.PLAIN.board(highContrast = true, dark = false))
     }
 
     @Test

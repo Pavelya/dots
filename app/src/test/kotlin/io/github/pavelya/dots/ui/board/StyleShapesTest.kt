@@ -75,7 +75,7 @@ class StyleShapesTest {
 
     @Test
     fun `a piece style changes only the pieces, a ring effect only the rings, and Standard nothing`() {
-        for (theme in GameTheme.ALL) for (board in listOf(theme.board, theme.highContrastBoard)) {
+        for (theme in GameTheme.ALL) for (board in listOf(theme.board, theme.highContrastBoard, theme.lightBoard, theme.lightHighContrastBoard)) {
             assertSame(board, board.dressed(PieceStyleId.STANDARD, RingEffectId.STANDARD))
             val cards = board.dressed(PieceStyleId.HEARTS_AND_CLUBS, RingEffectId.STANDARD)
             assertEquals(board.copy(red = cards.red, blue = cards.blue), cards)

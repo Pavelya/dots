@@ -13,6 +13,7 @@ import kotlin.math.min
 import kotlin.math.pow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -194,22 +195,40 @@ class CosmeticThemesTest {
     }
 
     @Test
+    fun `Neon arcade glows in the dark version only, and Notebook and Star chart draw one board in both`() {
+        val neon = GameTheme.NEON_ARCADE
+        assertSame(neon.board, neon.board(highContrast = false, dark = true))
+        assertSame(neon.highContrastBoard, neon.board(highContrast = true, dark = true))
+        // The light version: no glow round pieces or tubes, and nothing else changed; the core stays.
+        val light = neon.board(highContrast = false, dark = false)
+        assertEquals(listOf(0f, 0f), listOf(px(light.glow), px(light.ringGlow)))
+        assertEquals(neon.board.copy(glow = Measure(), ringGlow = Measure()), light)
+        assertEquals(1f / 3, light.ringCore)
+        val lightContrast = neon.board(highContrast = true, dark = false)
+        assertEquals(listOf(0f, 0f), listOf(px(lightContrast.glow), px(lightContrast.ringGlow)))
+        assertEquals(neon.highContrastBoard.copy(ringGlow = Measure()), lightContrast)
+        for (theme in listOf(GameTheme.NOTEBOOK, GameTheme.STAR_CHART)) for (highContrast in listOf(false, true)) {
+            assertSame(theme.name, theme.board(highContrast, dark = true), theme.board(highContrast, dark = false))
+        }
+    }
+
+    @Test
     fun `high-contrast pieces as the theme pages draw them, the band in place of the glow`() {
-        for (theme in listOf(GameTheme.STAR_CHART, GameTheme.NEON_ARCADE)) {
-            val look = theme.board(highContrast = true)
+        for (theme in listOf(GameTheme.STAR_CHART, GameTheme.NEON_ARCADE)) for (dark in listOf(false, true)) {
+            val look = theme.board(highContrast = true, dark = dark)
             assertEquals(14.4f, px(look.dot), 0.001f)
             assertEquals(1.5f, px(look.halo))
             assertEquals(1.5f, px(look.previewOutline))
             assertEquals(2f, px(look.guide))
             assertEquals(1f, px(look.guideCasing))
             assertEquals(0f, px(look.glow))
-            // The tubes keep their glow.
-            assertEquals(theme.board.ringGlow, look.ringGlow)
+            // The tubes keep the glow of the version's usual board: Neon arcade's in the dark version only.
+            assertEquals(theme.board(highContrast = false, dark = dark).ringGlow, look.ringGlow)
         }
-        val stars = GameTheme.STAR_CHART.board(highContrast = true)
+        val stars = GameTheme.STAR_CHART.board(highContrast = true, dark = false)
         assertEquals(20.2f, px(stars.dot) * stars.red.across, 0.05f)
         assertEquals(10.8f, px(stars.dot) * stars.blue.across, 0.001f)
-        val neon = GameTheme.NEON_ARCADE.board(highContrast = true)
+        val neon = GameTheme.NEON_ARCADE.board(highContrast = true, dark = false)
         assertEquals(9.5f, px(neon.dot) * neon.blue.across / 2, 0.01f)
     }
 
