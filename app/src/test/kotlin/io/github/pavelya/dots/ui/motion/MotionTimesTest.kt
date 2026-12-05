@@ -370,6 +370,112 @@ class MotionTimesTest {
     @Test
     fun `the map's moves stay under the 1600 ms of its longest`() {
         for (length in listOf(MapNudge.LENGTH, ChestRattle.LENGTH, PuzzleLift.LENGTH)) assertTrue(length <= 1_600f)
+        for (move in DoodleMove.entries) assertTrue("$move", move.length <= 1_600f)
+        assertEquals(1_600f, DoodleMove.entries.maxOf { it.length })
+    }
+
+    @Test
+    fun `each doodle's move lasts as long as motion's table says, and ends exactly where it started`() {
+        val lengths = mapOf(
+            DoodleMove.SWAY to 900f, DoodleMove.SWAY_FAR to 900f, DoodleMove.BOB to 1_200f, DoodleMove.DRIFT to 1_600f,
+            DoodleMove.TWINKLE to 500f, DoodleMove.FLAP to 600f, DoodleMove.HOP to 700f, DoodleMove.GLIDE to 1_200f,
+            DoodleMove.TIP to 700f, DoodleMove.PRESS to 200f,
+        )
+        for (move in DoodleMove.entries) {
+            near(lengths.getValue(move), move.length)
+            for (t in listOf(-1f, 0f, move.length, 5_000f)) {
+                assertEquals("$move turn at $t ms", 0f, move.turn(t))
+                assertEquals("$move shift at $t ms", 0f, move.shift(t))
+                assertEquals("$move rise at $t ms", 0f, move.rise(t))
+                assertEquals("$move width at $t ms", 1f, move.width(t))
+                assertEquals("$move height at $t ms", 1f, move.height(t))
+            }
+        }
+    }
+
+    @Test
+    fun `the doodles turn round their foot or their middle, and only a press waits for a tap`() {
+        val foot = setOf(DoodleMove.SWAY, DoodleMove.SWAY_FAR, DoodleMove.TIP, DoodleMove.PRESS)
+        for (move in DoodleMove.entries) {
+            assertEquals("$move turns round its foot", move in foot, move.foot)
+            assertEquals("$move wakes on its own", move != DoodleMove.PRESS, move.wakes)
+        }
+    }
+
+    @Test
+    fun `a sway turns +4, -3, +1,5 degrees in 900 ms, and grass and daisies swing 1,6 times as far`() {
+        for ((move, reach) in listOf(DoodleMove.SWAY to 1f, DoodleMove.SWAY_FAR to 1.6f)) {
+            assertEquals(4f * reach, move.turn(198f), 0.001f)
+            assertEquals(-3f * reach, move.turn(450f), 0.001f)
+            assertEquals(1.5f * reach, move.turn(684f), 0.001f)
+            assertEquals(0f, move.rise(450f))
+        }
+    }
+
+    @Test
+    fun `a bob turns +2,5, -2,5, +1,2 degrees in 1200 ms, rising 1,5 dp at the middle`() {
+        val bob = DoodleMove.BOB
+        assertEquals(2.5f, bob.turn(300f), 0.001f)
+        assertEquals(-2.5f, bob.turn(600f), 0.001f)
+        assertEquals(1.2f, bob.turn(900f), 0.001f)
+        assertEquals(1.5f, bob.rise(600f), 0.001f)
+    }
+
+    @Test
+    fun `a drift slides 8 dp and back in 1600 ms, without turning`() {
+        assertEquals(8f, DoodleMove.DRIFT.shift(800f), 0.001f)
+        assertEquals(0f, DoodleMove.DRIFT.turn(800f))
+        assertTrue("ease in-out: slow at first", DoodleMove.DRIFT.shift(100f) < 1f)
+    }
+
+    @Test
+    fun `a twinkle grows to 125 percent while turning 15 degrees, and back in 500 ms`() {
+        val twinkle = DoodleMove.TWINKLE
+        assertEquals(1.25f, twinkle.width(250f), 0.001f)
+        assertEquals(1.25f, twinkle.height(250f), 0.001f)
+        assertEquals(15f, twinkle.turn(250f), 0.001f)
+    }
+
+    @Test
+    fun `a flap narrows the butterfly to 55 percent twice in 600 ms, rising 3 dp`() {
+        val flap = DoodleMove.FLAP
+        assertEquals(0.55f, flap.width(150f), 0.001f)
+        assertEquals(1f, flap.width(300f), 0.001f)
+        assertEquals(0.55f, flap.width(450f), 0.001f)
+        assertEquals(1f, flap.height(150f))
+        assertEquals(3f, flap.rise(300f), 0.001f)
+    }
+
+    @Test
+    fun `a hop jumps the fish 10 dp in 700 ms, its nose 20 degrees up and then down`() {
+        val hop = DoodleMove.HOP
+        assertEquals(10f, hop.rise(350f), 0.001f)
+        assertTrue("ease out on the way up", hop.rise(175f) > 5f)
+        assertTrue("ease in on the way down", hop.rise(525f) > 5f)
+        assertEquals(20f, hop.turn(105f), 0.001f)
+        assertEquals(-20f, hop.turn(595f), 0.001f)
+    }
+
+    @Test
+    fun `a glide rises 5 dp, slides 6 dp and tilts 6 degrees, and back in 1200 ms`() {
+        val glide = DoodleMove.GLIDE
+        assertEquals(5f, glide.rise(600f), 0.001f)
+        assertEquals(6f, glide.shift(600f), 0.001f)
+        assertEquals(6f, glide.turn(600f), 0.001f)
+    }
+
+    @Test
+    fun `a tip turns 12 degrees to the left and back in 700 ms`() {
+        assertEquals(-12f, DoodleMove.TIP.turn(350f), 0.001f)
+    }
+
+    @Test
+    fun `a press squashes to 94 percent and back in 200 ms, eased out`() {
+        val press = DoodleMove.PRESS
+        assertEquals(0.94f, press.width(80f), 0.001f)
+        assertEquals(0.94f, press.height(80f), 0.001f)
+        assertTrue("ease out: past half way at 20 ms", press.height(20f) < 0.97f)
+        assertEquals(0f, press.turn(80f))
     }
 
     @Test
