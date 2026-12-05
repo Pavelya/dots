@@ -2,6 +2,10 @@ package io.github.pavelya.dots.ui.screen
 
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -11,6 +15,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
+import com.github.takahirom.roborazzi.captureRoboImage
 import dots.campaign.Campaign
 import dots.campaign.Level
 import dots.campaign.Progress
@@ -32,7 +37,9 @@ import org.robolectric.annotation.GraphicsMode
  * The doodles on the map move and answer a tap (motion.md, "A map that comes alive"; V-34): a tap
  * plays a picture's move once, a light doodle wakes once per visit as it scrolls into view, never
  * more than two on their own, nothing with animations removed, a stop wins a tap near it, and the
- * map's rows never compose again while a move plays.
+ * map's rows never compose again while a move plays. Frames of every world's doodles caught in
+ * their moves are in app/src/test/screenshots (`map_doodles_*`), recorded in CI (CLAUDE.md,
+ * "Recording screenshots"); compare them with docs/design/motion/alive-tap-light.gif.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -248,5 +255,38 @@ class DoodleMovesTest {
         frames(1_600)
         assertEquals(0, doodles.moving)
         assertEquals("rows composed while woken doodles moved", rested, composed)
+    }
+
+    /**
+     * Each world's map with every picture in view tapped one after another, caught 200 ms after the
+     * first tap: the sways near their first swing, the press back up, the rest on their way.
+     */
+    @Test
+    fun framesOfTheMoves() {
+        var world by mutableIntStateOf(1)
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            DotsTheme {
+                Surface {
+                    key(world) {
+                        doodles = rememberDoodleMoves()
+                        MapScreen(Campaign.map(through(Campaign.level(world, 7))), actions, doodles = doodles)
+                    }
+                }
+            }
+        }
+        repeat(3) { settle() }
+        for (number in Campaign.worlds.map { it.number }.filter { MapPages.of(it) != null }) {
+            compose.runOnUiThread {
+                world = number
+                Snapshot.sendApplyNotifications()
+            }
+            frames(2_000)
+            val start = compose.mainClock.currentTime
+            for (key in inView()) tap(shown(key).center)
+            assertTrue("World $number: pictures move", doodles.moving > 0)
+            frames(200 - (compose.mainClock.currentTime - start))
+            compose.onRoot().captureRoboImage("src/test/screenshots/map_doodles_world_$number.png")
+        }
     }
 }
