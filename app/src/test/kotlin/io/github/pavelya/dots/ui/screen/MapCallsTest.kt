@@ -7,6 +7,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -94,8 +95,17 @@ class MapCallsTest {
         progress = start
         arrival = coming
         round++
-        compose.mainClock.advanceTimeByFrame()
+        settle()
         shown = compose.mainClock.currentTime
+    }
+
+    /**
+     * Lets the map see a change made outside it (the test's state, a touch's count) and draws a
+     * frame. The phone's main thread sends the snapshot's news; the test's clock does not.
+     */
+    private fun settle() {
+        Snapshot.sendApplyNotifications()
+        compose.mainClock.advanceTimeByFrame()
     }
 
     /** Steps the clock to [ms] after the map showed. */
@@ -106,9 +116,12 @@ class MapCallsTest {
     }
 
     /** A finger down and up on the map's left margin, away from the path and the notes. */
-    private fun touch() = compose.onRoot().performTouchInput {
-        down(Offset(width * 0.05f, height * 0.4f))
-        up()
+    private fun touch() {
+        compose.onRoot().performTouchInput {
+            down(Offset(width * 0.05f, height * 0.4f))
+            up()
+        }
+        settle()
     }
 
     /** Every level up to and including [last] passed with 3 stars, and no chest opened. */
@@ -156,12 +169,12 @@ class MapCallsTest {
         at(30_000)
         assertEquals(0, calls.nudges)
         covered = false
-        compose.mainClock.advanceTimeByFrame()
+        settle()
         val closed = compose.mainClock.currentTime - shown
         nudgesAt(listOf(closed + 5_900, closed + 6_100)) { t -> if (t < closed + 6_000) 0 else 1 }
         // A lock note over the map is a note too.
         compose.onNodeWithContentDescription("Level 1-9, locked").performClick()
-        compose.mainClock.advanceTimeByFrame()
+        settle()
         val noted = compose.mainClock.currentTime - shown
         at(noted + 30_000)
         assertEquals(1, calls.nudges)
@@ -217,7 +230,6 @@ class MapCallsTest {
         at(1_000)
         assertTrue(calls.calling)
         touch()
-        compose.mainClock.advanceTimeByFrame()
         assertFalse(calls.calling)
     }
 
