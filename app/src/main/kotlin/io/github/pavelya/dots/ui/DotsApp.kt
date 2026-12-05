@@ -49,15 +49,18 @@ import androidx.navigation.compose.dialog
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import dots.campaign.Campaign
+import dots.campaign.CampaignMap
 import dots.campaign.Level
 import dots.campaign.LevelRecord
 import dots.campaign.Progress
 import dots.campaign.Tutorial
 import dots.daily.Daily
+import dots.daily.DailyProgress
 import dots.daily.DailyRecord
 import dots.engine.Player
 import dots.log.GameLogEntry
 import dots.log.Outcome
+import dots.log.PlayerStats
 import io.github.pavelya.dots.BuildConfig
 import io.github.pavelya.dots.DotsApplication
 import io.github.pavelya.dots.R
@@ -120,6 +123,7 @@ import io.github.pavelya.dots.ads.AdPlaces
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -671,20 +675,7 @@ fun DotsApp(navController: NavHostController = rememberNavController()) {
                         RulesScreen(onBack = back, onPlayTutorial = playTutorial)
                     }
                     composable(Routes.STATS) {
-                        val map by app.progress.map.collectAsStateWithLifecycle()
-                        val stats by app.stats.stats.collectAsStateWithLifecycle()
-                        val daily by app.daily.saved.collectAsStateWithLifecycle()
-                        val shown = map
-                        val totals = stats
-                        if (shown != null && totals != null) {
-                            StatsScreen(
-                                map = shown,
-                                stats = totals,
-                                longestStreak = daily?.longestStreak ?: 0,
-                                // No Leaderboards or Achievements until O-02 builds them (decision 0037).
-                                onBack = back,
-                            )
-                        }
+                        StatsRoute(app.progress.map, app.stats.stats, app.daily.saved, onBack = back)
                     }
                     composable(Routes.LEADERBOARDS) {
                         StandInScreen(R.string.screen_leaderboards, "O-02", onBack = back)
@@ -870,6 +861,28 @@ fun DotsApp(navController: NavHostController = rememberNavController()) {
  * owns and their stars, the looks in use, and the earned items marked New. Null until the progress
  * and the marks are read.
  */
+/**
+ * Stats, once the campaign [map] and the [stats] totals are read. The longest streak follows the
+ * [daily] progress: 0 until it is read, then the saved number, at once.
+ */
+@Composable
+internal fun StatsRoute(map: StateFlow<CampaignMap?>, stats: StateFlow<PlayerStats?>, daily: StateFlow<DailyProgress?>, onBack: () -> Unit) {
+    val shown by map.collectAsStateWithLifecycle()
+    val totals by stats.collectAsStateWithLifecycle()
+    val progress by daily.collectAsStateWithLifecycle()
+    val campaign = shown
+    val played = totals
+    if (campaign != null && played != null) {
+        StatsScreen(
+            map = campaign,
+            stats = played,
+            longestStreak = progress?.longestStreak ?: 0,
+            // No Leaderboards or Achievements until O-02 builds them (decision 0037).
+            onBack = onBack,
+        )
+    }
+}
+
 @Composable
 private fun shopView(app: DotsApplication, theme: ThemeId, pieces: PieceStyleId, rings: RingEffectId): ShopView? {
     val store by app.store.state.collectAsStateWithLifecycle()

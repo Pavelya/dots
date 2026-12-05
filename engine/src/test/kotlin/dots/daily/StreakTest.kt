@@ -113,6 +113,7 @@ class StreakTest {
         fun longest(vararg solved: Int) = Streak.longest(solved.map(::day))
         assertEquals(0, longest())
         assertEquals(1, longest(3))
+        assertEquals(3, longest(3, 4, 5))
         // 0, 1, 2 in a row; 3 and 4 missed in one week end it; then 8 to 11, 4 days.
         assertEquals(4, longest(0, 1, 2, 8, 9, 10, 11))
         // One missed day is frozen: 0, 1, 3, 4 is one streak of 4 days.
