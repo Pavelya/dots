@@ -468,8 +468,9 @@ def theme_board(t, st, uid):
             def line(colour, width):
                 return el("path", d=path, fill="none", stroke=colour, stroke_width=f(width), stroke_linejoin="round",
                           stroke_linecap="round")
-            if not star and a["lit"]:
-                glows.append(line(t[k + "_pale"], ww + 2 * cd.GLOW))
+            if not star and a["lit"]:  # the light version has no glow (theme-neon-arcade.md), only the core
+                if t.get("ring_glow", cd.GLOW) > 0:
+                    glows.append(line(t[k + "_pale"], ww + 2 * t.get("ring_glow", cd.GLOW)))
                 cores.append(line(t[k + "_core"], ww * cd.CORE))
             tubes.append(line(t[k], ww))
     grid = []
@@ -502,7 +503,7 @@ def theme_board(t, st, uid):
             x, y = c(p)
             cut = captured[p]["cuts"].get(p, 1.0) if p in captured else 0.0
             if not star and cut <= 0:  # a live neon piece glows; the light goes out as its cut is drawn
-                gl = cd.GLOW * glowin.get(p, 1.0)
+                gl = t.get("glow", cd.GLOW) * glowin.get(p, 1.0)
                 if gl > 0.05:
                     bands.append(cd.band(t, side, x, y, d * s, t[side + "_pale"], gl))
             pieces.append(el("path", d=cd.piece_d(t, side, x, y, d * s), fill=t[side]))
@@ -1663,7 +1664,7 @@ STRIPS = {  # name: (scene, crop, scale, [(T, label)])
 
 
 # The moments a board theme changes (motion.md, Star chart and Neon arcade): a GIF of each in the
-# theme's light and dark versions, and a strip of key frames in the light version, cropped to the board
+# theme's light and dark versions, and a strip of key frames in the light version (Neon arcade's in the dark), cropped to the board
 # around the change. Strip names: <moment>-<theme>; GIFs: <scene>-<theme>-<light|dark>.gif.
 THEMED = {
     "star-chart": ("capture", "big-capture"),
@@ -1813,7 +1814,8 @@ def main():
                     make_gif(name, theme, work)
         for name, (scene, board, crop, scale, times) in THEME_STRIPS.items():
             if not only or name in only or board in only:
-                make_strip(name, [times], scene, crop, scale, f"{board}-light")
+                # Neon arcade's strips are dark: its light version has no glow to show (theme-neon-arcade.md).
+                make_strip(name, [times], scene, crop, scale, f"{board}-{'dark' if board == 'neon-arcade' else 'light'}")
         for board, names in THEMED.items():
             for name in names:
                 if not only or f"{name}-{board}" in only or board in only:

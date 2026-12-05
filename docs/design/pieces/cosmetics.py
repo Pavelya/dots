@@ -95,8 +95,8 @@ def piece_sheet(style, scale=4):
                 g.append(canvas.el("circle", cx=f(cx), cy=f(cy), r=f(0.45 * sp), fill="none", stroke=t[side],
                                    stroke_width=f(canvas.theme_ring(sp))))
             else:
-                if t["style"] == "neon" and col < 4:  # only live pieces glow
-                    g.append(canvas.band(t, side, cx, cy, d, t[side + "_pale"], canvas.GLOW))
+                if t["style"] == "neon" and col < 4 and t.get("glow", canvas.GLOW) > 0:  # only live pieces glow
+                    g.append(canvas.band(t, side, cx, cy, d, t[side + "_pale"], t.get("glow", canvas.GLOW)))
                 g.append(canvas.el("path", d=shape, fill=t[side]))
                 if col in (2, 3):
                     g.append(canvas.el("circle", cx=f(cx), cy=f(cy), r=f(d * 0.15), fill=t["paper"]))

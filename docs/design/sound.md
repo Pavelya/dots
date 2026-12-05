@@ -409,7 +409,7 @@ heard as a short drop in the sound.
 
 | Motion moment | Sound | In step with |
 | --- | --- | --- |
-| A disc or triangle lands | `sfx_neon_arcade_place_*` at 0 ms | the light vibration; the glow growing in from 120 ms is silent |
+| A disc or triangle lands | `sfx_neon_arcade_place_*` at 0 ms | the light vibration; the glow growing in from 120 ms (dark version) is silent |
 | Capture | `sfx_neon_arcade_ring_draw`, 150 to 550 ms | the tube drawn unlit, slow, fast, slow: the noise rises and falls with it |
 | | `sfx_neon_arcade_ring_close` or `_captured` at 550 ms | the tube lighting up and the medium vibration; its flicker at 590 to 630 ms is 40 to 80 ms into the file; the crackle with the first sparks |
 | Big capture | `sfx_neon_arcade_ring_draw` at 80% speed, 150 to 650 ms | the tube drawn unlit |

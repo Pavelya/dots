@@ -32,14 +32,16 @@ from draw import SIMULATIONS, board_position, f  # noqa: E402
 
 THEMES = {
     "light": dict(
+        version="light",
         paper="#F6F4FB", card="#FFFFFF", grid="#DCD6EB",
         magenta="#C8106E", cyan="#00778E",
         magenta_wash="#FADDEB", cyan_wash="#D8F1F5", magenta_glow="#F5B9D7", cyan_glow="#A3DDE7",
-        magenta_core="#F77DB7", cyan_core="#5FC9DB",
+        magenta_core="#E2559A", cyan_core="#3AA2B6",
         volt="#9C5E00", volt_faint="#EBCB8E",
         text="#1B1730", dim="#5A5574",
     ),
     "dark": dict(
+        version="dark",
         paper="#0A0A12", card="#1A1730", grid="#2A2546",
         magenta="#FF3D8B", cyan="#26E5FF",
         magenta_wash="#3A1630", cyan_wash="#0D3440", magenta_glow="#6A1D4A", cyan_glow="#0A4450",
@@ -106,7 +108,9 @@ TRIANGLE_REACH = 0.66  # the triangle's corners, from its centre, in dot sizes
 PINHOLE = 0.3
 CUT_WIDTH = 1 / 6
 CUT_LENGTH = 1.5
-GLOW = 1.5             # the glow round each live piece and each side of a ring's tube, dp
+# The glow round each live piece and each side of a ring's tube, dp: in the dark version only. The light
+# version has none (D-41): on a pale screen the glow read as a soft second outline.
+GLOW = {"light": 0.0, "dark": 1.5}
 CORE = 1 / 3           # a ring's core, as a share of the ring's width
 HALO = 1.5             # high contrast: band round each piece, dp
 HATCH_GAP = 6
@@ -187,7 +191,8 @@ def area(uid, points, captor, spacing, t, width, height):
         return (f'<path d="{d}" fill="none" stroke="{colour}" stroke-width="{f(width)}" '
                 f'stroke-linejoin="round" stroke-linecap="round"/>')
 
-    return (defs, fill, stroke(glow, w + 2 * GLOW), stroke(t[captor], w),
+    lit = GLOW[t["version"]]
+    return (defs, fill, stroke(glow, w + 2 * lit) if lit else "", stroke(t[captor], w),
             stroke(t[f"{captor}_core"], w * CORE))
 
 
@@ -230,8 +235,8 @@ def board(t, uid, n, spacing, pos, contrast=False):
             if contrast:
                 surface = t[f'{inside[p]}_wash'] if p in inside else t["paper"]
                 bands.append(band(side, x, y, d, surface, HALO))
-            elif p not in pos["captured"]:
-                bands.append(band(side, x, y, d, t[f"{side}_glow"], GLOW))
+            elif p not in pos["captured"] and GLOW[t["version"]]:
+                bands.append(band(side, x, y, d, t[f"{side}_glow"], GLOW[t["version"]]))
             pieces.append(piece(side, x, y, d, t[side]))
             if p in pos["captured"]:
                 pieces.append(cut(side, x, y, d, t))
@@ -349,8 +354,8 @@ def sheet_svg(scale):
             if col >= 6:
                 g.append(preview(side, cx, cy, spacing, t))
             else:
-                if col < 4:
-                    g.append(band(side, cx, cy, d, t[side + "_glow"], GLOW))
+                if col < 4 and GLOW[version]:
+                    g.append(band(side, cx, cy, d, t[side + "_glow"], GLOW[version]))
                 g.append(piece(side, cx, cy, d, t[side]))
                 if col in (2, 3):
                     g.append(pinhole(cx, cy, d, t))
@@ -385,10 +390,10 @@ PAIRS = [
     ("Piece", "Cyan ink on magenta wash", "cyan", "magenta_wash", 3),
     ("Piece", "Magenta ink on cyan wash", "magenta", "cyan_wash", 3),
     ("Piece", "Cyan ink on cyan wash", "cyan", "cyan_wash", 3),
-    ("Piece", "Magenta ink on magenta glow (its glow; hatch line)", "magenta", "magenta_glow", 3),
+    ("Piece", "Magenta ink on magenta glow (its glow in the dark version; hatch line)", "magenta", "magenta_glow", 3),
     ("Piece", "Cyan ink on magenta glow (hatch line)", "cyan", "magenta_glow", 3),
     ("Piece", "Magenta ink on cyan glow (hatch line)", "magenta", "cyan_glow", 3),
-    ("Piece", "Cyan ink on cyan glow (its glow; hatch line)", "cyan", "cyan_glow", 3),
+    ("Piece", "Cyan ink on cyan glow (its glow in the dark version; hatch line)", "cyan", "cyan_glow", 3),
     ("Mark", "Volt on paper", "volt", "paper", 3),
     ("Mark", "Volt on magenta wash", "volt", "magenta_wash", 3),
     ("Mark", "Volt on cyan wash", "volt", "cyan_wash", 3),
