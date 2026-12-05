@@ -3,8 +3,9 @@
 Neon arcade is a cosmetic theme (decision 0028,
 [`docs/decisions/0028-worlds-and-themes.md`](../decisions/0028-worlds-and-themes.md)). One side
 places hot magenta discs, the other electric cyan triangles. Rings are neon tubes with a bright
-core, and every live piece and every tube sits in a band of glow. This page gives every value the
-app needs to draw it, in a light and a dark version. The
+core. In the dark version every live piece and every tube sits in a band of glow; the light version
+draws them sharp, without it. This page gives every value the app needs to draw it, in a light and
+a dark version. The
 [Neon arcade mood board](moodboards/neon-arcade.md) shows the feel. This page gives the exact
 values. It follows the [Notebook theme](theme-notebook.md) and [Piece shapes](pieces.md) section
 by section. Where it says "as Notebook", the value on those pages holds unchanged.
@@ -15,24 +16,28 @@ The sample above is drawn from the values on this page, at 2 px per dp. It shows
 capture around two triangles, a cyan capture around one disc, a triangle one move from capture
 (solid ring) and one two moves away (faint ring), the point that would close the ring (small
 magenta circle), the last move (the disc with the pinhole), and the triangle Cyan is about to
-place (bottom left).
+place (bottom left). Only the dark version has glows.
 
 ## Rules of the theme
 
-- **Neon, drawn in solid colours.** The glow is a band of solid colour round each piece and each
-  tube, not a blur. A blur is see-through, so it would change the contrast of everything under it,
-  and on a crowded 15x15 board (mood board picture 3) blurs run together and hide the pieces. A
-  1.5 dp band reads as glow at phone size and keeps every edge sharp.
+- **Neon, drawn in solid colours.** In the dark version the glow is a band of solid colour round
+  each piece and each tube, not a blur. A blur is see-through, so it would change the contrast of
+  everything under it, and on a crowded 15x15 board (mood board picture 3) blurs run together and
+  hide the pieces. A 1.5 dp band reads as glow at phone size and keeps every edge sharp.
+- **Glow only where it reads as light.** On the dark screen the glow is lighter than the paper and
+  reads as light. On the light version's pale screen the same band reads as a second, softer
+  outline, so the light version has none (see
+  [Why the light version has no glow](#why-the-light-version-has-no-glow)).
 - **Magenta is Red's side, Cyan is Blue's.** Wherever the game and the code say "red" and "blue",
   Neon arcade draws magenta and cyan. The player is magenta in the campaign; the computer is cyan.
 - **The board stays calm.** The grid is a dim violet and the washes are quiet, as in Notebook.
   The light comes from the pieces and the tubes, not from the board.
 - **Three weights,** as Notebook: thin grid lines, tubes twice as thick, solid pieces.
 - **Never colour alone.** Discs and triangles differ by shape. Magenta areas are hatched one way and
-  cyan areas the other. A captured piece loses its glow as well as getting a cut.
+  cyan areas the other. A captured piece gets a cut, and in the dark version it also loses its glow.
 - **Light or dark follows the phone,** as Notebook. The dark version is the mood board: light on a
   near-black screen. The light version is a neon sign by day: coloured glass tubes on a pale wall,
-  with the glow as a soft tint round them (see [The light version](#the-light-version)).
+  unlit, with the core as a sheen along each tube (see [The light version](#the-light-version)).
 - **No texture on the board.** No perspective grid, horizon or shapes (mood board pictures 5 and
   6) under or around the points.
 
@@ -47,10 +52,10 @@ place (bottom left).
 | Cyan ink | `#00778E` | `#26E5FF` | `blue` | Cyan triangles and tubes; the cyan side's name and score; main buttons |
 | Magenta wash | `#FADDEB` | `#3A1630` | `redWash` | Fill of an area magenta has captured |
 | Cyan wash | `#D8F1F5` | `#0D3440` | `blueWash` | Fill of an area cyan has captured |
-| Magenta glow | `#F5B9D7` | `#6A1D4A` | `redPale` | Glow round magenta pieces and tubes; hatching in magenta areas; links between discs; the magenta preview; tape |
-| Cyan glow | `#A3DDE7` | `#0A4450` | `bluePale` | Glow round cyan pieces and tubes; hatching in cyan areas; links between triangles; the cyan preview |
-| Magenta core | `#F77DB7` | `#FFC2DA` | new | The bright line along the middle of a magenta tube |
-| Cyan core | `#5FC9DB` | `#C4F8FF` | new | The bright line along the middle of a cyan tube |
+| Magenta glow | `#F5B9D7` | `#6A1D4A` | `redPale` | Glow round magenta pieces and tubes (dark version only); hatching in magenta areas; links between discs; the magenta preview; tape |
+| Cyan glow | `#A3DDE7` | `#0A4450` | `bluePale` | Glow round cyan pieces and tubes (dark version only); hatching in cyan areas; links between triangles; the cyan preview |
+| Magenta core | `#E2559A` | `#FFC2DA` | `redCore` | The lighter line along the middle of a magenta tube |
+| Cyan core | `#3AA2B6` | `#C4F8FF` | `blueCore` | The lighter line along the middle of a cyan tube |
 | Volt | `#9C5E00` | `#F5F23A` | `highlighter` | Ring around a group one move from capture; the count of dots left when it runs low |
 | Volt faint | `#EBCB8E` | `#5C5A1E` | `highlighterFaint` | Ring around a group two moves from capture |
 | Main text | `#1B1730` | `#F3F3FF` | `pencil` | Main text and icons |
@@ -78,18 +83,81 @@ the light version, 55% in the dark.
 
 Decision 0028 gives every theme a light and a dark version, and Neon arcade is light on a dark
 screen, so its light version had to be found rather than inverted. It is a **neon sign by day**:
-the tubes are the same coloured glass, but the wall behind them is pale and the glow is only a
-tint round them.
+the tubes are the same coloured glass, but the wall behind them is pale and they are not lit.
 
-- **What stays:** magenta against cyan, discs against triangles, tubes with a bright core, a glow
-  band round every live piece and tube, the violet grid, Volt for threats.
+- **What stays:** magenta against cyan, discs against triangles, tubes with a core, the violet
+  grid, Volt for threats.
 - **What changes:** the screen is a pale lilac `#F6F4FB` instead of near-black; the inks are
-  deeper (`#C8106E`, `#00778E`) so they reach 4.5:1 as text on it; the glows are pale tints; Volt
-  is an amber.
+  deeper (`#C8106E`, `#00778E`) so they reach 4.5:1 as text on it; the cores are a little lighter
+  than the inks, a sheen along the tube rather than a bright line; there is no glow round pieces
+  or tubes; Volt is an amber.
 - **What is lost:** on a pale screen nothing really shines, so the light version is the calmer of
   the two. That is what a player who keeps the phone in its light theme asks for.
 
 It meets every contrast target (see [Contrast](#contrast)), so no new decision is needed.
+
+### Why the light version has no glow
+
+Drawn with the dark version's glows in pale tints, the light version looks soft next to Notebook
+and Star chart, most of all on the Shop's tile. The sheets below put the three themes side
+by side at the app's sizes: the Shop tile (142 dp, a 5 x 5 board), a phone board at 15 x 15
+(24 dp spacing) and a small phone's at 20 x 20 (16 dp spacing).
+
+<img src="canvas/sharp-compare-light.png" width="720" alt="Light: Notebook, Star chart and Neon arcade with glows, each as the Shop tile, a 15 x 15 board and a 20 x 20 board. Neon arcade's pieces sit in pale bands and its rings are double lines in a pink band.">
+
+[Same in the dark version](canvas/sharp-compare-dark.png)
+
+**What makes it soft,** element by element, in the light version with glows:
+
+- **The piece's glow.** A 1.5 dp band of Magenta glow or Cyan glow round every live piece. On pale
+  paper it is darker than the paper and lighter than the piece, so it reads as a blurred edge, a
+  second outline the other themes don't have. Its round corners also blunt the triangle's points.
+- **The ring's glow and core.** A tube is five stripes across: glow, ink, core, ink, glow, 5 dp
+  in all at 24 dp spacing. A core as light as `#F77DB7` and `#5FC9DB` (2.28 and 2.69 against the
+  ink) splits the tube into two thin ink lines, 0.67 dp each, so a ring reads as a double line
+  inside a pink band. On the Shop tile the tube is 2.4 dp and the band 5.4 dp, which is why the
+  tile shows it most.
+- **Not the links, the hatching or the preview.** They use the pale colours, as Notebook and Star
+  chart use theirs, and look the same as there.
+
+**What the glow costs at small sizes.** On a small phone at 20 x 20 (16 dp spacing) a disc is 9 dp
+across and its glow makes it 12 dp. Two triangles side by side are 5.7 dp apart; their glows leave
+2.7 dp. A triangle's glow reaches 7.4 dp from its centre and covers almost all of a threat ring's
+line (5.7 to 7.7 dp from the centre). The core is 0.5 dp, about 1.5 pixels, too thin for a screen
+to draw sharp, so it shows as a smear along the tube. At 24 dp spacing a triangle's glow already
+runs 0.3 dp into a threat ring's line. In the dark version the glow costs the same room, but there
+it is what makes the board neon.
+
+**The options,** each drawn light and dark below the look with glows:
+
+| Option | What it does | Why not alone |
+| --- | --- | --- |
+| [1. No glow round pieces in the light version](canvas/sharp-option-1-light.png) | Pieces are sharp, as Notebook's. | The rings are still double lines in a pink band. |
+| [2. A glow 1/16 of the dot size](canvas/sharp-option-2-light.png) | 0.75 dp at 24 dp spacing, 0.56 dp at 16 dp, 0.89 dp on the Shop tile. | Still a second outline, and at small sizes it is thinner than two pixels, so it reads as blur. |
+| [3. A tube without its glow](canvas/sharp-option-3-light.png) | One line and its core. | Pieces keep their bands, and the light core still splits the line. |
+| [4. Deeper glow colours in the light version](canvas/sharp-option-4-light.png) | The band in `#F77DB7` and `#5FC9DB`, so it reads as part of the piece. | Every piece looks 3 dp bigger and rounder; triangles lose their points. |
+| [5. The look kept, smaller pieces on the Shop tile](canvas/sharp-option-5-light.png) | The tile's pieces at the phone's 12 dp. | Every board in the game stays soft, and the tile no longer shows the board as it is. |
+
+**The choice** takes option 1 and option 3 in the light version, and the core of option 4's idea:
+no glow round pieces or tubes, and a core only a little lighter than the ink (`#E2559A`,
+`#3AA2B6`: 1.59 and 1.74 against it), so it reads as a sheen on one tube, not as two lines.
+
+<img src="canvas/sharp-chosen-light.png" width="720" alt="Light: Notebook, Star chart and the new Neon arcade side by side: sharp discs and triangles, rings as single tubes with a sheen">
+
+[Same in the dark version](canvas/sharp-chosen-dark.png)
+
+- **It still reads as neon.** The tube keeps its core, the one thing that makes a line read as a
+  tube rather than a pen line, and the capture still lights it (the core switches on with its
+  flicker, see [Motion, Neon arcade](motion.md#neon-arcade)). The discs, the triangles and the two
+  hot inks set it apart from Notebook and Star chart.
+- **The dark version is kept.** There the glow is lighter than the paper and the core is the
+  brightest line on the board, so they read as light, which is what the theme is. A thinner glow
+  (option 2) would only blur it.
+- **Contrast is unchanged** where it has a target: the inks, washes, hatching and paper are the
+  same, and magenta against cyan keeps its 1.07 light and 2.18 dark (see [Contrast](#contrast)).
+  The shapes separate the sides, as before.
+- **High-contrast pieces** were already without glow: their bands of Paper or wash take its place.
+  In the light version their tubes now have no glow either; in the dark version they keep it.
 
 ## The board
 
@@ -106,9 +174,9 @@ board.
 | Dot size (a disc across) | 12 dp | half the spacing, at least 9 dp, at most 20 dp | (sets the pieces' sizes) |
 | Magenta disc | 12 dp across | the dot size | Magenta ink |
 | Cyan triangle | corners 7.9 dp from its centre; sides 13.7 dp | corners 0.66 dot sizes from the centre | Cyan ink |
-| Glow round a live piece | 1.5 dp band round its outline | always 1.5 dp | Magenta glow or Cyan glow |
+| Glow round a live piece (dark version only) | 1.5 dp band round its outline | always 1.5 dp | Magenta glow or Cyan glow |
 | Ring: the tube | 2 dp | 1/12 of the spacing, at least 1.5 dp, at most 3 dp | Ink of the side that captured |
-| Ring: the tube's glow | 1.5 dp to either side of the tube (5 dp in all) | always 1.5 dp to either side | Glow of the side that captured |
+| Ring: the tube's glow (dark version only) | 1.5 dp to either side of the tube (5 dp in all) | always 1.5 dp to either side | Glow of the side that captured |
 | Ring: the tube's core | 0.67 dp, along the middle of the tube | a third of the tube | Core of the side that captured |
 | Hatch line | 1 dp, one line every 6 dp | always the same | Magenta glow or Cyan glow |
 | Link between two pieces of one side (only when shown) | 1.5 dp | always 1.5 dp | Magenta glow or Cyan glow |
@@ -125,15 +193,16 @@ as Notebook.
 drag's guides, the glows round live pieces (or, with high-contrast pieces, the bands round all
 pieces), the tubes' glows, the tubes, the tubes' cores, threat rings, pieces, last-move pinhole and
 captured cuts, closing points, preview. It is Notebook's order with the glows drawn where the high-contrast bands
-go, and each ring drawn in three passes. Every ring's glow is drawn before any tube, so a glow
-never lies over another ring's tube.
+go, and each ring drawn in three passes (two in the light version, which has no glows). Every
+ring's glow is drawn before any tube, so a glow never lies over another ring's tube.
 
-**The glow round a piece** follows its outline, with round corners, so a triangle's glow has soft
-corners. Only live pieces glow: a captured piece has no glow (see [The pieces](#the-pieces)). The
-preview's pale piece has none either; it is an unlit piece.
+**The glow round a piece,** in the dark version, follows its outline, with round corners, so a
+triangle's glow has soft corners. Only live pieces glow: a captured piece has no glow (see
+[The pieces](#the-pieces)). The preview's pale piece has none either; it is an unlit piece. In
+the light version no piece glows, so every piece keeps its sharp outline.
 
 **The tubes and the pieces.** A tube runs through the centres of the capturing pieces, so the
-pieces lie on top of it and cover its glow round them. At 24 dp spacing the nearest point a tube
+pieces lie on top of it and cover its glow round them in the dark version. At 24 dp spacing the nearest point a tube
 passes without touching is 17 dp away, and a piece and a tube's glow reach 7.9 and 2.5 dp from
 their centres, so a tube's glow never touches a piece it doesn't run through.
 
@@ -144,8 +213,8 @@ pieces in full ink with a cut.
 **Holes, rocks and pearls** work as Notebook's
 ([Holes, rocks and pearls](theme-notebook.md#holes-rocks-and-pearls)), in Main text and Dim text
 where Notebook uses Pencil and Graphite. They are not lit: no glow, since they belong to neither
-side. A triangle's corners on a pearl just touch the circle's line; the piece and its glow lie on
-top. The Main text outline is at least 3:1 everywhere it can lie: 15.88 light and 17.91 dark on
+side. A triangle's corners on a pearl just touch the circle's line; the piece, and its glow in the
+dark version, lie on top. The Main text outline is at least 3:1 everywhere it can lie: 15.88 light and 17.91 dark on
 paper, at least 13.70 and 12.05 on either wash, and at least 10.56 and 9.75 on a hatch line. The Dim
 text hatching is detail inside it. The pearl's 2 in Dim text is 6.44 light and 8.28 dark on paper,
 and 4.98 and 6.08 where it crosses a grid line.
@@ -167,7 +236,7 @@ Sizes follow the **dot size** (12 dp at 24 dp spacing).
 | --- | --- | --- | --- | --- |
 | Magenta piece | Round disc, centred on the point | 12 dp across | 1 | Magenta ink |
 | Cyan piece | Equilateral triangle, one corner straight up, its centre (where its three middle lines meet) on the point, sharp corners | corners 7.9 dp from the centre: 7.9 dp above the point, base 4 dp below it; sides 13.7 dp | corners 0.66 from the centre | Cyan ink |
-| Glow | A band round the piece's outline, round corners; live pieces only | 1.5 dp | always 1.5 dp | Magenta glow or Cyan glow |
+| Glow (dark version only) | A band round the piece's outline, round corners; live pieces only | 1.5 dp | always 1.5 dp | Magenta glow or Cyan glow |
 | Last move | Pinhole in the middle of the newest piece (the triangle's centre) | 3.6 dp across | 0.3 | Paper |
 | Captured piece | Cut: a straight band through the middle of the piece; no glow | 2 dp wide, 18 dp long | 1/6 wide, 1.5 long | Wash of the side that captured it |
 | Preview | The moving side's shape, pale, inside the preview ring; no glow | as above | as above | Magenta glow or Cyan glow; ring in the ink of the side to move |
@@ -193,9 +262,10 @@ hatched falling (`\`), so its cut falls. A captured triangle lies in a magenta a
 - **Point up, centre on the point.** The triangle stands on its base like a ship. Its centre, not
   the middle of its height, sits on the point, so it looks centred on the crossing and the pinhole
   sits where the triangle is widest.
-- **A captured piece goes dark.** It keeps its full ink, as in every theme, but loses its glow:
-  the light is out. With the cut, a captured piece differs from a live one in two ways that don't
-  rely on colour.
+- **A captured piece goes dark.** It keeps its full ink, as in every theme, but in the dark version
+  loses its glow: the light is out. With the cut, a captured piece differs from a live one in two
+  ways that don't rely on colour. In the light version, where no piece glows, the cut and the
+  hatched area it lies in tell it apart, as in Notebook.
 - **A pinhole for the last move, not a ring of light.** The mood board marks the last move with a
   pulsing ring, but a ring means a threat on this board, as in Notebook. The last move moves as
   Notebook's ([Motion, Neon arcade](motion.md#placing-a-dot-in-neon-arcade)).
@@ -206,7 +276,7 @@ As Notebook ([Piece shapes](pieces.md#high-contrast)): the dot size becomes 0.6 
 least 9 dp, at most 24 dp), so the disc is 14.4 dp across and the triangle's corners 9.5 dp from
 its centre at 24 dp spacing. Each piece sits in a 1.5 dp band of the Paper or wash under it,
 following its outline with round corners. **The band takes the place of the glow**, so with
-high-contrast pieces no piece glows; the tubes keep theirs. The preview's pale piece is outlined
+high-contrast pieces no piece glows; in the dark version the tubes keep theirs. The preview's pale piece is outlined
 in the ink of the side to move, 1.5 dp, and drag's guides become 2 dp dashes on a 4 dp strip of
 the surface under them.
 
@@ -221,14 +291,18 @@ the light version (4.12) and Magenta ink on Cyan wash in the dark (3.97).
 
 The ring is a neon tube: it runs through the centres of the capturing pieces, with round ends and
 round corners. It is **straight** and of **even width**, as glass tubing is: no bow and no change
-of thickness. It is drawn in three layers, all in the colours of the side that captured:
+of thickness. It is drawn in layers, all in the colours of the side that captured:
 
-1. **Glow:** a line as wide as the tube plus 1.5 dp to either side, in the side's glow.
+1. **Glow** (dark version only): a line as wide as the tube plus 1.5 dp to either side, in the
+   side's glow.
 2. **Tube:** the ring width, in the side's ink.
 3. **Core:** a third of the ring width along the middle, in the side's core colour.
 
-The core is what makes the line read as a lit tube rather than a pen line. It is lighter than the
-ink in both versions (1.32 to 2.69 against it), never darker, so the tube keeps its colour.
+The core is what makes the line read as a tube rather than a pen line. It is lighter than the ink
+in both versions (1.32 to 2.22 against it), never darker, so the tube keeps its colour. In the dark
+version it is the brightest line on the board, the lit gas. In the light version it is only a
+little lighter (1.59 and 1.74), a sheen on the glass: a lighter core would split a 2 dp tube into
+two thin lines.
 
 ## Captured areas
 
@@ -243,8 +317,8 @@ The hatching is as sparse as Star chart's (6 dp), so an area reads as a faint gl
 
 **On a crowded 15x15 board** (mood board picture 3) the areas stay readable because the washes are
 quiet (1.08 to 1.48 against Paper), the two hatchings lean opposite ways, and every ring is a crisp
-tube in full ink with its core. The glows never blur: they are solid bands with sharp edges, and
-the pieces are drawn over the tubes' glows. The check boards below show a mid-game board at phone
+tube in full ink with its core. In the dark version the glows never blur: they are solid bands
+with sharp edges, and the pieces are drawn over the tubes' glows. The check boards below show a mid-game board at phone
 size.
 
 ## What follows the theme on the game screen
@@ -360,10 +434,12 @@ What the app's theme classes need for this theme that Notebook and Star chart do
 
 - **A triangle** among the piece shapes: equilateral, corner up, centre on the point, corners
   0.66 dot sizes from it.
-- **A glow round live pieces:** a band like the high-contrast band, 1.5 dp, in the side's glow,
-  skipped for captured pieces and the preview.
-- **A tube for the ring:** a glow width (1.5 dp to either side) and a core (a third of the ring
-  width) in a new core colour per side, `redCore` and `blueCore` in the palette.
+- **A glow round live pieces, in the dark version only:** a band like the high-contrast band,
+  1.5 dp, in the side's glow, skipped for captured pieces and the preview. The light version's
+  board has none, so the glow widths differ between the theme's light and dark versions.
+- **A tube for the ring:** a glow width (1.5 dp to either side, in the dark version only) and a
+  core (a third of the ring width) in a core colour per side, `redCore` and `blueCore` in the
+  palette.
 
 ## Contrast
 
@@ -392,10 +468,10 @@ low, and have no target.
 | Piece | Cyan ink on magenta wash | 3 | 4.12 | 10.26 |
 | Piece | Magenta ink on cyan wash | 3 | 4.74 | 3.97 |
 | Piece | Cyan ink on cyan wash | 3 | 4.42 | 8.67 |
-| Piece | Magenta ink on magenta glow (its glow; hatch line) | 3 | 3.40 | 3.33 |
+| Piece | Magenta ink on magenta glow (its glow in the dark version; hatch line) | 3 | 3.40 | 3.33 |
 | Piece | Cyan ink on magenta glow (hatch line) | 3 | 3.17 | 7.27 |
 | Piece | Magenta ink on cyan glow (hatch line) | 3 | 3.74 | 3.21 |
-| Piece | Cyan ink on cyan glow (its glow; hatch line) | 3 | 3.48 | 7.02 |
+| Piece | Cyan ink on cyan glow (its glow in the dark version; hatch line) | 3 | 3.48 | 7.02 |
 | Mark | Volt on paper | 3 | 4.79 | 16.56 |
 | Mark | Volt on magenta wash | 3 | 4.13 | 13.19 |
 | Mark | Volt on cyan wash | 3 | 4.43 | 11.15 |
@@ -410,8 +486,8 @@ low, and have no target.
 | Quiet | Cyan glow on paper | – | 1.36 | 1.83 |
 | Quiet | Magenta glow on magenta wash | – | 1.29 | 1.41 |
 | Quiet | Cyan glow on cyan wash | – | 1.26 | 1.23 |
-| Quiet | Magenta core on magenta ink | – | 2.28 | 2.22 |
-| Quiet | Cyan core on cyan ink | – | 2.69 | 1.32 |
+| Quiet | Magenta core on magenta ink | – | 1.59 | 2.22 |
+| Quiet | Cyan core on cyan ink | – | 1.74 | 1.32 |
 | Quiet | Volt faint on paper | – | 1.42 | 2.75 |
 | Quiet | Magenta ink on cyan ink | – | 1.07 | 2.18 |
 

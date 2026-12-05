@@ -86,10 +86,10 @@ As [Piece shapes](pieces.md), for every piece style:
   there: the heart's middle, the club's hub, the flame's body, the snowflake's hub.
 - **Captured:** the cut, a band 1/6 of a dot size wide and 1.5 long, through the point along the
   captor's hatching, in the captor's wash. Neon arcade's captured pieces lose their glow, as the
-  theme's own do.
+  theme's own do, in the dark version.
 - **Preview:** the moving side's shape in its pale colour inside the preview ring.
-- **Glow (Neon arcade only):** the 1.5 dp band round each live piece's outline, with round
-  corners, as the theme's own pieces have.
+- **Glow (Neon arcade's dark version only):** the 1.5 dp band round each live piece's outline,
+  with round corners, as the theme's own pieces have.
 - **High contrast:** the dot size becomes 0.6 of the spacing, and each piece sits in a 1.5 dp band
   of the Paper or wash under it, following its outline with round corners. At 24 dp spacing the
   flame's tip then reaches 9.8 dp from the point and the heart's 9.7 dp, a little into the line of
@@ -127,8 +127,9 @@ spacing), in the captor's ink, with round ends. Slanted twists cross it, in the 
 colour (the hatching's colour), each 0.3 of the ring's width thick and leaning 55° from the cord's
 line, reaching 92% of the way across. Each side of the ring holds a whole number of twists, about
 four per grid step (one every 6 dp at 24 dp spacing), spread evenly along it. The pieces on the
-ring cover the twists nearest them, so about two show between two neighbouring pieces. Notebook's cord keeps the pen line's bow but not its change of thickness. In Neon arcade the
-cord sits in the theme's glow, a band 1.5 dp wider than the cord on either side, and has no core.
+ring cover the twists nearest them, so about two show between two neighbouring pieces. Notebook's cord keeps the pen line's bow but not its change of thickness. In Neon arcade's
+dark version the cord sits in the theme's glow, a band 1.5 dp wider than the cord on either side;
+in its light version it has no glow. It has no core.
 The wash and hatching are the theme's.
 
 **How the capture moves.** 0 ms is the moment the closing piece lands, as on the
@@ -158,7 +159,7 @@ capture does; sound and vibration are the theme's. There is no throw and no pull
 **How it looks.** The theme's own ring, and inside it a second line, as on the border of a rubber
 stamp: half the ring's width, at least 1 dp, in the captor's ink, 2.5 dp inside the ring's inner
 edge, with round corners. It follows the ring's path, bow and all. In Neon arcade the ring keeps
-its glow and core; the inner line has neither, and clears the glow by 1 dp. The wash and hatching
+its core, and its glow in the dark version; the inner line has neither, and clears the glow by 1 dp. The wash and hatching
 are the theme's, and run under the inner line.
 
 **How the capture moves.**

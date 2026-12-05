@@ -335,8 +335,9 @@ the tool bar, the fonts and their shapes stay Notebook's, as the theme page says
 
 ## Neon arcade
 
-Magenta discs for you, cyan triangles for the computer. Rings are neon tubes with a bright core, and
-every live piece and tube sits in a solid band of glow; a captured piece goes dark. Threats are
+Magenta discs for you, cyan triangles for the computer. Rings are neon tubes with a core. In the
+dark version every live piece and tube sits in a solid band of glow and a captured piece goes dark;
+the light version has no glow, so its pieces and tubes stay sharp. Threats are
 marked in Volt, yellow in the dark version and amber in the light. Every value comes from the [Neon
 arcade theme](../theme-neon-arcade.md). The frames are the same game of Level 7 as Notebook's. Only
 the board, the screen's colours, the pieces beside the names and the computer's inks change: the
@@ -353,6 +354,25 @@ notes, the tool bar, the fonts and their shapes stay Notebook's, as the theme pa
 | **Game: a threat, high-contrast pieces.** The same moment with High-contrast pieces on in Settings: bigger pieces, each in a band of the surface under it. | <img src="game-threat-contrast-neon-arcade-light.png" width="180" alt="Neon arcade, light: a threat with high-contrast pieces"> | <img src="game-threat-contrast-neon-arcade-dark.png" width="180" alt="Neon arcade, dark: a threat with high-contrast pieces"> |
 | **Game: Reef, holes, rocks and pearls.** | <img src="game-reef-neon-arcade-light.png" width="180" alt="Neon arcade, light: Reef with holes, rocks and pearls"> | <img src="game-reef-neon-arcade-dark.png" width="180" alt="Neon arcade, dark: Reef with holes, rocks and pearls"> |
 
+## Neon arcade beside the other themes
+
+Why Neon arcade's light version has no glow (D-41): sheets that put the three themes side by side
+at the app's sizes, the Shop tile (142 dp, turned as in the Shop), a phone board at 15 x 15 (24 dp
+spacing) and a small phone's at 20 x 20 (16 dp spacing), on the position right after the big
+capture, with your pair still in danger. The option sheets show Neon arcade with glows in both
+versions above each option. The [theme page](../theme-neon-arcade.md#why-the-light-version-has-no-glow)
+gives what each shows and why the last one was chosen. The sheets are 920 dp wide.
+
+| Sheet | Light | Dark |
+| --- | --- | --- |
+| **The three themes,** Neon arcade with glows in both versions. | <img src="sharp-compare-light.png" width="240" alt="Light: Notebook, Star chart and Neon arcade with glows side by side"> | <img src="sharp-compare-dark.png" width="240" alt="Dark: the same three themes"> |
+| **Option 1: no glow round pieces in the light version.** The dark version is unchanged. | <img src="sharp-option-1-light.png" width="240" alt="Light: option 1, pieces without glow"> | <img src="sharp-option-1-dark.png" width="240" alt="Dark: option 1, the same as before"> |
+| **Option 2: a glow 1/16 of the dot size,** for pieces and tubes, in both versions. | <img src="sharp-option-2-light.png" width="240" alt="Light: option 2, a thinner glow"> | <img src="sharp-option-2-dark.png" width="240" alt="Dark: option 2, a thinner glow"> |
+| **Option 3: a tube without its glow,** one line and its core, in both versions. | <img src="sharp-option-3-light.png" width="240" alt="Light: option 3, tubes without glow"> | <img src="sharp-option-3-dark.png" width="240" alt="Dark: option 3, tubes without glow"> |
+| **Option 4: deeper glow colours in the light version,** the light cores' colours. | <img src="sharp-option-4-light.png" width="240" alt="Light: option 4, a deeper glow"> | <img src="sharp-option-4-dark.png" width="240" alt="Dark: option 4, the same as before"> |
+| **Option 5: the look kept, the Shop tile's pieces at the phone's size.** | <img src="sharp-option-5-light.png" width="240" alt="Light: option 5, smaller pieces on the Shop tile"> | <img src="sharp-option-5-dark.png" width="240" alt="Dark: option 5, smaller pieces on the Shop tile"> |
+| **Chosen:** no glow in the light version and a core only a little lighter than the ink; the dark version as it was. These are the theme's values, which every Neon arcade frame above uses. | <img src="sharp-chosen-light.png" width="240" alt="Light: Notebook, Star chart and the chosen Neon arcade side by side"> | <img src="sharp-chosen-dark.png" width="240" alt="Dark: the three themes, Neon arcade as before"> |
+
 ## Piece styles and ring effects
 
 The Shop's small cosmetics (decision 0030): two piece styles, Hearts and clubs and Flame and frost,
@@ -365,13 +385,13 @@ Rings tabs, each item on its small board, as on the D-27 wireframe.
 | Frame | Light | Dark |
 | --- | --- | --- |
 | **Hearts and clubs, Notebook.** Red hearts and blue clubs. | <img src="cosmetic-hearts-and-clubs-notebook-light.png" width="180" alt="Hearts and clubs in Notebook, light"> | <img src="cosmetic-hearts-and-clubs-notebook-dark.png" width="180" alt="Hearts and clubs in Notebook, dark"> |
-| **Hearts and clubs, Neon arcade.** Magenta hearts and cyan clubs, each live piece in its glow. | <img src="cosmetic-hearts-and-clubs-neon-arcade-light.png" width="180" alt="Hearts and clubs in Neon arcade, light"> | <img src="cosmetic-hearts-and-clubs-neon-arcade-dark.png" width="180" alt="Hearts and clubs in Neon arcade, dark"> |
+| **Hearts and clubs, Neon arcade.** Magenta hearts and cyan clubs, each live piece in its glow in the dark version. | <img src="cosmetic-hearts-and-clubs-neon-arcade-light.png" width="180" alt="Hearts and clubs in Neon arcade, light"> | <img src="cosmetic-hearts-and-clubs-neon-arcade-dark.png" width="180" alt="Hearts and clubs in Neon arcade, dark"> |
 | **Flame and frost, Notebook.** Red flames and blue snowflakes. | <img src="cosmetic-flame-and-frost-notebook-light.png" width="180" alt="Flame and frost in Notebook, light"> | <img src="cosmetic-flame-and-frost-notebook-dark.png" width="180" alt="Flame and frost in Notebook, dark"> |
 | **Flame and frost, Star chart.** Gold flames and ice snowflakes. | <img src="cosmetic-flame-and-frost-star-chart-light.png" width="180" alt="Flame and frost in Star chart, light"> | <img src="cosmetic-flame-and-frost-star-chart-dark.png" width="180" alt="Flame and frost in Star chart, dark"> |
 | **Lasso, Notebook.** Each ring a twisted rope in the captor's ink. | <img src="cosmetic-lasso-notebook-light.png" width="180" alt="Lasso in Notebook, light"> | <img src="cosmetic-lasso-notebook-dark.png" width="180" alt="Lasso in Notebook, dark"> |
 | **Lasso, Star chart.** Straight ropes between the stars. | <img src="cosmetic-lasso-star-chart-light.png" width="180" alt="Lasso in Star chart, light"> | <img src="cosmetic-lasso-star-chart-dark.png" width="180" alt="Lasso in Star chart, dark"> |
 | **Rubber stamp, Notebook.** Each ring with a thin second line inside it. | <img src="cosmetic-rubber-stamp-notebook-light.png" width="180" alt="Rubber stamp in Notebook, light"> | <img src="cosmetic-rubber-stamp-notebook-dark.png" width="180" alt="Rubber stamp in Notebook, dark"> |
-| **Rubber stamp, Neon arcade.** The tube with its glow, and the inner line without. | <img src="cosmetic-rubber-stamp-neon-arcade-light.png" width="180" alt="Rubber stamp in Neon arcade, light"> | <img src="cosmetic-rubber-stamp-neon-arcade-dark.png" width="180" alt="Rubber stamp in Neon arcade, dark"> |
+| **Rubber stamp, Neon arcade.** The tube with its core (and its glow in the dark version), and the inner line without. | <img src="cosmetic-rubber-stamp-neon-arcade-light.png" width="180" alt="Rubber stamp in Neon arcade, light"> | <img src="cosmetic-rubber-stamp-neon-arcade-dark.png" width="180" alt="Rubber stamp in Neon arcade, dark"> |
 | **Shop: piece styles.** The Pieces tab: Theme's own (in use), Hearts and clubs and Flame and frost, each on the Shop's small board in the theme in use. | <img src="shop-pieces-light.png" width="180" alt="Light: the Shop's Pieces tab"> | <img src="shop-pieces-dark.png" width="180" alt="Dark: the Shop's Pieces tab"> |
 | **Shop: ring effects.** The Rings tab: Theme's own (in use), Lasso and Rubber stamp. | <img src="shop-rings-light.png" width="180" alt="Light: the Shop's Rings tab"> | <img src="shop-rings-dark.png" width="180" alt="Dark: the Shop's Rings tab"> |
 
@@ -470,6 +490,7 @@ python3 docs/design/canvas/draw.py --only play          # the options for 1 vs 1
 python3 docs/design/canvas/draw.py --only vs            # the 1 vs 1 note: who plays, then the board
 python3 docs/design/canvas/draw.py --only turn          # whose turn between two players, phone and tablet
 python3 docs/design/canvas/draw.py --only wide          # the board on a tablet or phone held sideways
+python3 docs/design/canvas/draw.py --only sharp         # Neon arcade beside the other themes, and its options
 ```
 
 It needs Python 3, Google Chrome and a network connection (the fonts come from Google Fonts). The

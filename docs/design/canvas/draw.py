@@ -13,6 +13,7 @@ two Google Fonts):
     python3 docs/design/canvas/draw.py --only level-note  # the level's rules during play (D-38) and the step that teaches them (D-45)
     python3 docs/design/canvas/draw.py --only turn        # whose turn between two players, phone and tablet (D-40)
     python3 docs/design/canvas/draw.py --only wide        # the board on a tablet or phone held sideways (D-48)
+    python3 docs/design/canvas/draw.py --only sharp       # Neon arcade beside the other themes, and its options (D-41)
 
 Every frame is 360 x 800 dp, the size of a common Android phone, or 320 x 568 dp for a small phone,
 drawn in the light and the dark
@@ -53,7 +54,8 @@ THEMES = {
 
 # The board themes (decision 0028): Star chart (theme-star-chart.md) and Neon arcade
 # (theme-neon-arcade.md). Each fills Notebook's roles with its own colours: red is gold or magenta,
-# blue is ice or cyan, hi is Nova or Volt. Shadow and scrim stay Notebook's, the tape is the red
+# blue is ice or cyan, hi is Nova or Volt. Neon arcade's light version has no glow round its pieces and tubes
+# (glow and ring_glow 0, D-41). Shadow and scrim stay Notebook's, the tape is the red
 # side's pale colour, and style picks the board's shapes. Only the game screen takes a board theme:
 # the map, its notes and the menus stay Notebook's in every theme.
 BOARD_THEMES = {
@@ -70,8 +72,8 @@ BOARD_THEMES = {
     "neon-arcade": {
         "light": dict(THEMES["light"], style="neon", paper="#F6F4FB", card="#FFFFFF", grid="#DCD6EB",
                       red="#C8106E", blue="#00778E", red_wash="#FADDEB", blue_wash="#D8F1F5",
-                      red_pale="#F5B9D7", blue_pale="#A3DDE7", red_core="#F77DB7", blue_core="#5FC9DB",
-                      hi="#9C5E00", hi_faint="#EBCB8E", pencil="#1B1730", graphite="#5A5574",
+                      red_pale="#F5B9D7", blue_pale="#A3DDE7", red_core="#E2559A", blue_core="#3AA2B6",
+                      glow=0, ring_glow=0, hi="#9C5E00", hi_faint="#EBCB8E", pencil="#1B1730", graphite="#5A5574",
                       margin="#DCD6EB", tape="#F5B9D7"),
         # The computer's face in the dark: the body takes the light version's deeper cyan, so the white
         # eyes stand out, and its lines and shadow take the bright cyan (theme page, The faces).
@@ -817,6 +819,12 @@ def theme_board_svg(t, key, uid, size=360, sp=24.0, links=False, contrast=False,
     d, w, star = theme_dot(sp, contrast), theme_ring(sp), t["style"] == "star"
     if mini:
         d = sp * 0.62
+    # D-41's options: a smaller piece and ring (the Shop tile), a piece glow and a tube glow of their own width
+    # (or a share of the dot size), their own colours, and the core's share; Neon arcade's values by default.
+    d, w = min(d, t.get("dot_max", d)), min(w, t.get("ring_max", w))
+    piece_glow = d * t["glow_share"] if "glow_share" in t else t.get("glow", GLOW)
+    tube_glow = d * t["glow_share"] if "glow_share" in t else t.get("ring_glow", GLOW)
+    core_share = t.get("core", CORE)
     nb, neon, effect = t["style"] == "notebook", t["style"] == "neon", t.get("rings")
     hatch = 5 if nb else HATCH
     captured = {p: a["captor"] for a in pos["areas"] for p in a["inside"]}
@@ -827,6 +835,7 @@ def theme_board_svg(t, key, uid, size=360, sp=24.0, links=False, contrast=False,
             mx, my = sum(x for x, _ in pts) / len(pts), sum(y for _, y in pts) / len(pts)
             pts = [(mx + (x - mx) * a["scale"], my + (y - my) * a["scale"]) for x, y in pts]
         ink, wash, pale, core = (mix(t["paper"], t.get(k + x), a.get("tint", 1)) for x in ("", "_wash", "_pale", "_core"))
+        shine = mix(t["paper"], t.get(k + "_glow", t.get(k + "_pale")), a.get("tint", 1))
         sides = ring_sides(t, pts, str(a["ring"][0]))
         drawn = sides if a.get("upto", 1) >= 1 else part_of(sides[a["start"]:] + sides[:a["start"]], a["upto"])
         outline = bowed_segments(pts, str(a["ring"][0]))[1] if nb else poly(pts)
@@ -850,13 +859,15 @@ def theme_board_svg(t, key, uid, size=360, sp=24.0, links=False, contrast=False,
         line = lambda colour, width: el("path", d=traced, fill="none", stroke=colour, stroke_width=f(width),  # noqa: E731
                                         stroke_linejoin="round", stroke_linecap="round")
         if effect == "lasso":  # a cord with slanted twists, in a neon glow as wide as the cord
-            if lit:
-                glows.append(line(pale, LASSO_WIDTH * w + 2 * GLOW))
+            if lit and tube_glow > 0:
+                glows.append(line(shine, LASSO_WIDTH * w + 2 * tube_glow))
             tubes.extend(rope(drawn, w, sp, ink, pale))
             continue
         if lit:  # a neon tube: glow, tube and core, each drawn for every ring in turn
-            glows.append(line(pale, w + 2 * GLOW))
-            cores.append(line(core, w * CORE))
+            if tube_glow > 0:
+                glows.append(line(shine, w + 2 * tube_glow))
+            if core_share > 0:
+                cores.append(line(core, w * core_share))
         if nb:  # Notebook's pen stroke, side by side
             tubes.extend(el("path", d=f"M{f(a_[0])} {f(a_[1])} Q{f(q[0])} {f(q[1])} {f(b[0])} {f(b[1])}", fill="none",
                             stroke=ink, stroke_width=f(share * w), stroke_linecap="round") for a_, q, b, share in drawn)
@@ -908,8 +919,8 @@ def theme_board_svg(t, key, uid, size=360, sp=24.0, links=False, contrast=False,
                     i = rings_of[p]
                     bands.append(band(t, side, x, y, d, t[pos["areas"][i]["captor"] + "_wash"], BAND,
                                       clip=f"url(#c{uid}{i})"))
-            elif neon and p not in captured or neon and p not in pos.get("cuts", captured):
-                bands.append(band(t, side, x, y, d, t[side + "_pale"], GLOW))
+            elif (neon and p not in captured or neon and p not in pos.get("cuts", captured)) and piece_glow > 0:
+                bands.append(band(t, side, x, y, d, t.get(side + "_glow", t[side + "_pale"]), piece_glow))
             pieces.append(el("path", d=piece_d(t, side, x, y, d), fill=t[side]))
             if p in captured and p in pos.get("cuts", captured) and not mini:
                 L = d * 0.75 / math.sqrt(2)
@@ -3556,6 +3567,89 @@ def shop_frame(t, uid, tab):
     return root(t, inner, grid=True)
 
 
+# ------------------------------------------------------ Neon arcade, sharp ----
+# D-41: Neon arcade looked soft next to Notebook and Star chart. Each sheet puts boards side by side at the
+# app's sizes: the Shop tile (the Themes tab's 5 x 5 sample at 142 dp, turned as the app turns it), a phone
+# board at 15 x 15 (24 dp spacing) and a small phone's at 20 x 20 (16 dp). The position is the win after the
+# big capture, with the pair still in danger, so every ring, glow and threat mark shows.
+
+SHARP_W, SHARP_TILE, SHARP_ROW = 920, 142, 408
+SHARP_NAMES = {"notebook": "Notebook", "star": "Star chart", "neon": "Neon arcade"}
+SHARP_15 = dict(POSITIONS["win"], near=PAIR, closing=[((9, 9), "blue")])
+
+
+def shifted(pos, dx, dy):
+    """A position moved dx, dy points (a bigger board round the same game)."""
+    mv = lambda p: (p[0] + dx, p[1] + dy)  # noqa: E731
+    return dict(pos, red=[mv(p) for p in pos["red"]], blue=[mv(p) for p in pos["blue"]],
+                areas=[dict(a, ring=[mv(p) for p in a["ring"]], inside=[mv(p) for p in a["inside"]]) for a in pos["areas"]],
+                last=mv(pos["last"]) if pos.get("last") else None, near=[mv(p) for p in pos.get("near", ())],
+                closing=[(mv(p), side) for p, side in pos.get("closing", ())])
+
+
+SHARP_20 = shifted(SHARP_15, 2, 2)
+
+# The look of Neon arcade before D-41, spelt out, so the sheets keep it whatever the theme becomes.
+NEON_BEFORE = {"light": dict(glow=GLOW, ring_glow=GLOW, core=CORE, red_core="#F77DB7", blue_core="#5FC9DB"),
+               "dark": dict(glow=GLOW, ring_glow=GLOW, core=CORE)}
+# The options (the D-41 card), each as changes to it: (title, light, dark, the Shop tile's own changes).
+SHARP_OPTIONS = {
+    "1": ("Option 1: no glow round pieces in the light version", dict(glow=0), {}, {}),
+    "2": ("Option 2: a glow 1/16 of the dot size (0.75 dp at 24 dp spacing)", dict(glow_share=1 / 16),
+          dict(glow_share=1 / 16), {}),
+    "3": ("Option 3: a tube without its glow, one line and its core", dict(ring_glow=0), dict(ring_glow=0), {}),
+    "4": ("Option 4: deeper glow colours in the light version (the cores)", dict(red_glow="#F77DB7", blue_glow="#5FC9DB"),
+          {}, {}),
+    "5": ("Option 5: the look kept, the Shop tile's pieces at the phone's size", {}, {}, dict(dot_max=12, ring_max=2)),
+}
+
+
+def neon_as(version, changes):
+    return {**BOARD_THEMES["neon-arcade"][version], **NEON_BEFORE[version], **changes}
+
+
+def sharp_frame(version, title, rows):
+    """A sheet of rows (label, board theme, the Shop tile's own changes): the tile, 15 x 15 and 20 x 20 boards."""
+    nb = THEMES[version]
+    head = (f'<div style="position: absolute; left: 16px; top: 12px; {TITLE}">{title}</div>' +
+            "".join(f'<div style="position: absolute; left: {x}px; top: 52px; {SMALL}; color: {nb["graphite"]}">{text}</div>'
+                    for x, text in ((16, "Shop tile, 142 dp"), (200, "Phone: 15 × 15 points, 24 dp apart"),
+                                    (584, "Small phone: 20 × 20 points, 16 dp apart"))))
+    out = []
+    for k, (label, theme, turn, tile) in enumerate(rows):
+        top, uid = 84 + k * SHARP_ROW, f"s{version[0]}{k}"
+        board = theme
+        card = (f'<div style="position: absolute; left: 16px; top: {top + 28}px; background: {nb["card"]}; '
+                f'box-shadow: 0 1px 4px {nb["shadow"]}; padding: 8px; transform: rotate({turn}deg)">'
+                f'{theme_board_svg(dict(board, **tile), SHOP_BOARD, uid + "t", size=SHARP_TILE, sp=SHARP_TILE / 5)}'
+                f'<div style="{HAND24}; color: {nb["pencil"]}; margin-top: 6px">{SHARP_NAMES[theme["style"]]}</div></div>')
+        out.append(f'<div style="position: absolute; left: 16px; top: {top}px; {LABEL}">{label}</div>' + card +
+                   f'<div style="position: absolute; left: 200px; top: {top + 28}px">'
+                   f'{theme_board_svg(board, SHARP_15, uid + "a", size=360, sp=24.0)}</div>'
+                   f'<div style="position: absolute; left: 584px; top: {top + 28}px">'
+                   f'{theme_board_svg(board, SHARP_20, uid + "b", size=320, sp=16.0)}</div>')
+    return root(nb, head + "".join(out), w=SHARP_W, h=84 + len(rows) * SHARP_ROW)
+
+
+def sharp_rows(version, which):
+    """The rows of a sheet: the three themes as they are, or Neon arcade before and with an option."""
+    star, neon = BOARD_THEMES["star-chart"][version], neon_as(version, {})
+    notebook = dict(THEMES[version], style="notebook")
+    if which == "compare":
+        return [("Notebook", notebook, -1, {}), ("Star chart", star, 1, {}), ("Neon arcade: before D-41", neon, 0.5, {})]
+    if which == "chosen":  # the theme as theme-neon-arcade.md gives it now
+        return [("Notebook", notebook, -1, {}), ("Star chart", star, 1, {}),
+                ("Neon arcade: the chosen look", BOARD_THEMES["neon-arcade"][version], 0.5, {})]
+    title, light, dark, tile = SHARP_OPTIONS[which]
+    return [("Neon arcade: before D-41", neon, 0.5, {}),
+            (title, neon_as(version, light if version == "light" else dark), 0.5, tile)]
+
+
+SHARP_FRAMES = [("sharp-compare", "SharpCompare", "Neon arcade beside Notebook and Star chart", "compare")] + [
+    (f"sharp-option-{k}", f"SharpOption{k}", v[0], k) for k, v in SHARP_OPTIONS.items()] + [
+    ("sharp-chosen", "SharpChosen", "Chosen: no glow in the light version, a softer core; the dark version kept", "chosen")]
+
+
 # ------------------------------------------------------------------ output ----
 
 SMALL_PHONE = (320, 568)
@@ -3882,6 +3976,13 @@ def jobs(only=None):
             for version, t in THEMES.items():
                 out.append((f"{stem}-{version}", name + ("" if version == "light" else "Dark"), f"{title}, {version}",
                             draw, size, t, f"{name}{version[0]}"))
+    if only in (None, "sharp"):
+        for stem, name, title, which in SHARP_FRAMES:
+            for version in ("light", "dark"):
+                rows = sharp_rows(version, which)
+                out.append((f"{stem}-{version}", name + ("" if version == "light" else "Dark"), f"{title}, {version}",
+                            lambda t, u, v=version, w=which, ti=title: sharp_frame(v, ti, sharp_rows(v, w)),
+                            (SHARP_W, 84 + len(rows) * SHARP_ROW), THEMES[version], f"{name}{version[0]}"))
     if only in (None, "level-note"):
         for stem, name, title, key, size in NOTE_FRAMES:
             for version, t in THEMES.items():

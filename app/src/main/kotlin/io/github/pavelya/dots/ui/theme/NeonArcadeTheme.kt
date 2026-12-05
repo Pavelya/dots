@@ -37,7 +37,7 @@ internal val NeonArcadeTheme: GameTheme = GameTheme(
         pencil = 0xFF1B1730, graphite = 0xFF5A5574,
         // No margin on the game screen; the tape is Magenta glow; errors stay in Magenta ink.
         margin = 0xFFDCD6EB, tape = 0xFFF5B9D7,
-        redCore = 0xFFF77DB7, blueCore = 0xFF5FC9DB,
+        redCore = 0xFFE2559A, blueCore = 0xFF3AA2B6,
     ),
     dark = inkPalette(
         dark = true,

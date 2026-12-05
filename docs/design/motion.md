@@ -603,11 +603,12 @@ star twinkles.
 
 ## Neon arcade
 
-The [Neon arcade theme](theme-neon-arcade.md) is light on a dark screen: every live piece and
-every tube sits in a band of glow. Its board moves as Notebook's, at the same times, with the light
-added. A piece lights up just after it lands. A tube lights up as it closes, with a burst of sparks.
+The [Neon arcade theme](theme-neon-arcade.md) is light on a dark screen: in the dark version every
+live piece and every tube sits in a band of glow. The light version has no glow, only the tubes'
+cores. Its board moves as Notebook's, at the same times, with the light added. A piece lights up just after it lands. A tube lights up as it closes, with a burst of sparks.
 A captured piece goes dark. Every glow is a solid band that grows or switches on, never a blur that
-fades in. This section lists only those changes.
+fades in. This section lists only those changes. The strips show the dark version, where every
+change shows.
 
 Every other moment on this page plays as written, in the theme's colours: Magenta ink where the
 page says the red side's ink, Cyan ink for the blue side's, Volt for Highlighter, Main text for
@@ -618,22 +619,25 @@ Pencil and Dim text for Graphite. The canvas frames are the
 rub-out), its glow band grows, shrinks and swells with it. When an area lights up at the end of the
 game, the whole tube thickens to 190%: glow, tube and core together.
 
+**In the light version,** which has no glow, a piece lands as Notebook's, and what "lights up" in
+the tables below is the tube's core. Everything else plays as written.
+
 ### Placing a dot in Neon arcade
 
 0 ms is the moment the dot is placed, as in
 [Placing a dot](#placing-a-dot-and-chain-lines). The computer's dot lands the same way, with its
 ripples in Cyan ink.
 
-<img src="motion/strip-placing-neon-arcade.png" width="720" alt="Key frames: the pale disc in its ring; the magenta disc growing without glow; at 120 ms its pale band starting to grow; at 200 ms the band full and the pinhole in the disc">
+<img src="motion/strip-placing-neon-arcade.png" width="720" alt="Key frames, dark version: the pale disc in its ring; the magenta disc growing without glow; at 120 ms its glow band starting to grow; at 200 ms the band full and the pinhole in the disc">
 
-<img src="motion/turn-neon-arcade-light.gif" width="360" alt="Animation: the player places a magenta disc, which lights up; the computer's cyan triangle lands beside the thumb with two spreading rings and lights up">
+<img src="motion/turn-neon-arcade-light.gif" width="360" alt="Animation, light version: the player places a magenta disc; the computer's cyan triangle lands beside the thumb with two spreading rings. Neither glows">
 
 [Same in the dark version](motion/turn-neon-arcade-dark.gif)
 
 | Time | What changes from Notebook | Easing |
 | --- | --- | --- |
 | 0 to 120 | The piece grows to 115%, as in Notebook, unlit: it has no glow yet. | ease out |
-| 120 to 200 | While it settles to 100%, its glow grows from nothing to the 1.5 dp band. | ease out |
+| 120 to 200 | While it settles to 100%, its glow grows from nothing to the 1.5 dp band (dark version only). | ease out |
 
 **The last move.** The theme page leaves open how the last move moves. It moves as Notebook's: the
 pinhole jumps to the new piece at 200 ms and stays still. The mood board's pulsing ring is left out:
@@ -644,7 +648,7 @@ a ring means a threat on this board, and nothing moves for longer than 5 seconds
 0 ms is the moment the closing disc lands, as in [Capture](#capture). The GIFs show the same
 capture of two triangles as Notebook's.
 
-<img src="motion/strip-capture-neon-arcade.png" width="720" alt="Key frames: the magenta tube drawn round the two triangles without glow; at 560 ms it lights and sparks fly from the closing disc; at 600 ms it is dark again; at 640 ms lit for good; the triangles cut and without glow">
+<img src="motion/strip-capture-neon-arcade.png" width="720" alt="Key frames, dark version: the magenta tube drawn round the two triangles without glow; at 560 ms it lights and sparks fly from the closing disc; at 600 ms it is dark again; at 640 ms lit for good; the triangles cut and without glow">
 
 <img src="motion/capture-neon-arcade-light.gif" width="270" alt="Animation: a capture of two triangles in Neon arcade">
 
@@ -653,17 +657,17 @@ capture of two triangles as Notebook's.
 | Time | What changes from Notebook | Easing |
 | --- | --- | --- |
 | 150 to 550 | The tube is drawn from the closing disc, round the area and back, as Notebook's ring is, but unlit: in the side's ink only, without its glow and core. It is straight and of even width. | ease in-out |
-| 550 | The tube lights up: its glow and core switch on, with the medium vibration. | |
+| 550 | The tube lights up: its glow and core switch on, with the medium vibration. In the light version only the core switches on. | |
 | 590 to 630 | One flicker: the glow and core go out for 40 ms and come back for good, as a neon tube does when it starts. | |
 | 550 to 800 | Sparks: up to ten short streaks fly out from the closing disc, away from the area, growing and then shrinking away. Each is a small tube, 2.2 dp of the side's ink with its core along the middle. None crosses a piece. | ease out |
-| 600 onwards | Each captured piece's glow goes out at once when its cut starts: the light is out. | |
+| 600 onwards | Each captured piece's glow goes out at once when its cut starts: the light is out. In the light version, where pieces have no glow, only the cut shows. | |
 
 The wash spreads from the closing disc as Notebook's does. The cuts, +N, the face and the score are
 Notebook's.
 
 ### Big capture in Neon arcade
 
-<img src="motion/strip-big-capture-neon-arcade.png" width="720" alt="Key frames: the tube drawn round the six triangles without glow; at 660 ms it lights, sparks fly from the closing disc and the burst starts; at 700 ms the flicker; the wash spreading; the triangles cut, without glow">
+<img src="motion/strip-big-capture-neon-arcade.png" width="720" alt="Key frames, dark version: the tube drawn round the six triangles without glow; at 660 ms it lights, sparks fly from the closing disc and the burst starts; at 700 ms the flicker; the wash spreading; the triangles cut, without glow">
 
 <img src="motion/big-capture-neon-arcade-light.gif" width="270" alt="Animation: a capture of six triangles in Neon arcade, played in full, then again with a tap at 500 ms that finishes it at once">
 
@@ -688,13 +692,13 @@ the canvas frame "Game: right after a big capture".
   comes on at the moment of the closing sound and vibration, so the three arrive together.
 - **One flicker.** It makes the light read as a neon tube starting. It is a single 40 ms dip on a
   5 dp band, far below the WCAG limit of three flashes in any one second, and it is only on a
-  capture, not on every dot.
+  capture, not on every dot. In the light version only the 0.67 dp core flickers.
 - **Sparks where it closes,** as in the mood board (picture 2). They fly away from the area, so
   they never cover the pieces just captured.
 - **Dark when captured.** The theme page gives a captured piece no glow. It goes out with its cut,
   so the two signs that don't rely on colour arrive together.
 
-**With animations removed,** a placed piece shows with its glow at once, and a capture shows its
+**With animations removed,** a placed piece shows with its glow (in the dark version) at once, and a capture shows its
 lit tube, wash, cuts and dark pieces at once. There is no flicker and no sparks.
 
 ## Checks
