@@ -119,11 +119,28 @@ class DailyRepository(
         return DailyEnd.of(puzzle, attempt, after, clock().today())
     }
 
+    /**
+     * True the first time it is asked on a day whose puzzle is not played, neither finished nor
+     * [started]: Today's puzzle then lifts off the map (motion.md, "The calls on arrival"). Asking
+     * marks the day, so the puzzle lifts once a day, also when the app is opened again.
+     */
+    suspend fun liftsToday(started: Boolean): Boolean {
+        val today = clock().today()
+        if (started || Daily.puzzle(today) == null) return false
+        var lifts = false
+        store.edit { prefs ->
+            lifts = prefs[LIFTED] != today.toString() && read(prefs).attempts(today).isEmpty()
+            if (lifts) prefs[LIFTED] = today.toString()
+        }
+        return lifts
+    }
+
     /** Clears the daily progress; for the developer menu. */
     suspend fun clear() {
         store.edit {
             it.remove(SOLVED)
             it.remove(ATTEMPTS)
+            it.remove(LIFTED)
         }
     }
 
@@ -135,5 +152,8 @@ class DailyRepository(
 
         /** The recent finished attempts, one a line ([DailyAttempt]). */
         val ATTEMPTS = stringPreferencesKey("daily_attempts")
+
+        /** The last day Today's puzzle lifted off the map: `2027-01-04`. */
+        val LIFTED = stringPreferencesKey("daily_lifted")
     }
 }

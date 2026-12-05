@@ -57,6 +57,7 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.PathMeasure
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
@@ -97,9 +98,13 @@ import dots.campaign.LevelStop
 import dots.campaign.Title
 import dots.campaign.WorldStop
 import io.github.pavelya.dots.R
+import io.github.pavelya.dots.ui.motion.ArrivalCalls
+import io.github.pavelya.dots.ui.motion.ChestRattle
 import io.github.pavelya.dots.ui.motion.Cues
 import io.github.pavelya.dots.ui.motion.LocalReduceMotion
+import io.github.pavelya.dots.ui.motion.MapNudge
 import io.github.pavelya.dots.ui.motion.PlayCues
+import io.github.pavelya.dots.ui.motion.PuzzleLift
 import io.github.pavelya.dots.ui.motion.Timeline
 import io.github.pavelya.dots.ui.motion.Unlocking
 import io.github.pavelya.dots.ui.motion.rememberTimeline
@@ -108,6 +113,8 @@ import io.github.pavelya.dots.ui.theme.GameTheme
 import io.github.pavelya.dots.ui.theme.Palette
 import kotlin.math.roundToInt
 import kotlin.math.sin
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
 
 /** Where the map's entries lead (docs/design/flows.md, "Navigation in short"). */
@@ -163,6 +170,13 @@ data class Unlock(val level: Level, val starsBefore: Int, val stars: Int, val ne
  * then opens the next level's card and calls [onUnlocked]. A tap shows the end at once, with the card up.
  * While a note is over the map ([covered]: the Chest the level made ready), the unlock plays behind
  * it, and the card waits until the note has closed.
+ *
+ * Otherwise the map points the way (motion.md, "A map that comes alive"). On an [arrival] the next
+ * level is circled again, then the ready chest rattles, then Today's puzzle lifts, each only if it
+ * applies, and [onArrived] takes the arrival. With no touch for 6 s, and once more 10 s later, the
+ * next level is circled again; never under a note or during an unlock. A touch anywhere ends the
+ * calls and starts the count again. With animations removed nothing moves. [calls] holds where they
+ * stand.
  */
 @Composable
 fun MapScreen(
@@ -173,6 +187,9 @@ fun MapScreen(
     onUnlocked: () -> Unit = {},
     covered: Boolean = false,
     shopNew: Boolean = false,
+    arrival: MapArrival? = null,
+    onArrived: () -> Unit = {},
+    calls: MapCalls = rememberMapCalls(),
 ) {
     val style = MapStyle.current
     var lock by remember { mutableStateOf<CampaignMap.Lock?>(null) }
@@ -184,13 +201,16 @@ fun MapScreen(
     val done by rememberUpdatedState(onUnlocked)
     val openLevel by rememberUpdatedState(actions.onLevel)
     val under by rememberUpdatedState(covered)
+    val arrived by rememberUpdatedState(onArrived)
+    // A lock note over the map counts as a note: nothing nudges under it.
+    val noted by rememberUpdatedState(lock != null || lockedChest != null)
     LaunchedEffect(shown) {
         if (shown == null) return@LaunchedEffect
         snapshotFlow { clock.running || under }.first { !it }
         shown.next?.let(openLevel)
         done()
     }
-    Box(Modifier.fillMaxSize().squaredPaper(Palette.current)) {
+    Box(Modifier.fillMaxSize().squaredPaper(Palette.current).touches(calls)) {
         if (map != null) {
             val rows = remember(map) { rows(map) }
             // The list is drawn from the bottom up. One level below the start keeps it off the
@@ -201,10 +221,38 @@ fun MapScreen(
             val start = startRow(rows)
             val first = belowStart(rows, start)
             val state = key(first) { rememberLazyListState(initialFirstVisibleItemIndex = first) }
+            // The calls on arrival read what they point at from the path in view, in any world: the
+            // next level, and the lowest ready chest. After a passed level the unlock plays instead.
+            LaunchedEffect(arrival, shown == null) {
+                val coming = arrival ?: return@LaunchedEffect
+                if (shown == null) {
+                    snapshotFlow { !under && state.layoutInfo.visibleItemsInfo.isNotEmpty() }.first { it }
+                    val inView = state.layoutInfo.visibleItemsInfo.map { it.index }.sorted()
+                    val next = inView.any { (rows[it] as? MapRow.Stop)?.isNext == true }
+                    val chest = inView.firstOrNull { (rows[it] as? MapRow.ChestRow)?.chest?.state == ChestState.READY }?.let { rows[it].key }
+                    calls.arrive(ArrivalCalls(next, chest != null, coming.puzzle), chest, still)
+                }
+                arrived()
+            }
+            // The nudge: the count starts when the map is still (no note, unlock, call or scroll)
+            // and again at each touch; after the second nudge the map waits for a touch.
+            val hasNext = remember(rows) { rows.any { it is MapRow.Stop && it.isNext } }
+            LaunchedEffect(calls, still, hasNext, state, clock) {
+                if (still || !hasNext) return@LaunchedEffect
+                snapshotFlow { (under || noted || clock.running || calls.calling || state.isScrollInProgress) to calls.touches }
+                    .collectLatest { (busy, _) ->
+                        if (busy) return@collectLatest
+                        delay(MapNudge.STILL.toLong())
+                        calls.nudge()
+                        delay(MapNudge.AGAIN.toLong())
+                        calls.nudge()
+                    }
+            }
             MapPath(
                 rows = rows,
                 state = state,
                 style = style,
+                calls = calls,
                 motion = shown?.let { UnlockMotion(it, clock) },
                 onLevel = { stop -> map.lock(stop.level)?.let { lock = it } ?: actions.onLevel(stop.level) },
                 onLockedWorld = { lock = CampaignMap.Lock.WorldClosed(it) },
@@ -227,7 +275,7 @@ fun MapScreen(
             Doodles.SETTINGS, stringResource(R.string.home_settings), style, actions.onSettings,
             Modifier.align(Alignment.TopEnd).padding(top = 26.dp, end = 6.dp),
         )
-        DailyNote(style, streak, actions.onDaily, Modifier.align(Alignment.TopEnd).padding(top = 120.dp, end = 12.dp))
+        DailyNote(style, streak, actions.onDaily, Modifier.align(Alignment.TopEnd).padding(top = 120.dp, end = 12.dp), lift = calls::lifting)
         Column(
             Modifier.align(Alignment.BottomStart).padding(start = 1.dp, bottom = 22.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -419,6 +467,7 @@ private fun MapPath(
     onLevel: (LevelStop) -> Unit,
     onLockedWorld: (WorldStop) -> Unit,
     onChest: (ChestStop) -> Unit,
+    calls: MapCalls,
     motion: UnlockMotion? = null,
 ) {
     LazyColumn(
@@ -436,8 +485,8 @@ private fun MapPath(
             when (val row = rows[i]) {
                 is MapRow.Banner -> Banner(row.world, style, onLocked = { onLockedWorld(row.world) })
                 is MapRow.Start -> Start(row, style)
-                is MapRow.Stop -> Stop(row, style, onOpen = { onLevel(row.stop) }, motion = motion)
-                is MapRow.ChestRow -> ChestOnPath(row, style, onOpen = { onChest(row.chest) })
+                is MapRow.Stop -> Stop(row, style, onOpen = { onLevel(row.stop) }, motion = motion, calls = calls)
+                is MapRow.ChestRow -> ChestOnPath(row, style, onOpen = { onChest(row.chest) }, calls = calls)
                 MapRow.End -> Text(
                     stringResource(R.string.map_more_coming),
                     style = MaterialTheme.typography.bodyLarge,
@@ -509,16 +558,27 @@ private fun TopIcon(path: String, label: String, style: MapStyle, onClick: () ->
     }
 }
 
-/** Today's puzzle: a note taped to the page (canvas frame `map`), with the [streak] under it when there is one. */
+/**
+ * Today's puzzle: a note taped to the page (canvas frame `map`), with the [streak] under it when
+ * there is one. When the puzzle is new it [lift]s at its free edge, round its tape, and settles
+ * ([PuzzleLift]; [lift] is the time into the move).
+ */
 @Composable
-private fun DailyNote(style: MapStyle, streak: Int, onClick: () -> Unit, modifier: Modifier) {
+private fun DailyNote(style: MapStyle, streak: Int, onClick: () -> Unit, modifier: Modifier, lift: () -> Float = { -1f }) {
     val streakText = if (streak > 0) stringResource(R.string.map_streak, streak) else null
     Box(modifier.rotate(3f)) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             modifier = Modifier
-                .size(width = 158.dp, height = 56.dp)
+                .graphicsLayer {
+                    val t = lift()
+                    // Round the middle of the tape, at the note's top edge.
+                    transformOrigin = TransformOrigin(DAILY_TAPE_X / DAILY_WIDTH, 0f)
+                    rotationZ = PuzzleLift.turn(t)
+                    scaleY = PuzzleLift.height(t)
+                }
+                .size(width = DAILY_WIDTH.dp, height = 56.dp)
                 .shadow(4.dp, RectangleShape, clip = false)
                 .background(style.card)
                 .clickable(role = Role.Button, onClick = onClick)
@@ -531,9 +591,13 @@ private fun DailyNote(style: MapStyle, streak: Int, onClick: () -> Unit, modifie
             }
         }
         // The strip of tape.
-        Box(Modifier.offset(x = 40.dp, y = (-8).dp).rotate(-7f).size(width = 44.dp, height = 16.dp).background(style.tape))
+        Box(Modifier.offset(x = (DAILY_TAPE_X - 22f).dp, y = (-8).dp).rotate(-7f).size(width = 44.dp, height = 16.dp).background(style.tape))
     }
 }
+
+/** Today's puzzle's width, and the middle of its tape from its left edge, in dp. */
+private const val DAILY_WIDTH = 158f
+private const val DAILY_TAPE_X = 62f
 
 @Composable
 private fun MarginIcon(path: String, label: String, style: MapStyle, onClick: () -> Unit, isNew: Boolean = false, newLabel: String = label) {
@@ -645,8 +709,10 @@ private fun lockLines(world: WorldStop): List<String> = buildList {
 }
 
 @Composable
-private fun Stop(row: MapRow.Stop, style: MapStyle, onOpen: () -> Unit, motion: UnlockMotion? = null) {
+private fun Stop(row: MapRow.Stop, style: MapStyle, onOpen: () -> Unit, motion: UnlockMotion? = null, calls: MapCalls? = null) {
     val stop = row.stop
+    // The next level is circled again by the map's calls and nudges (motion.md, "A map that comes alive").
+    val again = calls?.takeIf { row.isNext }
     val description = stopDescription(row)
     val part = motion?.roleOf(stop.level)
     val clock = motion?.clock
@@ -679,6 +745,13 @@ private fun Stop(row: MapRow.Stop, style: MapStyle, onOpen: () -> Unit, motion: 
             modifier = Modifier
                 .offset(x = centerX - width / 2, y = centerY - height / 2)
                 .size(width, height)
+                .then(
+                    if (again == null) Modifier else Modifier.graphicsLayer {
+                        val swell = MapNudge.scale(again.circling())
+                        scaleX = swell
+                        scaleY = swell
+                    },
+                )
                 .clickable(onClick = onOpen)
                 .clearAndSetSemantics {
                     contentDescription = description
@@ -697,7 +770,7 @@ private fun Stop(row: MapRow.Stop, style: MapStyle, onOpen: () -> Unit, motion: 
                 part == StopRole.PASSED && first -> StopDraw.Fill { times.fill(clock.now) to times.rings(clock.now) }
                 part == StopRole.OPENED -> StopDraw.Circle { times.circle(clock.now) }
                 else -> null
-            }
+            } ?: again?.let { StopDraw.Again { MapNudge.ring(it.circling()) } }
             if (stop.isBoss) Castle(look, style) else Node(look, style, draws)
         }
         // The stars sit above a passed level, as on the canvas. New ones fly in from the result note.
@@ -733,7 +806,11 @@ private fun Stop(row: MapRow.Stop, style: MapStyle, onOpen: () -> Unit, motion: 
         }
         if (stillNext) NextLabel(row, style, centerX, centerY)
         if (row.isNext && circled) {
-            val write = if (part == StopRole.OPENED && clock != null && times != null) ({ times.next(clock.now) }) else ({ 1f })
+            val write = when {
+                part == StopRole.OPENED && clock != null && times != null -> ({ times.next(clock.now) })
+                again != null -> ({ MapNudge.next(again.circling()) })
+                else -> ({ 1f })
+            }
             NextLabel(row, style, centerX, centerY, write)
         }
     }
@@ -746,6 +823,9 @@ private sealed interface StopDraw {
 
     /** The red rings drawn round the stop: 0 to 2 loops. */
     class Circle(val loops: () -> Float) : StopDraw
+
+    /** The next level's outer ring drawn again: how much of it is drawn, from 0 to 1. */
+    class Again(val drawn: () -> Float) : StopDraw
 }
 
 /**
@@ -796,7 +876,17 @@ private fun Node(row: MapRow.Stop, style: MapStyle, draws: StopDraw? = null) {
                     drawCircle(style.card, big)
                     drawCircle(style.next, big - 1.5.dp.toPx(), style = Stroke(3.dp.toPx()))
                     drawCircle(style.paper, big + 2.dp.toPx(), style = Stroke(4.dp.toPx()))
-                    drawCircle(style.next, big + 5.25.dp.toPx(), style = Stroke(2.5.dp.toPx()))
+                    val outer = big + 5.25.dp.toPx()
+                    val drawn = (draws as? StopDraw.Again)?.drawn() ?: 1f
+                    if (drawn >= 1f) {
+                        drawCircle(style.next, outer, style = Stroke(2.5.dp.toPx()))
+                    } else if (drawn > 0f) {
+                        // Drawn again like a pen: from its lower left, clockwise.
+                        drawArc(style.next, 135f, 360f * drawn, useCenter = false,
+                            topLeft = Offset(center.x - outer, center.y - outer),
+                            size = androidx.compose.ui.geometry.Size(2 * outer, 2 * outer),
+                            style = Stroke(2.5.dp.toPx(), cap = StrokeCap.Round))
+                    }
                 }
                 stop.state == LevelState.OPEN -> {
                     drawCircle(style.card, r)
@@ -937,10 +1027,10 @@ private fun DrawScope.drawPathTo(
 /**
  * A chest on the path (canvas `map`, between levels 10 and 11): closed until it is opened, then
  * open. The same picture in every world. A tap on a ready or locked chest calls [onOpen]; an
- * opened one does nothing.
+ * opened one does nothing. A ready chest the map's [calls] point at rattles on its foot.
  */
 @Composable
-private fun ChestOnPath(row: MapRow.ChestRow, style: MapStyle, onOpen: () -> Unit) {
+private fun ChestOnPath(row: MapRow.ChestRow, style: MapStyle, onOpen: () -> Unit, calls: MapCalls? = null) {
     val stop = row.chest
     val opened = stop.state == ChestState.OPENED
     val description = listOfNotNull(
@@ -975,7 +1065,16 @@ private fun ChestOnPath(row: MapRow.ChestRow, style: MapStyle, onOpen: () -> Uni
                     }
                 },
         ) {
-            PlacePicture(if (opened) MapPages.CHEST_OPEN else MapPages.CHEST)
+            val rattles = calls?.takeIf { stop.state == ChestState.READY }
+            PlacePicture(
+                if (opened) MapPages.CHEST_OPEN else MapPages.CHEST,
+                if (rattles == null) Modifier else Modifier.graphicsLayer {
+                    val t = rattles.rattling(row.key)
+                    transformOrigin = TransformOrigin(0.5f, 1f)
+                    rotationZ = ChestRattle.turn(t)
+                    translationY = -ChestRattle.rise(t).dp.toPx()
+                },
+            )
         }
     }
 }
