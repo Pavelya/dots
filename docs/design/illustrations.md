@@ -41,7 +41,13 @@ clear on a bright cyan. The map pages keep the Notebook inks in every theme.
    in one folder outside the repository, and note the date.
 4. Give Claude the folder. Claude cuts each sheet into single pictures, makes the dark versions,
    puts them on the canvas in place of the doodles, adds them to the asset register
-   ([`docs/assets.md`](../assets.md)) and opens the pull request.
+   ([`docs/assets.md`](../assets.md)) and opens the pull request. For a new map page, Claude also
+   gives each picture its move from the doodles' table in
+   [motion.md](motion.md#a-map-that-comes-alive) (sway, bob, drift, twinkle, flap, hop, glide, tip
+   or press), names it with the picture in `MapPage.kt`, and adds the picture to that move's list
+   in the table and in `MapPagesTest`. A kind of picture that fits no move needs a new move in
+   motion.md first. `MapPagesTest` fails while any map picture has no move, or not the one the
+   table gives it.
 
 **The script.** [`illustrations/make_pictures.py`](illustrations/make_pictures.py) does the cutting.
 Its first lines say how to run it. It numbers the drawings on a sheet, and Claude names each

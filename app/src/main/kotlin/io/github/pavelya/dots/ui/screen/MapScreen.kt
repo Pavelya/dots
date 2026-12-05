@@ -29,7 +29,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -46,6 +48,7 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -60,10 +63,13 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.imageResource
@@ -101,6 +107,7 @@ import io.github.pavelya.dots.R
 import io.github.pavelya.dots.ui.motion.ArrivalCalls
 import io.github.pavelya.dots.ui.motion.ChestRattle
 import io.github.pavelya.dots.ui.motion.Cues
+import io.github.pavelya.dots.ui.motion.DoodleMove
 import io.github.pavelya.dots.ui.motion.LocalReduceMotion
 import io.github.pavelya.dots.ui.motion.MapNudge
 import io.github.pavelya.dots.ui.motion.PlayCues
@@ -115,6 +122,7 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 
 /** Where the map's entries lead (docs/design/flows.md, "Navigation in short"). */
@@ -177,6 +185,10 @@ data class Unlock(val level: Level, val starsBefore: Int, val stars: Int, val ne
  * next level is circled again; never under a note or during an unlock. A touch anywhere ends the
  * calls and starts the count again. With animations removed nothing moves. [calls] holds where they
  * stand.
+ *
+ * The doodles move too ([doodles]): a tap on one plays its picture's move, and a light one plays it
+ * once per visit, the first time all of it scrolls into view. Never more than two on their own at
+ * once, never with animations removed, and never a button for TalkBack.
  */
 @Composable
 fun MapScreen(
@@ -190,6 +202,7 @@ fun MapScreen(
     arrival: MapArrival? = null,
     onArrived: () -> Unit = {},
     calls: MapCalls = rememberMapCalls(),
+    doodles: DoodleMoves = rememberDoodleMoves(),
 ) {
     val style = MapStyle.current
     var lock by remember { mutableStateOf<CampaignMap.Lock?>(null) }
@@ -197,6 +210,7 @@ fun MapScreen(
     val shown = unlock?.takeIf { map != null }
     val clock = rememberTimeline(shown, shown?.length ?: 0f)
     val still = LocalReduceMotion.current
+    SideEffect { doodles.still = still }
     PlayCues(shown, clock) { Cues.unlock(shown?.let { it.firstPass && it.worldOpens } == true, still) }
     val done by rememberUpdatedState(onUnlocked)
     val openLevel by rememberUpdatedState(actions.onLevel)
@@ -248,11 +262,20 @@ fun MapScreen(
                         calls.nudge()
                     }
             }
+            // The doodles look at the path each time it is laid out: a light one wakes the first
+            // time all of it is in view below the header. Not during an unlock, which has the eye.
+            val density = LocalDensity.current
+            LaunchedEffect(doodles, state, clock, density) {
+                snapshotFlow { state.layoutInfo }
+                    .filter { it.visibleItemsInfo.isNotEmpty() }
+                    .collect { doodles.look(with(density) { HEADER_HEIGHT.toPx() }, clock.running, density) }
+            }
             MapPath(
                 rows = rows,
                 state = state,
                 style = style,
                 calls = calls,
+                doodles = doodles,
                 motion = shown?.let { UnlockMotion(it, clock) },
                 onLevel = { stop -> map.lock(stop.level)?.let { lock = it } ?: actions.onLevel(stop.level) },
                 onLockedWorld = { lock = CampaignMap.Lock.WorldClosed(it) },
@@ -353,6 +376,9 @@ private sealed interface MapRow {
 }
 
 internal val STOP_HEIGHT = 72.dp
+
+/** The header's height over the top of the map; the path scrolls away under it. */
+private val HEADER_HEIGHT = 124.dp
 private val CHEST_HEIGHT = 64.dp
 internal val BOSS_HEIGHT = 128.dp
 internal val START_HEIGHT = 64.dp
@@ -468,6 +494,7 @@ private fun MapPath(
     onLockedWorld: (WorldStop) -> Unit,
     onChest: (ChestStop) -> Unit,
     calls: MapCalls,
+    doodles: DoodleMoves,
     motion: UnlockMotion? = null,
 ) {
     LazyColumn(
@@ -479,13 +506,17 @@ private fun MapPath(
             .fillMaxSize()
             // When the unlock opens a world, its page turns in from the right.
             .graphicsLayer { translationX = (motion?.times?.page(motion.clock.now) ?: 0f) * size.width }
+            // A tap no stop or button took plays the move of the doodle under it. Not for TalkBack:
+            // the doodles open nothing.
+            .onPlaced(doodles::onPath)
+            .pointerInput(doodles) { detectTapGestures(onTap = { doodles.tap(it, HEADER_HEIGHT.toPx(), this) }) }
             .testTag(MAP_PATH_TAG),
     ) {
         items(rows.size, key = { rows[it].key }, contentType = { rows[it]::class }) { i ->
             when (val row = rows[i]) {
                 is MapRow.Banner -> Banner(row.world, style, onLocked = { onLockedWorld(row.world) })
-                is MapRow.Start -> Start(row, style)
-                is MapRow.Stop -> Stop(row, style, onOpen = { onLevel(row.stop) }, motion = motion, calls = calls)
+                is MapRow.Start -> Start(row, style, doodles)
+                is MapRow.Stop -> Stop(row, style, doodles, onOpen = { onLevel(row.stop) }, motion = motion, calls = calls)
                 is MapRow.ChestRow -> ChestOnPath(row, style, onOpen = { onChest(row.chest) }, calls = calls)
                 MapRow.End -> Text(
                     stringResource(R.string.map_more_coming),
@@ -513,7 +544,7 @@ private fun Header(world: WorldStop, title: Title, style: MapStyle) {
     Box(
         Modifier
             .fillMaxWidth()
-            .height(124.dp)
+            .height(HEADER_HEIGHT)
             .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
             .drawWithContent {
                 drawContent()
@@ -709,7 +740,8 @@ private fun lockLines(world: WorldStop): List<String> = buildList {
 }
 
 @Composable
-private fun Stop(row: MapRow.Stop, style: MapStyle, onOpen: () -> Unit, motion: UnlockMotion? = null, calls: MapCalls? = null) {
+private fun Stop(row: MapRow.Stop, style: MapStyle, moves: DoodleMoves, onOpen: () -> Unit, motion: UnlockMotion? = null, calls: MapCalls? = null) {
+    LocalRowComposed.current()
     val stop = row.stop
     // The next level is circled again by the map's calls and nudges (motion.md, "A map that comes alive").
     val again = calls?.takeIf { row.isNext }
@@ -725,17 +757,21 @@ private fun Stop(row: MapRow.Stop, style: MapStyle, onOpen: () -> Unit, motion: 
     val circled by remember(part, clock) { derivedStateOf { part != StopRole.OPENED || clock == null || times == null || times.circle(clock.now) > 0f } }
     val inking = if (part == StopRole.PASSED && first && row.nextX != null) motion else null
     val doodles = doodleImages(MapPages.of(stop.level.world)?.doodlesAt(stop.level.number).orEmpty())
+    val spots = remember(doodles) { spotsOf(doodles) }
+    if (spots.isNotEmpty()) DisposableEffect(moves, row.key) { onDispose { moves.leave(row.key) } }
     BoxWithConstraints(
         Modifier
             .fillMaxWidth()
             .height(row.height)
+            .then(if (spots.isEmpty()) Modifier else Modifier.onPlaced { moves.place(row.key, it, spots) })
             .drawBehind {
-                drawDoodles(doodles)
+                drawDoodles(doodles, moves)
                 val nextX = row.nextX ?: return@drawBehind
                 val inked = if (inking == null) 1f else inking.times.path(inking.clock.now)
                 drawPathTo(row.x, nextX, row.nextHeight, row.nextOpen, style, inked, endGap = row.nextGap)
             },
     ) {
+        LocalRowComposed.current()
         val centerX = maxWidth * row.x
         val centerY = row.height / 2
         val width = if (stop.isBoss) CASTLE_WIDTH else TOUCH_SIZE
@@ -1081,24 +1117,42 @@ private fun ChestOnPath(row: MapRow.ChestRow, style: MapStyle, onOpen: () -> Uni
 
 /**
  * The foot of a world's path: its start picture standing on the path, the doodles of the start
- * (level 0 of its [MapPage]) and the path on to the first level. Only a picture; nothing to tap.
+ * (level 0 of its [MapPage]) and the path on to the first level. Nothing to open: a tap on the
+ * start picture or a doodle only plays its move ([moves]).
  */
 @Composable
-private fun Start(row: MapRow.Start, style: MapStyle) {
+private fun Start(row: MapRow.Start, style: MapStyle, moves: DoodleMoves) {
+    LocalRowComposed.current()
     val doodles = doodleImages(row.page.doodlesAt(0))
-    val start = ImageBitmap.imageResource(row.page.start.of(GameTheme.isDark))
+    val picture = row.page.start
+    val start = ImageBitmap.imageResource(picture.of(GameTheme.isDark))
+    val size = placeSize(start)
+    val top = START_HEIGHT / 2 + START_BASE - size.height
+    val spots = remember(doodles, picture, size, row.x) {
+        spotsOf(doodles) + listOfNotNull(picture.move?.let { Spot(picture, it, row.x, top, size.width, size.height) })
+    }
+    DisposableEffect(moves, row.key) { onDispose { moves.leave(row.key) } }
     BoxWithConstraints(
         Modifier
             .fillMaxWidth()
             .height(START_HEIGHT)
+            .onPlaced { moves.place(row.key, it, spots) }
             .drawBehind {
-                drawDoodles(doodles)
+                drawDoodles(doodles, moves)
                 drawPathTo(row.x, row.nextX, row.nextHeight, row.nextOpen, style, startGap = START_GAP)
             }
             .clearAndSetSemantics { },
     ) {
-        val size = placeSize(start)
-        PlacePicture(start, Modifier.offset(x = maxWidth * row.x - size.width / 2, y = START_HEIGHT / 2 + START_BASE - size.height))
+        LocalRowComposed.current()
+        Image(
+            start,
+            contentDescription = null,
+            filterQuality = FilterQuality.High,
+            modifier = Modifier
+                .offset(x = maxWidth * row.x - size.width / 2, y = top)
+                .requiredSize(size)
+                .drawWithContent { moved(picture.move, moves.time(picture), Rect(Offset.Zero, this.size)) { this@drawWithContent.drawContent() } },
+        )
     }
 }
 
@@ -1121,18 +1175,44 @@ private fun doodleImages(doodles: List<Doodle>): List<Pair<Doodle, ImageBitmap>>
     return doodles.map { it to ImageBitmap.imageResource(it.picture.of(dark)) }
 }
 
-/** Draws [doodles] in a row, each [Doodle.width] wide, centred at its share of the width and hanging from its top. */
-private fun DrawScope.drawDoodles(doodles: List<Pair<Doodle, ImageBitmap>>) {
+/** The pictures of [doodles] that move, where [drawDoodles] draws them in their row. */
+private fun spotsOf(doodles: List<Pair<Doodle, ImageBitmap>>): List<Spot> = doodles.mapNotNull { (doodle, image) ->
+    doodle.picture.move?.let { Spot(doodle, it, doodle.x, doodle.top, doodle.width, doodle.width * image.height / image.width) }
+}
+
+/**
+ * Draws [doodles] in a row, each [Doodle.width] wide, centred at its share of the width and hanging
+ * from its top; each one [moves] is playing turned, shifted and squashed as its move says.
+ */
+private fun DrawScope.drawDoodles(doodles: List<Pair<Doodle, ImageBitmap>>, moves: DoodleMoves) {
     for ((doodle, image) in doodles) {
-        val width = doodle.width.toPx()
-        val height = width * image.height / image.width
-        drawImage(
-            image,
-            dstOffset = IntOffset((size.width * doodle.x - width / 2).roundToInt(), doodle.top.toPx().roundToInt()),
-            dstSize = IntSize(width.roundToInt(), height.roundToInt()),
-            filterQuality = FilterQuality.High,
-        )
+        val width = doodle.width.toPx().roundToInt()
+        val height = (doodle.width.toPx() * image.height / image.width).roundToInt()
+        val at = IntOffset((size.width * doodle.x - doodle.width.toPx() / 2).roundToInt(), doodle.top.toPx().roundToInt())
+        val move = doodle.picture.move
+        moved(move, if (move == null) -1f else moves.time(doodle), Rect(at.x.toFloat(), at.y.toFloat(), (at.x + width).toFloat(), (at.y + height).toFloat())) {
+            drawImage(image, dstOffset = at, dstSize = IntSize(width, height), filterQuality = FilterQuality.High)
+        }
     }
+}
+
+/**
+ * Draws [draw], a picture in [box], [t] ms into its [move]: turned and squashed round its foot or
+ * its middle, and shifted. Exactly as it is when it is not moving (t < 0).
+ */
+private inline fun DrawScope.moved(move: DoodleMove?, t: Float, box: Rect, draw: DrawScope.() -> Unit) {
+    if (move == null || t < 0f) {
+        draw()
+        return
+    }
+    val pivot = Offset(box.center.x, if (move.foot) box.bottom else box.center.y)
+    val dx = move.shift(t).dp.toPx()
+    val dy = -move.rise(t).dp.toPx()
+    withTransform({
+        translate(dx, dy)
+        rotate(move.turn(t), pivot)
+        scale(move.width(t), move.height(t), pivot)
+    }) { draw() }
 }
 
 /** A note over the map on what opens a chest still ahead. */

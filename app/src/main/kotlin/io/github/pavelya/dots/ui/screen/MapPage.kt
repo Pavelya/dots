@@ -4,14 +4,30 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.pavelya.dots.R
+import io.github.pavelya.dots.ui.motion.DoodleMove
+import io.github.pavelya.dots.ui.motion.DoodleMove.BOB
+import io.github.pavelya.dots.ui.motion.DoodleMove.DRIFT
+import io.github.pavelya.dots.ui.motion.DoodleMove.FLAP
+import io.github.pavelya.dots.ui.motion.DoodleMove.GLIDE
+import io.github.pavelya.dots.ui.motion.DoodleMove.HOP
+import io.github.pavelya.dots.ui.motion.DoodleMove.PRESS
+import io.github.pavelya.dots.ui.motion.DoodleMove.SWAY
+import io.github.pavelya.dots.ui.motion.DoodleMove.SWAY_FAR
+import io.github.pavelya.dots.ui.motion.DoodleMove.TIP
+import io.github.pavelya.dots.ui.motion.DoodleMove.TWINKLE
 
 /**
  * A picture cut from one of the owner's sheets by docs/design/illustrations/make_pictures.py, in
  * its [light] and [dark] version (drawable-nodpi). Pictures of the places on the path are drawn at
  * [PLACE_PX_PER_DP] pixels per dp, all at one scale, so their lines stay equally thick.
+ *
+ * A doodle and a world's start name their [move] from motion.md's table ("A map that comes
+ * alive"): it plays when the player taps the picture and, for a light one, once as it scrolls into
+ * view. The drawing reads the move from here, never from the world, so a new world's pictures move
+ * without new code. Only the places that are stops or buttons (the boss's, the chest) have none.
  */
 @Immutable
-data class Picture(val light: Int, val dark: Int) {
+data class Picture(val light: Int, val dark: Int, val move: DoodleMove? = null) {
     fun of(dark: Boolean): Int = if (dark) this.dark else light
 }
 
@@ -54,18 +70,18 @@ object MapPages {
     val CHEST = Picture(R.drawable.map_world_1_places_chest, R.drawable.map_world_1_places_chest_dark)
     val CHEST_OPEN = Picture(R.drawable.map_world_1_places_chest_open, R.drawable.map_world_1_places_chest_open_dark)
 
-    private val PINES = Picture(R.drawable.map_world_1_nature_pines, R.drawable.map_world_1_nature_pines_dark)
-    private val TREE = Picture(R.drawable.map_world_1_nature_tree, R.drawable.map_world_1_nature_tree_dark)
-    private val POND = Picture(R.drawable.map_world_1_nature_pond, R.drawable.map_world_1_nature_pond_dark)
-    private val HILL = Picture(R.drawable.map_world_1_nature_hill, R.drawable.map_world_1_nature_hill_dark)
-    private val MOUNTAINS = Picture(R.drawable.map_world_1_nature_mountains, R.drawable.map_world_1_nature_mountains_dark)
-    private val CLOUD = Picture(R.drawable.map_world_1_nature_cloud, R.drawable.map_world_1_nature_cloud_dark)
-    private val ROCK = Picture(R.drawable.map_world_1_nature_rock, R.drawable.map_world_1_nature_rock_dark)
-    private val FENCE = Picture(R.drawable.map_world_1_nature_fence, R.drawable.map_world_1_nature_fence_dark)
-    private val GRASS_SHORT = Picture(R.drawable.map_world_1_nature_grass_short, R.drawable.map_world_1_nature_grass_short_dark)
-    private val GRASS_TALL = Picture(R.drawable.map_world_1_nature_grass_tall, R.drawable.map_world_1_nature_grass_tall_dark)
-    private val GRASS_SMALL = Picture(R.drawable.map_world_1_nature_grass_small, R.drawable.map_world_1_nature_grass_small_dark)
-    private val COTTAGE = Picture(R.drawable.map_world_1_places_cottage, R.drawable.map_world_1_places_cottage_dark)
+    private val PINES = Picture(R.drawable.map_world_1_nature_pines, R.drawable.map_world_1_nature_pines_dark, SWAY)
+    private val TREE = Picture(R.drawable.map_world_1_nature_tree, R.drawable.map_world_1_nature_tree_dark, SWAY)
+    private val POND = Picture(R.drawable.map_world_1_nature_pond, R.drawable.map_world_1_nature_pond_dark, BOB)
+    private val HILL = Picture(R.drawable.map_world_1_nature_hill, R.drawable.map_world_1_nature_hill_dark, PRESS)
+    private val MOUNTAINS = Picture(R.drawable.map_world_1_nature_mountains, R.drawable.map_world_1_nature_mountains_dark, PRESS)
+    private val CLOUD = Picture(R.drawable.map_world_1_nature_cloud, R.drawable.map_world_1_nature_cloud_dark, DRIFT)
+    private val ROCK = Picture(R.drawable.map_world_1_nature_rock, R.drawable.map_world_1_nature_rock_dark, PRESS)
+    private val FENCE = Picture(R.drawable.map_world_1_nature_fence, R.drawable.map_world_1_nature_fence_dark, PRESS)
+    private val GRASS_SHORT = Picture(R.drawable.map_world_1_nature_grass_short, R.drawable.map_world_1_nature_grass_short_dark, SWAY_FAR)
+    private val GRASS_TALL = Picture(R.drawable.map_world_1_nature_grass_tall, R.drawable.map_world_1_nature_grass_tall_dark, SWAY_FAR)
+    private val GRASS_SMALL = Picture(R.drawable.map_world_1_nature_grass_small, R.drawable.map_world_1_nature_grass_small_dark, SWAY_FAR)
+    private val COTTAGE = Picture(R.drawable.map_world_1_places_cottage, R.drawable.map_world_1_places_cottage_dark, PRESS)
 
     /**
      * World 1, Countryside: the canvas's `map` frame moved onto the app's path. Each doodle sits
@@ -76,7 +92,7 @@ object MapPages {
     private val COUNTRYSIDE = MapPage(
         boss = Picture(R.drawable.map_world_1_places_castle, R.drawable.map_world_1_places_castle_dark),
         bossBeaten = Picture(R.drawable.map_world_1_places_castle_beaten, R.drawable.map_world_1_places_castle_beaten_dark),
-        start = Picture(R.drawable.map_world_1_places_flag, R.drawable.map_world_1_places_flag_dark),
+        start = Picture(R.drawable.map_world_1_places_flag, R.drawable.map_world_1_places_flag_dark, PRESS),
         doodles = listOf(
             Doodle(0, COTTAGE, 0.88f, 8.dp, 54.dp),
             Doodle(0, HILL, 0.36f, 34.dp, 84.dp),
@@ -98,15 +114,15 @@ object MapPages {
         ),
     )
 
-    private val W2_WHEELBARROW = Picture(R.drawable.map_world_2_nature_wheelbarrow, R.drawable.map_world_2_nature_wheelbarrow_dark)
-    private val W2_HEDGE = Picture(R.drawable.map_world_2_nature_hedge, R.drawable.map_world_2_nature_hedge_dark)
-    private val W2_DAISIES = Picture(R.drawable.map_world_2_nature_daisies, R.drawable.map_world_2_nature_daisies_dark)
-    private val W2_FENCE = Picture(R.drawable.map_world_2_nature_fence, R.drawable.map_world_2_nature_fence_dark)
-    private val W2_SEEDS = Picture(R.drawable.map_world_2_nature_seeds, R.drawable.map_world_2_nature_seeds_dark)
-    private val W2_WATERING_CAN = Picture(R.drawable.map_world_2_nature_watering_can, R.drawable.map_world_2_nature_watering_can_dark)
-    private val W2_TULIPS = Picture(R.drawable.map_world_2_nature_tulips, R.drawable.map_world_2_nature_tulips_dark)
-    private val W2_BUTTERFLY = Picture(R.drawable.map_world_2_nature_butterfly, R.drawable.map_world_2_nature_butterfly_dark)
-    private val W2_SUNFLOWERS = Picture(R.drawable.map_world_2_nature_sunflowers, R.drawable.map_world_2_nature_sunflowers_dark)
+    private val W2_WHEELBARROW = Picture(R.drawable.map_world_2_nature_wheelbarrow, R.drawable.map_world_2_nature_wheelbarrow_dark, TIP)
+    private val W2_HEDGE = Picture(R.drawable.map_world_2_nature_hedge, R.drawable.map_world_2_nature_hedge_dark, PRESS)
+    private val W2_DAISIES = Picture(R.drawable.map_world_2_nature_daisies, R.drawable.map_world_2_nature_daisies_dark, SWAY_FAR)
+    private val W2_FENCE = Picture(R.drawable.map_world_2_nature_fence, R.drawable.map_world_2_nature_fence_dark, PRESS)
+    private val W2_SEEDS = Picture(R.drawable.map_world_2_nature_seeds, R.drawable.map_world_2_nature_seeds_dark, SWAY)
+    private val W2_WATERING_CAN = Picture(R.drawable.map_world_2_nature_watering_can, R.drawable.map_world_2_nature_watering_can_dark, TIP)
+    private val W2_TULIPS = Picture(R.drawable.map_world_2_nature_tulips, R.drawable.map_world_2_nature_tulips_dark, SWAY)
+    private val W2_BUTTERFLY = Picture(R.drawable.map_world_2_nature_butterfly, R.drawable.map_world_2_nature_butterfly_dark, FLAP)
+    private val W2_SUNFLOWERS = Picture(R.drawable.map_world_2_nature_sunflowers, R.drawable.map_world_2_nature_sunflowers_dark, SWAY)
 
     /**
      * World 2, Garden: its canvas frame `map-world-2` moved onto the app's path, as for World 1:
@@ -116,7 +132,7 @@ object MapPages {
     private val GARDEN = MapPage(
         boss = Picture(R.drawable.map_world_2_places_shed, R.drawable.map_world_2_places_shed_dark),
         bossBeaten = Picture(R.drawable.map_world_2_places_shed_beaten, R.drawable.map_world_2_places_shed_beaten_dark),
-        start = Picture(R.drawable.map_world_2_places_gate, R.drawable.map_world_2_places_gate_dark),
+        start = Picture(R.drawable.map_world_2_places_gate, R.drawable.map_world_2_places_gate_dark, PRESS),
         doodles = listOf(
             Doodle(0, W2_WHEELBARROW, 0.9f, 12.dp, 44.dp),
             Doodle(0, W2_HEDGE, 0.36f, 30.dp, 80.dp),
@@ -139,18 +155,18 @@ object MapPages {
         ),
     )
 
-    private val W3_CRATER = Picture(R.drawable.map_world_3_nature_crater, R.drawable.map_world_3_nature_crater_dark)
-    private val W3_HILLS = Picture(R.drawable.map_world_3_nature_hills, R.drawable.map_world_3_nature_hills_dark)
-    private val W3_TWINKLE = Picture(R.drawable.map_world_3_nature_twinkle, R.drawable.map_world_3_nature_twinkle_dark)
-    private val W3_FULL_MOON = Picture(R.drawable.map_world_3_nature_full_moon, R.drawable.map_world_3_nature_full_moon_dark)
-    private val W3_TWINKLE_SMALL = Picture(R.drawable.map_world_3_nature_twinkle_small, R.drawable.map_world_3_nature_twinkle_small_dark)
-    private val W3_LAKE = Picture(R.drawable.map_world_3_nature_lake, R.drawable.map_world_3_nature_lake_dark)
-    private val W3_TWINKLES = Picture(R.drawable.map_world_3_nature_twinkles, R.drawable.map_world_3_nature_twinkles_dark)
-    private val W3_PLANET = Picture(R.drawable.map_world_3_nature_planet, R.drawable.map_world_3_nature_planet_dark)
-    private val W3_TELESCOPE = Picture(R.drawable.map_world_3_nature_telescope, R.drawable.map_world_3_nature_telescope_dark)
-    private val W3_COMET = Picture(R.drawable.map_world_3_nature_comet, R.drawable.map_world_3_nature_comet_dark)
-    private val W3_STARS = Picture(R.drawable.map_world_3_nature_stars, R.drawable.map_world_3_nature_stars_dark)
-    private val W3_CRESCENT = Picture(R.drawable.map_world_3_nature_crescent, R.drawable.map_world_3_nature_crescent_dark)
+    private val W3_CRATER = Picture(R.drawable.map_world_3_nature_crater, R.drawable.map_world_3_nature_crater_dark, PRESS)
+    private val W3_HILLS = Picture(R.drawable.map_world_3_nature_hills, R.drawable.map_world_3_nature_hills_dark, PRESS)
+    private val W3_TWINKLE = Picture(R.drawable.map_world_3_nature_twinkle, R.drawable.map_world_3_nature_twinkle_dark, TWINKLE)
+    private val W3_FULL_MOON = Picture(R.drawable.map_world_3_nature_full_moon, R.drawable.map_world_3_nature_full_moon_dark, PRESS)
+    private val W3_TWINKLE_SMALL = Picture(R.drawable.map_world_3_nature_twinkle_small, R.drawable.map_world_3_nature_twinkle_small_dark, TWINKLE)
+    private val W3_LAKE = Picture(R.drawable.map_world_3_nature_lake, R.drawable.map_world_3_nature_lake_dark, BOB)
+    private val W3_TWINKLES = Picture(R.drawable.map_world_3_nature_twinkles, R.drawable.map_world_3_nature_twinkles_dark, TWINKLE)
+    private val W3_PLANET = Picture(R.drawable.map_world_3_nature_planet, R.drawable.map_world_3_nature_planet_dark, DRIFT)
+    private val W3_TELESCOPE = Picture(R.drawable.map_world_3_nature_telescope, R.drawable.map_world_3_nature_telescope_dark, TIP)
+    private val W3_COMET = Picture(R.drawable.map_world_3_nature_comet, R.drawable.map_world_3_nature_comet_dark, DRIFT)
+    private val W3_STARS = Picture(R.drawable.map_world_3_nature_stars, R.drawable.map_world_3_nature_stars_dark, TWINKLE)
+    private val W3_CRESCENT = Picture(R.drawable.map_world_3_nature_crescent, R.drawable.map_world_3_nature_crescent_dark, TWINKLE)
 
     /**
      * World 3, Night sky: its canvas frame `map-world-3` moved onto the app's path, as for World 1:
@@ -161,7 +177,7 @@ object MapPages {
     private val NIGHT_SKY = MapPage(
         boss = Picture(R.drawable.map_world_3_places_observatory, R.drawable.map_world_3_places_observatory_dark),
         bossBeaten = Picture(R.drawable.map_world_3_places_observatory_beaten, R.drawable.map_world_3_places_observatory_beaten_dark),
-        start = Picture(R.drawable.map_world_3_places_tent, R.drawable.map_world_3_places_tent_dark),
+        start = Picture(R.drawable.map_world_3_places_tent, R.drawable.map_world_3_places_tent_dark, PRESS),
         doodles = listOf(
             Doodle(0, W3_CRATER, 0.9f, 26.dp, 44.dp),
             Doodle(0, W3_HILLS, 0.36f, 34.dp, 84.dp),
@@ -185,16 +201,16 @@ object MapPages {
         ),
     )
 
-    private val W4_FISH = Picture(R.drawable.map_world_4_nature_fish, R.drawable.map_world_4_nature_fish_dark)
-    private val W4_WAVES = Picture(R.drawable.map_world_4_nature_waves, R.drawable.map_world_4_nature_waves_dark)
-    private val W4_WAVE = Picture(R.drawable.map_world_4_nature_wave, R.drawable.map_world_4_nature_wave_dark)
-    private val W4_WAVE_ROW = Picture(R.drawable.map_world_4_nature_wave_row, R.drawable.map_world_4_nature_wave_row_dark)
-    private val W4_SHELL = Picture(R.drawable.map_world_4_nature_shell, R.drawable.map_world_4_nature_shell_dark)
-    private val W4_PEARL = Picture(R.drawable.map_world_4_nature_pearl, R.drawable.map_world_4_nature_pearl_dark)
-    private val W4_ROCKS = Picture(R.drawable.map_world_4_nature_rocks, R.drawable.map_world_4_nature_rocks_dark)
-    private val W4_BOAT = Picture(R.drawable.map_world_4_nature_boat, R.drawable.map_world_4_nature_boat_dark)
-    private val W4_GULL = Picture(R.drawable.map_world_4_nature_gull, R.drawable.map_world_4_nature_gull_dark)
-    private val W4_ISLAND = Picture(R.drawable.map_world_4_nature_island, R.drawable.map_world_4_nature_island_dark)
+    private val W4_FISH = Picture(R.drawable.map_world_4_nature_fish, R.drawable.map_world_4_nature_fish_dark, HOP)
+    private val W4_WAVES = Picture(R.drawable.map_world_4_nature_waves, R.drawable.map_world_4_nature_waves_dark, BOB)
+    private val W4_WAVE = Picture(R.drawable.map_world_4_nature_wave, R.drawable.map_world_4_nature_wave_dark, BOB)
+    private val W4_WAVE_ROW = Picture(R.drawable.map_world_4_nature_wave_row, R.drawable.map_world_4_nature_wave_row_dark, BOB)
+    private val W4_SHELL = Picture(R.drawable.map_world_4_nature_shell, R.drawable.map_world_4_nature_shell_dark, PRESS)
+    private val W4_PEARL = Picture(R.drawable.map_world_4_nature_pearl, R.drawable.map_world_4_nature_pearl_dark, TWINKLE)
+    private val W4_ROCKS = Picture(R.drawable.map_world_4_nature_rocks, R.drawable.map_world_4_nature_rocks_dark, PRESS)
+    private val W4_BOAT = Picture(R.drawable.map_world_4_nature_boat, R.drawable.map_world_4_nature_boat_dark, BOB)
+    private val W4_GULL = Picture(R.drawable.map_world_4_nature_gull, R.drawable.map_world_4_nature_gull_dark, GLIDE)
+    private val W4_ISLAND = Picture(R.drawable.map_world_4_nature_island, R.drawable.map_world_4_nature_island_dark, BOB)
 
     /**
      * World 4, Sea: its canvas frame `map-world-4` moved onto the app's path, as for World 1:
@@ -204,7 +220,7 @@ object MapPages {
     private val SEA = MapPage(
         boss = Picture(R.drawable.map_world_4_places_tower, R.drawable.map_world_4_places_tower_dark),
         bossBeaten = Picture(R.drawable.map_world_4_places_tower_beaten, R.drawable.map_world_4_places_tower_beaten_dark),
-        start = Picture(R.drawable.map_world_4_places_pier, R.drawable.map_world_4_places_pier_dark),
+        start = Picture(R.drawable.map_world_4_places_pier, R.drawable.map_world_4_places_pier_dark, PRESS),
         doodles = listOf(
             Doodle(0, W4_FISH, 0.9f, 14.dp, 40.dp),
             Doodle(0, W4_WAVES, 0.36f, 34.dp, 84.dp),

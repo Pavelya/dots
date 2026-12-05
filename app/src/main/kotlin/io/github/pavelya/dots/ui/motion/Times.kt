@@ -1,5 +1,6 @@
 package io.github.pavelya.dots.ui.motion
 
+import androidx.compose.animation.core.Easing
 import dots.engine.Booster
 import kotlin.math.PI
 import kotlin.math.max
@@ -780,13 +781,119 @@ object PuzzleLift {
     fun height(t: Float): Float = keyed(t / LENGTH, 0f to 1f, 0.3f to 0.95f, 0.6f to 1.01f, 1f to 1f)
 }
 
-/** A value through [keys] (share of the move to value), eased in-out between each pair; the first and last values outside. */
-private fun keyed(u: Float, vararg keys: Pair<Float, Float>): Float {
+/**
+ * A doodle's move on the map (motion.md, "A map that comes alive", the doodles' table). Every map
+ * picture names one ([io.github.pavelya.dots.ui.screen.Picture.move]); its [length], its pivot
+ * ([foot] or middle) and its key frames come from here, so a world only names moves. A move turns,
+ * shifts and squashes the picture as one piece and ends exactly where it started. Light things also
+ * move on their own as they come into view ([wakes]); heavy things only give under a tap ([PRESS]).
+ * 0 ms is the start of the move.
+ */
+enum class DoodleMove(val length: Float, val foot: Boolean, val wakes: Boolean = true) {
+    /** Turns +4°, −3°, +1.5° and back round its foot, each swing eased: pines, the round tree, tulips, sunflowers, seed rows. */
+    SWAY(900f, foot = true),
+
+    /** [SWAY], swinging 1.6 times as far: grass tufts and daisies are light. */
+    SWAY_FAR(900f, foot = true),
+
+    /** Turns +2.5°, −2.5°, +1.2° and back round its middle, rising 1.5 dp at the middle of the move: water and what floats on it. */
+    BOB(1200f, foot = false),
+
+    /** Slides 8 dp to the right and back: a cloud, a comet, a planet. */
+    DRIFT(1600f, foot = false),
+
+    /** Grows to 125% while turning 15°, and back: stars, twinkles, the pearl, the crescent moon. */
+    TWINKLE(500f, foot = false),
+
+    /** Narrows to 55% of its width and back, twice, rising 3 dp: the butterfly. */
+    FLAP(600f, foot = false),
+
+    /**
+     * Jumps 10 dp up and back, eased out on the way up and in on the way down, its nose following
+     * the arc 20° up and then 20° down: the fish. The fish faces left, so its nose goes up with a
+     * clockwise turn.
+     */
+    HOP(700f, foot = false),
+
+    /** Rises 5 dp, slides 6 dp to the right and tilts 6°, and back: the gull. */
+    GLIDE(1200f, foot = false),
+
+    /** Turns 12° to the left round its foot and back: the watering can, the wheelbarrow, the telescope. */
+    TIP(700f, foot = true),
+
+    /** Squashes to 94% round its foot and back, eased out, only under a tap: hills, rocks, fences, buildings, each world's start. */
+    PRESS(200f, foot = true, wakes = false),
+    ;
+
+    /** Its turn round its pivot at [t] ms, in degrees; clockwise is positive. */
+    fun turn(t: Float): Float {
+        val u = t / length
+        return when (this) {
+            SWAY -> sway(u, 1f)
+            SWAY_FAR -> sway(u, 1.6f)
+            BOB -> keyed(u, 0f to 0f, 0.25f to 2.5f, 0.5f to -2.5f, 0.75f to 1.2f, 1f to 0f)
+            TWINKLE -> keyed(u, 0f to 0f, 0.5f to 15f, 1f to 0f)
+            HOP -> keyed(u, 0f to 0f, 0.15f to 20f, 0.85f to -20f, 1f to 0f)
+            GLIDE -> keyed(u, 0f to 0f, 0.5f to 6f, 1f to 0f)
+            TIP -> keyed(u, 0f to 0f, 0.5f to -12f, 1f to 0f)
+            DRIFT, FLAP, PRESS -> 0f
+        }
+    }
+
+    /** How far it has slid to the right at [t] ms, in dp. */
+    fun shift(t: Float): Float {
+        val u = t / length
+        return when (this) {
+            DRIFT -> keyed(u, 0f to 0f, 0.5f to 8f, 1f to 0f)
+            GLIDE -> keyed(u, 0f to 0f, 0.5f to 6f, 1f to 0f)
+            else -> 0f
+        }
+    }
+
+    /** How far it has risen at [t] ms, in dp. */
+    fun rise(t: Float): Float {
+        val u = t / length
+        if (u <= 0f || u >= 1f) return 0f
+        return when (this) {
+            BOB -> 1.5f * sin(PI * u).toFloat()
+            FLAP -> 3f * sin(PI * u).toFloat()
+            HOP -> 10f * if (u < 0.5f) Ease.OUT.transform(u / 0.5f) else 1f - Ease.IN.transform((u - 0.5f) / 0.5f)
+            GLIDE -> keyed(u, 0f to 0f, 0.5f to 5f, 1f to 0f)
+            else -> 0f
+        }
+    }
+
+    /** Its width at [t] ms, as a share of its own. */
+    fun width(t: Float): Float {
+        val u = t / length
+        return when (this) {
+            FLAP -> keyed(u, 0f to 1f, 0.25f to 0.55f, 0.5f to 1f, 0.75f to 0.55f, 1f to 1f)
+            else -> height(t)
+        }
+    }
+
+    /** Its height at [t] ms, as a share of its own. */
+    fun height(t: Float): Float {
+        val u = t / length
+        return when (this) {
+            TWINKLE -> keyed(u, 0f to 1f, 0.5f to 1.25f, 1f to 1f)
+            PRESS -> keyed(u, 0f to 1f, 0.4f to 0.94f, 1f to 1f, easing = Ease.OUT)
+            else -> 1f
+        }
+    }
+
+    private fun sway(u: Float, reach: Float): Float =
+        keyed(u, 0f to 0f, 0.22f to 4f * reach, 0.5f to -3f * reach, 0.76f to 1.5f * reach, 1f to 0f)
+}
+
+/** A value through [keys] (share of the move to value), [easing] between each pair; the first and last values outside. */
+private fun keyed(u: Float, vararg keys: Pair<Float, Float>, easing: Easing = Ease.IN_OUT): Float {
     if (u <= keys.first().first) return keys.first().second
+    if (u >= keys.last().first) return keys.last().second
     for (i in 1 until keys.size) {
         val (u0, v0) = keys[i - 1]
         val (u1, v1) = keys[i]
-        if (u <= u1) return v0 + (v1 - v0) * Ease.IN_OUT.transform((u - u0) / (u1 - u0))
+        if (u <= u1) return v0 + (v1 - v0) * easing.transform((u - u0) / (u1 - u0))
     }
     return keys.last().second
 }
