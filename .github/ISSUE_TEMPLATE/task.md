@@ -15,6 +15,10 @@ labels: []
      - Canvas frame `map` (D-07)
      - Wireframes: Stats (D-06)
      - `motion.md`: Capture (D-08)
+     A task that adds a world's map page, or new pictures on the map, also lists:
+     - `motion.md`: "A map that comes alive", the doodles' move table (D-43)
+     - `illustrations.md`: "Making the pictures", step 4 (V-34)
+     so each picture gets its move from the table, and the table gets the picture.
      The files are in docs/design/. Delete this section if the player sees and hears no change. -->
 -
 
