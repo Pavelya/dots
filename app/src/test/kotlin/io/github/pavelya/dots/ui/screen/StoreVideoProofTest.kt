@@ -2,6 +2,7 @@ package io.github.pavelya.dots.ui.screen
 
 import android.graphics.Bitmap
 import android.os.Looper
+import android.os.SystemClock
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.geometry.Offset
@@ -49,17 +50,18 @@ import java.time.Duration
  * The game is 2-18, Few Seeds, as the strong stand-in and the level's computer played it with seed 1
  * (`cli` bench stand-in STRONG, `level.computer(Random(4001))`). The screen opens on its 28th move and the
  * player drags the 29th, f2, which closes a ring round seven of the computer's dots. The computer answers
- * with its recorded move, and the player places one more dot. The screen is a 1280 x 720 dp screen held
- * sideways at 1.5 px per dp: 1920 x 1080, a 16 : 9 frame.
+ * with its recorded move, and the player places one more dot. The screen is a 1280 x 600 dp screen held
+ * sideways at 1.5 px per dp: 1920 x 900, which a 180 px caption band above makes a 16 : 9 frame of 1920 x 1080.
  *
  * Both clocks move on together, 32 ms a frame: the screen's and the main thread's, which the game's
- * moves wait on (A-37). Each frame is written as a PNG to `build/store-video/<theme>/`; ffmpeg joins
- * them at 31.25 frames a second. Runs only when the environment variable `PINFOLD_VIDEO` is set, so
+ * moves wait on (A-37). Drawing a frame moves the main thread's clock on too, so each frame sets it to
+ * the screen's time rather than adding 32 ms; `timing.txt` says how far it ran ahead. Each frame is
+ * written as a PNG to `build/store-video/<theme>/`; ffmpeg joins them at 31.25 frames a second. Runs only when the environment variable `PINFOLD_VIDEO` is set, so
  * CI's test runs skip it.
  */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w1280dp-h720dp-hdpi")
+@Config(qualifiers = "w1280dp-h600dp-hdpi")
 class StoreVideoProofTest(private val case: ThemeCase) {
     companion object {
         @JvmStatic
@@ -94,6 +96,14 @@ class StoreVideoProofTest(private val case: ThemeCase) {
     private var frames = 0
     private var shooting = 0L
 
+    /** The two clocks' times when the first frame was taken: the main thread's and the screen's. */
+    private var looperZero = 0L
+    private var screenZero = 0L
+
+    /** The most the main thread's clock was ahead of the screen's after a frame, and its moves while shooting. */
+    private var ahead = 0L
+    private var shootMoves = 0L
+
     private fun shoot() {
         val started = System.nanoTime()
         val bitmap = compose.onRoot().captureToImage().asAndroidBitmap()
@@ -101,12 +111,17 @@ class StoreVideoProofTest(private val case: ThemeCase) {
         shooting += System.nanoTime() - started
     }
 
-    /** One video frame: both clocks on by [STEP], then the screen as it is. */
+    /** One video frame: the screen's clock on by [STEP], the main thread's set to the same time, then the screen as it is. */
     private fun frame() {
         compose.runOnUiThread { Snapshot.sendApplyNotifications() }
         compose.mainClock.advanceTimeBy(STEP)
-        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(STEP))
+        val target = looperZero + (compose.mainClock.currentTime - screenZero)
+        val lag = target - SystemClock.uptimeMillis()
+        if (lag > 0) shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(lag)) else shadowOf(Looper.getMainLooper()).idle()
+        ahead = maxOf(ahead, SystemClock.uptimeMillis() - target)
+        val before = SystemClock.uptimeMillis()
         shoot()
+        shootMoves += SystemClock.uptimeMillis() - before
     }
 
     private fun hold(millis: Long) = repeat((millis / STEP).toInt()) { frame() }
@@ -164,6 +179,8 @@ class StoreVideoProofTest(private val case: ThemeCase) {
             compose.onAllNodes(hasContentDescription("Mission. ", substring = true) and hasClickAction()).fetchSemanticsNodes().isNotEmpty()
         }
         compose.mainClock.autoAdvance = false
+        looperZero = SystemClock.uptimeMillis()
+        screenZero = compose.mainClock.currentTime
         val began = System.nanoTime()
 
         hold(500)
@@ -179,7 +196,8 @@ class StoreVideoProofTest(private val case: ThemeCase) {
         val seconds = (System.nanoTime() - began) / 1e9
         File(out, "timing.txt").writeText(
             "${case.key}: $frames frames in ${"%.1f".format(seconds)} s, of which capturing ${"%.1f".format(shooting / 1e9)} s; " +
-                "red ${vm.ui.value.state.score(Player.RED)}, blue ${vm.ui.value.state.score(Player.BLUE)}\n",
+                "red ${vm.ui.value.state.score(Player.RED)}, blue ${vm.ui.value.state.score(Player.BLUE)}; " +
+                "main thread's clock at most $ahead ms ahead, moved ${shootMoves} ms in all while shooting\n",
         )
     }
 }
