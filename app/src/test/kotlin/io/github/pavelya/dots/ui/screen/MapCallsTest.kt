@@ -195,7 +195,7 @@ class MapCallsTest {
     }
 
     @Test
-    fun `a call that does not apply is skipped: no chest ready, the puzzle played`() {
+    fun `a call that does not apply is skipped, as with no chest ready or the puzzle played`() {
         show(midWorld, MapArrival(puzzle = false))
         at(50)
         val made = calls.arrival!!
