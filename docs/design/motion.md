@@ -2,8 +2,8 @@
 
 This page describes every animation in Pinfold before it is built: what moves, in which order,
 for how long, and what the player can do meanwhile. The animations are built in V-05 (the board
-and the screens), V-06 (the booster effects), A-14 (the computer's last move) and V-13 (the board
-themes). They follow the times on this page.
+and the screens), V-06 (the booster effects), A-14 (the computer's last move), V-13 (the board
+themes) and V-34 to V-36 (the map and the still screens). They follow the times on this page.
 
 Every time is in milliseconds (ms), counted from the moment's start, which each section names.
 Colours and sizes are those of the [Notebook theme](theme-notebook.md) and
@@ -80,6 +80,10 @@ does while the animation runs.
 | [Level unlock](#level-unlock) | the map shows after Next | 2100 ms | 0 | jumps to the Level card | the new state and the card at once |
 | [Level opening](#level-opening-notes-and-cards) | the board shows | 1500 ms | 0 | finishes it and counts | the corner note at once |
 | [Notes and cards](#level-opening-notes-and-cards) | a note is opened or closed | 300 ms in, 200 ms out | 0: the buttons work at once | counts as usual | the note at once |
+| [Calls on arrival](#a-map-that-comes-alive) | the map shows after the app opens or a level not passed | next level 300 ms, chest 500 ms, Today's puzzle 700 ms, each 300 ms after the last | 0 | ends them and counts | nothing moves |
+| [The nudge](#a-map-that-comes-alive) | 6 s, then 16 s, without a touch on the map | 300 ms | 0 | counts as usual | nothing moves |
+| [A doodle's move](#a-map-that-comes-alive) | a tap on it, or its first time fully in view in a visit | 200 to 1600 ms | 0 | counts as usual | nothing moves |
+| [The photo rocks](#a-map-that-comes-alive) | the opponent's face changes | 300 ms | 0 | counts as usual | the new face at once |
 
 **The same times in every theme.** Star chart and Neon arcade change how a step looks, never when
 it starts or how long the moment lasts. So the sounds and vibrations stay in step in every theme
@@ -539,6 +543,188 @@ These have no GIF. The canvas frame "Game: the level opens" shows the opening.
   With animations removed it appears and goes at once. No sound, as for any note
   ([sound.md, "Deliberate silences"](sound.md#deliberate-silences)); the music plays on.
 
+## A map that comes alive
+
+The board already moves at every moment that matters. The map and the screens between levels were
+still: the doodles never moved. This section (D-43) says what moves there, what stays still on
+purpose, and the limits every new move keeps. The rules for all motion above still hold; the rules
+below add to them. The sources are the [motion research](references.md#motion-research) (L01 to L16).
+
+### What the research says
+
+- **Motion pulls the eye, wanted or not** (L07). Motion in the corner of the eye takes attention
+  from whatever the player is doing. So motion goes where the player should look, or where the
+  player has just touched, and nowhere while they think.
+- **Loops annoy and exclude** (L01, L05, L06). Moving content that runs on beside other content is
+  the first thing accessibility guidelines ask to stop. Motion that ends within 5 seconds needs no
+  off switch; a loop does.
+- **Motion that answers the player feels good** (L09). A small reaction to every tap is what makes
+  a game feel well made. Too many reactions at once cost clarity.
+- **Seen often, it should be short or absent** (L08). The map shows after every level, so anything
+  that plays there plays hundreds of times.
+- **Small is safe** (L02, L04). Large movement, motion across the whole screen and parallax make
+  people with vestibular disorders dizzy. Small moves inside a picture's own space are rarely a
+  problem.
+- **A still screen draws nothing** (L12 to L15). Each frame drawn wakes the processor, the graphics
+  chip and the screen. A map with nothing moving draws no frames and costs no battery. A frame must
+  take under 16 ms.
+- **A hand-drawn look lives in its lines** (L11). Hand-drawn animation shimmers because every frame
+  is traced again. That shimmer is a loop with a picture per frame, so Pinfold keeps the pictures
+  still and moves each one as a whole, like a paper sticker.
+
+### Rules for the map and still screens
+
+1. **Motion answers something.** The player's tap, the player's scroll, the map showing, or
+   something new waiting (a ready chest, a new puzzle). Nothing moves on its own clock, except the
+   two nudges when the map sits still (rule 4).
+2. **One call at a time.** Only one thing on the screen asks to be looked at: the next level, the
+   chest or Today's puzzle. They play one after another, never together, and never during a
+   [Level unlock](#level-unlock).
+3. **Light things move, heavy things only give.** Trees, grass, flowers, water, clouds, birds,
+   fish and stars have a move of their own. Hills, mountains, rocks, fences, hedges and buildings
+   only give a little under a finger. The places on the path never move on their own.
+4. **No loops.** Each move plays once and ends within 1.6 seconds. A doodle moves at most once per
+   visit to the map on its own. When the map sits still, the next level is circled once more after
+   6 seconds and once more 10 seconds later; then the map stays still until it is touched.
+5. **The paper never moves.** Only what is drawn on it moves: no parallax, no tilt or wobble of the
+   page. A world's page turns only when a world opens ([Level unlock](#level-unlock)).
+6. **Pictures move as one piece.** A picture turns, shifts or squashes as a whole, round its foot
+   or its middle. No picture is cut into parts, and no new picture is drawn for a move.
+7. **The board stays still while the player thinks.** No idle motion on the game screen, in any
+   theme: no twinkle, no flicker, no blinking faces. The game screen moves only at its moments
+   above.
+8. **Silent.** None of these moves has a sound ([sound.md, "Deliberate silences"](sound.md#deliberate-silences):
+   scrolling the map and notes are silent already).
+9. **With animations removed,** none of these moves plays. Nothing is lost: the next level keeps its
+   double circle and "next!", the chest its look, Today's puzzle its note. A tap on a doodle does
+   nothing.
+10. **TalkBack.** The doodles stay hidden from TalkBack, as now, and nothing new is announced.
+
+### Budgets
+
+| Budget | Limit | How it is checked |
+| --- | --- | --- |
+| Size | No new picture, sound or library. Code only, under 20 KB in the bundle. Anything added later to this plan stays under 100 KB in all. | The bundle's size before and after, in the task's pull request. |
+| Moving at once | On the map: at most 2 doodles moving on their own, plus the one the player tapped. One call for attention at a time (rule 2). | A test drives a fast scroll and counts the moves running. |
+| Idle loops | None. In any stretch without a touch, the map moves for at most 1.6 s in all (arrival calls, then two 300 ms nudges), then draws no frames. | `adb shell dumpsys gfxinfo <package>`: "Total frames rendered" does not grow over 20 s with the map untouched after the second nudge. |
+| Longest move | 1600 ms (the cloud's drift). Rule 4 of all motion holds. | `MotionTimesTest`, as for the board's moments. |
+| Frame time | Under 5% slow frames (over 16 ms) while the map moves, and no frozen frame, on the old cheap phone of Q-02 (2 GB memory class). | Macrobenchmark `FrameTimingMetric` or `dumpsys gfxinfo` while scrolling the map and tapping doodles. |
+| Oldest Android | Android 7 (API 24, the app's `minSdk`), on an emulator and the cheap phone. | The same checks run there. |
+| Draw only | A move changes only how a picture is drawn: no recomposition per frame, as [Compose's guidance](references.md#l13-jetpack-compose-performance-best-practices) asks. | The map's rows recompose 0 times while a move plays (a test counts compositions). |
+| Remove animations | Every move in this section is off; the end state shows at once. | Tests with `LocalReduceMotion`, as for the board's moments. |
+
+### The plan, ranked by gain against cost
+
+| Rank | What moves | Where and when | How long | Gain | Cost | Task |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | **The next level is circled again** | On the map, as it shows; again after 6 s and 16 s without a touch | 300 ms | High: it points the way to the main action every time, with a mark the player already knows from the unlock | Low: the unlock's own loop | V-35 |
+| 2 | **Doodles answer a tap** | On the map, any doodle the player taps | 200 to 1600 ms | High: delight the player finds, the map feels made by hand for them | Low: one move table and one draw modifier | V-34 |
+| 3 | **Doodles wake as they come into view** | On the map, a light doodle the first time all of it scrolls into view in a visit | 500 to 1600 ms | Medium to high: the map lives in normal use, without a tap | Low: the same moves; a limit of 2 at once | V-34 |
+| 4 | **The ready chest rattles** | On the map, as it shows, while a chest is ready | 500 ms | Medium: a reward waiting is noticed | Low | V-35 |
+| 5 | **Today's puzzle lifts off the page** | On the map, the first time it shows on a day whose puzzle is not played yet | 700 ms | Medium: a new puzzle is noticed once a day | Low | V-35 |
+| 6 | **The photo rocks when the face changes** | On the game screen, as the opponent's face changes mood | 300 ms | Medium: the face's reaction to a capture is seen, not missed | Low: a turn of the photo round its tape | V-36 |
+
+**The calls on arrival.** When the map shows after the app opens or after a level that was not
+passed, the calls play one after another, each 300 ms after the one before: the next level is
+circled again from 300 ms, the chest rattles (if ready), Today's puzzle lifts (if new). A call that
+does not apply is skipped and the next one moves up. After a passed level the
+[Level unlock](#level-unlock) plays instead and has already circled the next level. Back from
+Settings, the Shop, Stats or the rules, nothing calls: the player has just seen the map. A touch
+anywhere ends the calls at once.
+
+| Time | What moves | Easing |
+| --- | --- | --- |
+| 300 to 600 | The next level's outer ring is drawn again like a pen, from its lower left, clockwise, once round. "next!" writes in again, left to right. The stop swells to 106% and back. | linear; the swell ease in-out |
+| 900 to 1400 | The ready chest rattles on its foot: it turns −6°, +5°, −3.5°, +2° and back to straight, and rises 2 dp at the middle. | ease in-out |
+| 1700 to 2400 | Today's puzzle lifts at its free edge and settles: it turns 2.5° up round its tape and squashes to 95% of its height by 210 ms, swings 1° past its slant, and lies flat again. | ease in-out |
+
+**The nudge when the map sits still.** 6 seconds after the map last moved or was touched, the next
+level is circled again, as at 300 ms above. If the map is still untouched, it is circled once more
+10 seconds later. After that the map draws nothing until the player touches it; a touch starts the
+count again. Nothing nudges while a note is over the map.
+
+<img src="motion/alive-arrive-light.gif" width="270" alt="Animation: the map of World 1 shows; level 7's outer ring is drawn again and next! is rewritten; the red chest on the path rattles; the Today's puzzle note lifts and settles; the map stays still; 6 seconds later level 7 is circled again">
+
+[Same in the dark version](motion/alive-arrive-dark.gif)
+
+**The doodles.** Each kind of picture has one move. A tap on a doodle plays it; a light doodle also
+plays it, once per visit, the first time all of it comes into view as the player scrolls. A doodle
+already on the screen when the map shows does not wake. At most 2 doodles move on their own at
+once: a doodle that would be the third is skipped, not queued, so a fast scroll leaves no backlog.
+A tap during a doodle's move does nothing; the move finishes. Each doodle takes taps on its picture's
+box, grown to at least 32 dp, but never over a level stop's 56 dp target: the stop wins. A tap on a
+doodle never opens anything, and the doodle is not a button for TalkBack.
+
+<img src="motion/alive-tap-light.gif" width="270" alt="Animation: the player scrolls up the path, and a grass tuft and the pond that come into view move once; then a thumb taps the round tree, which sways, the cloud, which drifts, the mountains, which only give a little, and the pines, which sway">
+
+[Same in the dark version](motion/alive-tap-dark.gif)
+
+| Move | What it does | Length | Pivot | Easing | Pictures |
+| --- | --- | --- | --- | --- | --- |
+| Sway | Turns +4°, −3°, +1.5° and back; grass tufts and daisies swing 1.6 times as far | 900 ms | its foot | ease in-out each swing | pines, round tree, grass tufts, tulips, sunflowers, daisies, seed rows |
+| Bob | Turns +2.5°, −2.5°, +1.2° and back, rising 1.5 dp at the middle | 1200 ms | its middle | ease in-out | pond, lake, waves, single wave, row of waves, boat, island |
+| Drift | Slides 8 dp sideways and back | 1600 ms | – | ease in-out | cloud, comet, planet |
+| Twinkle | Grows to 125% while turning 15°, and back | 500 ms | its middle | ease in-out | stars, twinkles, pearl, crescent moon |
+| Flap | Narrows to 55% of its width and back, twice, rising 3 dp | 600 ms | its middle | ease in-out | butterfly |
+| Hop | Jumps 10 dp up along an arc and back, turning from −20° to +20° | 700 ms | its middle | ease out up, ease in down | fish |
+| Glide | Rises 5 dp, slides 6 dp, tilts 6°, and back | 1200 ms | its middle | ease in-out | gull |
+| Tip | Turns −12° and back | 700 ms | its foot | ease in-out | watering can, wheelbarrow, telescope |
+| Press | Squashes to 94% and back. Only under a tap; never wakes on its own | 200 ms | its foot | ease out | hill, hills, mountains, rock, rocks, crater, full moon, fence, picket fence, hedge, shell, cottage, and each world's start picture |
+
+The places on the path (the boss's castle, shed, observatory and tower, and the chest) are level
+stops or the chest's button: a tap opens their note, as now. The chest rattles only when it is
+ready (above).
+
+**The photo rocks when the face changes** (game screen). When the opponent's face changes mood (a
+capture, a threat, the end of the game), its photo turns 2° round its tape and back, in 300 ms (ease
+in-out), as the new face shows. Only the photo moves, never the face inside it, and the board stays
+still. With animations removed the face just changes.
+
+### What stays still on purpose
+
+| Place | Why it stays still |
+| --- | --- |
+| The paper, and any parallax between paper and doodles | The doodles are drawn on the page; a page that slides under them breaks that. Parallax is the best-known trigger of motion sickness (L02, L04). |
+| A loop on any doodle, the path or the next level | Loops are what players find annoying and what accessibility asks to stop (L01, L05). A moving map also draws frames all the time and uses the battery (L14, L15). |
+| Line boil: pictures that shimmer | It is the hand-drawn way to make a picture live, but it is a loop and needs several drawings of every picture (L11). |
+| The Level card, Result, the Chest note and the Shop, beyond their slide in | They already slide in, and Result already stamps its stars. They hold words and buttons to read; motion beside text pulls the eye from it (L07). |
+| The board, in every theme: Star chart's stars, Neon arcade's tubes | The board must stay calm while the player thinks (the theme pages' rules). An idle flicker would also be a repeated flash (L03). |
+| Faces blinking or looking at the board while idle | A blink needs a new picture for each face and each theme version (measured below), and a face that moves while the player thinks pulls the eye off the board. The photo rocks only when the face changes. |
+| The board touches beside the opponent | They sit beside the mission note while the player reads it at the level opening. |
+| A page turn between worlds while scrolling | The page turns only when a world opens. Scrolling between worlds is the player's own move. |
+| The margin icons, the 1 vs 1 note and the header | Ways out of the map are quiet on purpose ([game-screens.md, principle 5](game-screens.md#principles)). |
+
+### Ways to build it
+
+Sizes measured on 2026-12-05 from Maven Central and the app's `drawable-nodpi`.
+
+| Way | Added size | Speed and battery | Hand-drawn look | Work | Choice |
+| --- | --- | --- | --- | --- | --- |
+| **Compose transforms** on the pictures the app already has: turn, shift, squash, read in the draw step | No file. A table of moves and one draw modifier, well under 20 KB | Cheapest: the picture is already drawn; only its transform changes, and nothing draws when nothing moves | The owner's pictures exactly as they are | Low | **Chosen** for every move in the plan |
+| **Pen-stroke reveal in code,** as the path, the rings and the next level's loop already are | No file | Cheap for a few strokes; a doodle redrawn as paths would be hundreds of strokes with its hatching | Lovely for what is already drawn in code; the pictures would have to be traced again as paths and would lose their look | High for the pictures | Used for the next level's loop only. Not for the pictures |
+| **A few hand-made frames per doodle** (sprite strips) | Map pictures average 37 KB each (114 files, 4.2 MB). 3 more frames, light and dark, for the 25 kinds that move: about 150 files, 5.6 MB. Faces average 98 KB (126 files, 12.3 MB): one blink frame per face picture about 12 MB | A frame swap is cheap, but the files load into memory | True hand-drawn motion, if ChatGPT draws the same doodle again in a new pose, which it does not do reliably | High, for the owner and Claude | Not chosen: 50 times the size budget |
+| **Lottie** 6.7.1 (Apache 2.0) | `lottie` AAR 434 KB, its code 469 KB; `lottie-compose` 134 KB, code 143 KB; before shrinking. No native code. Plus an animation file per move | Draws every frame on the processor; fine for a few small animations | Needs the doodles redrawn as vector art in After Effects, a tool the owner does not use | High: new tool, new files, a Credits entry, R8 keep checks (Q-09) | Not chosen |
+| **Rive** 11.17.2 (MIT) | AAR 14.0 MB. Per phone: `librive-android.so` 6.5 MB and `libc++_shared.so` 1.3 MB (arm64), about 3 MB to download, plus 1.7 MB of code | Its own renderer; fast, but a native library to load at start | Needs the doodles redrawn in Rive's own editor | High, as Lottie, and a paid editor for some features | Not chosen: about 30 times the budget |
+| **Shaders** (AGSL) | No file; a short program in code | Works on every pixel of the picture each frame. Only on Android 13 and up: phones on Android 7 to 12 need a fallback, so two looks to keep | Could fake line boil or a wind ripple, which are loops | Medium, and testing on two paths | Not chosen now. A later one-off effect could use it, with a still fallback |
+
+### The prototypes
+
+The two GIFs above are mock-ups from [`motion/draw.py`](motion/draw.py) (`alive-tap`,
+`alive-arrive`): the canvas map of World 1 with the app's own pictures in place of its stand-in
+doodles, each picture moved by the times on this page. They show three of the ideas: the doodles
+answering a tap and waking as they scroll into view, the calls on arrival, and the nudge when the
+map sits still. The owner judges the feel on a phone: open a GIF there and fit it to the screen's
+width, as for every GIF on this page.
+
+### Tasks
+
+Each piece is its own task, built from this section:
+
+- **[V-34](https://github.com/Pavelya/dots/issues/482)** Doodles on the map that sway, bob, drift and answer a tap (ranks 2 and 3).
+- **[V-35](https://github.com/Pavelya/dots/issues/483)** The map points the way: the next level circled again, the ready chest and a new puzzle
+  (ranks 1, 4 and 5).
+- **[V-36](https://github.com/Pavelya/dots/issues/484)** The opponent's photo rocks when the face changes (rank 6).
+
 ## Star chart
 
 The [Star chart theme](theme-star-chart.md) is a printed star chart: straight lines, solid
@@ -710,6 +896,9 @@ lit tube, wash, cuts and dark pieces at once. There is no flicker and no sparks.
   once (second half of the big-capture GIF).
 - **Booster effects are under 1.5 s** (the V-06 check): Wall 400 ms, Hint 500 ms, Bomb 450 ms,
   600 ms when it breaks a ring, Double dot 300 ms and then 250 ms per dot, Undo 600 ms.
+- **The map never loops.** Each new move on the map ends within 1.6 s, at most 2 doodles move on
+  their own at once, and after the second nudge a map left alone draws no frames
+  ([Budgets](#budgets)).
 - **The board themes keep these limits.** Star chart and Neon arcade use the same times, so a
   capture still takes 1250 ms and a big capture 1400 ms. A tap finishes their twinkles, flicker
   and sparks with the rest (second half of each theme's big-capture GIF).
@@ -739,6 +928,10 @@ These looks are new here. They are proposals for the owner to accept or change:
 - A big capture's +N and words below the area, where the canvas frame shows them.
 - Star chart: the constellation line traced at an even speed, each star twinkling as the line
   reaches it, and the haze blending in over the whole area.
+- The map (D-43): doodles that move once as they come into view and answer a tap, light things
+  moving and heavy things only giving; the next level circled again on arrival and twice when the
+  map sits still; the ready chest rattling; Today's puzzle lifting once a day; the opponent's photo
+  rocking when the face changes.
 - Neon arcade: a piece's glow growing in after it lands; the tube drawn unlit and lighting up as it
   closes, with one flicker; sparks from the closing piece; a captured piece going dark with its cut;
   the last move marked by the pinhole alone.
@@ -746,13 +939,15 @@ These looks are new here. They are proposals for the owner to accept or change:
 ## The mock-ups
 
 [`motion/draw.py`](motion/draw.py) draws every GIF and strip on this page from the times above,
-using the canvas drawing ([`canvas/draw.py`](canvas/draw.py)). It draws 25 frames a second;
+using the canvas drawing ([`canvas/draw.py`](canvas/draw.py)). The map's `alive-*` GIFs draw the
+app's own map pictures from `app/src/main/res/drawable-nodpi/` in place of the canvas's stand-ins. It draws 25 frames a second;
 Google Chrome renders them and ffmpeg makes the GIFs.
 
 ```sh
 python3 docs/design/motion/draw.py               # every GIF and strip (several minutes)
 python3 docs/design/motion/draw.py capture       # only the ones named
 python3 docs/design/motion/draw.py star-chart    # only one board theme's: star-chart or neon-arcade
+python3 docs/design/motion/draw.py alive-tap alive-arrive   # the map that comes alive (D-43)
 ```
 
 A board theme's GIFs are named `<moment>-<theme>-<light|dark>.gif` and its strips
