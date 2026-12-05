@@ -53,7 +53,7 @@ data class BoardStyle(val palette: Palette, val look: BoardLook) {
             highContrast: Boolean = false,
             pieces: PieceStyleId = PieceStyleId.DEFAULT,
             rings: RingEffectId = RingEffectId.DEFAULT,
-        ): BoardStyle = BoardStyle(theme.palette(dark), theme.board(highContrast).dressed(pieces, rings))
+        ): BoardStyle = BoardStyle(theme.palette(dark), theme.board(highContrast, dark).dressed(pieces, rings))
 
         /**
          * The board's style in the theme, the light or dark version, the piece contrast, the piece
@@ -63,7 +63,7 @@ data class BoardStyle(val palette: Palette, val look: BoardLook) {
             @Composable @ReadOnlyComposable
             get() = BoardStyle(
                 Palette.current,
-                GameTheme.current.board(GameTheme.highContrast).dressed(GameTheme.pieceStyle, GameTheme.ringEffect),
+                GameTheme.current.board(GameTheme.highContrast, GameTheme.isDark).dressed(GameTheme.pieceStyle, GameTheme.ringEffect),
             )
     }
 }
