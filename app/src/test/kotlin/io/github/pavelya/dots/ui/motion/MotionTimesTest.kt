@@ -368,8 +368,21 @@ class MotionTimesTest {
     }
 
     @Test
+    fun `the opponent's photo turns 2 degrees round its tape and back in 300 ms, ease in-out`() {
+        assertEquals(0f, PhotoRock.turn(-1f))
+        assertEquals(0f, PhotoRock.turn(0f))
+        assertEquals(2f, PhotoRock.turn(150f), 0.001f)
+        assertTrue("ease in-out: slower than an even turn as it starts", PhotoRock.turn(15f) < 0.2f)
+        assertTrue("ease in-out: slower than an even turn as it settles", PhotoRock.turn(285f) < 0.2f)
+        assertTrue("it is turned all the way between", (1 until 300).all { PhotoRock.turn(it.toFloat()) > 0f })
+        assertEquals(0f, PhotoRock.turn(300f))
+        assertEquals(0f, PhotoRock.turn(5_000f))
+        near(300f, PhotoRock.LENGTH)
+    }
+
+    @Test
     fun `the map's moves stay under the 1600 ms of its longest`() {
-        for (length in listOf(MapNudge.LENGTH, ChestRattle.LENGTH, PuzzleLift.LENGTH)) assertTrue(length <= 1_600f)
+        for (length in listOf(MapNudge.LENGTH, ChestRattle.LENGTH, PuzzleLift.LENGTH, PhotoRock.LENGTH)) assertTrue(length <= 1_600f)
         for (move in DoodleMove.entries) assertTrue("$move", move.length <= 1_600f)
         assertEquals(1_600f, DoodleMove.entries.maxOf { it.length })
     }
