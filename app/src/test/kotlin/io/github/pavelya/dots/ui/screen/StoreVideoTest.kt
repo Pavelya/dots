@@ -1,5 +1,6 @@
 package io.github.pavelya.dots.ui.screen
 
+import android.animation.ValueAnimator
 import android.graphics.Bitmap
 import android.os.Looper
 import android.os.SystemClock
@@ -289,6 +290,11 @@ class StoreVideoTest(private val shot: Shot) {
         // A redraw moves the main thread's clock on by this much (see the class's comment). Pausing the
         // Choreographer instead would stop it: Compose's test waits for a Choreographer frame when idle.
         ShadowChoreographer.setFrameDelay(Duration.ofMillis(1))
+        // The framework's own animators, such as a button's ripple, end at once: run through the
+        // Choreographer, each would move the main thread's clock on by its whole length within one
+        // frame. The game's motion is Compose's, on the screen's clock, and the app's "Remove
+        // animations" check reads the phone's setting, so neither changes.
+        ValueAnimator::class.java.getMethod("setDurationScale", Float::class.javaPrimitiveType).invoke(null, 0f)
         looperZero = SystemClock.uptimeMillis()
         screenZero = compose.mainClock.currentTime
         val began = System.nanoTime()
