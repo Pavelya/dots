@@ -40,20 +40,44 @@ class CreditsTest {
 
     @Test
     fun `every library the app is built with is in the credits`() {
-        val modules = catalogModules()
-        // A `constraints { }` block only raises the version of a library that another one brings
-        // (androidx.fragment, Q-13); it doesn't add one, so its lines are left out.
+        val credited = Credits.libraries.flatMap { it.modules }.toSet()
+        val missing = shippedModules().filterNot { it in credited || it.substringBefore(':') in credited }
+        assertEquals("Libraries with no entry in Credits.libraries", emptyList<String>(), missing)
+    }
+
+    @Test
+    fun `the store build's own libraries are among those checked`() {
+        // Firebase is added with releaseImplementation (decisions 0032, 0033) and once went
+        // unchecked, because only `implementation` lines were read.
+        val shipped = shippedModules()
+        for (module in listOf("com.google.firebase:firebase-crashlytics", "com.google.firebase:firebase-analytics")) {
+            assertTrue("$module is not among the libraries read from app/build.gradle.kts", module in shipped)
+        }
+        assertTrue("A platform(…) BOM was read as a library", shipped.none { it.endsWith("-bom") })
+    }
+
+    /**
+     * The modules (`androidx.core:core`) of every library that ends up in an app build, from
+     * app/build.gradle.kts: `implementation` and `runtimeOnly` lines, also each build type's own
+     * (`releaseImplementation`, `debugImplementation`), but not the tests'. A `platform(…)` BOM
+     * only picks versions, and a `constraints { }` block only raises the version of a library that
+     * another one brings (androidx.fragment, Q-13); neither adds a library, so both are left out.
+     */
+    private fun shippedModules(): List<String> {
+        val catalogue = catalogModules()
         val build = File("build.gradle.kts").readText().replace(Regex("""constraints\s*\{[^}]*\}"""), "")
-        val aliases = Regex("""^\s*implementation\(libs\.([\w.]+)\)""", RegexOption.MULTILINE)
+        val dependencies = Regex("""^\s*(\w*?)(?:[iI]mplementation|[rR]untimeOnly)\(([^)\s]+)""", RegexOption.MULTILINE)
             .findAll(build)
-            .map { it.groupValues[1] }
+            .filterNot { it.groupValues[1].startsWith("test") || it.groupValues[1].startsWith("androidTest") }
+            .map { it.groupValues[2] }
+            .filterNot { it.startsWith("platform(") || it.startsWith("project(") }
             .toList()
-        assertTrue("No libraries found in app/build.gradle.kts", aliases.isNotEmpty())
-        val groups = aliases.map { alias -> modules[alias] ?: error("libs.$alias is not in gradle/libs.versions.toml") }
-            .map { it.substringBefore(':') }
-            .distinct()
-        val credited = Credits.libraries.flatMap { it.groups }.toSet()
-        assertEquals("Library groups with no entry in Credits.libraries", emptyList<String>(), groups.filterNot { it in credited })
+        assertTrue("No libraries found in app/build.gradle.kts", dependencies.isNotEmpty())
+        return dependencies.map { dependency ->
+            val alias = dependency.removePrefix("libs.")
+            check(alias != dependency) { "$dependency: app/build.gradle.kts should name libraries from gradle/libs.versions.toml (libs.…)" }
+            catalogue[alias] ?: error("libs.$alias is not in gradle/libs.versions.toml")
+        }.distinct()
     }
 
     @Test
