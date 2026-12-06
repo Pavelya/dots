@@ -19,6 +19,10 @@ labels: []
      - `motion.md`: "A map that comes alive", the doodles' move table (D-43)
      - `illustrations.md`: "Making the pictures", step 4 (V-34)
      so each picture gets its move from the table, and the table gets the picture.
+     A task that is part of a world (its research, materials, design or build) also lists its
+     stage of the playbook, for example:
+     - `new-world.md`: Stage 2, materials (D-49)
+     and follows that stage's questions, outputs and checks.
      The files are in docs/design/. Delete this section if the player sees and hears no change. -->
 -
 

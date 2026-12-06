@@ -16,7 +16,7 @@ explains the rules and how the computer opponent works.
 | `gradle/libs.versions.toml` | Every dependency version. Dependabot updates it; don't bump versions by hand unless the task asks for it. |
 | `docs/plan.md` | The plan: the game, phases, gates, tools and accounts. Task cards are issues. |
 | `docs/poc/` | The proof of concept: charter, architecture, test protocol. |
-| `docs/design/` | Design work: names, investigation, references, mood boards, the Notebook theme, the brand, the screens and flows (`flows.md`), and money: what is sold and where ads appear (`money.md`). |
+| `docs/design/` | Design work: names, investigation, references, mood boards, the Notebook theme, the brand, the screens and flows (`flows.md`), money: what is sold and where ads appear (`money.md`), and how a new world is made (`new-world.md`). |
 | `docs/decisions/` | One file per settled decision, `NNNN-short-title.md`. |
 | `docs/store/` | The Google Play listing: its text, alt texts and video plan (`README.md`), and the images `draw.py` makes from the app's screenshots. |
 | `docs/release.md` | Store releases: the `v*` tag, version numbers, signing keys. "What is set up" lists what exists in Play Console and Google Cloud and every account's rights; a task that changes them updates it. |
@@ -75,6 +75,9 @@ One session works on one issue. Given "Work on B-02" (a task ID):
    piece pages (`theme-notebook.md`, `pieces.md`, `theme-star-chart.md`, `theme-neon-arcade.md`). All are in `docs/design/`. Build what they show.
    If a task changes what the player sees or hears and has no "Design inputs", stop and ask the
    owner which ones apply.
+   A task that adds or changes a world follows `docs/design/new-world.md`, at the stage its
+   "Design inputs" name. A new world starts with a tracking card from the "New world" template
+   (`.github/ISSUE_TEMPLATE/world.md`).
 4. **Stay within the issue.** Anything else you notice (a bug, a stale doc, a better idea) becomes
    a new issue (`gh issue create`, using the task template, titled with a new ID), not an extra
    change in this PR.
