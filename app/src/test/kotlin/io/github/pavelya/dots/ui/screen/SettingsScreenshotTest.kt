@@ -18,6 +18,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
 import io.github.pavelya.dots.data.AppSettings
+import io.github.pavelya.dots.data.Credits
 import io.github.pavelya.dots.ui.theme.DotsTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -91,6 +92,15 @@ class SettingsScreenshotTest {
         show { SettingsDetailsScreen(SettingsPage.LICENCES, onPage = {}, onBack = {}) }
         compose.waitUntil(timeoutMillis = 5_000) { compose.onAllNodes(hasText("Apache License Version 2.0", substring = true)).fetchSemanticsNodes().isNotEmpty() }
         capture("settings_licences")
+    }
+
+    /** The Licences page scrolled to the last library row, below the first screen. */
+    @Test
+    fun `licences, the end of the library list`() {
+        show { SettingsDetailsScreen(SettingsPage.LICENCES, onPage = {}, onBack = {}) }
+        compose.waitUntil(timeoutMillis = 5_000) { compose.onAllNodes(hasText("Apache License Version 2.0", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText(Credits.libraries.last().name).performScrollTo()
+        capture("settings_licences_libraries")
     }
 
     @Test
