@@ -61,7 +61,7 @@ import kotlin.random.Random
  * plays its recorded moves ([Replayed]). After each turn the screen's position must be the engine's
  * after the same moves, so every run draws the same video. The shots, in the order of the shot list:
  * ten seconds of 2-18 ending in a capture of seven; 4-20's Kraken turns and the Bomb; 4-18's Hint;
- * 4-12's Double dot; 2-20's Wall against the Mole; 2-6's Undo; 1-10 won with three stars.
+ * 4-12's Double dot; 2-20's Wall against the Mole, and Undo in another game of it; 1-10 won with three stars.
  *
  * The screen is a 1280 x 600 dp screen held sideways at 1.5 px per dp: 1920 x 900, which a 180 px
  * caption band above makes a 16 : 9 frame of 1920 x 1080.
@@ -380,9 +380,9 @@ class StoreVideoProofTest(private val case: ThemeCase) {
     @Test
     fun undo() = record(
         "6-undo",
-        "level/2 2-6 | c7 b8 c5 b4 b5 b7 b3 a4 d2 e3 e2 c2 b2 c1 e1 a3 f3 e4 f4 d5 b6 a5 d7 d6 c6 a6 e7 e6 g9 e8 h10 f7 undo f7 e5 g3 f6 h2",
-        opensAfter = 28,
-        until = 35,
+        "level/2 2-20 | l4 k5 j5 l5 k6 l6 i5 i4 j6 k7 l7 l9 l8 m10 m6 k12 j11 j12 l12 l13 j10 k9 m12 k8 k13 j9 m11 j7 i6 i8 j8 i7 h7 h6 g6 e4 h5 undo h5 g8 f9 i9 d9 i10",
+        opensAfter = 30,
+        until = 40,
     )
 
     @Test

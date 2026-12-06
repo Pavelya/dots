@@ -25,7 +25,7 @@ jobs:
           PINFOLD_VIDEO: "1"
         run: |
           start=$(date +%s)
-          ./gradlew :app:testDebugUnitTest --tests '*.StoreVideoProofTest'
+          ./gradlew :app:testDebugUnitTest --tests '*.StoreVideoProofTest.undo*' --tests '*.StoreVideoProofTest.won*'
           echo "gradle took $(( $(date +%s) - start )) s"
           cat app/build/store-video/*/timing.txt
       - name: Clips
@@ -39,7 +39,7 @@ jobs:
             start=$(date +%s)
             ffmpeg -loglevel error -y -framerate 31.25 -i "$d/f%04d.png" -r 30 -c:v libx264 -preset slow -crf 16 -pix_fmt yuv420p -movflags +faststart "clips/proof-$name.mp4" || { echo "$name failed"; continue; }
             echo "$name encoded in $(( $(date +%s) - start )) s"
-            cp "$d/timing.txt" "clips/timing-$name.txt"
+            cp "$d/timing.txt" "clips/timing-$name.txt" || true
           done
           ls -la clips
       - name: Upload clips
