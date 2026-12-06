@@ -22,6 +22,7 @@ import dots.campaign.LevelRecord
 import dots.engine.Action
 import dots.engine.Booster
 import dots.engine.GameState
+import dots.engine.Notation
 import dots.engine.Player
 import dots.engine.Pos
 import io.github.pavelya.dots.data.FirstMeeting
@@ -52,24 +53,24 @@ import java.time.Duration
  * "The video"): real games, drawn frame by frame by the app's own game screen, with no status bar
  * and no finger. It is a proof, not the recorder.
  *
- * Two shots, each a real game as the strong stand-in and the level's computer played it with a seed
- * (`cli` bench stand-in STRONG with `Random(3000 + seed)`, `level.computer(Random(4000 + seed))`):
- * - [bigCapture]: 2-18, Few Seeds, seed 1. The screen opens on its 28th move; the player drags the
- *   29th, f2, which closes a ring round seven of the computer's dots; the computer answers; the
- *   player places one more dot.
- * - [bombAndKraken]: 4-20, the Kraken, seed 3, with the player's Bomb at j4 as its 16th move. The
- *   player taps Bomb, drags the aim to j4 and taps Bomb it: four dots go and two of the Kraken's
- *   captures are taken back. The player places i4, and the Kraken places its two dots.
+ * Each shot is a real game, as a `cli` bench stand-in and the level's computer played it with a seed
+ * (`Random(3000 + seed)` and `level.computer(Random(4000 + seed))`), stored as a [LevelRecord] line.
+ * The screen opens after some of its moves; the test then plays the player's moves as a person would:
+ * it drags each dot in, and uses each booster through its button, its aim and its note. The computer
+ * plays its recorded moves ([Replayed]). After each turn the screen's position must be the engine's
+ * after the same moves, so every run draws the same video. The shots, in the order of the shot list:
+ * ten seconds of 2-18 ending in a capture of seven; 4-20's Kraken turns and the Bomb; 4-18's Hint;
+ * 4-12's Double dot; 2-20's Wall against the Mole; 2-6's Undo; 1-10 won with three stars.
  *
- * The computer plays its moves from the record ([Replayed]), so every run draws the same video. The
- * screen is a 1280 x 600 dp screen held sideways at 1.5 px per dp: 1920 x 900, which a 180 px caption
- * band above makes a 16 : 9 frame of 1920 x 1080.
+ * The screen is a 1280 x 600 dp screen held sideways at 1.5 px per dp: 1920 x 900, which a 180 px
+ * caption band above makes a 16 : 9 frame of 1920 x 1080.
  *
  * Both clocks move on together, 32 ms a frame: the screen's and the main thread's, which the game's
  * moves wait on (A-37). Drawing a frame moves the main thread's clock on too, so each frame sets it to
- * the screen's time rather than adding 32 ms; `timing.txt` says how far it ran ahead. Each frame is
- * written as a PNG to `build/store-video/<shot>-<theme>/`; ffmpeg joins them at 31.25 frames a
- * second. Runs only when the environment variable `PINFOLD_VIDEO` is set, so CI's test runs skip it.
+ * the screen's time rather than adding 32 ms; `timing.txt` says how far it ran ahead, and the frame
+ * each move starts on. Each frame is written as a PNG to `build/store-video/<shot>-<theme>/`; ffmpeg
+ * joins them at 31.25 frames a second. Runs only when the environment variable `PINFOLD_VIDEO` is
+ * set, so CI's test runs skip it.
  */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -158,33 +159,59 @@ class StoreVideoProofTest(private val case: ThemeCase) {
         return record.actions.map { action -> (state.toMove to action).also { state = state.apply(action).state } }
     }
 
+    private lateinit var vm: GameViewModel
+    private lateinit var steps: List<Pair<Player, Action>>
+
+    /** The engine's position after each number of the record's moves, and the points each move captured. */
+    private lateinit var positions: List<String>
+    private lateinit var captured: List<Int>
+
+    /** The hint the Hint booster shows: the record's, not one the level picks afresh. */
+    private var hint: Action.Hint? = null
+    private val cues = StringBuilder()
+
+    private fun position(state: GameState) =
+        "${state.toAscii()}\n${state.toMove} ${state.score(Player.RED)}:${state.score(Player.BLUE)} " +
+            Booster.entries.joinToString(" ") { "${state.boostersLeft(Player.RED, it)}" }
+
     /**
-     * Opens the game screen on [game] after [opensAfter] moves, in this test's theme, plays [script]
-     * while taking the frames, and writes them to `build/store-video/[shot]-<theme>/`.
+     * Opens the game screen on [game] after [opensAfter] moves, in this test's theme, plays the player's
+     * moves until [until] moves have been played, holds the last picture for [end] ms, and writes the
+     * frames to `build/store-video/[shot]-<theme>/`.
      */
-    private fun record(shot: String, game: String, opensAfter: Int, script: (GameViewModel) -> Unit) {
+    private fun record(shot: String, game: String, opensAfter: Int, until: Int, end: Long = 1_500) {
         assumeTrue("records the store video's proof only when PINFOLD_VIDEO is set", System.getenv("PINFOLD_VIDEO") != null)
         out = File("build/store-video/$shot-${case.key}${if (dark) "_dark" else ""}")
         out.deleteRecursively()
         out.mkdirs()
         record = LevelRecord.parse(game)
         val level = record.level
-        val computer = sides(record).drop(opensAfter).filter { it.first == level.computer }.map { it.second }
+        steps = sides(record)
+        var state = level.newGame()
+        positions = listOf(position(state)) + record.actions.map { state = state.apply(it).state; position(state) }
+        var replay = level.newGame()
+        captured = record.actions.map { action -> replay.apply(action).also { replay = it.state }.captures.sumOf { it.points } }
+        assertEquals("the screen opens on the player's turn", Player.RED, steps[opensAfter].first)
+        val computer = steps.drop(opensAfter).filter { it.first == level.computer }.map { it.second }
         val start = levelGame(level, threatHighlight = true, now = 0).let { it.copy(record = it.record.withActions(record.actions.take(opensAfter))) }
-        val vm = GameViewModel(
+        vm = GameViewModel(
             start = start,
             nextGame = { start },
             computerFor = { Replayed(computer) },
             computerDispatcher = Dispatchers.Unconfined,
             clock = { 0L },
             placing = { PlacingMethod.DRAG },
+            hintFor = { _, _ -> hint },
             // As the app: the computer answers once the player's capture has played (motion.md, rule 2).
             holdFor = { move -> move.captures.sumOf { it.dots.size }.let { if (it == 0) 0L else Capturing.of(it).length.toLong() } },
         )
         compose.setContent {
             DotsTheme(case.theme, dark) {
                 Surface {
-                    GameScreen(vm, onToMap = {}, onRules = {}, sound = false, placing = PlacingMethod.DRAG, meetingsSkipped = FirstMeeting.entries.toSet())
+                    GameScreen(
+                        vm, onToMap = {}, onRules = {}, sound = false, placing = PlacingMethod.DRAG,
+                        guidesSkipped = true, meetingsSkipped = FirstMeeting.entries.toSet(),
+                    )
                 }
             }
         }
@@ -192,6 +219,7 @@ class StoreVideoProofTest(private val case: ThemeCase) {
         compose.waitUntil(timeoutMillis = 10_000) {
             compose.onAllNodes(hasContentDescription("Mission. ", substring = true) and hasClickAction()).fetchSemanticsNodes().isNotEmpty()
         }
+        assertEquals("the position the screen opens on", positions[opensAfter], position(vm.ui.value.state))
         val board = compose.onNodeWithTag(BOARD_TAG).fetchSemanticsNode().boundsInRoot
         boardAt = board.topLeft
         geometry = BoardGeometry(level.map.width, level.map.height, board.width, board.height)
@@ -200,55 +228,161 @@ class StoreVideoProofTest(private val case: ThemeCase) {
         screenZero = compose.mainClock.currentTime
         val began = System.nanoTime()
 
-        script(vm)
+        hold(700)
+        var next = opensAfter
+        while (next < until) {
+            val (by, action) = steps[next]
+            assertEquals("move ${next + 1} is the player's", Player.RED, by)
+            cues.append("frame $frames: move ${next + 1}, ${action.words()}\n")
+            perform(action, next)
+            next++
+            // The computer's answers, then a moment to see them.
+            var answered = next
+            while (answered < steps.size && steps[answered].first != Player.RED) answered++
+            waitFor(answered, "after move $next and the computer's answers")
+            val beat = when {
+                action !is Action.Place -> afterBooster(action)
+                (next until answered).any { captured[it] > 0 } -> 1_400L
+                answered > next -> 500L
+                captured[next - 1] > 0 -> 1_800L
+                else -> 200L
+            }
+            hold(beat)
+            next = answered
+        }
+        hold(end)
 
         val seconds = (System.nanoTime() - began) / 1e9
         File(out, "timing.txt").writeText(
             "$shot ${case.key}: $frames frames in ${"%.1f".format(seconds)} s, of which capturing ${"%.1f".format(shooting / 1e9)} s; " +
                 "red ${vm.ui.value.state.score(Player.RED)}, blue ${vm.ui.value.state.score(Player.BLUE)}; " +
-                "main thread's clock at most $ahead ms ahead, moved $shootMoves ms in all while shooting\n",
+                "main thread's clock at most $ahead ms ahead, moved $shootMoves ms in all while shooting\n$cues",
         )
     }
 
-    private fun pos(action: Action) = (action as Action.Place).pos
+    private fun Action.words() = when (this) {
+        is Action.Place -> Notation.name(pos)
+        else -> toString()
+    }
+
+    /** Frames until the screen shows the engine's position after [moves] moves; at most 8 s. */
+    private fun waitFor(moves: Int, what: String) {
+        var waited = 0L
+        while (position(vm.ui.value.state) != positions[moves]) {
+            assertTrue("the screen's position $what", waited < 8_000)
+            frame()
+            waited += STEP
+        }
+    }
+
+    private fun afterBooster(action: Action): Long = when (action) {
+        is Action.Bomb -> 1_400L
+        is Action.Wall -> 1_000L
+        is Action.Hint -> 1_400L
+        Action.Undo -> 1_200L
+        else -> 500L
+    }
+
+    /** A point near [pos] on the board, where the finger starts its drag: a different side each move. */
+    private fun near(pos: Pos, move: Int): Pos {
+        val (dx, dy) = listOf(2 to 3, -2 to 2, 1 to -3, -3 to -1, 3 to 1)[move % 5]
+        return Pos((pos.x + dx).coerceIn(0, record.level.map.width - 1), (pos.y + dy).coerceIn(0, record.level.map.height - 1))
+    }
+
+    private fun tool(booster: Booster) {
+        val name = mapOf(
+            Booster.WALL to "Wall", Booster.HINT to "Hint", Booster.BOMB to "Bomb",
+            Booster.DOUBLE_DOT to "Double dot", Booster.UNDO to "Undo",
+        ).getValue(booster)
+        compose.onNodeWithContentDescription("$name, ${vm.ui.value.state.boostersLeft(Player.RED, booster)} left").performClick()
+    }
+
+    /** The player's [action], the [move]th, as a person makes it on the screen. */
+    private fun perform(action: Action, move: Int) {
+        when (action) {
+            is Action.Place -> drag(near(action.pos, move), action.pos, 450)
+            is Action.Bomb, is Action.Wall -> {
+                val at = if (action is Action.Bomb) action.pos else (action as Action.Wall).pos
+                tool((action as Action.UseBooster).booster)
+                hold(600)
+                drag(near(at, move), at, 500)
+                hold(500)
+                compose.onNodeWithText(if (action is Action.Bomb) "Bomb it" else "Block it").performClick()
+            }
+            is Action.Hint -> {
+                hint = action
+                tool(Booster.HINT)
+                hold(800)
+                compose.onNodeWithText("Show me").performClick()
+            }
+            Action.DoubleDot -> {
+                tool(Booster.DOUBLE_DOT)
+                hold(800)
+                compose.onNodeWithText("Use it").performClick()
+            }
+            Action.Undo -> {
+                tool(Booster.UNDO)
+                hold(1_000)
+                compose.onNodeWithText("Take back").performClick()
+            }
+            else -> error("no shot plays $action")
+        }
+    }
 
     @Test
-    fun bigCapture() = record(
-        "big-capture",
+    fun opening() = record(
+        "1-opening",
         "level/2 2-18 | i3 h4 k5 j3 j6 h5 j2 k3 k6 k2 k4 k1 h3 j1 e2 i2 h6 i1 g5 g4 f4 g3 h2 f3 g2 h1 l5 l4 f2 l3 c4 d5 e5 c3 c5 b4 b3 d2",
-        opensAfter = 28,
-    ) { vm ->
-        hold(500)
-        val f2 = pos(record.actions[28])
-        drag(Pos(f2.x + 2, f2.y + 3), f2, 600)
-        // The player had 1 point from move 5; f2 closes a ring round seven of the computer's dots.
-        assertEquals("the player's score after f2", 8, vm.ui.value.state.score(Player.RED))
-        hold(2_600)
-        val next = pos(record.actions[30])
-        drag(Pos(next.x + 1, next.y + 2), next, 400)
-        hold(1_000)
-    }
+        opensAfter = 18,
+        until = 30,
+    )
 
     @Test
-    fun bombAndKraken() = record(
-        "bomb-kraken",
+    fun krakenAndBomb() = record(
+        "2-kraken-bomb",
         "level/2 4-20 | h5 g10 h4 f9 g5 i6 i3 h6 f5 e4 e5 j3 d3 k4 b4 bomb:j4 i4 d6 j5 g4 f4 h3 g3 e3 h2 f3 g2 i2 e2 h1 g1 f2 f1 j6 c3 e1 i1 j3 j2",
-        opensAfter = 15,
-    ) { vm ->
-        val bomb = (record.actions[15] as Action.Bomb).pos
-        val blueBefore = vm.ui.value.state.score(Player.BLUE)
-        hold(500)
-        compose.onNodeWithContentDescription("Bomb, 1 left").performClick()
-        hold(600)
-        drag(Pos(bomb.x + 2, bomb.y + 3), bomb, 500)
-        hold(500)
-        compose.onNodeWithText("Bomb it").performClick()
-        hold(1_400)
-        assertEquals("the bomb is used", 0, vm.ui.value.state.boostersLeft(Player.RED, Booster.BOMB))
-        assertTrue("the Kraken's captures are taken back", vm.ui.value.state.score(Player.BLUE) < blueBefore)
-        val i4 = pos(record.actions[16])
-        drag(Pos(i4.x - 1, i4.y + 3), i4, 400)
-        hold(2_800)
-        assertEquals("the Kraken placed its two dots", record.actions[18], Action.Place(vm.ui.value.state.lastPlaced(Player.BLUE)!!))
-    }
+        opensAfter = 6,
+        until = 19,
+    )
+
+    @Test
+    fun hint() = record(
+        "3-hint",
+        "level/2 4-18 | f4 i5 j6 k6 i6 l6 l5 j7 m6 i7 h6 i4 j3 h5 g5 i3 e3 g4 i2 h3 f3 j2 k3 h2 i1 g2 h1 f2 e1 e2 g1 c4 f1 d3 hint:d2 d2 c3 d1 c2 b3 c5 d6",
+        opensAfter = 30,
+        until = 39,
+    )
+
+    @Test
+    fun doubleDot() = record(
+        "4-double-dot",
+        "level/2 4-12 | e3 f4 c5 f5 d6 e6 f6 g4 g5 g3 f3 h4 i4 h3 j3 i3 e7 g6 h5 f7 h6 i5 i6 k6 g7 f8 g8 e9 i2 f10 double-dot g2 h2 f9 c11 e8 h7 j6 j7",
+        opensAfter = 26,
+        until = 36,
+    )
+
+    @Test
+    fun wall() = record(
+        "5-wall",
+        "level/2 2-20 | j2 i3 i4 k2 l3 i2 j1 h3 k1 h2 h4 l2 j5 i5 h5 wall:i6 k5 l4 j6 h6 k6 l5 m4",
+        opensAfter = 13,
+        until = 22,
+    )
+
+    @Test
+    fun undo() = record(
+        "6-undo",
+        "level/2 2-6 | c7 b8 c5 b4 b5 b7 b3 a4 d2 e3 e2 c2 b2 c1 e1 a3 f3 e4 f4 d5 b6 a5 d7 d6 c6 a6 e7 e6 g9 e8 h10 f7 undo f7 e5 g3 f6 h2",
+        opensAfter = 28,
+        until = 35,
+    )
+
+    @Test
+    fun won() = record(
+        "7-won",
+        "level/2 1-10 | e5 g2 g3 e3 f5",
+        opensAfter = 2,
+        until = 5,
+        end = 4_500,
+    )
 }
