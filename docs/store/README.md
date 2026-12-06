@@ -116,7 +116,7 @@ screen, put another screenshot name in `SCREENS` in `draw.py`. Any name in
 
 ## The video
 
-The store video is a 30-second landscape video, 1920 x 1080, recorded from the game itself by a
+The store video is a landscape video of about a minute, 1920 x 1080, recorded from the game itself by a
 test that plays real games frame by frame. It has no status bar and no fingers, and it plays as a
 normal YouTube video, not as a Short.
 
@@ -144,11 +144,12 @@ an upload with a square or vertical frame, up to three minutes long, becomes a S
 since 15 October 2024). To keep a video out of Shorts, YouTube says to use a wider frame, such as
 16:9. Play's help names no rule for Shorts either way.
 
-**So the video is 16:9.** A 30-second portrait video becomes a Short, which is what happened to
+**So the video is 16:9.** A short portrait video becomes a Short, which is what happened to
 the first phone recording. A 16:9 video never does. The game has a real sideways layout (A-47):
 the board in the middle at full height, the opponent at the left, the player and the boosters at
-the right. So a 16:9 frame shows the game itself, with no bars. It ends at 30 seconds, so the
-whole video autoplays.
+the right. So a 16:9 frame shows the game itself, with no bars. It runs about a minute, to show
+longer play and every booster. Only its first 30 seconds autoplay, so those hold the strongest
+moments; the rest plays for players who tap the video.
 
 ### How it is recorded
 
@@ -179,8 +180,8 @@ replay its recorded moves:
 <img src="video/proof-frames.png" width="720" alt="Nine frames. Top row: the same seven-dot capture with +7 and Seven at once! in Notebook, Star chart and Neon arcade dark. Middle row, Notebook, and bottom row, Neon arcade dark: the Bomb aimed at j4 with its plus and the Bomb it note, the blast, and the board after it">
 
 [`video/proof-edit.mp4`](video/proof-edit.mp4) is those two shots edited as the video will be, with
-captions, fades, the game's map music and the end card: 13 seconds. In CI each frame takes about 0.1 s to draw and
-save, so a 5-second shot takes about 20 s. Both shots in all three themes take about 4 minutes,
+captions, fades, the game's map music and the end card: 13 seconds. In CI each frame takes about
+0.1 s to draw and save, so a 5-second shot takes about 20 s. Both shots in all three themes take about 4 minutes,
 and ffmpeg joins a shot in 3 seconds. To run the proof (it needs the Android SDK, so in practice
 CI):
 
@@ -205,40 +206,54 @@ What the proof showed, for the recorder:
 
 ### The shot list
 
-Every shot is a real game: the strong stand-in (`cli bench`, STRONG, seeded `3000 + seed`) against
-the level's own computer (`level.computer(Random(4000 + seed))`). It is stored as a `LevelRecord`
-line, which replays to the same position every time. "Opens after" is the move the screen opens
-on; the shot plays the moves after it. The captions are the screenshot captions.
+Every shot is a real game: a `cli bench` stand-in (STRONG, or AVERAGE or WEAK where its line says
+so; seeded `3000 + seed`) against the level's own computer (`level.computer(Random(4000 + seed))`).
+Each is stored as a `LevelRecord` line, which replays to the same position every time. "Opens
+after" is the move the screen opens on; the shot plays the moves after it. The captions are the
+screenshot captions.
 
 | Seconds | Shot | Game and moves | Caption |
 | --- | --- | --- | --- |
-| 0 to 6 | **A big capture.** The player drags f2: the ring closes round seven dots, "+7 Seven at once!", the face falls. | 2-18, seed 1; opens after 28, plays move 29 (f2) and the computer's l3 | Trap their dots in your ring |
-| 6 to 10 | **A few quick turns.** The player's g5 lights up a threat on three dots; the computer escapes at g4. f4 threatens four; it escapes at g3. | 2-18, seed 1; opens after 18, plays moves 19 to 22 | none, the first caption fades |
+| 0 to 10 | **Real play, then a big capture.** Ten seconds of one game: the player's g5 lights up a threat on three dots and the computer escapes at g4; f4 threatens four and it escapes at g3; then the player builds up and f2 closes a ring round seven dots, "+7 Seven at once!", and the face falls. | 2-18, seed 1; opens after 18, plays moves 19 to 30 | Trap their dots in your ring |
 | 10 to 15 | **A boss turn.** The Kraken places two dots a turn; the first captures two of the player's, and its face turns smug. | 4-20, seed 3; opens after 6, plays moves 7 to 9 | Bosses that bend the rules |
-| 15 to 21 | **The Bomb.** Aimed by drag at j4: four dots go and two of the Kraken's captures come undone. The Kraken answers with two dots. | 4-20, seed 3, the Bomb game below; opens after 15, plays moves 16 to 19 | Boosters for the tight spots |
-| 21 to 25 | **The same capture in two other looks.** The big capture's ring closing, in Star chart, then Neon arcade dark. | 2-18, seed 1, as the first shot | Paper, stars or neon, light or dark |
-| 25 to 28 | **"You won!" with three stars.** The player's f5 captures the marked dot, and the stars stamp in. | 1-10, seed 0; opens after 4, plays move 5 (f5) | 75 levels in four worlds |
-| 28 to 30 | **The end card:** the Pinfold logo on notebook paper. | | |
+| 15 to 21 | **Bomb.** Aimed by drag at j4: four dots go and two of the Kraken's captures come undone. The Kraken answers with two dots. | 4-20 Bomb; opens after 15, plays moves 16 to 19 | Boosters for the tight spots |
+| 21 to 26 | **Hint.** The player taps Hint and d2 is circled twice; the dot there captures twelve. | 4-18, seed 1; opens after 34, plays moves 35 and 36 | Boosters for the tight spots |
+| 26 to 30 | **The same capture in two other looks.** The seven-dot ring closing, in Star chart, then Neon arcade dark. | 2-18, seed 1, move 29, as the first shot | Paper, stars or neon, light or dark |
+| 30 to 36 | **Double dot.** Two dots in one turn, g2 and h2, close a ring round eight. | 4-12, seed 9; opens after 30, plays moves 31 to 34 | Boosters for the tight spots |
+| 36 to 41 | **Wall.** The Mole could close a ring round three of the player's dots at i6; the player walls i6 off and plays on, and the Mole captures nothing. | 2-20, seed 5; opens after 15, plays moves 16 to 18 | Boosters for the tight spots |
+| 41 to 48 | **Undo.** The player's h10 lets the computer close a ring round eight at f7, and its face turns smug. Undo rubs out both moves, and the player takes f7 first. | 2-6, seed 3, the weak stand-in; opens after 30, plays moves 31 to 35 | Boosters for the tight spots |
+| 48 to 53 | **"You won!" with three stars.** The player's f5 captures the marked dot, and the stars stamp in. | 1-10, seed 0; opens after 4, plays move 5 (f5) | 75 levels in four worlds |
+| 53 to 55 | **The end card:** the Pinfold logo on notebook paper. | | |
 
-The games, as `LevelRecord` lines, each up to the last move a shot plays:
+The games, as `LevelRecord` lines, each up to the last move a shot plays or a little after:
 
 ```text
-2-18 seed 1, moves 1 to 38:  level/2 2-18 | i3 h4 k5 j3 j6 h5 j2 k3 k6 k2 k4 k1 h3 j1 e2 i2 h6 i1 g5 g4 f4 g3 h2 f3 g2 h1 l5 l4 f2 l3 c4 d5 e5 c3 c5 b4 b3 d2
-4-20 seed 3, moves 1 to 9:   level/2 4-20 | h5 g10 h4 f9 g5 i6 i3 h6 f5
-4-20 Bomb, moves 1 to 19:    level/2 4-20 | h5 g10 h4 f9 g5 i6 i3 h6 f5 e4 e5 j3 d3 k4 b4 bomb:j4 i4 d6 j5
-1-10 seed 0, moves 1 to 5:   level/2 1-10 | e5 g2 g3 e3 f5
+2-18 seed 1:          level/2 2-18 | i3 h4 k5 j3 j6 h5 j2 k3 k6 k2 k4 k1 h3 j1 e2 i2 h6 i1 g5 g4 f4 g3 h2 f3 g2 h1 l5 l4 f2 l3 c4 d5 e5 c3 c5 b4 b3 d2
+4-20 seed 3:          level/2 4-20 | h5 g10 h4 f9 g5 i6 i3 h6 f5
+4-20 Bomb:            level/2 4-20 | h5 g10 h4 f9 g5 i6 i3 h6 f5 e4 e5 j3 d3 k4 b4 bomb:j4 i4 d6 j5
+4-18 seed 1, AVERAGE: level/2 4-18 | f4 i5 j6 k6 i6 l6 l5 j7 m6 i7 h6 i4 j3 h5 g5 i3 e3 g4 i2 h3 f3 j2 k3 h2 i1 g2 h1 f2 e1 e2 g1 c4 f1 d3 hint:d2 d2 c3 d1 c2 b3 c5 d6
+4-12 seed 9:          level/2 4-12 | e3 f4 c5 f5 d6 e6 f6 g4 g5 g3 f3 h4 i4 h3 j3 i3 e7 g6 h5 f7 h6 i5 i6 k6 g7 f8 g8 e9 i2 f10 double-dot g2 h2 f9 c11 e8 h7 j6 j7
+2-20 seed 5, AVERAGE: level/2 2-20 | j2 i3 i4 k2 l3 i2 j1 h3 k1 h2 h4 l2 j5 i5 h5 wall:i6 k5 l4 j6 h6 k6 l5 m4
+2-6 seed 3, WEAK:     level/2 2-6 | c7 b8 c5 b4 b5 b7 b3 a4 d2 e3 e2 c2 b2 c1 e1 a3 f3 e4 f4 d5 b6 a5 d7 d6 c6 a6 e7 e6 g9 e8 h10 f7 undo f7 e5 g3 f6 h2
+1-10 seed 0:          level/2 1-10 | e5 g2 g3 e3 f5
 ```
+
+In each booster game the stand-in and the computer chose every move except the booster and the
+move that uses it: the hinted point, the Double dot's two points, and, after Undo, the point the
+computer had used. Both sides play on from there. The Undo game uses the weak stand-in,
+because only a weaker player gives the computer a ring of eight. In a level only the boosters it
+allows can be used; 4-06, 4-12, 4-18 and 4-20 allow all five. The Hint shot needs the recorder to
+show the hint the record holds (d2), since the app's hint may pick another good point.
 
 The Bomb game is the seed-3 game with the Bomb played at move 16, and both sides playing on from
 there. The Kraken plays two dots a turn, so its moves come in pairs (2 and 3, 5 and 6, 8 and 9).
 The shots are recorded with Threat highlights on (Settings), so the threat rings show. The map is
 left out: it has no sideways layout, so it would stretch across a 16:9 frame. The game starts at
-second 0 with no title card, because Google asks for real play early and
-short title screens.
+second 0 with no title card, because Google asks for real play early and short title screens.
 
 ### The edit
 
-- **Shape:** 1920 x 1080, 30 frames a second, H.264 with AAC sound in an MP4, 30 seconds.
+- **Shape:** 1920 x 1080, 30 frames a second, H.264 with AAC sound in an MP4, about 60 seconds.
 - **Captions:** Caveat Bold, paper white on the blue squared band of the screenshots, 180 pixels
   high at the top. Each shows for the length of its shot and fades in and out.
 - **Music:** one of the game's own tracks (`app/src/main/assets/audio/`), 10 dB down, faded in and
@@ -246,7 +261,8 @@ short title screens.
 - **Joins:** 0.4-second fades between shots.
 - **Tools:** Python with Pillow draws the bands and the end card, as `draw.py` does for the
   screenshots. ffmpeg places the bands, joins the shots and adds the music. The ffmpeg Homebrew
-  installs cannot draw text itself (it has no `drawtext`), so the text is drawn as pictures. The proof's edit took 3 seconds.
+  installs cannot draw text itself (it has no `drawtext`), so the text is drawn as pictures. The
+  proof's edit took 3 seconds.
 
 The recorder writes the frames, and the edit script makes the video from them. One workflow run
 does both and uploads the video, so after a change to the game the video is made again with one
