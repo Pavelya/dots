@@ -41,7 +41,8 @@ object Credits {
      * A library built into the app. [modules] are what it covers, checked against the app's
      * dependencies: whole Maven groups (`androidx.core`) or single modules
      * (`com.google.firebase:firebase-crashlytics`), when one group holds libraries with different
-     * names or licences.
+     * names or licences. No two libraries cover the same group (CreditsTest), so leaving one out
+     * of the list always fails the test.
      */
     data class Library(val name: String, val licence: Licence, val modules: List<String>)
 
@@ -121,8 +122,9 @@ object Credits {
         Library("AndroidX Navigation", Licence.APACHE_2, listOf("androidx.navigation")),
         Library("AndroidX DataStore", Licence.APACHE_2, listOf("androidx.datastore")),
         Library("AndroidX WorkManager", Licence.APACHE_2, listOf("androidx.work")),
-        Library("Google Play In-App Review", Licence.PLAY_CORE_TERMS, listOf("com.google.android.play")),
-        Library("Google Play Age Signals", Licence.ANDROID_SDK, listOf("com.google.android.play")),
+        // The two Play libraries share a Maven group but not a licence, so each names its module.
+        Library("Google Play In-App Review", Licence.PLAY_CORE_TERMS, listOf("com.google.android.play:review")),
+        Library("Google Play Age Signals", Licence.ANDROID_SDK, listOf("com.google.android.play:age-signals")),
         Library("Google Play Billing Library", Licence.ANDROID_SDK, listOf("com.android.billingclient")),
         Library("Google Mobile Ads SDK", Licence.ANDROID_SDK, listOf("com.google.android.gms")),
         Library("Google User Messaging Platform", Licence.ANDROID_SDK, listOf("com.google.android.ump")),
