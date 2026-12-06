@@ -46,6 +46,20 @@ class CreditsTest {
     }
 
     @Test
+    fun `no two libraries in the credits cover the same group`() {
+        // Google Play In-App Review and Age Signals once both named com.google.android.play, so
+        // dropping either row left the test passing, and its licence unlisted. A whole group may
+        // appear in one row only, and then no other row may name a module in it.
+        val modules = Credits.libraries.flatMap { it.modules }
+        val shared = modules.filterNot { ':' in it }.distinct().mapNotNull { group ->
+            val rows = Credits.libraries.filter { library -> library.modules.any { it.substringBefore(':') == group } }
+            if (rows.size > 1) "$group: ${rows.joinToString { it.name }}" else null
+        }
+        assertEquals("Groups that more than one row of Credits.libraries covers", emptyList<String>(), shared)
+        assertEquals("Modules named twice in Credits.libraries", modules.distinct(), modules)
+    }
+
+    @Test
     fun `the store build's own libraries are among those checked`() {
         // Firebase is added with releaseImplementation (decisions 0032, 0033) and once went
         // unchecked, because only `implementation` lines were read.
