@@ -171,6 +171,8 @@ computer's tier, its head start (dots already on the board), the board size and 
   | 3 Night sky | 20 | Holes: lakes whose shore is border, open holes, round boards; the bomb and double dot boosters | Comet: a double move every 4th turn, and 2 dots more | [`world-3.md`](docs/design/world-3.md) |
   | 4 Sea | 20 | Rocks (blocked points) and pearls (bonus points) | Kraken: two dots every turn, one in each half | [`world-4.md`](docs/design/world-4.md) |
 
+- **New worlds** are made the way [`new-world.md`](docs/design/new-world.md) says: research,
+  materials, design, build.
 - **Worlds open with the boss and stars** (decision 0022). A world opens when the previous world's
   last level, its boss, is passed and the player has enough stars in total: World 2 at 20, World 3
   at 45, World 4 at 75. Inside a world, each level opens when the one before it is passed.

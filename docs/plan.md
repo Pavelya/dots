@@ -32,6 +32,7 @@ Each phase is a milestone. Its issues hold the task cards: goal, dependencies, s
 | [7 Online](https://github.com/Pavelya/dots/milestone/9) | After the launch: leaderboards, achievements and the Play Games backup first (decision 0037), then games with friends, turn by turn. Ranked games only once enough people play (decision 0014). Online games use the pure rules, without boosters. |
 | [8 Quality](https://github.com/Pavelya/dots/milestone/10) | Test coverage, speed on a cheap phone, accessibility, play-tests, crash reports, analytics, offline play. It runs beside phases 3 to 7 and must pass before the closed test. |
 | [9 Release](https://github.com/Pavelya/dots/milestone/11) | Play Console, release signing, privacy policy, age rating, store listing, the closed test, the launch and the work after it. |
+| [10 Worlds](https://github.com/Pavelya/dots/milestone/12) | New worlds after the launch, one every 1 to 2 months (decision 0015), each made the way [`design/new-world.md`](design/new-world.md) says: research, materials, design, build. Each world has a tracking card from the "New world" template. |
 
 [F Foundation](https://github.com/Pavelya/dots/milestone/1) holds work on the repository itself
 (CI, workflow, docs).
