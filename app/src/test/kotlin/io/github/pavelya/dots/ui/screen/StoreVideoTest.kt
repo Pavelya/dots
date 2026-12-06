@@ -286,10 +286,9 @@ class StoreVideoTest(private val shot: Shot) {
         boardAt = board.topLeft
         geometry = BoardGeometry(level.map.width, level.map.height, board.width, board.height)
         compose.mainClock.autoAdvance = false
-        // From here on a redraw waits for the main thread's clock to reach the next 16 ms frame, as on
-        // a phone, rather than moving the clock on itself (see the class's comment).
-        ShadowChoreographer.setFrameDelay(Duration.ofMillis(16))
-        ShadowChoreographer.setPaused(true)
+        // A redraw moves the main thread's clock on by this much (see the class's comment). Pausing the
+        // Choreographer instead would stop it: Compose's test waits for a Choreographer frame when idle.
+        ShadowChoreographer.setFrameDelay(Duration.ofMillis(1))
         looperZero = SystemClock.uptimeMillis()
         screenZero = compose.mainClock.currentTime
         val began = System.nanoTime()
