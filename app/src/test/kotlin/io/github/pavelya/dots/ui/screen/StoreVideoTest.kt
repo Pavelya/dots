@@ -145,6 +145,9 @@ class StoreVideoTest(private val shot: Shot) {
 
     /** One video frame: the screen's clock on by [STEP], the main thread's set to the same time, then the screen as it is. */
     private fun frame() {
+        // What moved the main thread's clock since the last frame: a touch, or the picture taken.
+        val jumped = SystemClock.uptimeMillis() - (looperZero + compose.mainClock.currentTime - screenZero)
+        if (jumped > 1) log.append("frame $frames: the main thread's clock had run $jumped ms ahead\n")
         compose.runOnUiThread { Snapshot.sendApplyNotifications() }
         compose.mainClock.advanceTimeBy(STEP)
         val target = looperZero + (compose.mainClock.currentTime - screenZero)
@@ -263,8 +266,6 @@ class StoreVideoTest(private val shot: Shot) {
             // As the app: the computer answers once the player's capture has played (motion.md, rule 2).
             holdFor = { move -> holdFor(move.captures.sumOf { it.dots.size }) },
         )
-        // A redraw moves the main thread's clock on by this much (see the class's comment).
-        ShadowChoreographer.setFrameDelay(Duration.ofMillis(1))
         compose.setContent {
             DotsTheme(shot.theme, shot.dark) {
                 Surface {
@@ -285,6 +286,10 @@ class StoreVideoTest(private val shot: Shot) {
         boardAt = board.topLeft
         geometry = BoardGeometry(level.map.width, level.map.height, board.width, board.height)
         compose.mainClock.autoAdvance = false
+        // From here on a redraw waits for the main thread's clock to reach the next 16 ms frame, as on
+        // a phone, rather than moving the clock on itself (see the class's comment).
+        ShadowChoreographer.setFrameDelay(Duration.ofMillis(16))
+        ShadowChoreographer.setPaused(true)
         looperZero = SystemClock.uptimeMillis()
         screenZero = compose.mainClock.currentTime
         val began = System.nanoTime()
