@@ -116,43 +116,175 @@ screen, put another screenshot name in `SCREENS` in `draw.py`. Any name in
 
 ## The video
 
-Play shows the video on top of the feature graphic, and autoplays its first 30 seconds without
-sound. Google's rules: the game itself within the first 10 seconds, at least 80% real play, no
-fingers on a phone, no black bars beside a portrait video, the same word rules as the screenshots.
-On YouTube it must be public or unlisted, without ads, not age-restricted and embeddable.
+The store video is a landscape video of about 75 seconds, 1920 x 1080, recorded from the game itself by a
+test that plays real games frame by frame. It has no status bar and no fingers, and it plays as a
+normal YouTube video, not as a Short.
 
-**Shot list** (portrait, 30 seconds; captions are the screenshot captions):
+<img src="video/proof-big-capture.gif" width="720" alt="Five seconds of the game held sideways under a blue band that says Trap their dots in your ring: the player's dot closes a red ring round seven blue dots, +7 and Seven at once! appear, the computer's face says Ouch!, and the computer answers">
 
-| Seconds | Shot | Where in the game |
-| --- | --- | --- |
-| 0 to 4 | A red ring closes around a group of blue dots, the capture fills | Level 1-7, the eighth capture |
-| 4 to 9 | A few quick turns: dots go down, a threat lights up, the other side escapes | Any World 1 level |
-| 9 to 14 | A boss turn: the Kraken places two dots, its face reacts | Level 4-20 |
-| 14 to 18 | A bomb or wall booster dragged onto the board | A level that allows them |
-| 18 to 22 | The map scrolls through a world to the next level | Map, World 2 or 3 |
-| 22 to 26 | The same capture in Star chart, then Neon arcade | Settings > Theme, then a level |
-| 26 to 30 | "You won!" with three stars, then the logo on paper | The result of any won level |
+### Google's and YouTube's rules
 
-**How to make it.**
+From [Play Console Help: preview assets](https://support.google.com/googleplay/android-developer/answer/9866151),
+"Preview video":
 
-1. **Record.** On the phone, turn on Do not disturb, and set Settings > Developer options >
-   Demo mode (it shows a full battery and clean status bar). Then either use the phone's own
-   screen recorder (quick settings > Screen record, without touches shown), or from a computer:
-   `adb shell screenrecord --bit-rate 16000000 /sdcard/pinfold-1.mp4` (stops after 3 minutes or
-   on Ctrl+C), then `adb pull /sdcard/pinfold-1.mp4`. Record each shot several times and keep the
-   best take.
-2. **Edit** in [Shotcut](https://shotcut.org) (free): a new project at **Vertical HD 30 fps**
-   (1080 x 1920). Cut each take to its seconds, add the captions as text in Caveat (in
-   `app/src/main/res/font/`), white on a blue band like the screenshots. For sound, use one of the
-   game's own music tracks (`docs/design/sound.md`, Music), quiet, so the video also works muted.
-   Export as H.264 MP4. [DaVinci Resolve](https://www.blackmagicdesign.com/products/davinciresolve)
-   works too.
-3. **Upload** to YouTube (the owner's channel). Visibility **Unlisted**. Audience: **No, it's not
+- **Landscape or portrait.** "Both orientations are supported on the store listing page." Choose
+  the one that best matches the app. A portrait video must not have black bars at its sides.
+- **The first 30 seconds count.** The video may autoplay inline, muted, for up to 30 seconds. So
+  keep it short, and add captions: most people see it without sound.
+- **Real play, early.** At least 80% of the video shows the app as players use it, starting within
+  the first 10 seconds. Title screens and logos are kept short.
+- **No hands.** No people tapping a device, unless the game is played off the device.
+- **On YouTube** the video is public or unlisted (never private), not age-restricted, embeddable,
+  and has no ads (monetization off). Play takes one video's URL: no playlist, channel or time code.
+- **For games** Play strongly recommends a video, and needs one to show the game in some places,
+  such as the large video rows of recommended games.
+
+From [YouTube Help: three-minute Shorts](https://support.google.com/youtube/answer/15424877):
+an upload with a square or vertical frame, up to three minutes long, becomes a Short (uploads
+since 15 October 2024). To keep a video out of Shorts, YouTube says to use a wider frame, such as
+16:9. Play's help names no rule for Shorts either way.
+
+**So the video is 16:9.** A short portrait video becomes a Short, which is what happened to
+the first phone recording. A 16:9 video never does. The game has a real sideways layout (A-47):
+the board in the middle at full height, the opponent at the left, the player and the boosters at
+the right. So a 16:9 frame shows the game itself, with no bars. It runs about 75 seconds, to show
+longer play and every booster. Only its first 30 seconds autoplay, so those hold the strongest
+moments; the rest plays for players who tap the video.
+
+### How it is recorded
+
+Three ways were compared. Each plays the same real games:
+
+| | A. App frames in a test (chosen) | B. A scripted game on an emulator, `adb shell screenrecord` | C. A demo mode on a real phone, the phone's own recorder |
+| --- | --- | --- | --- |
+| Picture | The app's own drawing code, as in the store screenshots: the real fonts, rings, glow and faces, at exactly 1920 x 1080 | The emulator's; CI runners have no graphics chip, so it draws in software and can drop frames | The best: the phone's own screen |
+| Status bar and fingers | None: only the app is drawn | Needs a debug switch for full screen, or Demo mode | Needs a debug switch for full screen and Demo mode; no fingers if the script plays |
+| The same every run | Yes: fixed games, and the clock moves one frame at a time | No: it runs in real time, so frame timing varies | No, and each run needs the owner and the phone |
+| Runs in CI | Yes, in the normal Linux runner | Possible: Linux runners can run an emulator, but it is slow to start and often flaky | No |
+| A Bomb aimed by drag | Yes: the test's finger drags, and the guides draw | Yes, from a test | Needs the script |
+| App code | None: a test only | A debug-only demo switch | A debug-only demo mode |
+| Sound | None in the frames; music is added in the edit | None: `screenrecord` records no sound | The phone can record the game's sound |
+
+**A gives the best picture for the least work,** and it is the only one that gives the same video
+every time, so the video can be made again after the game changes.
+
+**The proof.** [`StoreVideoProofTest`](../../app/src/test/kotlin/io/github/pavelya/dots/ui/screen/StoreVideoProofTest.kt)
+records every shot of the shot list below in each of the three themes. Each shot opens the real
+game screen and view model in the middle of a recorded game. The test then plays the player's
+moves as a person would: it drags each dot in, and uses each booster through its button, its aim
+and its note. The computer replays its recorded moves. After every turn the screen's position must
+be the engine's after the same moves, or the test fails.
+
+<img src="video/proof-frames.png" width="720" alt="Nine frames. Top row: the same seven-dot capture with +7 and Seven at once! in Notebook, Star chart and Neon arcade dark. Middle row, Notebook, and bottom row, Neon arcade dark: the Bomb aimed at j4 with its plus and the Bomb it note, the blast, and the board after it">
+
+[`video/proof-edit.mp4`](video/proof-edit.mp4) is those shots edited as the video will be, with
+captions, fades, the game's map music and the end card: 78 seconds, 6 MB. In CI each frame takes
+about 0.1 s to draw and save, so a 10-second shot takes about 30 s. All seven shots in all three
+themes take about 10 minutes, and ffmpeg joins the whole edit in 16 seconds. To run the proof (it
+needs the Android SDK, so in practice CI):
+
+```sh
+PINFOLD_VIDEO=1 ./gradlew :app:testDebugUnitTest --tests '*.StoreVideoProofTest'
+# frames in app/build/store-video/<shot>-<theme>/f0000.png ...; each shot:
+ffmpeg -framerate 31.25 -i app/build/store-video/1-opening-notebook/f%04d.png -r 30 \
+  -c:v libx264 -crf 16 -pix_fmt yuv420p 1-opening-notebook.mp4
+```
+
+What the proof showed, for the recorder:
+
+- **A booster is tapped once it can be used.** Its button does nothing while the computer's
+  move is still playing out, so the test waits for the booster to be usable, frame by frame.
+- **The Hint shows the record's hint.** The app's Hint may pick another good point, so the test
+  hands the view model the hint the record holds.
+- **A level ends as soon as its mission can no longer be met.** An Undo game must leave the level
+  open after the computer's capture, or "Not this time" covers the board and there is nothing to
+  undo.
+- **Two clocks.** The game's own waits (the computer's 500 ms, the hold for a capture) run on the
+  main thread's clock, not the screen's (A-37). Taking a frame moves the main thread's clock on
+  about 15 ms. So each frame sets the main thread's clock to the screen's time; adding 32 ms
+  instead let the computer answer in the middle of the big capture. A tap on a button still moves
+  it about 100 ms ahead, once.
+- **Frame rate.** The screen's clock steps 16 ms, so a frame every 32 ms gives 31.25 frames a
+  second; ffmpeg turns that into 30.
+- **The window** is a 1280 x 600 dp screen at 1.5 pixels per dp: 1920 x 900 for the game, under a
+  180-pixel caption band, 16.7% of the height, the share the screenshots use.
+
+### The shot list
+
+Every shot is a real game: a `cli bench` stand-in (STRONG, or AVERAGE or WEAK where its line says
+so; seeded `3000 + seed`) against the level's own computer (`level.computer(Random(4000 + seed))`).
+Each is stored as a `LevelRecord` line, which replays to the same position every time. "Opens
+after" is the move the screen opens on; the shot plays the moves after it. The captions are the
+screenshot captions, except that each booster's shot names the booster and what it does, in the
+words the game uses for it.
+
+| Seconds | Shot | Game and moves | Caption |
+| --- | --- | --- | --- |
+| 0 to 12 | **Real play, then a big capture.** The player's g5 lights up a threat on three dots and the computer escapes at g4; f4 threatens four and it escapes at g3; then the player builds up and f2 closes a ring round seven dots, "+7 Seven at once!", and the face falls. | 2-18 seed 1, Notebook; opens after 18, plays moves 19 to 30 | Trap their dots in your ring |
+| 12 to 22 | **A boss's turns.** The Kraken places two dots a turn; its first pair captures two of the player's dots. Three turns of play. | 4-20 seed 3, Neon arcade dark; opens after 6, plays moves 7 to 15 | Bosses that bend the rules |
+| 22 to 27 | **Bomb.** Aimed by drag at j4: four dots go and two of the Kraken's captures come undone. The player plays on, and the Kraken answers with two dots. | The same game, moves 16 to 19 | Bomb clears their dots in a + |
+| 27 to 35 | **Hint.** Two turns of play; then the player taps Hint and d2 is circled; the dot there captures twelve, "Twelve at once!". | 4-18 seed 1, Notebook; opens after 30, plays moves 31 to 37 | Hint shows your best move |
+| 35 to 42 | **The same capture in two other looks.** The seven-dot ring closing, in Star chart, then Neon arcade dark. | 2-18 seed 1, moves 29 and 30, as the first shot | Paper, stars or neon, light or dark |
+| 42 to 51 | **Double dot.** A turn of play; then two dots in one turn, g2 and h2, close a ring round eight, "Eight at once!". | 4-12 seed 9, Star chart; opens after 26, shown from move 29 to 36 | Double dot: two dots in one turn |
+| 51 to 60 | **Wall.** The Mole threatens a ring round three of the player's dots at i6; the player walls i6 off, plays on and captures one. | 2-20 seed 5, Notebook; opens after 13, plays moves 14 to 22 | Wall blocks one point |
+| 60 to 69 | **Undo.** The player's e4 lets the Mole close a ring round seven at h5, "Seven at once!"; its face asks "Take it back?". Undo rubs out e4 and the ring, and the player takes h5 first. | 2-20 seed 10, Notebook; opens after 30, shown from move 34 to 40 | Undo takes back a bad move |
+| 69 to 76 | **"You won!" with three stars.** The player's f5 captures the marked dot, and the stars stamp in. | 1-10 seed 0, Notebook; opens after 2, plays moves 3 to 5 | 75 levels in four worlds |
+| 76 to 78 | **The end card:** the Pinfold logo on notebook paper. | | |
+
+The games, as `LevelRecord` lines, each up to the last move a shot plays or a little after:
+
+```text
+2-18 seed 1:            level/2 2-18 | i3 h4 k5 j3 j6 h5 j2 k3 k6 k2 k4 k1 h3 j1 e2 i2 h6 i1 g5 g4 f4 g3 h2 f3 g2 h1 l5 l4 f2 l3 c4 d5 e5 c3 c5 b4 b3 d2
+4-20 seed 3, Bomb:      level/2 4-20 | h5 g10 h4 f9 g5 i6 i3 h6 f5 e4 e5 j3 d3 k4 b4 bomb:j4 i4 d6 j5 g4 f4 h3 g3 e3 h2 f3 g2 i2 e2 h1 g1 f2 f1 j6 c3 e1 i1 j3 j2
+4-18 seed 1, AVERAGE:   level/2 4-18 | f4 i5 j6 k6 i6 l6 l5 j7 m6 i7 h6 i4 j3 h5 g5 i3 e3 g4 i2 h3 f3 j2 k3 h2 i1 g2 h1 f2 e1 e2 g1 c4 f1 d3 hint:d2 d2 c3 d1 c2 b3 c5 d6
+4-12 seed 9:            level/2 4-12 | e3 f4 c5 f5 d6 e6 f6 g4 g5 g3 f3 h4 i4 h3 j3 i3 e7 g6 h5 f7 h6 i5 i6 k6 g7 f8 g8 e9 i2 f10 double-dot g2 h2 f9 c11 e8 h7 j6 j7
+2-20 seed 5, AVERAGE:   level/2 2-20 | j2 i3 i4 k2 l3 i2 j1 h3 k1 h2 h4 l2 j5 i5 h5 wall:i6 k5 l4 j6 h6 k6 l5 m4
+2-20 seed 10, WEAK:     level/2 2-20 | l4 k5 j5 l5 k6 l6 i5 i4 j6 k7 l7 l9 l8 m10 m6 k12 j11 j12 l12 l13 j10 k9 m12 k8 k13 j9 m11 j7 i6 i8 j8 i7 h7 h6 g6 e4 h5 undo h5 g8 f9 i9 d9 i10
+1-10 seed 0:            level/2 1-10 | e5 g2 g3 e3 f5
+```
+
+In each booster game the stand-in and the computer chose every move except the booster and the
+move that uses it: the hinted point, the Double dot's two points, and, after Undo, the point the
+computer had used. Both sides play on from there. The Undo game uses the weak stand-in,
+because only a weaker player gives the computer a ring of seven. In a level only the boosters it
+allows can be used; 4-06, 4-12, 4-18 and 4-20 allow all five. The Hint shot needs the recorder to
+show the hint the record holds (d2), since the app's hint may pick another good point.
+
+The Bomb game is the seed-3 game with the Bomb played at move 16, and both sides playing on from
+there. The Kraken plays two dots a turn, so its moves come in pairs (2 and 3, 5 and 6, 8 and 9).
+The Mole plays two dots every fifth turn (moves 10 and 11 of seed 5; 32 and 33 of seed 10).
+The shots are recorded with Threat highlights on (Settings), so the threat rings show. The map is
+left out: it has no sideways layout, so it would stretch across a 16:9 frame. The game starts at
+second 0 with no title card, because Google asks for real play early and short title screens.
+
+### The edit
+
+- **Shape:** 1920 x 1080, 30 frames a second, H.264 with AAC sound in an MP4, about 75 seconds.
+- **Captions:** Caveat Bold, paper white on the blue squared band of the screenshots, 180 pixels
+  high at the top. Each shows for the length of its shot and fades in and out.
+- **Music:** one of the game's own tracks (`app/src/main/assets/audio/`), 10 dB down, faded in and
+  out. The video must also work muted, so the captions carry the message.
+- **Joins:** 0.4-second fades between shots.
+- **Tools:** Python with Pillow draws the bands and the end card, as `draw.py` does for the
+  screenshots. ffmpeg places the bands, joins the shots and adds the music. The ffmpeg Homebrew
+  installs cannot draw text itself (it has no `drawtext`), so the text is drawn as pictures. The
+  proof's edit took 16 seconds.
+
+The recorder writes the frames, and the edit script makes the video from them. One workflow run
+does both and uploads the video, so after a change to the game the video is made again with one
+command.
+
+R-14 builds the recorder, the edit script and the workflow from the proof. R-15 records the shot
+list with them and puts the video on Play.
+
+### Putting the video on YouTube and Play
+
+1. **Upload** to YouTube (the owner's channel). Visibility **Unlisted**. Audience: **No, it's not
    made for kids**. Show more > **Allow embedding** on. Monetization stays off (a new channel has
-   none). No age restriction.
-4. **Paste** the video's plain URL (`https://www.youtube.com/watch?v=...`, no time or playlist
+   none). No age restriction. YouTube shows it as a normal video, because it is 16:9.
+2. **Paste** the video's plain URL (`https://www.youtube.com/watch?v=...`, no time or playlist
    part) into Play Console > Main store listing > Video.
-5. Add the video to the [asset register](../assets.md) only if its file enters the repository;
+3. Add the video to the [asset register](../assets.md) only if its file enters the repository;
    the YouTube link alone needs no row.
 
 ## Putting it in Play Console
