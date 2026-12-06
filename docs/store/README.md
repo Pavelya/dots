@@ -193,7 +193,7 @@ gh run download <run-id> -n store-video -D <folder>
 
 The artifact holds `pinfold-store-video.mp4`, each shot's `timing.txt` and `shot.json`, and
 `frames.sha256`, the hash of every frame: two runs of the same commit give the same hashes. The
-run takes about RUN_MINUTES minutes. On a computer with the Android SDK, ffmpeg and rsvg-convert,
+run takes about 9 minutes. On a computer with the Android SDK, ffmpeg and rsvg-convert,
 the same two steps are:
 
 ```sh
@@ -216,13 +216,17 @@ How the recorder keeps each shot true to the game:
   undo.
 - **Two clocks.** The game's own waits (the computer's 500 ms, the hold for a capture) run on the
   main thread's clock, not the screen's (A-37). Each frame moves the screen's clock on 32 ms and
-  sets the main thread's clock to the same time. Robolectric's Choreographer moves the main
-  thread's clock on by its frame delay, 15 ms, each time a redraw is asked for: once for each
-  picture taken, and several times for a tap on a button, about 100 ms in all. The recorder sets
-  that delay to 1 ms, so the main thread's clock is never more than AHEAD_MS ms ahead when a frame is
-  taken. Touches add no time of their own either: a drag's moves come at the frames' times, and a
-  tap holds the finger down for three frames, where Compose's `performClick` would move the
-  screen's clock on 16 ms between down and up.
+  sets the main thread's clock to the same time. Two things in Robolectric moved the main thread's
+  clock on by themselves, so that a tap on a button put it about 100 ms ahead. Its Choreographer
+  moves the clock on by its frame delay, 15 ms, each time a redraw is asked for: once for each
+  picture taken, and several times for a tap. And a framework animator, such as a button's ripple,
+  runs to its end within one frame, moving the clock on by its whole length. The recorder sets the
+  frame delay to 1 ms and makes those animators end at once (the game's own motion is Compose's,
+  on the screen's clock, so it is unchanged). Pausing the Choreographer instead does not work:
+  Compose's test waits for a Choreographer frame. Touches add no time of their own either: a drag's
+  moves come at the frames' times, and a tap holds the finger down for three frames, where
+  Compose's `performClick` would move the screen's clock on 16 ms between down and up. Now the main
+  thread's clock is never ahead when a frame is taken.
 - **Frame rate.** The screen's clock steps 16 ms, so the recorder takes a frame every 32 ms of the
   game's time. The edit plays each one as a frame of a 30-frame-a-second video: the game runs 4%
   slower than on a phone, and no frame is dropped or doubled.

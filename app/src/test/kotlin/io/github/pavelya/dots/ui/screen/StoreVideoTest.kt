@@ -66,11 +66,15 @@ import kotlin.random.Random
  *
  * **Two clocks.** The game's own waits (the computer's 500 ms, the hold for a capture) run on the main
  * thread's clock, the screen's animations on the screen's (A-37). Each video frame moves the screen's
- * clock on [STEP] ms and sets the main thread's to the same time. Robolectric's Choreographer moves
- * the main thread's clock on by its frame delay (15 ms) each time a redraw is asked for: once for each
- * picture taken, and several times for a tap on a button, about 100 ms in all. So the recorder sets
- * that delay to 1 ms. Touches add no time either: a drag's moves come at the frames' times, and a tap
- * holds the finger down for three frames, as a person's does.
+ * clock on [STEP] ms and sets the main thread's to the same time. Two things in Robolectric move the
+ * main thread's clock on by themselves, and the recorder stops both once the screen is open. Its
+ * Choreographer moves the clock on by its frame delay (15 ms) each time a redraw is asked for: once
+ * for each picture taken, several times for a tap; the recorder sets that delay to 1 ms. (Pausing the
+ * Choreographer instead starves Compose's test, which waits for a Choreographer frame when idle.) And
+ * a framework animator, such as a button's ripple, runs to its end within one frame, moving the clock
+ * on by its whole length, about 50 ms; the recorder makes those animators end at once. Touches add
+ * no time either: a drag's moves come at the frames' times, and a tap holds the finger down for three
+ * frames, as a person's does. So a tap no longer moves the main thread's clock about 100 ms ahead.
  *
  * Each frame is written as a PNG to `build/store-video/<shot>/f0000.png ...`, with `shot.json` (the
  * frame count and the frame each cue starts on) and `timing.txt` (each step's frame, each move's, and

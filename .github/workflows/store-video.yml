@@ -10,8 +10,6 @@ name: store video
 # frame: two runs of the same commit give the same hashes. It never pushes.
 on:
   workflow_dispatch:
-  push: # TEMPORARY: so the workflow runs before it is on main; removed before review
-    branches: [task/R-14-video-recorder]
 
 permissions:
   contents: read
