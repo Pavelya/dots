@@ -252,6 +252,9 @@ The recorder writes the frames, and the edit script makes the video from them. O
 does both and uploads the video, so after a change to the game the video is made again with one
 command.
 
+R-14 builds the recorder, the edit script and the workflow from the proof. R-15 records the shot
+list with them and puts the video on Play.
+
 ### Putting the video on YouTube and Play
 
 1. **Upload** to YouTube (the owner's channel). Visibility **Unlisted**. Audience: **No, it's not
