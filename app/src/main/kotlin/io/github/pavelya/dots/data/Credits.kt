@@ -127,9 +127,9 @@ object Credits {
         Library("Google Mobile Ads SDK", Licence.ANDROID_SDK, listOf("com.google.android.gms")),
         Library("Google User Messaging Platform", Licence.ANDROID_SDK, listOf("com.google.android.ump")),
         // Store builds only (decisions 0032, 0033). What the two bring with them is under one of
-        // the same two licences: Google's Play services libraries (com.google.android.gms) under
-        // the Android SDK License; the other Firebase modules, Google's data transport, Guava and
-        // Error Prone annotations under Apache 2.0.
+        // the same two licences: Google's Play services libraries (com.google.android.gms) and
+        // firebase-measurement-connector under the Android SDK License; the other Firebase
+        // modules, Google's data transport, Guava and Error Prone annotations under Apache 2.0.
         Library("Firebase Crashlytics", Licence.APACHE_2, listOf("com.google.firebase:firebase-crashlytics")),
         Library("Firebase Analytics", Licence.ANDROID_SDK, listOf("com.google.firebase:firebase-analytics")),
     )
