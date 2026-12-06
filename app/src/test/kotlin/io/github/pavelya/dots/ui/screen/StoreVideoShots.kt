@@ -139,7 +139,7 @@ object StoreVideoShots {
         shot(
             "1-opening",
             "level/2 2-18 | i3 h4 k5 j3 j6 h5 j2 k3 k6 k2 k4 k1 h3 j1 e2 i2 h6 i1 g5 g4 f4 g3 h2 f3 g2 h1 l5 l4 f2 l3 c4 d5 e5 c3 c5 b4 b3 d2",
-            opensAfter = 18, until = 30, theme = GameTheme.NOTEBOOK, end = 1_400,
+            opensAfter = 18, until = 30, theme = GameTheme.NOTEBOOK, end = 900,
         ),
         // The Kraken's turns of two, then the Bomb aimed at j4 (move 16) and play on.
         shot(
@@ -157,36 +157,36 @@ object StoreVideoShots {
         shot(
             "4-looks-star-chart",
             "level/2 2-18 | i3 h4 k5 j3 j6 h5 j2 k3 k6 k2 k4 k1 h3 j1 e2 i2 h6 i1 g5 g4 f4 g3 h2 f3 g2 h1 l5 l4 f2 l3",
-            opensAfter = 28, until = 30, theme = GameTheme.STAR_CHART, lead = 700, end = 300,
+            opensAfter = 28, until = 30, theme = GameTheme.STAR_CHART, lead = 500, end = 300,
         ),
         shot(
             "5-looks-neon-arcade",
             "level/2 2-18 | i3 h4 k5 j3 j6 h5 j2 k3 k6 k2 k4 k1 h3 j1 e2 i2 h6 i1 g5 g4 f4 g3 h2 f3 g2 h1 l5 l4 f2 l3",
-            opensAfter = 28, until = 30, theme = GameTheme.NEON_ARCADE, dark = true, lead = 700, end = 300,
+            opensAfter = 28, until = 30, theme = GameTheme.NEON_ARCADE, dark = true, lead = 500, end = 300,
         ),
-        // A turn, then Double dot: g2 and h2 in one turn close a ring round eight.
+        // A turn, then Double dot: g2 and h2 in one turn close a ring round eight, and the computer answers.
         shot(
             "6-double-dot",
             "level/2 4-12 | e3 f4 c5 f5 d6 e6 f6 g4 g5 g3 f3 h4 i4 h3 j3 i3 e7 g6 h5 f7 h6 i5 i6 k6 g7 f8 g8 e9 i2 f10 double-dot g2 h2 f9 c11 e8 h7 j6 j7",
-            opensAfter = 26, until = 36, theme = GameTheme.STAR_CHART, shownFrom = 29, lead = 350, end = 400,
+            opensAfter = 26, until = 34, theme = GameTheme.STAR_CHART, shownFrom = 29, lead = 350, end = 1_000,
         ),
-        // The Mole threatens a ring at i6; Wall blocks it, and play goes on.
+        // The Mole threatens a ring at i6; Wall blocks it, and the player plays on and captures one.
         shot(
             "7-wall",
             "level/2 2-20 | j2 i3 i4 k2 l3 i2 j1 h3 k1 h2 h4 l2 j5 i5 h5 wall:i6 k5 l4 j6 h6 k6 l5 m4",
-            opensAfter = 13, until = 21, theme = GameTheme.NOTEBOOK, end = 500,
+            opensAfter = 13, until = 19, theme = GameTheme.NOTEBOOK, shownFrom = 16, lead = 1_000, end = 1_000,
         ),
         // e4 lets the Mole capture seven at h5; Undo takes it back and the player takes h5 first.
         shot(
             "8-undo",
             "level/2 2-20 | l4 k5 j5 l5 k6 l6 i5 i4 j6 k7 l7 l9 l8 m10 m6 k12 j11 j12 l12 l13 j10 k9 m12 k8 k13 j9 m11 j7 i6 i8 j8 i7 h7 h6 g6 e4 h5 undo h5 g8 f9 i9 d9 i10",
-            opensAfter = 30, until = 40, theme = GameTheme.NOTEBOOK, shownFrom = 34, lead = 250,
+            opensAfter = 30, until = 40, theme = GameTheme.NOTEBOOK, shownFrom = 34, lead = 250, end = 800,
         ),
         // f5 captures the marked dot: "You won!" and three stars.
         shot(
             "9-won",
             "level/2 1-10 | e5 g2 g3 e3 f5",
-            opensAfter = 2, until = 5, theme = GameTheme.NOTEBOOK, shownFrom = 5, lead = 750, end = 4_500,
+            opensAfter = 2, until = 5, theme = GameTheme.NOTEBOOK, shownFrom = 5, lead = 750, end = 3_500,
         ),
     )
 }
