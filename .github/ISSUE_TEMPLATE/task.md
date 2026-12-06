@@ -27,5 +27,8 @@ labels: []
 
 **Done when**
 - [ ] <!-- a result anyone can check, with numbers where possible -->
+<!-- A task that adds a world's music also has this item:
+- [ ] The world's music stays within the budget in `sound.md` (Music, "Size budget for a world
+      track"): `python3 docs/design/sound/make_music.py --check` passes. -->
 
 **Verified by:** <!-- Agent (repository, CI or a script), Human (eyes, a phone or taste), or both -->
