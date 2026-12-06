@@ -1,0 +1,78 @@
+name: store video
+
+# Makes the store video (docs/store/README.md, "The video") on a branch and uploads it as the
+# artifact "store-video": StoreVideoTest records each shot frame by frame from real games, then
+# docs/store/video/make.py edits the frames into the MP4. Start it with:
+#
+#   gh workflow run store-video.yml --ref <branch>
+#
+# The artifact also holds each shot's timing.txt and shot.json, and frames.sha256, the hash of every
+# frame: two runs of the same commit give the same hashes. It never pushes.
+on:
+  workflow_dispatch:
+  push: # TEMPORARY: so the workflow runs before it is on main; removed before review
+    branches: [task/R-14-video-recorder]
+
+permissions:
+  contents: read
+
+jobs:
+  video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Record the shots
+        env:
+          PINFOLD_VIDEO: "1"
+        run: ./gradlew :app:testDebugUnitTest --tests '*.StoreVideoTest' --rerun
+      - name: Tools for the edit
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -q -y --no-install-recommends ffmpeg librsvg2-bin
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install -q pillow
+      - name: Edit
+        run: |
+          "$RUNNER_TEMP/venv/bin/python" docs/store/video/make.py | tee "$RUNNER_TEMP/edit.txt"
+      - name: Frame hashes and summary
+        run: |
+          cd app/build/store-video
+          find . -name 'f*.png' | sort | xargs sha256sum > frames.sha256
+          {
+            echo "## Store video on \`$GITHUB_REF_NAME\` ($(git rev-parse --short HEAD))"
+            echo
+            echo '```'
+            cat "$RUNNER_TEMP/edit.txt"
+            echo
+            echo "$(wc -l < frames.sha256) frames; hash of all their hashes: $(sha256sum frames.sha256 | cut -c1-16)"
+            echo
+            for f in */timing.txt; do head -1 "$f"; done
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          cat "$GITHUB_STEP_SUMMARY"
+      - name: Upload
+        uses: actions/upload-artifact@v7
+        with:
+          name: store-video
+          path: |
+            app/build/store-video/pinfold-store-video.mp4
+            app/build/store-video/frames.sha256
+            app/build/store-video/*/timing.txt
+            app/build/store-video/*/shot.json
+          if-no-files-found: error
+          retention-days: 14
+      - name: Reports, when something failed
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: reports
+          path: |
+            app/build/reports/
+            app/build/test-results/
+            app/build/store-video/*/timing.txt
