@@ -31,6 +31,11 @@ broadcast standard), so the music does not jump when it fades from the map into 
 tracks need no limiting: they peak well under -1 dBFS at that level. The check fails if a loop
 is missing or extra, if its length differs from the list below by more than 1 ms, if its
 loudness is more than 0.5 dB from the target, or if it peaks above -1 dBFS.
+
+Size budget (decision 0046). Every track except the map and the boss is a world track, and the
+game gets a new one with every world. The check also fails if a world track's loop is longer than
+90 s or its file is larger than 1.2 MB, and if the world tracks together pass 12 MB: at that size
+later worlds' music moves to a Google Play asset pack that downloads after install.
 """
 
 import argparse
@@ -51,7 +56,13 @@ OUT = REPO / "app" / "src" / "main" / "assets" / "audio"
 TARGET_LUFS = -23.0  # integrated loudness of every loop
 MAX_PEAK_DB = -1.0
 CROSSFADE = 0.300  # seconds at the end of the loop where it fades into its own start
-QUALITY = "3"  # oggenc quality, about 110 kbit/s for stereo
+QUALITY = "3"  # oggenc quality, about 110 kbit/s for stereo; picked by ear (decision 0046)
+
+# The size budget of a world track (sound.md, Music, "Size budget for a world track"). Map and boss are not worlds.
+NOT_WORLDS = {"music_map", "music_boss"}
+MAX_WORLD_LOOP = 90.0  # seconds
+MAX_WORLD_FILE = 1_200_000  # bytes
+MAX_WORLD_TOTAL = 12_000_000  # bytes, all world tracks together; then an asset pack (decision 0046)
 
 # (file, start, end): seconds in the owner's master music_<name>.wav or .mp3. The loop is [start, end).
 LOOPS = [
@@ -165,7 +176,8 @@ def write_ogg(name, channels, folder):
 
 
 def check(folder):
-    """Decode every music loop in the app and check the set, the lengths, the loudness and the peaks."""
+    """Decode every music loop in the app and check the set, the lengths, the loudness, the peaks
+    and the world tracks' size budget."""
     problems = []
     expected = {name: round(end * RATE) - round(start * RATE) for name, start, end in LOOPS}
     found = sorted(p.stem for p in folder.glob("music_*.ogg"))
@@ -173,20 +185,36 @@ def check(folder):
         problems.append(f"{name}.ogg is missing")
     for name in sorted(set(found) - set(expected)):
         problems.append(f"{name}.ogg is not in this script's list")
-    print(f"  {'file':22} {'length':>8} {'loudness':>10} {'peak':>10}")
+    print(f"  {'file':22} {'length':>8} {'loudness':>10} {'peak':>10} {'size':>8}")
+    world_total = 0
     with tempfile.TemporaryDirectory() as tmp:
         for name in found:
             wav = Path(tmp) / f"{name}.wav"
             subprocess.run(["oggdec", "-Q", "-o", str(wav), str(folder / f"{name}.ogg")], check=True)
             channels = read_wav(wav)
             n, lufs, peak = len(channels[0]), loudness(channels), peak_db(channels)
-            print(f"  {name + '.ogg':22} {n / RATE:6.2f} s {lufs:5.1f} LUFS {peak:5.1f} dBFS")
+            size = (folder / f"{name}.ogg").stat().st_size
+            print(f"  {name + '.ogg':22} {n / RATE:6.2f} s {lufs:5.1f} LUFS {peak:5.1f} dBFS "
+                  f"{size / 1e6:5.2f} MB")
             if name in expected and abs(n - expected[name]) > RATE // 1000:
                 problems.append(f"{name}.ogg is {n} samples long, not {expected[name]}")
             if abs(lufs - TARGET_LUFS) > 0.5:
                 problems.append(f"{name}.ogg is at {lufs:.1f} LUFS, not {TARGET_LUFS:.0f}")
             if peak > MAX_PEAK_DB:
                 problems.append(f"{name}.ogg peaks at {peak:.1f} dBFS")
+            if name not in NOT_WORLDS:
+                world_total += size
+                if n / RATE > MAX_WORLD_LOOP:
+                    problems.append(f"{name}.ogg loops after {n / RATE:.1f} s, "
+                                    f"over the {MAX_WORLD_LOOP:.0f} s budget")
+                if size > MAX_WORLD_FILE:
+                    problems.append(f"{name}.ogg is {size / 1e6:.2f} MB, "
+                                    f"over the {MAX_WORLD_FILE / 1e6:.1f} MB budget")
+    print(f"  world tracks together: {world_total / 1e6:.2f} MB of {MAX_WORLD_TOTAL / 1e6:.0f} MB")
+    if world_total > MAX_WORLD_TOTAL:
+        problems.append(f"the world tracks come to {world_total / 1e6:.2f} MB, over "
+                        f"{MAX_WORLD_TOTAL / 1e6:.0f} MB: move later worlds' music to an asset pack "
+                        "(decision 0046)")
     for p in problems:
         print("PROBLEM: " + p)
     return not problems

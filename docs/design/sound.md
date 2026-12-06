@@ -457,6 +457,25 @@ The daily puzzle and free play use the track of the world the player is in. Two-
 `music_notebook.wav`. Under `sfx_win`, `sfx_lose`, `sfx_draw` and `sfx_world_open` the music drops
 to half its volume and comes back after.
 
+### Size budget for a world track
+
+Every new world brings its own board track, so each one has a budget (decision 0046):
+
+| | Budget | The four board tracks today |
+| --- | --- | --- |
+| Longest loop | 90 s | 56 to 84 s |
+| Largest file | 1.2 MB | 0.74 to 1.09 MB |
+| All world tracks together | 12 MB | 3.87 MB |
+
+Every loop is Ogg Vorbis at quality 3, about 100 to 110 kbit/s. The owner compared quality 1, 2
+and 3 on a phone, through its speaker and through headphones, and kept 3. At quality 3 a minute of
+loop is about 0.8 MB, so a busy track reaches 1.2 MB before 90 s: cut a shorter loop from it, and
+keep the quality. Past 12 MB, later worlds' music moves to a Google Play asset pack that downloads
+after install. The map and boss tracks have no budget: new worlds do not add more of them.
+
+`make_music.py --check` fails a world track over 90 s or 1.2 MB, and fails when the world tracks
+together pass 12 MB. A world track is any track except `music_map` and `music_boss`.
+
 ### What the board music takes from other games
 
 These notes name games. The prompts never do ([Prompt rules](../assets.md#prompt-rules)).
