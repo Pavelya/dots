@@ -48,13 +48,13 @@ MUSIC_DB = -10
 # the shot's start (None), or FADE seconds before a cue the recorder wrote in the shot's shot.json.
 SHOTS = [
     ("1-opening", [(None, "Trap their dots in your ring")]),
-    ("2-kraken-bomb", [(None, "Bosses that bend the rules"), ("move 16", "Bomb clears their dots in a +")]),
+    ("2-kraken-bomb", [(None, "Bosses that bend the rules"), ("move 16", "Bomb removes the computer’s dots in a +")]),
     ("3-hint", [(None, "Hint shows your best move")]),
     ("4-looks-star-chart", [(None, "Paper, stars or neon, light or dark")]),
     ("5-looks-neon-arcade", [(None, "Paper, stars or neon, light or dark")]),
-    ("6-double-dot", [(None, "Double dot: two dots in one turn")]),
-    ("7-wall", [(None, "Wall blocks one point")]),
-    ("8-undo", [(None, "Undo takes back a bad move")]),
+    ("6-double-dot", [(None, "Double dot places two dots this turn")]),
+    ("7-wall", [(None, "Wall blocks one empty point")]),
+    ("8-undo", [(None, "Undo takes back your last dot")]),
     ("9-won", [(None, "75 levels in four worlds")]),
 ]
 

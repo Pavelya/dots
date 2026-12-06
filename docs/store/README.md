@@ -116,7 +116,7 @@ screen, put another screenshot name in `SCREENS` in `draw.py`. Any name in
 
 ## The video
 
-The store video is a landscape video of about 75 seconds, 1920 x 1080, recorded from the game itself by a
+The store video is a landscape video of 78 seconds, 1920 x 1080, recorded from the game itself by a
 test that plays real games frame by frame. It has no status bar and no fingers, and it plays as a
 normal YouTube video, not as a Short.
 
@@ -147,7 +147,7 @@ since 15 October 2024). To keep a video out of Shorts, YouTube says to use a wid
 **So the video is 16:9.** A short portrait video becomes a Short, which is what happened to
 the first phone recording. A 16:9 video never does. The game has a real sideways layout (A-47):
 the board in the middle at full height, the opponent at the left, the player and the boosters at
-the right. So a 16:9 frame shows the game itself, with no bars. It runs about 75 seconds, to show
+the right. So a 16:9 frame shows the game itself, with no bars. It runs 78 seconds, to show
 longer play and every booster. Only its first 30 seconds autoplay, so those hold the strongest
 moments; the rest plays for players who tap the video.
 
@@ -202,8 +202,9 @@ python3 -m venv /tmp/pinfold-venv && /tmp/pinfold-venv/bin/pip install pillow
 /tmp/pinfold-venv/bin/python docs/store/video/make.py     # app/build/store-video/pinfold-store-video.mp4
 ```
 
-[`video/proof-edit.mp4`](video/proof-edit.mp4) is the shot list edited the same way, 78 seconds,
-6 MB.
+[`video/pinfold-store-video.mp4`](video/pinfold-store-video.mp4) is the video on Play and YouTube,
+made this way: 77.6 seconds, 8 MB. When the game's look changes, make it again with the one
+command, look at every shot, and replace the file.
 
 How the recorder keeps each shot true to the game:
 
@@ -240,18 +241,19 @@ so; seeded `3000 + seed`) against the level's own computer (`level.computer(Rand
 Each is stored as a `LevelRecord` line, which replays to the same position every time. "Opens
 after" is the move the screen opens on; the shot plays the moves after it. The captions are the
 screenshot captions, except that each booster's shot names the booster and what it does, in the
-words the game uses for it.
+words the game uses for it: the Boosters screen's line, or the line of the note that opens when
+the booster is tapped. Shots next to each other overlap by their 0.4-second fade.
 
 | Seconds | Shot | Game and moves | Caption |
 | --- | --- | --- | --- |
-| 0 to 12 | **Real play, then a big capture.** The player's g5 lights up a threat on three dots and the computer escapes at g4; f4 threatens four and it escapes at g3; then the player builds up and f2 closes a ring round seven dots, "+7 Seven at once!", and the face falls. | 2-18 seed 1, Notebook; opens after 18, plays moves 19 to 30 | Trap their dots in your ring |
+| 0 to 13 | **Real play, then a big capture.** The player's g5 lights up a threat on three dots and the computer escapes at g4; f4 threatens four and it escapes at g3; then the player builds up and f2 closes a ring round seven dots, "+7 Seven at once!", and the face falls. | 2-18 seed 1, Notebook; opens after 18, plays moves 19 to 30 | Trap their dots in your ring |
 | 12 to 22 | **A boss's turns.** The Kraken places two dots a turn; its first pair captures two of the player's dots. Three turns of play. | 4-20 seed 3, Neon arcade dark; opens after 6, plays moves 7 to 15 | Bosses that bend the rules |
-| 22 to 27 | **Bomb.** Aimed by drag at j4: four dots go and two of the Kraken's captures come undone. The player plays on, and the Kraken answers with two dots. | The same game, moves 16 to 19 | Bomb clears their dots in a + |
-| 27 to 35 | **Hint.** Two turns of play; then the player taps Hint and d2 is circled; the dot there captures twelve, "Twelve at once!". | 4-18 seed 1, Notebook; opens after 30, plays moves 31 to 37 | Hint shows your best move |
-| 35 to 42 | **The same capture in two other looks.** The seven-dot ring closing, in Star chart, then Neon arcade dark. | 2-18 seed 1, moves 29 and 30, as the first shot | Paper, stars or neon, light or dark |
-| 42 to 51 | **Double dot.** A turn of play; then two dots in one turn, g2 and h2, close a ring round eight, "Eight at once!". | 4-12 seed 9, Star chart; opens after 26, shown from move 29 to 36 | Double dot: two dots in one turn |
-| 51 to 60 | **Wall.** The Mole threatens a ring round three of the player's dots at i6; the player walls i6 off, plays on and captures one. | 2-20 seed 5, Notebook; opens after 13, plays moves 14 to 22 | Wall blocks one point |
-| 60 to 69 | **Undo.** The player's e4 lets the Mole close a ring round seven at h5, "Seven at once!"; its face asks "Take it back?". Undo rubs out e4 and the ring, and the player takes h5 first. | 2-20 seed 10, Notebook; opens after 30, shown from move 34 to 40 | Undo takes back a bad move |
+| 22 to 28 | **Bomb.** Aimed by drag at j4: four dots go and two of the Kraken's captures come undone. The player plays on, and the Kraken answers with two dots. | The same game, moves 16 to 19 | Bomb removes the computer’s dots in a + |
+| 28 to 37 | **Hint.** Two turns of play; then the player taps Hint and d2 is circled; the dot there captures twelve, "Twelve at once!". | 4-18 seed 1, Notebook; opens after 30, plays moves 31 to 37 | Hint shows your best move |
+| 36 to 43 | **The same capture in two other looks.** The seven-dot ring closing, in Star chart, then Neon arcade dark. | 2-18 seed 1, moves 29 and 30, as the first shot | Paper, stars or neon, light or dark |
+| 42 to 51 | **Double dot.** A turn of play; then two dots in one turn, g2 and h2, close a ring round eight, "Eight at once!", and the computer answers. | 4-12 seed 9, Star chart; opens after 26, shown from move 29 to 34 | Double dot places two dots this turn |
+| 51 to 60 | **Wall.** The Mole threatens a ring round three of the player's dots at i6; the player walls i6 off, plays on and captures one. | 2-20 seed 5, Notebook; opens after 13, shown from the Mole's move 15 to move 20 | Wall blocks one empty point |
+| 60 to 69 | **Undo.** The player's e4 lets the Mole close a ring round seven at h5, "Seven at once!"; its face asks "Take it back?". Undo rubs out e4 and the ring, and the player takes h5 first. | 2-20 seed 10, Notebook; opens after 30, shown from move 34 to 40 | Undo takes back your last dot |
 | 69 to 76 | **"You won!" with three stars.** The player's f5 captures the marked dot, and the stars stamp in. | 1-10 seed 0, Notebook; opens after 2, plays moves 3 to 5 | 75 levels in four worlds |
 | 76 to 78 | **The end card:** the Pinfold logo on notebook paper. | | |
 
@@ -283,7 +285,7 @@ second 0 with no title card, because Google asks for real play early and short t
 
 ### The edit
 
-- **Shape:** 1920 x 1080, 30 frames a second, H.264 with AAC sound in an MP4, about 75 seconds.
+- **Shape:** 1920 x 1080, 30 frames a second, H.264 with AAC sound in an MP4, 78 seconds.
 - **Captions:** Caveat Bold, paper white on the blue squared band of the screenshots, 180 pixels
   high at the top. Each shows for the length of its shot and fades in and out.
 - **Music:** one of the game's own tracks (`app/src/main/assets/audio/`), the map's, looped,
@@ -296,18 +298,17 @@ second 0 with no title card, because Google asks for real play early and short t
   drawn as pictures. The edit takes about a minute.
 
 `make.py` holds the order of the shots and their captions. A caption starts with its shot, or at
-a cue the recorder wrote in the shot's `shot.json`, such as "move 16" for the Bomb. R-15 makes the
-final video with them and puts it on Play.
+a cue the recorder wrote in the shot's `shot.json`, such as "move 16" for the Bomb. How long a
+shot holds before and after its moves is set in `StoreVideoShots` (`lead` and `end`).
 
 ### Putting the video on YouTube and Play
 
-1. **Upload** to YouTube (the owner's channel). Visibility **Unlisted**. Audience: **No, it's not
+1. **Upload** [`video/pinfold-store-video.mp4`](video/pinfold-store-video.mp4) to YouTube (the owner's channel). Visibility **Unlisted**. Audience: **No, it's not
    made for kids**. Show more > **Allow embedding** on. Monetization stays off (a new channel has
    none). No age restriction. YouTube shows it as a normal video, because it is 16:9.
 2. **Paste** the video's plain URL (`https://www.youtube.com/watch?v=...`, no time or playlist
    part) into Play Console > Main store listing > Video.
-3. Add the video to the [asset register](../assets.md) only if its file enters the repository;
-   the YouTube link alone needs no row.
+3. The video's file has its row in the [asset register](../assets.md); the YouTube link needs none.
 
 ## Putting it in Play Console
 
