@@ -693,7 +693,7 @@ fun DotsApp(navController: NavHostController = rememberNavController()) {
                                 tab = ShopTab.of(tab),
                                 onTab = { chosen -> tab = chosen.key },
                                 onItem = { part -> navController.navigate(Routes.cosmetic(part)) },
-                                onRestore = { app.store.refresh() },
+                                onRestore = { app.store.restore() },
                                 onBack = back,
                             )
                         }

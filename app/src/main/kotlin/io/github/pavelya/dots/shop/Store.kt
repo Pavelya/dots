@@ -26,13 +26,30 @@ interface Store {
 
     /**
      * Asks Google Play again for the prices and the purchases: when the app comes back on screen,
-     * when the Shop opens, and from Restore purchases. A refund shows up here, as a purchase that
-     * is no longer listed.
+     * when the Shop opens. A refund shows up here, as a purchase that is no longer listed.
      */
     fun refresh()
 
+    /**
+     * Restore purchases (flows.md, Shop): asks Google Play again, as [refresh] does, and says how it
+     * ended. Leaving the Shop while it waits stops only the waiting, not the asking.
+     */
+    suspend fun restore(): Restored
+
     /** Opens Google Play's purchase screen for [cosmetic] over [activity]; the outcome comes in [state]. */
     fun buy(activity: Activity, cosmetic: Cosmetic)
+}
+
+/** How Restore purchases ended (flows.md, Shop). */
+sealed interface Restored {
+    /** Google Play lists these [items] as bought on the player's account: the Shop shows them owned. */
+    data class Items(val items: Set<Cosmetic>) : Restored
+
+    /** Google Play answered, and lists no purchase on the player's account. */
+    data object NoPurchases : Restored
+
+    /** Google Play couldn't be reached, or didn't answer in time; what was known stays. */
+    data object NoAnswer : Restored
 }
 
 /** Whether Google Play sells here (money.md, "Prices by country"). */
@@ -111,6 +128,8 @@ object NoStore : Store {
     override val paid: Flow<Cosmetic> = emptyFlow()
 
     override fun refresh() = Unit
+
+    override suspend fun restore(): Restored = Restored.NoPurchases
 
     override fun buy(activity: Activity, cosmetic: Cosmetic) = Unit
 }

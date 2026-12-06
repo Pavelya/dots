@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -18,13 +19,22 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -41,8 +51,10 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -61,9 +73,12 @@ import io.github.pavelya.dots.data.RingEffectId
 import io.github.pavelya.dots.data.ThemeId
 import io.github.pavelya.dots.shop.BuyOutcome
 import io.github.pavelya.dots.shop.Owned
+import io.github.pavelya.dots.shop.Restored
 import io.github.pavelya.dots.shop.Selling
 import io.github.pavelya.dots.shop.StoreState
 import io.github.pavelya.dots.ui.theme.Palette
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /** The Shop's tabs, in the wireframes' order, each with the looks it sells, the default first. */
 enum class ShopTab(val key: String, @param:StringRes val title: Int) {
@@ -163,7 +178,7 @@ sealed interface ItemState {
  * New until the preview is opened), or shows the price and the stars that earn the item, with the
  * player's own count. Where Google Play can't sell, a line says every item is earned with stars,
  * and there are no prices and no Restore purchases. A tile opens its preview ([onItem]); Restore
- * purchases asks Google Play again ([onRestore]).
+ * purchases asks Google Play again ([onRestore]) and says how that ended.
  */
 @Composable
 fun ShopScreen(
@@ -171,7 +186,7 @@ fun ShopScreen(
     tab: ShopTab,
     onTab: (ShopTab) -> Unit,
     onItem: (LookPart) -> Unit,
-    onRestore: () -> Unit,
+    onRestore: suspend () -> Restored,
     onBack: () -> Unit,
 ) {
     val style = Palette.current
@@ -189,18 +204,7 @@ fun ShopScreen(
                     .verticalScroll(rememberScrollState())
                     .padding(16.dp),
             ) {
-                if (earnOnly) {
-                    Text(
-                        stringResource(R.string.shop_earn_only),
-                        style = NoteText.body.copy(fontSize = 14.sp, lineHeight = 20.sp),
-                        color = style.pencil,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .shadow(1.dp, RectangleShape, clip = false)
-                            .background(style.card)
-                            .padding(horizontal = 12.dp, vertical = 8.dp),
-                    )
-                }
+                if (earnOnly) ShopLine(stringResource(R.string.shop_earn_only), style)
                 Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     tab.items.chunked(2).forEachIndexed { row, pair ->
                         Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -212,23 +216,94 @@ fun ShopScreen(
                         }
                     }
                 }
-                if (!earnOnly) {
-                    Text(
-                        stringResource(R.string.shop_restore),
-                        style = ROW_TEXT.copy(fontSize = 14.sp, textDecoration = TextDecoration.Underline),
-                        color = style.graphite,
-                        modifier = Modifier
-                            .align(Alignment.CenterHorizontally)
-                            .heightIn(min = 48.dp)
-                            .clickable(role = Role.Button, onClick = onRestore)
-                            .wrapContentHeight()
-                            .padding(horizontal = 8.dp),
-                    )
-                }
+                if (!earnOnly) RestorePurchases(onRestore, style)
             }
         }
     }
 }
+
+/** One of the Shop's own lines: 14 sp on a white slip of paper, as "Every item here is earned with stars". */
+@Composable
+private fun ShopLine(text: String, style: Palette, modifier: Modifier = Modifier, textAlign: TextAlign? = null) {
+    Text(
+        text,
+        style = NoteText.body.copy(fontSize = 14.sp, lineHeight = 20.sp),
+        color = style.pencil,
+        textAlign = textAlign,
+        modifier = modifier
+            .fillMaxWidth()
+            .shadow(1.dp, RectangleShape, clip = false)
+            .background(style.card)
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+    )
+}
+
+/**
+ * Restore purchases (flows.md, Shop): a link that reads "Checking…" and can't be tapped while
+ * Google Play answers ([restore]), then a line under it saying what came of it, read by TalkBack
+ * and gone after [RESTORE_LINE_MILLIS].
+ */
+@Composable
+private fun ColumnScope.RestorePurchases(restore: suspend () -> Restored, style: Palette) {
+    val scope = rememberCoroutineScope()
+    var checking by remember { mutableStateOf(false) }
+    var said by remember { mutableStateOf<Restored?>(null) }
+    val line = remember { BringIntoViewRequester() }
+    LaunchedEffect(said) {
+        if (said == null) return@LaunchedEffect
+        // Once the line is laid out, scroll it into sight: on a small phone it can fall below the screen.
+        launch {
+            withFrameNanos { }
+            line.bringIntoView()
+        }
+        delay(RESTORE_LINE_MILLIS)
+        said = null
+    }
+    Text(
+        stringResource(if (checking) R.string.shop_restore_checking else R.string.shop_restore),
+        style = ROW_TEXT.copy(fontSize = 14.sp, textDecoration = if (checking) TextDecoration.None else TextDecoration.Underline),
+        color = style.graphite,
+        modifier = Modifier
+            .align(Alignment.CenterHorizontally)
+            .heightIn(min = 48.dp)
+            .clickable(enabled = !checking, role = Role.Button) {
+                checking = true
+                said = null
+                scope.launch {
+                    try {
+                        said = restore()
+                    } finally {
+                        checking = false
+                    }
+                }
+            }
+            .wrapContentHeight()
+            .padding(horizontal = 8.dp),
+    )
+    val outcome = said
+    if (outcome != null) {
+        ShopLine(
+            restoredLine(outcome),
+            style,
+            Modifier.bringIntoViewRequester(line).semantics { liveRegion = LiveRegionMode.Polite },
+            textAlign = TextAlign.Center,
+        )
+    }
+}
+
+/** What Restore purchases says once Google Play answers: the items restored by name, in the Shop's order. */
+@Composable
+private fun restoredLine(outcome: Restored): String = when (outcome) {
+    is Restored.Items -> {
+        val names = ShopTab.entries.flatMap { it.items }.filter { part -> part.cosmetic.let { it != null && it in outcome.items } }.map { stringResource(lookName(it)) }
+        stringResource(R.string.shop_restored, names.joinToString(", "))
+    }
+    Restored.NoPurchases -> stringResource(R.string.shop_restore_none)
+    Restored.NoAnswer -> stringResource(R.string.shop_restore_no_answer)
+}
+
+/** How long Restore purchases' line stays under the link. */
+internal const val RESTORE_LINE_MILLIS = 6_000L
 
 /**
  * The tabs: the one shown is a tab of the page, open at the bottom; the others are words on the

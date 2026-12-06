@@ -395,6 +395,10 @@
     <string name="shop_themes">Themes</string>
     <string name="shop_earn_only">Every item here is earned with stars from the campaign.</string>
     <string name="shop_restore">Restore purchases</string>
+    <string name="shop_restore_checking">Checking…</string>
+    <string name="shop_restored">Restored: %1$s</string>
+    <string name="shop_restore_none">No purchases to restore on this Google account</string>
+    <string name="shop_restore_no_answer">Couldn’t reach Google Play. Try again when you’re online.</string>
     <string name="shop_owned">Owned</string>
     <string name="shop_earned">Earned</string>
     <string name="shop_new">New</string>

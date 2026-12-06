@@ -4,9 +4,11 @@ import android.app.Activity
 import com.android.billingclient.api.BillingClient.BillingResponseCode
 import dots.campaign.Cosmetic
 import dots.campaign.Progress
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -15,57 +17,15 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * The Shop's Google Play (docs/design/money.md, "Owning an item" and "Prices by country"), against
- * a Google Play that answers with the billing library's response codes: buying, acknowledging,
- * restoring, refunds, an item also earned, and where Google Play can't sell.
+ * a Google Play that answers with the billing library's response codes ([FakePlay]): buying,
+ * acknowledging, restoring, refunds, an item also earned, and where Google Play can't sell.
  */
 @RunWith(RobolectricTestRunner::class)
 class PlayStoreTest {
-    /** A Google Play that answers at once with what the test sets. */
-    private class FakePlay : BillingGateway {
-        var setup = BillingResponseCode.OK
-        var country: String? = "PL"
-        var pricesCode = BillingResponseCode.OK
-        var prices = mapOf("star_chart" to "11,99 zł", "neon_arcade" to "11,99 zł", "lasso" to "3,99 zł")
-        var purchasesCode = BillingResponseCode.OK
-        var purchases = emptyList<PlayPurchase>()
-        var launchCode = BillingResponseCode.OK
-        val acknowledged = mutableListOf<String>()
-        val launched = mutableListOf<String>()
-        private var listener: (Int, List<PlayPurchase>) -> Unit = { _, _ -> }
-
-        override fun listen(listener: (code: Int, purchases: List<PlayPurchase>) -> Unit) {
-            this.listener = listener
-        }
-
-        override suspend fun connect() = setup
-        override suspend fun country() = country
-        override suspend fun prices(productIds: List<String>) = Answer(pricesCode, prices.filterKeys { it in productIds }.takeIf { pricesCode == BillingResponseCode.OK }.orEmpty())
-        override suspend fun purchases() = Answer(purchasesCode, purchases)
-        override suspend fun acknowledge(token: String): Int {
-            acknowledged += token
-            return BillingResponseCode.OK
-        }
-
-        override fun launch(activity: Activity, productId: String): Int {
-            launched += productId
-            return launchCode
-        }
-
-        /** Google Play's purchase screen closes with [code] and the [purchases] it brought. */
-        fun closes(code: Int, purchases: List<PlayPurchase> = emptyList()) = listener(code, purchases)
-    }
-
-    /** The purchases kept on the phone. */
-    private class Memory(var saved: Set<Cosmetic> = emptySet()) : PurchaseCache {
-        override suspend fun read() = saved
-        override suspend fun save(bought: Set<Cosmetic>) {
-            saved = bought
-        }
-    }
-
     private val play = FakePlay()
     private val cache = Memory()
 
@@ -73,10 +33,6 @@ class PlayStoreTest {
     private fun store(cached: Memory = cache) = PlayStore(play, cached, CoroutineScope(Dispatchers.Unconfined))
 
     private val activity: Activity get() = Robolectric.buildActivity(Activity::class.java).get()
-
-    private fun paid(id: String, acknowledged: Boolean = false) = PlayPurchase(listOf(id), paid = true, pending = false, token = "token-$id", acknowledged = acknowledged)
-
-    private fun pending(id: String) = PlayPurchase(listOf(id), paid = false, pending = true, token = "token-$id", acknowledged = false)
 
     @Test
     fun `where Google Play sells, the Shop has its prices in the player's currency`() {
@@ -273,5 +229,52 @@ class PlayStoreTest {
         play.closes(BillingResponseCode.ITEM_ALREADY_OWNED)
         assertEquals(setOf(Cosmetic.NEON_ARCADE), store.state.value.bought)
         assertNull(store.state.value.outcomes[Cosmetic.NEON_ARCADE])
+    }
+
+    @Test
+    fun `Restore purchases names every item Google Play lists as paid, not one pending`() {
+        play.purchases = listOf(paid("star_chart", acknowledged = true), paid("neon_arcade"), pending("lasso"))
+        val store = store(Memory())
+        val restored = runBlocking { store.restore() }
+        assertEquals(Restored.Items(setOf(Cosmetic.STAR_CHART, Cosmetic.NEON_ARCADE)), restored)
+        assertEquals(setOf(Cosmetic.STAR_CHART, Cosmetic.NEON_ARCADE), store.state.value.bought)
+        assertEquals("the prices come with it", Selling.YES, store.state.value.selling)
+
+        // Asked again, with everything already back: still named, not "no purchases".
+        assertEquals(restored, runBlocking { store.restore() })
+    }
+
+    @Test
+    fun `Restore purchases says when the account has nothing to restore`() {
+        play.purchases = listOf(pending("lasso"))
+        assertEquals(Restored.NoPurchases, runBlocking { store().restore() })
+    }
+
+    @Test
+    fun `Restore purchases says when Google Play can't be reached, and keeps what was known`() {
+        cache.saved = setOf(Cosmetic.LASSO)
+        play.setup = BillingResponseCode.SERVICE_UNAVAILABLE
+        val offline = store()
+        assertEquals("no connection", Restored.NoAnswer, runBlocking { offline.restore() })
+        assertEquals(setOf(Cosmetic.LASSO), offline.state.value.bought)
+
+        play.setup = BillingResponseCode.OK
+        play.purchasesCode = BillingResponseCode.NETWORK_ERROR
+        val noList = store()
+        assertEquals("connected, but no list of purchases", Restored.NoAnswer, runBlocking { noList.restore() })
+        assertEquals(setOf(Cosmetic.LASSO), noList.state.value.bought)
+    }
+
+    @Test
+    fun `Restore purchases stops waiting for a Google Play that doesn't answer, and takes its answer later`() {
+        val hold = CompletableDeferred<Unit>()
+        play.hold = hold
+        play.purchases = listOf(paid("star_chart", acknowledged = true))
+        val store = PlayStore(play, cache, CoroutineScope(Dispatchers.Unconfined), restoreWait = 50.milliseconds)
+        assertEquals(Restored.NoAnswer, runBlocking { store.restore() })
+        assertEquals(emptySet<Cosmetic>(), store.state.value.bought)
+
+        hold.complete(Unit)
+        assertEquals("the asking went on", setOf(Cosmetic.STAR_CHART), store.state.value.bought)
     }
 }

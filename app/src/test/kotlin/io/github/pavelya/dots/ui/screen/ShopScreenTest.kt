@@ -20,6 +20,7 @@ import io.github.pavelya.dots.data.PieceStyleId
 import io.github.pavelya.dots.data.ThemeId
 import io.github.pavelya.dots.shop.BuyOutcome
 import io.github.pavelya.dots.shop.Owned
+import io.github.pavelya.dots.shop.Restored
 import io.github.pavelya.dots.shop.Selling
 import io.github.pavelya.dots.shop.StoreState
 import io.github.pavelya.dots.ui.theme.DotsTheme
@@ -51,7 +52,7 @@ class ShopScreenTest {
         compose.setContent {
             var tab by remember { mutableStateOf(start) }
             DotsTheme(dark = false) {
-                ShopScreen(view, tab, onTab = { tabs += it; tab = it }, onItem = { items += it }, onRestore = { restores++ }, onBack = {})
+                ShopScreen(view, tab, onTab = { tabs += it; tab = it }, onItem = { items += it }, onRestore = { restores++; Restored.NoPurchases }, onBack = {})
             }
         }
     }
@@ -89,6 +90,7 @@ class ShopScreenTest {
         compose.onNode(hasText("Star chart")).performClick()
         assertEquals(listOf<LookPart>(ThemeId.STAR_CHART), items)
         compose.onNodeWithText("Restore purchases").performClick()
+        compose.waitForIdle()
         assertEquals(1, restores)
     }
 
