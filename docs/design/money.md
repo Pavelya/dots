@@ -74,8 +74,8 @@ later challenge, so a player who misses one week can still earn it.
   saved progress.
 - **A refund** takes away only the purchase. If the player has also earned the item, they keep it.
   An item they no longer own goes back to the default (`flows.md`).
-- **Restore purchases** in the Shop asks Google Play again. Purchases also come back by
-  themselves on a new phone signed in to the same Google account.
+- **Restore purchases** in the Shop asks Google Play again and says what came back (`flows.md`).
+  Purchases also come back by themselves on a new phone signed in to the same Google account.
 - **Owned items work offline.** The game remembers the last purchases Google Play confirmed.
 - **Debug builds** offer every item in Settings, so testers can check each one on a phone
   (decision 0029). Their Shop still shows what the player has bought or earned.

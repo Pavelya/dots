@@ -5,8 +5,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -19,9 +22,11 @@ import io.github.pavelya.dots.data.RingEffectId
 import io.github.pavelya.dots.data.ThemeId
 import io.github.pavelya.dots.shop.BuyOutcome
 import io.github.pavelya.dots.shop.Owned
+import io.github.pavelya.dots.shop.Restored
 import io.github.pavelya.dots.shop.Selling
 import io.github.pavelya.dots.shop.StoreState
 import io.github.pavelya.dots.ui.theme.DotsTheme
+import kotlinx.coroutines.awaitCancellation
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -32,7 +37,8 @@ import org.robolectric.annotation.GraphicsMode
 /**
  * The Shop, the Cosmetic preview and the map's red dot (the wireframes' "Ad offers and earning"
  * row, D-28: MoneyShop, MoneyShopEarned, MoneyShopEarnOnly, MoneyPreviewSale, MoneyPreviewEarned,
- * MoneyPreviewEarnOnly, MoneyMapNew; and the D-29 Shop tabs `shop-pieces` and `shop-rings`),
+ * MoneyPreviewEarnOnly, MoneyMapNew; and the D-29 Shop tabs `shop-pieces` and `shop-rings`), and
+ * Restore purchases' Checking and its three lines (flows.md, "Shop and rewarded ads"),
  * shown next to their frames in the PR. As on the frames, the player has 112 stars (152 once a
  * theme is earned; 30 on the Pieces and Rings tabs, so their items are for sale) and Notebook in use. Reference images in app/src/test/screenshots; they are
  * recorded in CI (CLAUDE.md, "Recording screenshots").
@@ -90,8 +96,36 @@ class ShopScreenshotTest {
     private val earnOnly = ShopView(store = StoreState(selling = Selling.EARN_ONLY), owned = Owned.NONE, stars = 112)
 
     private fun shop(view: ShopView, tab: ShopTab = ShopTab.THEMES, dark: Boolean = false) = show(dark) {
-        ShopScreen(view, tab, onTab = {}, onItem = {}, onRestore = {}, onBack = {})
+        ShopScreen(view, tab, onTab = {}, onItem = {}, onRestore = { Restored.NoPurchases }, onBack = {})
     }
+
+    /**
+     * The Shop just after a tap on Restore purchases, Google Play answering with [restore]. The
+     * clock moves only as the test says, so the line under the link stays for the capture; one
+     * second is enough for a small phone to scroll the line into sight.
+     */
+    private fun restored(view: ShopView, dark: Boolean = false, restore: suspend () -> Restored) {
+        compose.mainClock.autoAdvance = false
+        show(dark) { ShopScreen(view, ShopTab.THEMES, onTab = {}, onItem = {}, onRestore = restore, onBack = {}) }
+        settle()
+        compose.onNodeWithText("Restore purchases").performClick()
+        settle()
+        compose.mainClock.advanceTimeBy(1_000)
+        settle()
+    }
+
+    /** Lets state written outside the composition reach the screen, with the clock stopped. */
+    private fun settle() {
+        repeat(4) {
+            compose.runOnUiThread { Snapshot.sendApplyNotifications() }
+            compose.mainClock.advanceTimeByFrame()
+        }
+    }
+
+    /** Star chart and Neon arcade both bought, as Restore purchases brings them back. */
+    private val bothBought = forSale.copy(owned = forSale.owned.copy(bought = setOf(Cosmetic.STAR_CHART, Cosmetic.NEON_ARCADE)))
+
+    private val bothRestored = Restored.Items(setOf(Cosmetic.STAR_CHART, Cosmetic.NEON_ARCADE))
 
     private fun preview(part: LookPart, view: ShopView, dark: Boolean = false) = show(dark) {
         CosmeticPreviewScreen(part, view, onBuy = {}, onUse = {}, onBack = {})
@@ -126,6 +160,43 @@ class ShopScreenshotTest {
     fun `shop, earn only`() {
         shop(earnOnly)
         capture("shop_earn_only")
+    }
+
+    @Test
+    fun `shop, restore checking`() {
+        restored(forSale) { awaitCancellation() }
+        capture("shop_restore_checking")
+    }
+
+    @Test
+    fun `shop, restored`() {
+        restored(bothBought) { bothRestored }
+        capture("shop_restored")
+    }
+
+    @Test
+    fun `shop, restored, dark`() {
+        restored(bothBought, dark = true) { bothRestored }
+        capture("shop_restored_dark")
+    }
+
+    @Test
+    @Config(qualifiers = "w320dp-h568dp-xhdpi")
+    fun `shop, restored on a small phone`() {
+        restored(bothBought) { bothRestored }
+        capture("shop_restored_small_phone")
+    }
+
+    @Test
+    fun `shop, nothing to restore`() {
+        restored(forSale.copy(owned = forSale.owned.copy(bought = emptySet()))) { Restored.NoPurchases }
+        capture("shop_restore_none")
+    }
+
+    @Test
+    fun `shop, restore with no answer`() {
+        restored(forSale) { Restored.NoAnswer }
+        capture("shop_restore_no_answer")
     }
 
     @Test

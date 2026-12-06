@@ -4,6 +4,7 @@ import android.app.Activity
 import com.android.billingclient.api.BillingClient.BillingResponseCode
 import dots.campaign.Cosmetic
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -14,6 +15,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
 /** One purchase as Google Play lists it: its [products], whether it is [paid] or [pending], its [token]. */
 data class PlayPurchase(
@@ -66,6 +70,8 @@ class PlayStore(
     private val play: BillingGateway,
     private val cache: PurchaseCache,
     private val scope: CoroutineScope,
+    /** How long Restore purchases waits for Google Play before it says Google Play couldn't be reached. */
+    private val restoreWait: Duration = RESTORE_WAIT,
 ) : Store {
     private val shown = MutableStateFlow(StoreState())
     override val state: StateFlow<StoreState> = shown.asStateFlow()
@@ -87,12 +93,18 @@ class PlayStore(
     }
 
     override fun refresh() {
-        scope.launch {
-            talking.withLock {
-                readCache()
-                sync()
-            }
-        }
+        scope.launch { ask() }
+    }
+
+    override suspend fun restore(): Restored {
+        // The asking runs in the store's scope, so a player who leaves the Shop stops only the waiting.
+        val asking = scope.async { ask() }
+        return withTimeoutOrNull(restoreWait) { asking.await() } ?: Restored.NoAnswer
+    }
+
+    private suspend fun ask(): Restored = talking.withLock {
+        readCache()
+        sync()
     }
 
     override fun buy(activity: Activity, cosmetic: Cosmetic) {
@@ -113,15 +125,18 @@ class PlayStore(
         shown.update { it.copy(bought = it.bought + saved) }
     }
 
-    /** Asks for the prices and the purchases again. An answer that doesn't come keeps what was known. */
-    private suspend fun sync() {
+    /**
+     * Asks for the prices and the purchases again. An answer that doesn't come keeps what was known.
+     * Returns what Google Play said of the purchases.
+     */
+    private suspend fun sync(): Restored {
         when (play.connect()) {
             BillingResponseCode.OK -> Unit
             BillingResponseCode.BILLING_UNAVAILABLE -> {
                 shown.update { it.copy(selling = Selling.EARN_ONLY, prices = emptyMap()) }
-                return
+                return Restored.NoAnswer
             }
-            else -> return
+            else -> return Restored.NoAnswer
         }
         val country = play.country()?.uppercase()
         val prices = play.prices(PRODUCTS)
@@ -135,11 +150,13 @@ class PlayStore(
         }
         shown.update { it.copy(selling = selling ?: it.selling, prices = if (prices.code == BillingResponseCode.OK) found else it.prices) }
         val listed = play.purchases()
-        if (listed.code == BillingResponseCode.OK) listedNow(listed.value)
+        if (listed.code != BillingResponseCode.OK) return Restored.NoAnswer
+        val bought = listedNow(listed.value)
+        return if (bought.isEmpty()) Restored.NoPurchases else Restored.Items(bought)
     }
 
-    /** Google Play's whole list of purchases: what it lists as paid is all that is bought. */
-    private suspend fun listedNow(purchases: List<PlayPurchase>) {
+    /** Google Play's whole list of purchases: what it lists as paid is all that is bought. Returns that. */
+    private suspend fun listedNow(purchases: List<PlayPurchase>): Set<Cosmetic> {
         val paid = purchases.filter { it.paid }
         val bought = paid.cosmetics()
         val pending = purchases.filter { it.pending }.cosmetics() - bought
@@ -153,6 +170,7 @@ class PlayStore(
         }
         nowPaid.forEach { payments.tryEmit(it) }
         acknowledge(paid)
+        return bought
     }
 
     /** How a Buy ended. */
@@ -193,6 +211,9 @@ class PlayStore(
 
         /** Room for every item at once in [paid], so a slow listener misses none. */
         private val PRODUCTS_COUNT = Cosmetic.entries.size
+
+        /** Google Play answers in a second or two; past this, Restore purchases says it couldn't be reached. */
+        val RESTORE_WAIT: Duration = 15.seconds
 
         /** Where the Shop doesn't sell (money.md, "Prices by country"; decision 0043): Russia and Belarus. */
         val NO_SALES = setOf("RU", "BY")

@@ -485,8 +485,16 @@ What is sold, the prices, how each item is earned and where ads appear are in
   purchases: one line says every item is earned with stars from the campaign. Owned items can be
   put to use offline.
 - A purchase returns to the same preview and shows whether it is owned, pending, cancelled or
-  failed. A failure offers Retry. Restore purchases sits in Shop. If a purchase is refunded, the
-  item goes back to the default, unless the player has also earned it.
+  failed. A failure offers Retry. If a purchase is refunded, the item goes back to the default,
+  unless the player has also earned it.
+- Restore purchases is a link under the Shop's tiles. While Google Play answers, it reads
+  "Checking…" and can't be tapped again. Then a line under it says what came of it, on a slip of
+  paper like the earn-only line, read by TalkBack and gone after 6 seconds:
+  - Google Play lists purchases: "Restored: Star chart, Neon arcade" (every item bought on the
+    Google account, in the Shop's order), and their tiles say Owned;
+  - it lists none: "No purchases to restore on this Google account";
+  - it can't be reached, or doesn't answer within 15 seconds: "Couldn’t reach Google Play. Try
+    again when you’re online."
 - Rewarded ads appear only on the Result of a failed campaign level and on a chest of two
   boosters, at most 3 a day, never in World 1 and never during a game. Show ad offers in Settings,
   Privacy, hides them all.
