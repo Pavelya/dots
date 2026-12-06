@@ -47,6 +47,7 @@ import org.robolectric.annotation.GraphicsMode
 import java.io.File
 import java.io.FileOutputStream
 import java.time.Duration
+import kotlin.random.Random
 
 /**
  * R-11's proof that the store video can be recorded from the game itself (docs/store/README.md,
@@ -88,11 +89,11 @@ class StoreVideoProofTest(private val case: ThemeCase) {
     @get:Rule
     val compose = createComposeRule()
 
-    /** The computer's recorded moves after the screen opens, in order. */
-    private class Replayed(actions: List<Action>) : Ai {
+    /** The computer's recorded moves after the screen opens, in order; then [after]'s, if a shot runs past the record. */
+    private class Replayed(actions: List<Action>, private val after: Ai) : Ai {
         private val left = ArrayDeque(actions)
 
-        override fun choose(state: GameState): Action = left.removeFirst()
+        override fun choose(state: GameState): Action = left.removeFirstOrNull() ?: after.choose(state)
     }
 
     private val dark = case == ThemeCase.NEON_ARCADE
@@ -197,7 +198,7 @@ class StoreVideoProofTest(private val case: ThemeCase) {
         vm = GameViewModel(
             start = start,
             nextGame = { start },
-            computerFor = { Replayed(computer) },
+            computerFor = { Replayed(computer, level.computer(Random(0))) },
             computerDispatcher = Dispatchers.Unconfined,
             clock = { 0L },
             placing = { PlacingMethod.DRAG },
@@ -294,6 +295,13 @@ class StoreVideoProofTest(private val case: ThemeCase) {
             Booster.WALL to "Wall", Booster.HINT to "Hint", Booster.BOMB to "Bomb",
             Booster.DOUBLE_DOT to "Double dot", Booster.UNDO to "Undo",
         ).getValue(booster)
+        // The booster can be used once the computer's move has played out.
+        var waited = 0L
+        while (booster !in vm.ui.value.usable) {
+            assertTrue("$name can be used", waited < 5_000)
+            frame()
+            waited += STEP
+        }
         compose.onNodeWithContentDescription("$name, ${vm.ui.value.state.boostersLeft(Player.RED, booster)} left").performClick()
     }
 
@@ -350,7 +358,7 @@ class StoreVideoProofTest(private val case: ThemeCase) {
         "3-hint",
         "level/2 4-18 | f4 i5 j6 k6 i6 l6 l5 j7 m6 i7 h6 i4 j3 h5 g5 i3 e3 g4 i2 h3 f3 j2 k3 h2 i1 g2 h1 f2 e1 e2 g1 c4 f1 d3 hint:d2 d2 c3 d1 c2 b3 c5 d6",
         opensAfter = 30,
-        until = 39,
+        until = 37,
     )
 
     @Test

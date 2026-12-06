@@ -37,7 +37,7 @@ jobs:
           for d in app/build/store-video/*/; do
             name=$(basename "$d")
             start=$(date +%s)
-            ffmpeg -loglevel error -y -framerate 31.25 -i "$d/f%04d.png" -r 30 -c:v libx264 -preset slow -crf 16 -pix_fmt yuv420p -movflags +faststart "clips/proof-$name.mp4"
+            ffmpeg -loglevel error -y -framerate 31.25 -i "$d/f%04d.png" -r 30 -c:v libx264 -preset slow -crf 16 -pix_fmt yuv420p -movflags +faststart "clips/proof-$name.mp4" || { echo "$name failed"; continue; }
             echo "$name encoded in $(( $(date +%s) - start )) s"
             cp "$d/timing.txt" "clips/timing-$name.txt"
           done
