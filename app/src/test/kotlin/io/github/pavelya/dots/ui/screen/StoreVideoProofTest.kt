@@ -49,8 +49,8 @@ import java.time.Duration
 
 /**
  * R-11's proof that the store video can be recorded from the game itself (docs/store/README.md,
- * "The video"): about five seconds of a real game, drawn frame by frame by the app's own game
- * screen, with no status bar and no finger. It is a proof, not the recorder.
+ * "The video"): real games, drawn frame by frame by the app's own game screen, with no status bar
+ * and no finger. It is a proof, not the recorder.
  *
  * Two shots, each a real game as the strong stand-in and the level's computer played it with a seed
  * (`cli` bench stand-in STRONG with `Random(3000 + seed)`, `level.computer(Random(4000 + seed))`):
@@ -68,8 +68,8 @@ import java.time.Duration
  * Both clocks move on together, 32 ms a frame: the screen's and the main thread's, which the game's
  * moves wait on (A-37). Drawing a frame moves the main thread's clock on too, so each frame sets it to
  * the screen's time rather than adding 32 ms; `timing.txt` says how far it ran ahead. Each frame is
- * written as a PNG to `build/store-video/<shot>-<theme>/`; ffmpeg joins them at 31.25 frames a second. Runs only when the environment variable `PINFOLD_VIDEO` is set, so
- * CI's test runs skip it.
+ * written as a PNG to `build/store-video/<shot>-<theme>/`; ffmpeg joins them at 31.25 frames a
+ * second. Runs only when the environment variable `PINFOLD_VIDEO` is set, so CI's test runs skip it.
  */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
