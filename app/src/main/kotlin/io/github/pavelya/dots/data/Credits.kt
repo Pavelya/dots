@@ -36,8 +36,13 @@ object Credits {
      */
     data class Asset(val name: String, val source: String, val licence: Licence?, val files: List<String>)
 
-    /** A library built into the app; [groups] are its Maven groups, checked against the app's dependencies. */
-    data class Library(val name: String, val licence: Licence, val groups: List<String>)
+    /**
+     * A library built into the app. [modules] are what it covers, checked against the app's
+     * dependencies: whole Maven groups (`androidx.core`) or single modules
+     * (`com.google.firebase:firebase-crashlytics`), when one group holds libraries with different
+     * names or licences.
+     */
+    data class Library(val name: String, val licence: Licence, val modules: List<String>)
 
     /** The name under Made by. */
     const val MADE_BY = "School 25"
