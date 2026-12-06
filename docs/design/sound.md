@@ -50,7 +50,7 @@ step starts, and its "When it plays" names that step.
 | A phone recording, if Suno's version is not clean | The owner | `fx_*.m4a` or `.wav` | The same three, one by one as needed |
 | Made in code | Claude, in V-08, with [`sound/make_effects.py`](sound/make_effects.py) | none; the script makes `sfx_*` | The other 14 |
 | Made in code | Claude, in V-26, with the same script | none; the script makes `sfx_star_chart_*` and `sfx_neon_arcade_*` | Every board sound of [Star chart](#star-chart) and [Neon arcade](#neon-arcade) |
-| Suno songs, during the Suno Pro month | The owner | `music_*.wav` ([music](#music)) | The six music tracks |
+| Suno songs, during the Suno Pro month | The owner | `music_*.wav` or `.mp3` ([music](#music)) | The six music tracks |
 | CC0 (Kenney, Freesound) | Claude or the owner | the sound's page link, saved with it | Only if both Suno and the phone fail |
 
 Claude trims, cleans and normalises every effect and saves it in the app as `sfx_<name>.ogg`, in
@@ -71,7 +71,7 @@ the loops from the owner's full-length tracks, sets them all to the same loudnes
 records where each loop was cut and why:
 
 ```sh
-python3 docs/design/sound/make_music.py --sources <folder with music_*.wav>   # all 6 loops
+python3 docs/design/sound/make_music.py --sources <folder with music_*.wav or .mp3>   # all 6 loops
 python3 docs/design/sound/make_music.py --check     # the set, the lengths, the loudness and the peaks
 ```
 
@@ -427,25 +427,61 @@ heard as a short drop in the sound.
 
 ## Music
 
-All six tracks are instrumental and calm, because players are thinking. They share one family of
-instruments (felt piano, soft percussion, warm bass) and nearby keys, so the music can fade from
-the map into a level without a jolt.
+All six tracks are instrumental. The four board tracks, one for each world, are bright and bouncy:
+a steady groove at 100 to 120 BPM, a small band that sounds played by people, and a short melody
+simple enough to hum. The melody comes in short phrases with gaps between them, so there is room
+to think. They are playful but grown-up: music an adult would put on, never nursery music. They
+have no build-up and no ending, so a level can start anywhere in the loop. Each world keeps its
+colour: pencil and paper, a garden, the night sky, the sea.
+
+The map track is warm and unhurried, and the boss track is cheeky tension. All six use warm,
+played instruments (piano, bass, a real drum kit) and keys close to each other, so the music can
+fade from the map into a level without a jolt.
 
 | File to save | Plays on | Loop length | Key, speed | Mood |
 | --- | --- | --- | --- | --- |
 | `music_map.wav` | The map and everything over it: Level card, chest, Today's puzzle, 1 vs 1, Rules, Stats, Shop, Settings | 68 s | C major, 90 BPM | warm, playful, inviting |
-| `music_notebook.wav` | Boards of World 1, the tutorial included | 141 s | F major, 80 BPM | calm focus, a little playful |
-| `music_garden.wav` | Boards of World 2 | 114 s | G major, 84 BPM | gentle, sunny |
-| `music_night_sky.wav` | Boards of World 3 | 146 s | D major, 70 BPM | dreamy, peaceful, awake |
-| `music_sea.wav` | Boards of World 4 | 161 s | A dorian, 76 BPM, 6/8 | breezy, flowing |
+| `music_notebook.wav` | Boards of World 1, the tutorial included | 80 s | F major, 108 BPM | bright, bouncy jazz-pop, clever and cheerful |
+| `music_garden.wav` | Boards of World 2 | 73 s | D major, 118 BPM | joyful, bouncy highlife-pop, sunny |
+| `music_night_sky.wav` | Boards of World 3 | 84 s | D major, 100 BPM | smooth, playful jazz-funk, cool and curious |
+| `music_sea.wav` | Boards of World 4 | 56 s | G major, 103 BPM | sunny, swaying calypso-pop |
 | `music_boss.wav` | Boss levels, in any world | 41 s | D minor, 100 BPM | mischievous tension, never scary |
 
-Each loop is the longest stretch of its track that runs on smoothly into its own start, so the
-lengths differ: Suno gives little control over how long a track is.
+Each loop is a long stretch of its track that runs on smoothly into its own start, so the lengths
+differ: Suno gives little control over how long a track is. The key and speed in the table are
+the ones measured in the loop. Suno does not always keep the key a prompt asks for: Night Sky asked
+for D dorian and came out in D major. Check the key of every new track: it must still contain D,
+E, G and A (rule 5).
 
 The daily puzzle and free play use the track of the world the player is in. Two-player games use
 `music_notebook.wav`. Under `sfx_win`, `sfx_lose`, `sfx_draw` and `sfx_world_open` the music drops
 to half its volume and comes back after.
+
+### What the board music takes from other games
+
+These notes name games. The prompts never do ([Prompt rules](../assets.md#prompt-rules)).
+
+- **Room to think comes from gaps, not from slowness.** The composers of Toem kept the music
+  minimal, so players could "breathe". The old board tracks were slow and sparse, and sounded like a
+  study playlist. The new ones keep the gaps (short phrases, few instruments) and drop the slowness.
+- **Grown-ups and children like the same good music.** Writers on music for children's games say
+  that children enjoy good music as much as adults do, and that grating music drives the parents
+  away. The composer of Frog Detective says the music "shouldn't be in on the joke": it plays
+  straight, and that is what makes the game fun.
+- **What sounds childish:** a loop that repeats every 15 seconds, nursery-rhyme tunes, everything in
+  C major, squeaky high tones, toy instruments, horns used as jokes, slide whistles, kazoo, cartoon
+  effects. The board tracks avoid them: loops of a minute or more, keys other than C major, lead
+  instruments in the middle range, and these words in the Exclude list. Ukulele with whistling is
+  the sound of cheerful adverts, so both are excluded too.
+- **What holds up when heard many times:** a join that is hard to hear, chords a little
+  off-centre (the composer of Psychonauts), and some change inside the loop: the longer tracks of
+  Candy Crush Soda Saga change mood before they loop. Long Suno tracks cut into long loops give
+  this.
+- **Genres that work:** real grooves played straight. Threes uses jazz piano and double bass, Duet
+  electronic drums with wooden percussion. The new prompts use jazz-pop, light funk, bossa nova,
+  highlife, retro synth-pop, surf-pop and calypso.
+- **Speed:** no write-up gives one. 100 to 120 BPM is a walking-to-bouncy pace: faster than the old
+  70 to 84, slower than dance music, so the beat never hurries the player.
 
 ### Before the first track or sound
 
@@ -466,21 +502,34 @@ to half its volume and comes back after.
 Every track is instrumental: music only, with no voice of any kind. Three things make sure of it:
 the **Instrumental** switch, the first words of each prompt, and the Exclude list.
 
-- **Custom** mode, the newest model Suno offers that day.
+- **Custom** mode, model **v6**, the model for Pro subscribers. Not v6-mini (the free model) or
+  v6-wild (built for exploring).
+- **Max Mode**, if Suno offers it. Suno says it is best for tracks longer than two minutes and keeps
+  the style steady through the whole track.
 - **Instrumental: on.** Check it before every generation; it is the main guard against a voice.
   With it on, the lyrics box disappears or is ignored. If the switch is missing, type only
   `[Instrumental]` in the lyrics box. Never leave the lyrics box empty with the switch off: Suno
   may then add a voice of its own.
 - **Style:** the track's prompt below, pasted exactly. Each starts with "Instrumental only, no
-  vocals, no lyrics."
-- **Exclude** (the same for every track):
+  vocals, no lyrics." The Style box takes up to 1,000 characters, and v6 reads it as plain
+  sentences. A word in it is read as something to include, even after "no", so the prompts say
+  what to play and the Exclude box says what to leave out. The opening words stay: the six V-09
+  tracks had no voice with them.
+- **Exclude**, for the map and boss tracks:
 
   ```
   vocals, lyrics, singing, rap, choir, humming, vocal chops, vocal samples, spoken word, EDM drop, heavy drums, distorted guitar, fade out
   ```
 
-- **Weirdness** about 35% and **Style influence** about 65%, if the sliders show. These are a
-  starting point, not a rule.
+  The four board tracks use a longer list, with the words that make music childish or sleepy:
+
+  ```
+  vocals, lyrics, singing, rap, choir, humming, vocal chops, vocal samples, spoken word, EDM drop, heavy drums, distorted guitar, fade out, lullaby, nursery rhyme, cartoon, kazoo, toy piano, whistling, ukulele, ambient, lo-fi, build-up, outro
+  ```
+
+- **Variety: 0.** Suno says this keeps the Style text as written; above 0, Suno rewrites it.
+- **Weirdness** about 25% and **Style influence** about 75% for the board tracks; the map and
+  boss tracks were made at about 35% and 65%. These are a starting point, not a rule.
 - **Title:** as given below. The title does not change the music.
 - Never use Upload, Cover or Persona with anything that is not ours.
 
@@ -492,28 +541,57 @@ the **Instrumental** switch, the first words of each prompt, and the Exclude lis
 Instrumental only, no vocals, no lyrics. Warm, playful instrumental for a puzzle game's home screen. Felt piano melody, pizzicato strings, soft glockenspiel accents, upright bass, light brushed snare. Curious and inviting, like doodling in a notebook margin on a sunny afternoon. 90 BPM, C major, steady groove throughout, simple repeating phrases, gentle and uncluttered, no build-up, no ending.
 ```
 
-**`music_notebook.wav`**, title `Pinfold Notebook`
+The four board tracks each have a second prompt, **Alternative**. Try it if no version of the
+first one is kept.
+
+**`music_notebook.wav`**, title `Pinfold Notebook`. The loop in the game comes from the first
+prompt.
 
 ```
-Instrumental only, no vocals, no lyrics. Calm, focused instrumental for thinking. Muted felt piano, warm electric piano chords, soft clarinet countermelody, quiet shaker and soft wood block like a pencil tapping. Cozy study room, quiet concentration, a little playful. 80 BPM, F major, steady and even, sparse arrangement with lots of space, same energy from start to end, no ending.
+Instrumental only, no vocals, no lyrics. Bright, bouncy jazz-pop for a clever puzzle game. Upright piano plays a catchy, simple melody in short phrases with space between them, warm electric piano chords, upright bass walking lightly, crisp drum kit with brushes and rim clicks, quick pizzicato strings like pencil strokes on paper. Playful but grown-up, smart and cheerful, a desk covered in sketches. 112 BPM, F major, steady groove from start to end, same energy all the way through, loops smoothly.
 ```
 
-**`music_garden.wav`**, title `Pinfold Garden`
+Alternative:
 
 ```
-Instrumental only, no vocals, no lyrics. Gentle, sunny instrumental. Nylon-string acoustic guitar picking, soft marimba, airy flute melody, light hand percussion and shaker, warm upright bass. Morning in a garden, birdsong mood without birds, relaxed and bright but calm enough to think. 84 BPM, G major, steady groove throughout, simple repeating melody, no build-up, no ending.
+Instrumental only, no vocals, no lyrics. Light, playful funk-pop for a puzzle game. Choppy funky electric keyboard riff, muted clean electric guitar, vibraphone melody in short catchy phrases, bass guitar with a bouncy line, tight drum kit with finger snaps and a soft wood block like a pencil tapping. Witty and upbeat, grown-up fun, a notebook full of ideas. 108 BPM, A dorian, one tight groove from start to end, same energy all the way through, loops smoothly.
 ```
 
-**`music_night_sky.wav`**, title `Pinfold Night Sky`
+**`music_garden.wav`**, title `Pinfold Garden`. The loop in the game comes from the Alternative.
 
 ```
-Instrumental only, no vocals, no lyrics. Dreamy, calm instrumental. Celesta and music box melody, soft warm synth pad, slow low strings, felt piano, very light brushed percussion. Starry night, quiet wonder, peaceful but awake, not sleepy. 70 BPM, D major with a lifted, floating feel, slow and even, spacious, same energy from start to end, no ending.
+Instrumental only, no vocals, no lyrics. Sunny, bouncy acoustic pop with a light bossa nova lilt. Nylon-string guitar strumming a lively rhythm, marimba melody in short phrases, flute answering, warm bass, congas and shaker, light drum kit. A garden on a bright morning, bees busy, everything growing, cheerful and grown-up. 116 BPM, G major, steady groove from start to end, same energy all the way through, simple melody easy to hum, loops smoothly.
 ```
 
-**`music_sea.wav`**, title `Pinfold Sea`
+Alternative:
 
 ```
-Instrumental only, no vocals, no lyrics. Breezy, flowing instrumental in a gentle 6/8 sway. Harp arpeggios, soft vibraphone, warm string pads swelling like waves, upright bass, light brushed drums. Calm seaside, open horizon, soft sunlight on water, relaxed and steady. 76 BPM, A dorian, rolling rhythm throughout, simple repeating phrases, no build-up, no ending.
+Instrumental only, no vocals, no lyrics. Joyful, bouncy highlife-pop. Two clean electric guitars weaving bright interlocking patterns, kalimba accents, round bass guitar, light drum kit with shakers and hand percussion, warm flute melody in short phrases. A garden in full sun, lively and green, playful but grown-up. 120 BPM, D major, one steady groove from start to end, same energy all the way through, loops smoothly.
+```
+
+**`music_night_sky.wav`**, title `Pinfold Night Sky`. The loop in the game comes from the
+Alternative.
+
+```
+Instrumental only, no vocals, no lyrics. Sparkling, groovy retro synth-pop under a night sky. Twinkling synth arpeggios like stars, warm analog synth bass with a bouncy line, soft kick on every beat with hand claps, vibraphone and a soft synth lead playing a simple catchy melody in short phrases, wide shimmering pads. Wonder and fun at night, upbeat and wide awake, grown-up. 110 BPM, A minor, steady groove from start to end, same energy all the way through, loops smoothly.
+```
+
+Alternative:
+
+```
+Instrumental only, no vocals, no lyrics. Smooth, playful jazz-funk under the stars. Warm electric piano chords, vibraphone melody in short hummable phrases, round bass guitar, crisp drum kit with a relaxed backbeat, twinkling celesta accents, soft synth strings. Starry night, cool and curious, lively but unhurried. 100 BPM, D dorian, one steady groove from start to end, same energy all the way through, loops smoothly.
+```
+
+**`music_sea.wav`**, title `Pinfold Sea`. The loop in the game comes from the Alternative.
+
+```
+Instrumental only, no vocals, no lyrics. Breezy, upbeat surf-pop by the sea. Clean bright electric guitar with spring reverb playing a catchy melody in short phrases, strummed acoustic guitar, bouncy bass guitar, light drum kit with tambourine, vibraphone sparkles like sunlight on waves. Wind, salt and open water, fun and grown-up. 118 BPM, D major, steady rolling groove from start to end, same energy all the way through, loops smoothly.
+```
+
+Alternative:
+
+```
+Instrumental only, no vocals, no lyrics. Sunny, swaying calypso-pop. Steel pan melody in short catchy phrases, nylon-string guitar, warm bass guitar, congas and shaker, light drum kit, soft organ chords. A harbour on a bright afternoon, boats rocking, relaxed and cheerful, grown-up. 104 BPM, G major, one steady swaying groove from start to end, same energy all the way through, loops smoothly.
 ```
 
 **`music_boss.wav`**, title `Pinfold Boss`
@@ -531,7 +609,8 @@ Instrumental only, no vocals, no lyrics. Playful, mischievous tension for a frie
    only near the end.
 3. Run the kept version through a song-recognition app (for example Shazam). A match means: reject
    it and generate again.
-4. Download the kept version as WAV and name it as in the table above.
+4. Download the kept version as MP3, and as WAV too if Suno offers it. Name it as in the table
+   above, with `.mp3` for the MP3.
 5. Add its entry to `audio_log.txt`, at the top of the folder. The three source sounds get entries
    too. If a prompt was changed, the log holds the prompt actually used, and that is the one that
    goes in the asset register.
@@ -560,13 +639,13 @@ The files are made outside the repository, in one folder that the owner backs up
 Pinfold-audio/
   audio_log.txt
   sounds/     fx_*.wav (Suno Sounds) or fx_*.m4a (phone)
-  music/      music_*.wav, full length
+  music/      music_*.wav or music_*.mp3, full length
   licences/   suno-terms-YYYY-MM-DD.pdf, suno-ownership-YYYY-MM-DD.pdf
 ```
 
 This folder is the master copy. Only the finished, compressed files enter the repository: the
-full-length WAVs are large, and git would keep every version for ever. All 17 effects together
-come to about 0.13 MB in the app; the six music loops to 9.7 MB, which the app ships as they
+full-length tracks are large, and git would keep every version for ever. All 17 effects together
+come to about 0.13 MB in the app; the six music loops to 5.3 MB, which the app ships as they
 are. The board sounds of Star chart and Neon arcade add about 0.13 MB.
 
 **For Star chart and Neon arcade the owner makes nothing.** All 22 files are made in code. The

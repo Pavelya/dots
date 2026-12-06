@@ -8,8 +8,8 @@ day it was saved (`name-YYYY-MM-DD`), and the register's Licence column links to
 
 | Copy | What it is | Saved | Source | Assets that rely on it |
 | --- | --- | --- | --- | --- |
-| [`suno-terms-2026-09-06.pdf`](suno-terms-2026-09-06.pdf) | Suno Terms of Service, the whole text: last revised 2026-08-10, in force from 2026-09-03 | 2026-09-06 | [suno.com/terms](https://suno.com/terms) | The six music tracks and three sound effects (`sfx_place_*`, `sfx_ring_draw`, `sfx_bomb`) made with Suno on 2026-11-09 |
-| [`suno-terms-first-screen-2026-11-09.pdf`](suno-terms-first-screen-2026-11-09.pdf) | Suno Terms of Service, first screen only. It shows that the revision above was still in force on the day the Suno files were made | 2026-11-09 | [suno.com/terms](https://suno.com/terms) | The same |
+| [`suno-terms-2026-09-06.pdf`](suno-terms-2026-09-06.pdf) | Suno Terms of Service, the whole text: last revised 2026-08-10, in force from 2026-09-03 | 2026-09-06 | [suno.com/terms](https://suno.com/terms) | The map and boss music and three sound effects (`sfx_place_*`, `sfx_ring_draw`, `sfx_bomb`), made with Suno on 2026-11-09; the four world music tracks, made with Suno on 2026-12-06 |
+| [`suno-terms-first-screen-2026-11-09.pdf`](suno-terms-first-screen-2026-11-09.pdf) | Suno Terms of Service, first screen only. It shows that the revision above was still in force on 2026-11-09 | 2026-11-09 | [suno.com/terms](https://suno.com/terms) | The same |
 | [`suno-ownership-2026-11-09.pdf`](suno-ownership-2026-11-09.pdf) | Suno help: "Does Suno own the music I make?" | 2026-11-09 | [help.suno.com/en/articles/2416769](https://help.suno.com/en/articles/2416769) | The same |
 | [`suno-copyrights-2026-11-09.pdf`](suno-copyrights-2026-11-09.pdf) | Suno help: "Do I have the copyrights to songs I made?" | 2026-11-09 | [help.suno.com/en/articles/2746945](https://help.suno.com/en/articles/2746945) | The same |
 | [`suno-commercial-use-2026-11-09.pdf`](suno-commercial-use-2026-11-09.pdf) | Suno help: "What is commercial use?" | 2026-11-09 | [help.suno.com/en/articles/9601985](https://help.suno.com/en/articles/9601985) | The same |
@@ -47,8 +47,10 @@ cover them as they cover songs:
   assignment and the commercial-use rights hold either way.
 
 So the dot, the ring and the bomb sounds can stay, and so can the six music tracks. The owner
-confirms both conditions: every Suno file was made on 2026-11-09 while subscribed to Pro, and saved
-with Suno's download button.
+confirms both conditions: every Suno file was made while subscribed to Pro (the effects and the map
+and boss music on 2026-11-09, the four world tracks on 2026-12-06), and saved with Suno's download
+button. On 2026-12-06 the owner checked that the terms still carried the revision copied here
+(last revised 2026-08-10, in force from 2026-09-03).
 
 ## Kept privately
 
@@ -56,7 +58,7 @@ The repository is public, so personal proof stays out of it. The owner keeps the
 
 | What | Dates |
 | --- | --- |
-| Suno Pro receipt, and a screenshot of the plan with its dates | The Pro month started on or after 2026-09-06, the date of the terms copy, and includes 2026-11-09, the day every Suno file was made |
+| Suno Pro receipts, and screenshots of the plan with its dates | Pro started on or after 2026-09-06, the date of the terms copy, and covered 2026-11-09 and 2026-12-06, the days the Suno files were made |
 
 ## Not here yet
 

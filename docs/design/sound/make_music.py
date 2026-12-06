@@ -3,12 +3,15 @@
 The tracks, their prompts and where each one plays are on docs/design/sound.md (Music). This
 script is the record of how each loop was cut.
 
-    python3 docs/design/sound/make_music.py --sources DIR    # DIR holds music_*.wav
+    python3 docs/design/sound/make_music.py --sources DIR    # DIR holds music_*.wav or .mp3
     python3 docs/design/sound/make_music.py --check          # check the files in the app
 
 Needs Python 3.9 or later and vorbis-tools (oggenc and oggdec: `brew install vorbis-tools`, or
-`apt install vorbis-tools`). The files go to app/src/main/assets/audio/ as music_<name>.ogg:
-stereo, 48 kHz, Ogg Vorbis. Every run gives the same files. It takes about a minute.
+`apt install vorbis-tools`). A master is music_<name>.wav, or music_<name>.mp3 when Suno gave no
+WAV; when both are there, the WAV is used. Reading an MP3 needs ffmpeg as well (`brew install
+ffmpeg`). The files go to app/src/main/assets/audio/ as music_<name>.ogg: stereo, 48 kHz, Ogg
+Vorbis. Every run gives the same files (from an MP3: with the same ffmpeg). It takes about a
+minute.
 
 How a loop is cut. A Suno track never repeats itself exactly, so a loop joins two places where
 the music is nearly the same: the end of the loop runs on into the bars that follow its start.
@@ -50,13 +53,13 @@ MAX_PEAK_DB = -1.0
 CROSSFADE = 0.300  # seconds at the end of the loop where it fades into its own start
 QUALITY = "3"  # oggenc quality, about 110 kbit/s for stereo
 
-# (file, start, end): seconds in the owner's master music_<name>.wav. The loop is [start, end).
+# (file, start, end): seconds in the owner's master music_<name>.wav or .mp3. The loop is [start, end).
 LOOPS = [
     ("music_map", 14.281, 82.279),  # 136 beats at 120 BPM, 68.0 s
-    ("music_notebook", 14.778, 155.775),  # 184 beats at 78 BPM, 141.0 s
-    ("music_garden", 20.835, 134.959),  # 160 beats at 83 BPM, 114.1 s
-    ("music_night_sky", 23.151, 169.043),  # 166 beats at 68 BPM, 145.9 s
-    ("music_sea", 16.203, 177.215),  # 288 beats at 107 BPM, 161.0 s
+    ("music_notebook", 33.895, 113.558),  # 144 beats at 108 BPM, 79.7 s
+    ("music_garden", 7.527, 80.767),  # 144 beats at 118 BPM, 73.2 s
+    ("music_night_sky", 19.437, 103.434),  # 140 beats at 100 BPM, 84.0 s
+    ("music_sea", 6.221, 62.073),  # 96 beats at 103 BPM, 55.9 s
     ("music_boss", 9.306, 50.218),  # 68 beats at 100 BPM, 40.9 s
 ]
 
@@ -70,6 +73,20 @@ def read_wav(path):
     if sys.byteorder == "big":
         raw.byteswap()
     return array("f", raw[0::2]), array("f", raw[1::2])
+
+
+def read_master(folder, name):
+    """The owner's master music_<name>: the WAV if there is one, else the MP3 decoded by ffmpeg."""
+    wav, mp3 = folder / f"{name}.wav", folder / f"{name}.mp3"
+    if wav.exists() or not mp3.exists():
+        return read_wav(wav)
+    if not shutil.which("ffmpeg"):
+        sys.exit(f"{mp3}: ffmpeg not found; install it to read an MP3")
+    with tempfile.TemporaryDirectory() as tmp:
+        out = Path(tmp) / f"{name}.wav"
+        subprocess.run(["ffmpeg", "-v", "error", "-i", str(mp3), "-map_metadata", "-1", "-c:a", "pcm_s16le",
+                        "-ar", str(RATE), "-ac", "2", str(out)], check=True)
+        return read_wav(out)
 
 
 def cut_loop(left, right, start, end):
@@ -177,7 +194,7 @@ def check(folder):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--sources", help="folder with the owner's music_*.wav")
+    ap.add_argument("--sources", help="folder with the owner's music_*.wav or .mp3")
     ap.add_argument("--check", action="store_true", help="only check the files in the app")
     ap.add_argument("--out", default=str(OUT), help="where to write the .ogg files")
     args = ap.parse_args()
@@ -188,11 +205,11 @@ def main():
     if args.check:
         sys.exit(0 if check(out) else 1)
     if not args.sources:
-        sys.exit("give --sources, the folder with music_*.wav, or --check")
+        sys.exit("give --sources, the folder with music_*.wav or .mp3, or --check")
     out.mkdir(parents=True, exist_ok=True)
     print(f"Writing to {out}")
     for name, start, end in LOOPS:
-        write_ogg(name, cut_loop(*read_wav(Path(args.sources) / f"{name}.wav"), start, end), out)
+        write_ogg(name, cut_loop(*read_master(Path(args.sources), name), start, end), out)
 
 
 if __name__ == "__main__":
