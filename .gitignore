@@ -12,3 +12,6 @@ local.properties
 keystore.properties
 secrets.properties
 .env
+# Python writes compiled caches next to imported scripts; they never enter the repository.
+__pycache__/
+*.pyc
