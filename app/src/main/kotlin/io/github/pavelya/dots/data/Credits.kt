@@ -23,8 +23,9 @@ object Credits {
 
         /**
          * The Android Software Development Kit License Agreement, under which Google ships the Play
-         * Billing Library, the Play Age Signals library, the Mobile Ads SDK and the User Messaging
-         * Platform; not an open-source licence. The text is the one the libraries carry.
+         * Billing Library, the Play Age Signals library, the Mobile Ads SDK, the User Messaging
+         * Platform and Firebase Analytics; not an open-source licence. The text is the one the
+         * libraries carry.
          */
         ANDROID_SDK("Android SDK License", "licences/android-sdk-license.txt"),
     }
@@ -125,6 +126,12 @@ object Credits {
         Library("Google Play Billing Library", Licence.ANDROID_SDK, listOf("com.android.billingclient")),
         Library("Google Mobile Ads SDK", Licence.ANDROID_SDK, listOf("com.google.android.gms")),
         Library("Google User Messaging Platform", Licence.ANDROID_SDK, listOf("com.google.android.ump")),
+        // Store builds only (decisions 0032, 0033). What the two bring with them is under one of
+        // the same two licences: Google's Play services libraries (com.google.android.gms) under
+        // the Android SDK License; the other Firebase modules, Google's data transport, Guava and
+        // Error Prone annotations under Apache 2.0.
+        Library("Firebase Crashlytics", Licence.APACHE_2, listOf("com.google.firebase:firebase-crashlytics")),
+        Library("Firebase Analytics", Licence.ANDROID_SDK, listOf("com.google.firebase:firebase-analytics")),
     )
 
     /** Every licence something in the app relies on, each once. */
