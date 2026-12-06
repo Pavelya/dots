@@ -168,44 +168,68 @@ Three ways were compared. Each plays the same real games:
 **A gives the best picture for the least work,** and it is the only one that gives the same video
 every time, so the video can be made again after the game changes.
 
-**The proof.** [`StoreVideoProofTest`](../../app/src/test/kotlin/io/github/pavelya/dots/ui/screen/StoreVideoProofTest.kt)
-records every shot of the shot list below in each of the three themes. Each shot opens the real
-game screen and view model in the middle of a recorded game. The test then plays the player's
-moves as a person would: it drags each dot in, and uses each booster through its button, its aim
-and its note. The computer replays its recorded moves. After every turn the screen's position must
-be the engine's after the same moves, or the test fails.
+**The recorder.** [`StoreVideoTest`](../../app/src/test/kotlin/io/github/pavelya/dots/ui/screen/StoreVideoTest.kt)
+records the shots of the shot list below. Each shot is data, in
+[`StoreVideoShots`](../../app/src/test/kotlin/io/github/pavelya/dots/ui/screen/StoreVideoShots.kt):
+a recorded game as a `LevelRecord` line, the move the screen opens on, the theme, light or dark,
+and the steps to play: drag a dot in, tap a booster, aim it by drag, tap the note's button, hold
+for some milliseconds. The recorder opens the real game screen and view model in the middle of
+the game and plays the steps frame by frame, as a person would. The computer replays its recorded
+moves. After every turn the screen's position must be the engine's after the same moves, and a
+capture of five dots or more by the player must play in full before the computer answers, or the
+test fails. Each shot's frames go to `app/build/store-video/<shot>/`, with `shot.json` (the frame
+count, and the frame each move starts on) and `timing.txt` (what happened on which frame).
 
 <img src="video/proof-frames.png" width="720" alt="Nine frames. Top row: the same seven-dot capture with +7 and Seven at once! in Notebook, Star chart and Neon arcade dark. Middle row, Notebook, and bottom row, Neon arcade dark: the Bomb aimed at j4 with its plus and the Bomb it note, the blast, and the board after it">
 
-[`video/proof-edit.mp4`](video/proof-edit.mp4) is those shots edited as the video will be, with
-captions, fades, the game's map music and the end card: 78 seconds, 6 MB. In CI each frame takes
-about 0.1 s to draw and save, so a 10-second shot takes about 30 s. All seven shots in all three
-themes take about 10 minutes, and ffmpeg joins the whole edit in 16 seconds. To run the proof (it
-needs the Android SDK, so in practice CI):
+**One command makes the video.** It records every shot and edits them, in CI:
 
 ```sh
-PINFOLD_VIDEO=1 ./gradlew :app:testDebugUnitTest --tests '*.StoreVideoProofTest'
-# frames in app/build/store-video/<shot>-<theme>/f0000.png ...; each shot:
-ffmpeg -framerate 31.25 -i app/build/store-video/1-opening-notebook/f%04d.png -r 30 \
-  -c:v libx264 -crf 16 -pix_fmt yuv420p 1-opening-notebook.mp4
+gh workflow run store-video.yml --ref <branch>
+gh run list --workflow store-video.yml --branch <branch> --limit 1     # the run's ID
+gh run watch <run-id>
+gh run download <run-id> -n store-video -D <folder>
 ```
 
-What the proof showed, for the recorder:
+The artifact holds `pinfold-store-video.mp4`, each shot's `timing.txt` and `shot.json`, and
+`frames.sha256`, the hash of every frame: two runs of the same commit give the same hashes. The
+run takes about 9 minutes. On a computer with the Android SDK, ffmpeg and rsvg-convert,
+the same two steps are:
+
+```sh
+PINFOLD_VIDEO=1 ./gradlew :app:testDebugUnitTest --tests '*.StoreVideoTest' --rerun
+python3 -m venv /tmp/pinfold-venv && /tmp/pinfold-venv/bin/pip install pillow
+/tmp/pinfold-venv/bin/python docs/store/video/make.py     # app/build/store-video/pinfold-store-video.mp4
+```
+
+[`video/proof-edit.mp4`](video/proof-edit.mp4) is the shot list edited the same way, 78 seconds,
+6 MB.
+
+How the recorder keeps each shot true to the game:
 
 - **A booster is tapped once it can be used.** Its button does nothing while the computer's
-  move is still playing out, so the test waits for the booster to be usable, frame by frame.
-- **The Hint shows the record's hint.** The app's Hint may pick another good point, so the test
-  hands the view model the hint the record holds.
+  move is still playing out, so the recorder waits for the booster to be usable, frame by frame.
+- **The Hint shows the record's hint.** The app's Hint may pick another good point, so the
+  recorder hands the view model the hint the record holds.
 - **A level ends as soon as its mission can no longer be met.** An Undo game must leave the level
   open after the computer's capture, or "Not this time" covers the board and there is nothing to
   undo.
 - **Two clocks.** The game's own waits (the computer's 500 ms, the hold for a capture) run on the
-  main thread's clock, not the screen's (A-37). Taking a frame moves the main thread's clock on
-  about 15 ms. So each frame sets the main thread's clock to the screen's time; adding 32 ms
-  instead let the computer answer in the middle of the big capture. A tap on a button still moves
-  it about 100 ms ahead, once.
-- **Frame rate.** The screen's clock steps 16 ms, so a frame every 32 ms gives 31.25 frames a
-  second; ffmpeg turns that into 30.
+  main thread's clock, not the screen's (A-37). Each frame moves the screen's clock on 32 ms and
+  sets the main thread's clock to the same time. Two things in Robolectric moved the main thread's
+  clock on by themselves, so that a tap on a button put it about 100 ms ahead. Its Choreographer
+  moves the clock on by its frame delay, 15 ms, each time a redraw is asked for: once for each
+  picture taken, and several times for a tap. And a framework animator, such as a button's ripple,
+  runs to its end within one frame, moving the clock on by its whole length. The recorder sets the
+  frame delay to 1 ms and makes those animators end at once (the game's own motion is Compose's,
+  on the screen's clock, so it is unchanged). Pausing the Choreographer instead does not work:
+  Compose's test waits for a Choreographer frame. Touches add no time of their own either: a drag's
+  moves come at the frames' times, and a tap holds the finger down for three frames, where
+  Compose's `performClick` would move the screen's clock on 16 ms between down and up. Now the main
+  thread's clock is never ahead when a frame is taken.
+- **Frame rate.** The screen's clock steps 16 ms, so the recorder takes a frame every 32 ms of the
+  game's time. The edit plays each one as a frame of a 30-frame-a-second video: the game runs 4%
+  slower than on a phone, and no frame is dropped or doubled.
 - **The window** is a 1280 x 600 dp screen at 1.5 pixels per dp: 1920 x 900 for the game, under a
   180-pixel caption band, 16.7% of the height, the share the screenshots use.
 
@@ -262,20 +286,18 @@ second 0 with no title card, because Google asks for real play early and short t
 - **Shape:** 1920 x 1080, 30 frames a second, H.264 with AAC sound in an MP4, about 75 seconds.
 - **Captions:** Caveat Bold, paper white on the blue squared band of the screenshots, 180 pixels
   high at the top. Each shows for the length of its shot and fades in and out.
-- **Music:** one of the game's own tracks (`app/src/main/assets/audio/`), 10 dB down, faded in and
-  out. The video must also work muted, so the captions carry the message.
-- **Joins:** 0.4-second fades between shots.
-- **Tools:** Python with Pillow draws the bands and the end card, as `draw.py` does for the
-  screenshots. ffmpeg places the bands, joins the shots and adds the music. The ffmpeg Homebrew
-  installs cannot draw text itself (it has no `drawtext`), so the text is drawn as pictures. The
-  proof's edit took 16 seconds.
+- **Music:** one of the game's own tracks (`app/src/main/assets/audio/`), the map's, looped,
+  10 dB down, faded in and out. The video must also work muted, so the captions carry the message.
+- **Joins:** 0.4-second fades between shots. A caption that changes within a shot fades out to
+  the bare band and the new one fades in, 0.4 seconds in all, ending as the cue's move starts.
+- **Tools:** [`video/make.py`](video/make.py), Python with Pillow, draws the bands and the end
+  card, as `draw.py` does for the screenshots. ffmpeg places the bands, joins the shots and adds the
+  music. Some ffmpeg builds (Homebrew's) cannot draw text (they have no `drawtext`), so the text is
+  drawn as pictures. The edit takes about a minute.
 
-The recorder writes the frames, and the edit script makes the video from them. One workflow run
-does both and uploads the video, so after a change to the game the video is made again with one
-command.
-
-R-14 builds the recorder, the edit script and the workflow from the proof. R-15 records the shot
-list with them and puts the video on Play.
+`make.py` holds the order of the shots and their captions. A caption starts with its shot, or at
+a cue the recorder wrote in the shot's `shot.json`, such as "move 16" for the Bomb. R-15 makes the
+final video with them and puts it on Play.
 
 ### Putting the video on YouTube and Play
 
