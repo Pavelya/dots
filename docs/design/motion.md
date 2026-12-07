@@ -78,6 +78,7 @@ does while the animation runs.
 | [End of game](#end-of-game) | the game is over and the last move has played out | 1400 ms to the result note | the game is over | jumps to the note | the note at once |
 | [Star reveal](#star-reveal) | the result note has settled | 1100 ms | 0: the buttons work at once | finishes it | the stars at once |
 | [Level unlock](#level-unlock) | the map shows after Next | 2100 ms | 0 | jumps to the Level card | the new state and the card at once |
+| [A world opens](#a-world-opens) | the map shows after Next, when a world opens; or the first map after an update that adds one | 4200 ms after the boss, 3000 ms after a replay, 2500 ms after an update | 0 | jumps to the end, with the Level card up after the boss or a replay | the new page, the title in the header and the card at once |
 | [Level opening](#level-opening-notes-and-cards) | the board shows | 1500 ms | 0 | finishes it and counts | the corner note at once |
 | [Notes and cards](#level-opening-notes-and-cards) | a note is opened or closed | 300 ms in, 200 ms out | 0: the buttons work at once | counts as usual | the note at once |
 | [Calls on arrival](#a-map-that-comes-alive) | the map shows after the app opens or a level not passed | next level 300 ms, chest 500 ms, Today's puzzle 700 ms, each 300 ms after the last | 0 | ends them and counts | nothing moves |
@@ -513,11 +514,60 @@ After Next, the map shows the finished level and the way on. 0 ms is the moment 
 | 1300 to 1600 | "next!" writes in beside it. | linear |
 | 1800 to 2100 | The next level's card slides up and the map dims behind it. | ease out |
 
-**A world opens.** When these stars open the next world, the page turns before the path inks in:
-the new world's page slides in from the right in 600 ms (ease in-out). Everything after it moves
-600 ms later.
+When these stars open the next world, the world's opening plays between the fill and the path
+([A world opens](#a-world-opens)).
 
 A tap at any time shows the end state with the card up.
+
+### A world opens
+
+A world opens with its page turning in and its title written over it, once per world, however it
+opens: after its boss, after a replay that earns the missing stars, or on the first map after an
+update that adds it. [`world-news.md`](world-news.md) gives every case and why.
+
+**After the boss.** 0 ms is the moment the map shows after Next, as in the level unlock.
+
+| Time | What moves | Easing |
+| --- | --- | --- |
+| 0 to 800 | The stars fly to the boss and its stop fills, as in the level unlock. | as above |
+| 800 to 1400 | The new world's page slides in from the right. `sfx_world_open` starts at 1100. | ease in-out |
+| 1400 to 1700 | **The world's title** writes in, left to right, on a taped note over the middle of the new page: "World 5" small, and the world's name big below it. | linear |
+| 1700 to 2600 | The title sits. | |
+| 2600 to 2900 | The note shrinks into the world's name in the header and is gone. | ease in-out |
+| 2900 to 3300 | The path inks in to the world's first level. | ease in-out |
+| 3300 to 3700 | The first level is circled twice in red; "next!" writes in from 3400. | linear |
+| 3900 to 4200 | Its Level card slides up and the map dims behind it. | ease out |
+
+**After a replay.** The replay's stars are on Result, so they don't fly again. The map shows the
+new world's first level, not the replayed level. 0 ms is the moment the map shows.
+
+| Time | What moves | Easing |
+| --- | --- | --- |
+| 0 to 600 | The new world's page slides in from the right. `sfx_world_open` starts at 300. | ease in-out |
+| 600 to 2100 | The title writes in (300 ms), sits (900 ms) and shrinks into the header (300 ms), as after the boss. | as above |
+| 2100 to 2500 | The first level is circled twice in red; "next!" writes in from 2200. | linear |
+| 2700 to 3000 | Its Level card slides up and the map dims behind it. | ease out |
+
+**After an update, with the world open.** The first time the map shows after an update that adds
+a world the player can open (they passed the last boss and have its stars). 0 ms is the moment the
+map shows. It plays the replay's opening without the card: the page turns in (0 to 600) with
+`sfx_world_open` from 300, the title plays (600 to 2100), and the first level's circle (2100 to
+2500) is the first [call on arrival](#a-map-that-comes-alive); the chest and Today's puzzle follow,
+300 ms apart, if they apply. No card: the player came to the map, not to a level. TalkBack reads
+"World 5, …, is open!" once, as Result would have.
+
+**After an update, with the world locked.** When the player passed the last boss but lacks the new
+world's stars, the first map after the update opens at its banner, and "new!" writes in beside the
+world's name in red, in 300 ms (linear), as "next!" does. No sound: nothing has opened. It stays
+for that visit.
+
+**Once.** Each world's opening plays once. The game saves the highest world whose opening has
+played before the opening starts, and plays one only for a world above it. A tap, leaving the map
+or closing the app part-way counts as played.
+
+**A tap** at any time shows the end: the page in place, the title in the header, the first level
+circled and, after the boss or a replay, its card up. With animations removed the end shows at
+once, and `sfx_world_open` plays at once.
 
 ## Level opening, notes and cards
 
@@ -930,6 +980,9 @@ These looks are new here. They are proposals for the owner to accept or change:
 - A big capture's +N and words below the area, where the canvas frame shows them.
 - Star chart: the constellation line traced at an even speed, each star twinkling as the line
   reaches it, and the haze blending in over the whole area.
+- A world opens (D-51): the world's title written in on a taped note over its new page, then
+  shrinking into the header; the replay's and the update's openings; "new!" beside a locked world
+  that an update added.
 - The map (D-43): doodles that move once as they come into view and answer a tap, light things
   moving and heavy things only giving; the next level circled again on arrival and twice when the
   map sits still; the ready chest rattling; Today's puzzle lifting once a day; the opponent's photo

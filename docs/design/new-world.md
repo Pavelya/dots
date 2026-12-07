@@ -318,8 +318,11 @@ spent boosters by its code (`4-20`), so a new world changes nothing they have. S
   so its chests follow 5-5 and 5-15. The chest after 4-15 then reaches to 5-5 (decision 0038),
   and `ChestTest` checks it again.
 - **Analytics' `level_number`** goes on from the last world: 5-1 is 76.
-- **How they learn a new world is here** (a world opened by an update rather than by a boss win):
-  D-51 decides it and adds its way to [Stage 4](#stage-4-build).
+- **How they learn a new world is here:** the game shows it by itself, once
+  ([`world-news.md`](world-news.md)). A player who passed the last boss sees it on the first map
+  after the update: an open world's page turns in with its title and sound, and a world that still
+  needs stars gets "new!" beside its name. Everyone else meets it after its boss, or after the
+  replay that earns its stars. There is no phone notification.
 - **Their title:** X-19 decides how titles grow with each new world, and adds its step to this
   page.
 
@@ -476,7 +479,14 @@ says:
 - **"What's new"** in Play Console: at most 500 characters, and only to inform, never to promote
   or ask players to act ([Play Console help](https://support.google.com/googleplay/android-developer/answer/9859348)).
   One or two sentences: the world's name, its idea and its boss, in the game's own words.
-- **Telling players in the game:** D-51 decides how, and adds its way here.
+- **Telling players** ([`world-news.md`](world-news.md)): the game opens a new world by itself,
+  from `World.NAMES_AND_STARS`, so there is nothing to build for it. The play-test tries it on a
+  phone: in the last release's debug APK, the developer menu's progress with every level passed,
+  then the new debug APK installed over it (`adb install -r`, which keeps the progress). Once with
+  the new world's stars (the page turns in, the title writes in, `sfx_world_open` plays, and not
+  again on the next start), once without them ("new!" beside the locked world's name). The world's
+  name fits the title note and the header on a 360 dp phone. No phone notification, and "What's
+  new" stays the only word outside the game.
 - **The version:** a minor number (`v1.1.0` after `v1.0.0`), as for anything big
   ([`docs/release.md`](../release.md#version-numbers)).
 - **Size:** the download before and after, from `bundletool get-size`, in the release card.
@@ -528,4 +538,5 @@ The "New world" template copies this list. Each line names the card that does it
 - [ ] Titles, as X-19 decides
 - [ ] Play-test on a phone by the owner
 - [ ] Store text, "what's new" and the download size in the release card
+- [ ] The world's opening tried on a phone, installed over the last release: with the stars (page, title, sound) and without ("new!")
 - [ ] The release is tagged, and no release was tagged between the level files and this one

@@ -375,6 +375,11 @@ The first tap a new player makes is a move on the board.
   the board, the turn, the dots left, the boosters and the tutorial step.
 - **No campaign game is saved.** The map opens at the next unlocked level. After the last
   level that exists, the end of the path says that more worlds are coming.
+- **An update has added a world.** For a player who passed the last boss, the first map after the
+  update shows it once: an open world's page turns in with its title and sound, and its first
+  level is circled; a world that still needs stars gets "new!" beside its name. A player mid-world
+  meets it later, after its boss. There is no phone notification
+  ([world-news.md](world-news.md)).
 - **Saved games.** Each mode keeps one unfinished game: the campaign, the daily puzzle, free play
   and two players. Starting a different game in the same mode asks before replacing the saved
   one. A saved game in one mode never blocks the others.
@@ -387,7 +392,9 @@ The first tap a new player makes is a move on the board.
   is opened. Until the player next opens the Shop, a small red dot sits on the map's Shop icon.
   Only an earned item puts it there, never something for sale. Next is the main button, with a small Retry
   beside it. Next returns to the map, where the stars fly to the level; when a world opens, its
-  page turns and the path goes on.
+  page turns, its title is written over it, and the path goes on to its first level, whose card
+  comes up. A replay that earns a world's missing stars opens it the same way, at the new world
+  ([world-news.md](world-news.md)).
 - **Fail or draw.** Result says how close it was. Retry is the main button, with a small Map.
   After the third failure on the same level, Result offers a hint or a booster (A-03). From
   World 2, a rewarded ad offer of one booster for the retry sits below Retry
