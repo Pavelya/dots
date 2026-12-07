@@ -53,6 +53,7 @@ Write each card's ID after its line once the card exists; a line that doesn't ap
 - [ ] Titles, as X-19 decides
 - [ ] Play-test on a phone by the owner
 - [ ] Store text, "what's new" and the download size in the release card
+- [ ] The world's opening tried on a phone, installed over the last release: with the stars (page, title, sound) and without ("new!")
 - [ ] The release is tagged, and no release was tagged between the level files and this one
 
 **Verified by:** Agent (each card's checks) and Human (the owner picks the option, makes the

@@ -115,7 +115,7 @@ Each starts at 0 ms, when the player taps Confirm in the booster preview.
 | `sfx_lose` | The failure headline writes in | 1.2 s | kind, "nearly, try again" | full | code |
 | `sfx_draw` | The draw headline writes in | 800 ms | even, neither up nor down | full | code |
 | `sfx_star` | Each earned star is stamped (with its light vibration). Star 1 at normal speed, star 2 at 112% (one note up), star 3 at 150% (two notes up) | 400 ms | a soft click and a bell | full | code |
-| `sfx_world_open` | A world opens: from 300 ms of the page turn | 2 s | a rising run and a held chord: the biggest reward sound | full | code |
+| `sfx_world_open` | A world opens, after its boss, a replay or an update ([motion.md](motion.md#a-world-opens)): from 300 ms of the page turn, once per world. Never for a locked world marked "new!" | 2 s | a rising run and a held chord: the biggest reward sound | full | code |
 | `sfx_reward` | The chest opens; an item bought or earned in the Shop; the daily streak goes up; a rewarded ad's reward is given | 600 ms | sparkle and chord | full | code |
 
 ## Deliberate silences
@@ -178,7 +178,8 @@ Every moment on the [motion page](motion.md) has a sound or a deliberate silence
 | Stop and Done | `sfx_place_1` at 70% speed at the stop, for either side; Stop's note, the circles, the chip, the collector's row and Done silent |
 | End of game | `sfx_area_light` for each area; the result note silent |
 | Star reveal | `sfx_win`, `sfx_lose` or `sfx_draw` at 0 ms; `sfx_star` as each earned star lands |
-| Level unlock | silent; when a world opens, `sfx_world_open` with the page turn |
+| Level unlock | silent |
+| A world opens | `sfx_world_open` from 300 ms of the page turn; it plays on under the title; the title and "new!" silent |
 | Level opening | silent |
 | Notes and cards | silent |
 | Calls on arrival | silent |
