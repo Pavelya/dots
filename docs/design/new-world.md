@@ -54,20 +54,24 @@ unless its brief says why not.
 | **Difficulty curve** | A saw-tooth: whole games at 6, 12 and 18, the boss at 20; five hard puzzles | [`difficulty.md`](difficulty.md) (G-11); the AI bench | `cli bench levels 200`: every wall noted, no two walls in a row; `cli bench levels 40 border` passes no level |
 | **Map page** | Prompts 10 and 11: island, boat, rocks, shell, pearl, fish, gull, waves; the Kraken's tower; the pier at the start | `illustrations.md` (prompts, V-18), the picture pipeline (V-19, `make_pictures.py`), the map pages in the app (V-20, `MapPage.kt`), the canvas (D-26) | `MapPagesTest` (every world has its page; every doodle inside its world's rows and the screen); screenshot tests |
 | **Doodle moves** | Sway, bob, hop, glide, twinkle and press | [`motion.md`](motion.md#a-map-that-comes-alive), the doodles' move table (D-43); the moves in the app (V-34) | `MapPagesTest`: a map picture without a move, or not the table's move, fails |
-| **Board touches** | A fish, a shell, a boat and a wave beside the opponent | `illustrations.md`, "Board touches"; the canvas's `TOUCHES` in `canvas/draw.py` (D-26); the app (V-21, `BoardTouches.kt`) | Screenshot tests; `BoardTouchesTest` (no touch reaches the opponent's line) |
-| **Music** | `music_sea.ogg`: calypso-pop, G major, 103 BPM, a 56 s loop | [`sound.md`](sound.md#music) (prompts, V-09, V-37); `make_music.py`; the size budget (decision 0046, V-38); `Track.ofWorld` in `Sounds.kt` (V-10) | `make_music.py --check`; `SoundsTest`; the key contains D, E, G and A (sound.md, rule 5); Shazam finds no match |
+| **Board touches** | A fish, a shell, a boat and a wave beside the opponent | `illustrations.md`, "Board touches"; the canvas's `TOUCHES` in `canvas/draw.py` (D-26); the app (V-21, `BoardTouches.kt`) | Screenshot tests; `BoardTouchesTest` (3 or 4 touches in every world; none reaches the opponent's line) |
+| **Music** | `music_sea.ogg`: calypso-pop, G major, 103 BPM, a 56 s loop | [`sound.md`](sound.md#music) (prompts, V-09, V-37); `make_music.py`; the size budget (decision 0046, V-38); `Track.ofWorld` in `Sounds.kt` (V-10) | `make_music.py --check`; `SoundsTest` (every world has a track no other world plays); the key contains D, E, G and A (sound.md, rule 5); Shazam finds no match |
 | **Canvas frames** | `map-world-4`, `game-world-4`, the Kraken's level card, Reef's card | [`canvas/draw.py`](canvas/draw.py) and its [README](canvas/README.md) (D-26, D-32, D-46) | The owner looks at them |
 | **Records** | A row for every picture and the track; the Suno and OpenAI terms | [`docs/assets.md`](../assets.md) (V-01), [`docs/licences/`](../licences/README.md) (V-14) | `:cli:test`: an asset without a row, or a row without a file, fails |
 | **Store text** | "A campaign of 75 levels", "four worlds", the four bosses by name | [`docs/store/README.md`](../store/README.md) (R-05) | Read before the release |
 
-Four places pick a world's part by its number and stand in quietly for a world that has none.
-Each is on [the checklist](#the-checklist), so none is missed:
+Four places pick a world's part by its number and stand in quietly for a world that has none, so
+a debug build shows the world while it is being made. Each is on [the checklist](#the-checklist),
+and a test fails until three of them have the new world's part:
 
-- `Track.ofWorld` gives a world without its own track the Notebook track (`SoundsTest` expects it).
-- `BoardTouches.of` gives a world without touches none.
-- `firstMeeting` (`FirstMeetings.kt`) teaches only rocks and pearls.
-- `Faces.boss` gives a boss without faces none; `FacesTest` lists the bosses, so it fails until the new
-  boss is added.
+- `Track.ofWorld` gives a world without its own track the Notebook track. `SoundsTest` fails: every
+  world in the campaign needs a track that no other world plays (the map and boss tracks aside).
+- `BoardTouches.of` gives a world without touches none. `BoardTouchesTest` fails: every world in the
+  campaign needs 3 or 4 touches.
+- `firstMeeting` (`FirstMeetings.kt`) teaches only rocks and pearls. No test: a world's brief may
+  have no new idea to teach.
+- `Faces.boss` gives a boss without faces none. `FacesTest` lists the bosses, so it fails until the
+  new boss is added.
 
 ## What other games do
 
@@ -366,7 +370,7 @@ first, written by Claude and read by the owner.
 | Map page: the places on the path (the boss's stop, before and beaten; the start) | ChatGPT | `map-world-N-places`, as prompt 11 | `map_world_N_places_*.png` | The boss's stop is a level stop and never moves; the start picture has press | The same |
 | The boss's face: smug, attacking, beaten | ChatGPT | `boss-world-N`, as prompts 12 to 14 | `boss_world_N_*.png`: 3 moods, light and dark, in each of the 3 themes (18 files) | None: the photo rocks when the face changes (V-36) | `FacesTest`; read at 48 dp |
 | The world's music | Suno Pro | `music_<world>.wav`, with an alternative, under "Settings for every track" | `music_<world>.ogg` | – | `make_music.py --check`; the key; Shazam |
-| Board touches: 3 or 4 line doodles | Code, not the owner | The list in `illustrations.md`, "Board touches" | `BoardTouches.kt` and the canvas's `TOUCHES` | None: they stay still | Screenshot tests |
+| Board touches: 3 or 4 line doodles | Code, not the owner | The list in `illustrations.md`, "Board touches" | `BoardTouches.kt` and the canvas's `TOUCHES` | None: they stay still | `BoardTouchesTest`; screenshot tests |
 
 **How big.** World 4's materials add about 3.3 MB to the app: 1.8 MB of faces, 0.74 MB of map
 pictures and 0.73 MB of music. Measure the download before and after (`bundletool get-size`) and
