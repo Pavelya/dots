@@ -3379,13 +3379,28 @@ def map_frame(t, uid, extra="", done=3, world=1, play="note", w=W, h=H, shift=0)
                 f'linear-gradient(90deg, {t["grid"]} 1px, transparent 1px); background-size: 24px 24px; '
                 f'background-position: -1px -1px; -webkit-mask-image: linear-gradient(#000 85%, transparent); '
                 f'mask-image: linear-gradient(#000 85%, transparent)"></div>')
-    parts = [page]
-    parts.append(f'<div style="position: absolute; left: 70px; top: 26px">'
-                 f'<div style="{LABEL}; color: {t["graphite"]}">World {world}</div>'
-                 f'<div style="{DISPLAY}; color: {t["blue"]}">{name}</div>'
-                 f'<div style="display: flex; align-items: center; gap: 6px; {LABEL}">{title}'
-                 f'<span style="color: {t["graphite"]}">·</span>{star(t, 16, True)}{stars}</div></div>')
-    parts.append(f'<div style="position: absolute; right: 6px; top: 26px">{icon_button(t, "settings", "Settings", t["pencil"])}</div>')
+    return root(t, page + map_header(t, world, name, title, stars) + map_chrome(t, uid, play) + extra, grid=True,
+                margin=True, w=w, h=h)
+
+
+def map_header(t, world, name, title, stars, name_size=None, opacity=(1, 1)):
+    """The world in view, over the top of the map: its number, its name and the player's title beside the world's
+    stars. name_size sets a long name's smaller type (D-52); its line keeps its height. opacity is (the number and
+    the name, the title line), for the world's opening."""
+    size = f"; font-size: {name_size}px; white-space: nowrap" if name_size else ""
+    words, line = (f";opacity: {f(o)}" if o < 1 else "" for o in opacity)
+    head = (f'<div style="{LABEL}; color: {t["graphite"]}{words}">World {world}</div>'
+            f'<div style="{DISPLAY}; color: {t["blue"]}{size}{words}">{name}</div>'
+            if opacity[0] > 0 else '<div style="height: 68px"></div>')
+    return (f'<div style="position: absolute; left: 70px; top: 26px">{head}'
+            f'<div style="display: flex; align-items: center; gap: 6px; {LABEL}{line}">{title}'
+            f'<span style="color: {t["graphite"]}">·</span>{star(t, 16, True)}{stars}</div></div>')
+
+
+def map_chrome(t, uid, play="note"):
+    """What stays over the map as it scrolls: Settings, Today's puzzle, the margin icons and the way to the games
+    outside the levels."""
+    parts = [f'<div style="position: absolute; right: 6px; top: 26px">{icon_button(t, "settings", "Settings", t["pencil"])}</div>']
     parts.append(f'<button type="button" style="position: absolute; right: 12px; top: 120px; width: 158px; height: 56px; '
                  f'border: none; padding: 6px 8px; display: flex; align-items: center; gap: 6px; text-align: left; '
                  f'font-family: inherit; {note_style(t, 3)}">{tape(t, 40, -8, 44, -4)}'
@@ -3399,7 +3414,7 @@ def map_frame(t, uid, extra="", done=3, world=1, play="note", w=W, h=H, shift=0)
     parts.append(f'<div style="position: absolute; left: 1px; bottom: 22px; display: flex; flex-direction: column; '
                  f'gap: 4px">{icons}</div>')
     parts.append(map_play(t, uid, play))
-    return root(t, "".join(parts) + extra, grid=True, margin=True, w=w, h=h)
+    return "".join(parts)
 
 
 # The level cards: Level 7, Siege; Reef, 4-18, whose board has holes (D-32); and Rocky Shore, 4-6, the first
@@ -3883,6 +3898,370 @@ SHOP_FRAMES = [("shop-pieces", "ShopPieces", "Shop: piece styles", "pieces"),
                ("shop-rings", "ShopRings", "Shop: ring effects", "rings")]
 
 
+
+# ------------------------------------------------------------ a world opens ----
+# D-52 (world-news.md, "The way Pinfold does it"; motion.md, "A world opens"). Unlike the map frames above, these
+# draw the map as the app lays it out (MapScreen.kt): one path through every world, rows stacked from the bottom,
+# each level at the app's pathX, and the app's own pictures (illustrations.md) where MapPage.kt puts them. After the
+# boss of World 3 the map opens at World 4's first level: the boss just passed sits at the foot of the list, under
+# World 4's banner, its start (the pier) and its levels.
+
+APP_MAP_PAGE = os.path.join(HERE, "..", "..", "..", "app", "src", "main", "kotlin", "io", "github", "pavelya", "dots",
+                            "ui", "screen", "MapPage.kt")
+PLACE_PX_PER_DP = 4 * 108 / 68          # MapPage.kt: the places on the path, all at one scale
+STOP_H, BOSS_H, START_H, CHEST_H = 72, 128, 64, 64
+CASTLE_W, CASTLE_H = 68, 96
+LIST_FOOT = H - 84                      # the foot of the first row in view: the list's bottom padding
+START_BASE, START_GAP, CHEST_GAP = 22, 16, 20
+TITLE_SCALE = 1.5                       # the title note's words, to the header's: 21 and 60 sp, to 14 and 40
+TITLE_WIDTH = 300                       # the title note; its words get 260 dp, and a longer name takes two lines
+TITLE_MIDDLE = 300                      # the note's middle: the new page's, between its banner and the header
+HEADER_NAME_ROOM = 236                  # from the header's left edge (70 dp) to the Settings icon (306 dp)
+# A 20-letter name, the longest the title must fit: 322 dp in the header's Caveat 40 sp (measured in Chrome), so
+# the header sets it in 29 sp; on the note it takes two lines of 60 sp, 214 and 254 dp wide.
+LONG_NAME, LONG_NAME_40 = "Wildflower Meadowland", 321.6
+
+
+def app_map_pages():
+    """Each world's map page as MapPage.kt gives it: {world: dict(boss, beaten, start, doodles={level: [(picture,
+    share of the width, top in its row, width)]})}. Read from the app, so the frames follow its pages."""
+    with open(APP_MAP_PAGE) as fh:
+        src = fh.read()
+    pictures = dict(re.findall(r"val (\w+) = Picture\(R\.drawable\.(\w+),", src))
+    pages = {}
+    for block in re.split(r"private val \w+ = MapPage\(", src)[1:]:
+        def named(key):
+            return re.search(key + r" = Picture\(R\.drawable\.(\w+),", block).group(1)
+        doodles = {}
+        for level, name, x, top, width in re.findall(r"Doodle\((\d+), (\w+), ([\d.]+)f, (\d+)\.dp, (\d+)\.dp\)", block):
+            doodles.setdefault(int(level), []).append((pictures[name], float(x), int(top), int(width)))
+        boss = named("boss")
+        pages[int(re.match(r"map_world_(\d+)_", boss).group(1))] = dict(
+            boss=boss, beaten=named("bossBeaten"), start=named("start"), doodles=doodles)
+    return pages
+
+
+def app_picture_file(t, name):
+    dark = "_dark" if t["paper"] == THEMES["dark"]["paper"] else ""
+    with open(os.path.join(APP_FACES, f"{name}{dark}.png"), "rb") as fh:
+        return fh.read()
+
+
+def app_picture(t, name, left, top, width=None):
+    """One of the app's map pictures, its top left at (left, top): width dp wide, or a place at its own size."""
+    data = app_picture_file(t, name)
+    pw, ph = int.from_bytes(data[16:20], "big"), int.from_bytes(data[20:24], "big")
+    w = width if width is not None else pw / PLACE_PX_PER_DP
+    src = "data:image/png;base64," + base64.b64encode(data).decode()
+    return (f'<img alt="" src="{src}" style="position: absolute; left: {f(left)}px; top: {f(top)}px; '
+            f'width: {f(w)}px; height: {f(w * ph / pw)}px">')
+
+
+def picture_height(t, name, width=None):
+    data = app_picture_file(t, name)
+    pw, ph = int.from_bytes(data[16:20], "big"), int.from_bytes(data[20:24], "big")
+    return (width if width is not None else pw / PLACE_PX_PER_DP) * ph / pw
+
+
+def path_x(i):
+    """Where the level at index i of its world sits across the screen (MapScreen.kt pathX); -1 is the start."""
+    return W * (0.57 + 0.25 * math.sin(i * 1.1 + 3.6))
+
+
+def app_path(t, a, b, start_gap=0, end_gap=0, inked=1.0, open_=True):
+    """The path from a to b as the app draws it: a curve leaving a straight up and reaching b straight from below,
+    dotted in Graphite while what it leads to is locked, dashed in blue once open; inked < 1 draws the blue only
+    that far, as an unlock inks it in."""
+    (x0, y0), (x1, y1) = a, b
+    bend = (y0 - y1) / 2
+    pts = []
+    for k in range(161):
+        u = k / 160
+        m = 1 - u
+        pts.append((m ** 3 * x0 + 3 * m * m * u * x0 + 3 * m * u * u * x1 + u ** 3 * x1,
+                    m ** 3 * y0 + 3 * m * m * u * (y0 - bend) + 3 * m * u * u * (y1 + bend) + u ** 3 * y1))
+    run = [0.0]
+    for p, q in zip(pts, pts[1:]):
+        run.append(run[-1] + math.dist(p, q))
+
+    def cut(lo, hi):
+        out = []
+        for k, p in enumerate(pts):
+            if lo <= run[k] <= hi:
+                out.append(p)
+        return out
+
+    lo, hi = start_gap, run[-1] - end_gap
+    dotted = dict(fill="none", stroke=t["graphite"], stroke_width=2.2, stroke_dasharray="0.01 7", stroke_linecap="round")
+    dashed = dict(fill="none", stroke=t["blue"], stroke_width=2.2, stroke_dasharray="7 6", stroke_linecap="round")
+
+    def line(seg, look):
+        return el("path", d="M" + " L".join(f"{f(x)} {f(y)}" for x, y in seg), **look) if len(seg) > 1 else ""
+    if not open_:
+        return line(cut(lo, hi), dotted)
+    mid = lo + (hi - lo) * inked
+    return line(cut(mid, hi), dotted) + line(cut(lo, mid), dashed)
+
+
+def app_stars(t, x, top, n):
+    return (f'<span aria-hidden="true" style="position: absolute; left: {f(x - 20)}px; top: {f(top)}px; display: flex">'
+            + "".join(star(t, 13, i < n) for i in range(3)) + "</span>")
+
+
+def app_next_label(t, x, y, write=1.0, word="next!"):
+    """"next!" in red beside a level, with an arrow to it, on the side with more room (MapScreen.kt NextLabel)."""
+    on_left = x > W / 2
+    arrow = svg(30, 18, el("path", d="M32 12 q-14 6 -28 -2 M4 10 l7 -6 M4 10 l8 3", fill="none", stroke=t["red"],
+                           stroke_width=2, stroke_linecap="round", stroke_linejoin="round"), view="0 0 34 20",
+                style="transform: scaleX(-1)" if on_left else "")
+    words = f'<span style="{HAND24}; line-height: normal; color: {t["red"]}">{word}</span>'
+    left = x - 38 - 108 if on_left else x + 38
+    clip = f"; clip-path: inset(0 {f(100 - 100 * write)}% 0 0)" if write < 1 else ""
+    return (f'<span aria-hidden="true" style="position: absolute; left: {f(left)}px; top: {f(y - 16)}px; width: 108px; '
+            f'display: flex; align-items: center; justify-content: {"flex-end" if on_left else "flex-start"}{clip}">'
+            f'{words + arrow if on_left else arrow + words}</span>')
+
+
+def app_stop(t, level, x, y, state, loops=2.0):
+    """A level's stop: "done" (blue), "next" (ringed twice in red), "locked" (dashed), or "circling", the red rings
+    drawn round it as an unlock opens it (loops from 0 to 2)."""
+    label = f"Level {level}, " + {"done": "passed", "next": "next", "locked": "locked", "circling": "next"}[state]
+    if state == "done":
+        return (f'<button type="button" aria-label="{label}" style="position: absolute; left: {f(x - 22)}px; '
+                f'top: {f(y - 22)}px; width: 44px; height: 44px; border: none; border-radius: 50%; background: {t["blue"]}; '
+                f'color: {t["paper"]}; font-family: inherit; font-size: 16px; font-weight: 800; padding: 0">{level}</button>')
+    if state == "locked":
+        ring = svg(44, 44, el("circle", cx=22, cy=22, r=21, fill=t["paper"], stroke=t["graphite"], stroke_width=2,
+                              stroke_dasharray="5 4"), style="position: absolute; left: 0; top: 0")
+        return (f'<button type="button" aria-label="{label}" style="position: absolute; left: {f(x - 22)}px; '
+                f'top: {f(y - 22)}px; width: 44px; height: 44px; border: none; background: transparent; '
+                f'color: {t["graphite"]}; font-family: inherit; font-size: 16px; font-weight: 700; padding: 0">'
+                f'{ring}<span style="position: relative">{level}</span></button>')
+    if state == "next" or loops >= 2:
+        return (f'<button type="button" aria-label="{label}" style="position: absolute; left: {f(x - 28)}px; '
+                f'top: {f(y - 28)}px; width: 56px; height: 56px; box-sizing: border-box; border: 3px solid {t["red"]}; '
+                f'border-radius: 50%; background: {t["card"]}; box-shadow: 0 0 0 4px {t["paper"]}, 0 0 0 6.5px {t["red"]}; '
+                f'color: {t["red"]}; font-family: inherit; font-size: 20px; font-weight: 800; padding: 0">{level}</button>')
+    arcs = el("circle", cx=34, cy=34, r=28, fill=t["card"])
+    for k, (r, w) in enumerate(((26.5, 3), (33.25, 2.5))):
+        q = min(1.0, max(0.0, loops - k))
+        if q > 0:
+            arcs += el("circle", cx=34, cy=34, r=r, fill="none", stroke=t["red"], stroke_width=w, stroke_linecap="round",
+                       pathLength=1, stroke_dasharray=f"{f(q)} 2", transform="rotate(-90 34 34)")
+    return (f'<button type="button" aria-label="{label}" style="position: absolute; left: {f(x - 34)}px; '
+            f'top: {f(y - 34)}px; width: 68px; height: 68px; border: none; background: transparent; padding: 0; '
+            f'color: {t["red"]}; font-family: inherit; font-size: 20px; font-weight: 800">'
+            f'{svg(68, 68, arcs, style="position: absolute; left: 0; top: 0")}<span style="position: relative">{level}</span></button>')
+
+
+def app_banner(t, world, name, top, locked=None, new=None):
+    """Between worlds: the world's number and name, blue once open; while it is locked, in Graphite with what opens
+    it, and "new!" beside the name in red when an update has just added it (new is how far it has written in). The
+    name and "new!" are centred together, so "new!" stays on the screen beside a 20-letter name (225 + 8 + 37 dp of
+    the banner's 280)."""
+    mark = ""
+    if new is not None and new > 0:
+        clip = f"; clip-path: inset(0 {f(100 - 100 * new)}% 0 0)" if new < 1 else ""
+        mark = (f'<span aria-hidden="true" style="{HAND24}; color: {t["red"]}; white-space: nowrap; '
+                f'transform: translateY(-4px) rotate(-6deg){clip}">new!</span>')
+    lines = "".join(f'<div style="font-weight: 500; font-size: 14px; line-height: 20px; color: {t["pencil"]}">{ln}</div>'
+                    for ln in (locked or ()))
+    aria = f' role="button" aria-label="World {world}, {name}{", new" if new else ""}, locked"' if locked else ""
+    return (f'<div{aria} style="position: absolute; left: 64px; width: {W - 80}px; top: {f(top + 24)}px; display: flex; '
+            f'flex-direction: column; align-items: center; text-align: center">'
+            f'<div style="{LABEL}; color: {t["graphite"]}">World {world}</div>'
+            f'<div style="display: flex; align-items: baseline; gap: 8px"><span style="font-family: Caveat, cursive; '
+            f'font-weight: 700; font-size: 28px; line-height: 36px; white-space: nowrap; '
+            f'color: {t["graphite"] if locked else t["blue"]}">{name}</span>{mark}</div>{lines}</div>')
+
+
+def banner_height(locked):
+    return 24 + 20 + 36 + 20 * len(locked or ()) + 24
+
+
+def title_note(t, world, name, write=1.0, shrink=0.0, lines=1):
+    """The world's title on a taped note over the middle of the new page: "World 4" small and the name big, each 1.5
+    times the header's size. As it shrinks into the header (shrink, eased, from 0 to 1), the note and its words move
+    and scale as one, by 2/3, from their place to the header's, the lines going from centred to the header's left
+    edge, while the paper fades. A name longer than the note's 260 dp takes two lines."""
+    height = 18 + 30 + 72 * lines + 18
+    top = TITLE_MIDDLE - height / 2
+    p = shrink
+    lerp = lambda a, b: a + (b - a) * p
+    k = 1 - p  # how centred the lines still are
+    paper = (f'<div aria-hidden="true" style="position: absolute; left: calc(50% - {TITLE_WIDTH // 2}px); top: -18px; '
+             f'width: {TITLE_WIDTH}px; height: {height}px; {note_style(t, 0)}; opacity: {f(1 - p)}">'
+             f'{tape(t, 120, -9, 60, 3)}</div>')
+    clip = f"; clip-path: inset(-8px {f(100 - 100 * write)}% -8px -8px)" if write < 1 else ""
+    line = (f"position: relative; width: max-content; margin-left: calc(50% * {f(k)}); "
+            f"transform: translateX(calc(-50% * {f(k)})){clip}")
+    words = (f'<div style="{line}; font-weight: 700; font-size: 21px; line-height: 30px; color: {t["graphite"]}">World {world}</div>'
+             f'<div style="{line}; font-family: Caveat, cursive; font-weight: 700; font-size: 60px; line-height: 72px; '
+             f'color: {t["blue"]}; max-width: 260px; text-align: center; text-wrap: balance">{name}</div>')
+    box = (f'<div style="position: absolute; left: {f(lerp(W / 2, 70))}px; top: {f(lerp(top + 18, 26))}px; '
+           f'width: max-content; transform-origin: 0 0; transform: translateX({f(lerp(-50, 0))}%) '
+           f'rotate({f(lerp(-1.5, 0))}deg) scale({f(lerp(1, 1 / TITLE_SCALE))})">{paper}{words}</div>')
+    # TalkBack does not read the note (world-news.md, "What TalkBack reads"): Result, an update's announcement and
+    # the header say the words.
+    return f'<div aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none">{box}</div>'
+
+
+def ease_in_out(u):
+    """Compose's FastOutSlowInEasing: the cubic Bezier (0.4, 0, 0.2, 1)."""
+    lo, hi = 0.0, 1.0
+    for _ in range(40):
+        s = (lo + hi) / 2
+        x = 3 * (1 - s) ** 2 * s * 0.4 + 3 * (1 - s) * s * s * 0.2 + s ** 3
+        lo, hi = (s, hi) if x < u else (lo, s)
+    s = (lo + hi) / 2
+    return 3 * (1 - s) * s * s + s ** 3
+
+
+# When the eased shrink is halfway: the frame "halfway" is drawn at this time into its 300 ms.
+SHRINK_HALF_MS = next(ms for ms in range(301) if ease_in_out(ms / 300) >= 0.5)
+
+# 4-1, Rocks, the Level card that comes up at the end of the opening after the boss (motion mock-up).
+POSITIONS["rocks-start"] = level_position("4-01")
+CARDS["rocks"] = dict(world=4, level=1, name="Rocks", mission="Capture 1 dot in 4 moves", board="rocks-start",
+                      plays="plays steady", start="starts 3 dots behind", dots=4,
+                      boosters=(("Hint", "hint", 1), ("Double dot", None, 1), ("Undo", "undo", 1)), holes=None,
+                      points=("rocks",), stars=("Capture 1 dot in 4 moves", "In 3 moves or fewer", "In 2 moves or fewer"))
+
+
+def world_map(t, uid, world=4, name="Sea", shift=0.0, boss="done", boss_stars=2, first="locked", loops=2.0,
+              next_write=1.0, ink=1.0, locked=None, new=None, header="new", header_k=1.0, title=None, name_size=None,
+              title_lines=1, extra=""):
+    """The map as the app lays it out when it opens at world's first level (or at its locked banner): the last two
+    levels of the world before, its boss at the foot of the list, then the world's banner, its start and levels 1
+    to 6 with the chest after 5. The new world's rows sit shift dp to the right while its page turns in.
+
+    boss: "next" (still circled), "open" (filling) or "done", with boss_stars once they have landed. first: the
+    world's first level, "locked" (until it is circled), "circling" (loops of 2), "next" or "done"; next_write is
+    how far its "next!" has written in, ink how far the path from the start to it has inked in. locked: the
+    banner's lock lines, None once open; new: how far "new!" has written in beside a locked world's name.
+    header: "old" (the world before, header_k its opacity), "none" (empty while the title shows), "landing"
+    (the title line fading in, header_k) or "new". title: (write, shrink) of the title note, or None."""
+    pages = app_map_pages()
+    before = world - 1
+    before_name = WORLDS[before][0]
+    rows_old = [("stop", before, 19, STOP_H), ("boss", before, 20, BOSS_H)]
+    rows_new = [("banner", world, 0, banner_height(locked)), ("start", world, 0, START_H)]
+    for n in range(1, 7):
+        rows_new.append(("stop", world, n, STOP_H))
+        if n == 5:
+            rows_new.append(("chest", world, 5, CHEST_H))
+    # Row tops: the boss's row ends at the list's foot; the row below it, and the new world above it.
+    tops = {}
+    tops[("stop", before, 19)] = LIST_FOOT
+    y = LIST_FOOT - BOSS_H
+    tops[("boss", before, 20)] = y
+    for kind, w_, n, h in rows_new:
+        y -= h
+        tops[(kind, w_, n)] = y
+    mid = lambda kind, w_, n, h: tops[(kind, w_, n)] + h / 2
+    x_of = lambda n: path_x(n - 1)
+
+    def layers(rows, world_):
+        page = pages.get(world_)
+        doodles, paths, places, stops, labels = [], [], [], [], []
+        for i, (kind, w_, n, h) in enumerate(rows):
+            top = tops[(kind, w_, n)]
+            if page and kind in ("stop", "boss", "start"):
+                for pic, share, dt, width in page["doodles"].get(0 if kind == "start" else n, []):
+                    doodles.append(app_picture(t, pic, W * share - width / 2, top + dt, width))
+            nxt = rows[i + 1] if i + 1 < len(rows) else None
+            if kind == "banner":
+                stops.append(app_banner(t, w_, name, top, locked, new))
+            elif kind == "start":
+                x, cy = path_x(-1), top + h / 2
+                ph = picture_height(t, page["start"])
+                data = app_picture_file(t, page["start"])
+                width = int.from_bytes(data[16:20], "big") / PLACE_PX_PER_DP
+                places.append(app_picture(t, page["start"], x - width / 2, cy + START_BASE - ph))
+                paths.append(app_path(t, (x, cy), (x_of(1), mid(*nxt)), start_gap=START_GAP,
+                                      inked=ink, open_=locked is None))
+            elif kind == "chest":
+                x, cy = (x_of(5) + x_of(6)) / 2, top + h / 2
+                ch = picture_height(t, "map_world_1_places_chest")
+                data = app_picture_file(t, "map_world_1_places_chest")
+                width = int.from_bytes(data[16:20], "big") / PLACE_PX_PER_DP
+                places.append(app_picture(t, "map_world_1_places_chest", x - width / 2, cy - ch / 2))
+                paths.append(app_path(t, (x, cy), (x_of(6), mid(*nxt)), start_gap=CHEST_GAP, open_=False))
+            elif kind == "boss":
+                x, cy = x_of(n), top + h / 2
+                pic = page["beaten"] if boss == "done" else page["boss"]
+                ph = picture_height(t, pic)
+                data = app_picture_file(t, pic)
+                width = int.from_bytes(data[16:20], "big") / PLACE_PX_PER_DP
+                places.append(app_picture(t, pic, x - width / 2, cy - CASTLE_H / 2 + 76 - ph))
+                places.append(f'<span style="position: absolute; left: {f(x - 50)}px; width: 100px; top: '
+                              f'{f(cy - CASTLE_H / 2 + 76)}px; text-align: center; {LABEL}; color: {t["pencil"]}">Boss {n}</span>')
+                if boss == "done" and boss_stars:
+                    labels.append(app_stars(t, x, cy - CASTLE_H / 2 - 14, boss_stars))
+                if boss == "next":
+                    labels.append(app_next_label(t, x, cy))
+            else:
+                x, cy = x_of(n), top + h / 2
+                state = "done" if w_ == before else (first if n == 1 else "locked")
+                if state == "done":
+                    labels.append(app_stars(t, x, cy - 22 - 16, 3 if n % 2 else 2))
+                stops.append(app_stop(t, n, x, cy, state, loops))
+                if state in ("next", "circling") and next_write > 0:
+                    labels.append(app_next_label(t, x, cy, next_write))
+                if nxt and nxt[0] == "boss":
+                    paths.append(app_path(t, (x, cy), (x_of(20), tops[nxt[:3]] + BOSS_H / 2 + CASTLE_H / 2)))
+                elif nxt and nxt[0] == "chest":
+                    paths.append(app_path(t, (x, cy), ((x_of(5) + x_of(6)) / 2, mid(*nxt)), end_gap=CHEST_GAP, open_=False))
+                elif nxt:
+                    paths.append(app_path(t, (x, cy), (x_of(n + 1), mid(*nxt)), open_=False))
+        return ("".join(doodles) + svg(W, H, "".join(paths), style="position: absolute; left: 0; top: 0") +
+                "".join(places) + "".join(stops) + "".join(labels))
+
+    turned = f"transform: translateX({f(shift)}px); " if shift else ""
+    page_html = (f'<div style="position: absolute; inset: 0">{layers(rows_old, before)}</div>'
+                 f'<div style="position: absolute; inset: 0; {turned}">{layers(rows_new, world)}</div>')
+    # Squared paper behind the header, fading out at its foot, so the path scrolls away under it, as in the app.
+    paper = (f'<div aria-hidden="true" style="position: absolute; left: 0; top: 0; width: {W}px; height: 124px; '
+             f'background-color: {t["paper"]}; background-image: linear-gradient({t["grid"]} 1px, transparent 1px), '
+             f'linear-gradient(90deg, {t["grid"]} 1px, transparent 1px); background-size: 24px 24px; '
+             f'background-position: -1px -1px; -webkit-mask-image: linear-gradient(#000 85%, transparent); '
+             f'mask-image: linear-gradient(#000 85%, transparent)"></div>'
+             f'<div aria-hidden="true" style="position: absolute; left: 58px; top: 0; height: 124px; width: 1px; '
+             f'background: {t["margin"]}"></div>')
+    if header == "old":
+        head = map_header(t, before, before_name, "Strategist", "24 of 60" if locked else "38 of 60",
+                          opacity=(header_k, header_k))
+    elif header == "none":
+        head = ""
+    elif header == "landing":
+        head = map_header(t, world, name, "Strategist", "0 of 60", opacity=(0, header_k))
+    else:
+        head = map_header(t, world, name, "Strategist", "0 of 60", name_size=name_size)
+    note = title_note(t, world, name, *title, lines=title_lines) if title else ""
+    return root(t, page_html + paper + head + map_chrome(t, uid) + note + extra, grid=True, margin=True)
+
+
+def long_name_size():
+    """The header's type for the 20-letter name: as large as fits its 236 dp, never under 28 sp."""
+    return max(28, math.floor(40 * HEADER_NAME_ROOM / LONG_NAME_40))
+
+
+WORLD_FRAMES = [
+    ("world-title", "WorldTitle", "World 4 opens: its title over the new page",
+     lambda t, u: world_map(t, u, header="none", ink=0, title=(1.0, 0.0))),
+    ("world-title-shrink", "WorldTitleShrink", "World 4 opens: the title halfway into the header",
+     lambda t, u: world_map(t, u, header="landing", header_k=0.5, ink=0, title=(1.0, 0.5))),
+    ("world-new", "WorldNew", "A world an update added, still locked: new! beside its name",
+     lambda t, u: world_map(t, u, header="old", locked=("Stars needed: 75. You have 68.",), new=1.0)),
+    ("world-new-long", "WorldNewLong", "A 20-letter name, still locked: new! beside it",
+     lambda t, u: world_map(t, u, name=LONG_NAME, header="old", locked=("Stars needed: 75. You have 68.",), new=1.0)),
+    ("world-title-long", "WorldTitleLong", "A 20-letter name: the title on two lines",
+     lambda t, u: world_map(t, u, name=LONG_NAME, header="none", ink=0, title=(1.0, 0.0), title_lines=2)),
+    ("world-title-long-end", "WorldTitleLongEnd", "A 20-letter name: the header in smaller type",
+     lambda t, u: world_map(t, u, name=LONG_NAME, first="next", name_size=long_name_size())),
+]
+
+
 def jobs(only=None):
     """Every frame to draw: (file stem, canvas file name, title, drawer, size, theme colours, uid)."""
     out = []
@@ -3988,6 +4367,11 @@ def jobs(only=None):
             for version, t in THEMES.items():
                 out.append((f"{stem}-{version}", name + ("" if version == "light" else "Dark"), f"{title}, {version}",
                             lambda t, u, key=key, sz=size: level_note_frame(t, key, u, *sz), size, t, f"{name}{version[0]}"))
+    if only in (None, "world"):
+        for stem, name, title, draw in WORLD_FRAMES:
+            for version, t in THEMES.items():
+                out.append((f"{stem}-{version}", name + ("" if version == "light" else "Dark"), f"{title}, {version}",
+                            draw, (W, H), t, f"{name}{version[0]}"))
     return out
 
 

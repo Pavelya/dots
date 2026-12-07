@@ -523,7 +523,15 @@ A tap at any time shows the end state with the card up.
 
 A world opens with its page turning in and its title written over it, once per world, however it
 opens: after its boss, after a replay that earns the missing stars, or on the first map after an
-update that adds it. [`world-news.md`](world-news.md) gives every case and why.
+update that adds it. [`world-news.md`](world-news.md) gives every case and why. The mock-up shows the
+opening after the boss, from the times below; the canvas frames `world-*` show the title at its full
+size, halfway into the header, a 20-letter name, and "new!" ([canvas README](canvas/README.md#a-world-opens)).
+
+<img src="motion/strip-world.png" width="720" alt="Key frames on the map: the stars flying to Boss 3-20, World 4's page turning in from the right, the title World 4, Sea writing in on a taped note, the title sitting, the note halfway into the header, the path inking in from the pier to 4-1, 4-1 circled with next!, the Level card of 4-1 up">
+
+<img src="motion/world-light.gif" width="270" alt="Animation: World 4 opens on the map after the boss of World 3">
+
+[Same in the dark version](motion/world-dark.gif)
 
 **After the boss.** 0 ms is the moment the map shows after Next, as in the level unlock.
 
@@ -995,7 +1003,8 @@ These looks are new here. They are proposals for the owner to accept or change:
 
 [`motion/draw.py`](motion/draw.py) draws every GIF and strip on this page from the times above,
 using the canvas drawing ([`canvas/draw.py`](canvas/draw.py)). The map's `alive-*` GIFs draw the
-app's own map pictures from `app/src/main/res/drawable-nodpi/` in place of the canvas's stand-ins. It draws 25 frames a second;
+app's own map pictures from `app/src/main/res/drawable-nodpi/` in place of the canvas's stand-ins, and
+the `world` GIFs draw the map as the app lays it out, with World 3's and World 4's pictures. It draws 25 frames a second;
 Google Chrome renders them and ffmpeg makes the GIFs.
 
 ```sh
@@ -1003,6 +1012,7 @@ python3 docs/design/motion/draw.py               # every GIF and strip (several 
 python3 docs/design/motion/draw.py capture       # only the ones named
 python3 docs/design/motion/draw.py star-chart    # only one board theme's: star-chart or neon-arcade
 python3 docs/design/motion/draw.py alive-tap alive-arrive   # the map that comes alive (D-43)
+python3 docs/design/motion/draw.py world         # a world opens after its boss (D-52)
 ```
 
 A board theme's GIFs are named `<moment>-<theme>-<light|dark>.gif` and its strips

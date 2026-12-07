@@ -1848,6 +1848,83 @@ def scene_alive_arrive(theme, T, uid):
     return html, cap
 
 
+# ----------------------------------------------------------- a world opens ----
+# D-52 (motion.md, "A world opens", after the boss): the map as the app lays it out when it opens at World 4's
+# first level, the boss 3-20 at its foot (canvas world_map, with the app's pictures). 0 ms is 400 ms into the GIF,
+# the moment the map shows after Next.
+WORLD_AT = 400
+WORLD = dict(stars=(0, 500), fill=(500, 800), page=(800, 1400), sound=1100, write=(1400, 1700), sit=(1700, 2600),
+             shrink=(2600, 2900), path=(2900, 3300), circle=(3300, 3700), next=(3400, 3700), card=(3900, 4200))
+
+
+def scene_world(theme, T, uid):
+    t = LOOKS[theme]
+    u = T - WORLD_AT
+    s = {}
+    over = []
+    # The boss's stop: still "next" until it starts filling, beaten from halfway through the fill.
+    s["boss"] = "next" if u < WORLD["fill"][0] else "open" if u < sum(WORLD["fill"]) / 2 else "done"
+    bx = cd.path_x(19)
+    by = cd.LIST_FOOT - cd.BOSS_H / 2
+    if 0 <= u < sum(WORLD["fill"]) / 2:  # two stars fly from where the result note showed them
+        for k in range(2):
+            q = prog(u, 100 * k, 100 * k + 400, EASE_IN_OUT)
+            sx, sy = 160 + 56 * k, 600
+            ex, ey = bx - 20 + 13 * k + 6.5, by - cd.CASTLE_H / 2 - 14 + 6.5
+            cx, cy = (sx + ex) / 2 + 40, min(sy, ey) - 90
+            x = (1 - q) ** 2 * sx + 2 * (1 - q) * q * cx + q * q * ex
+            y = (1 - q) ** 2 * sy + 2 * (1 - q) * q * cy + q * q * ey
+            size = 48 + (13 - 48) * q
+            over.append(f'<div style="position: absolute; left: {f(x - size / 2)}px; top: {f(y - size / 2)}px">'
+                        f'{cd.star(t, size, True)}</div>')
+    # The new world's page turns in from the right; the world before's name in the header fades as it goes.
+    turn = prog(u, *WORLD["page"], EASE_IN_OUT)
+    s["shift"] = W * (1 - turn)
+    if u < WORLD["page"][1]:
+        s["header"], s["header_k"] = "old", 1 - turn
+    elif u < WORLD["shrink"][0]:
+        s["header"] = "none"
+    elif u < WORLD["shrink"][1]:
+        s["header"], s["header_k"] = "landing", prog(u, *WORLD["shrink"], EASE_IN_OUT)
+    else:
+        s["header"] = "new"
+    if WORLD["write"][0] <= u < WORLD["shrink"][1]:
+        s["title"] = (prog(u, *WORLD["write"], linear), prog(u, *WORLD["shrink"], EASE_IN_OUT))
+    s["ink"] = prog(u, *WORLD["path"], EASE_IN_OUT)
+    loops = 2 * prog(u, *WORLD["circle"], linear)
+    s["first"] = "locked" if loops <= 0 else "circling" if loops < 2 else "next"
+    s["loops"] = loops
+    s["next_write"] = prog(u, *WORLD["next"], linear)
+    if u >= WORLD["card"][0]:
+        q = prog(u, *WORLD["card"], EASE_OUT)
+        over.append(f'<div style="position: absolute; inset: 0; background: {t["scrim"]}; opacity: {f(q)}"></div>')
+        over.append(f'<div style="position: absolute; inset: 0; transform: translateY({f((1 - q) * 640)}px)">'
+                    f'{cd.level_card(t, uid, "rocks")}</div>')
+    html = cd.world_map(t, uid, extra="".join(over), **s)
+    ms = f"+{u} ms"
+    if u < 0:
+        cap = ("Next: back on the map", "")
+    elif u < WORLD["fill"][0]:
+        cap = ("The stars fly to Boss 3-20", ms)
+    elif u < WORLD["fill"][1]:
+        cap = ("The boss's stop fills", ms)
+    elif u < WORLD["page"][1]:
+        cap = ("World 4's page turns in" + (", the sound starts" if u >= WORLD["sound"] else ""), ms)
+    elif u < WORLD["write"][1]:
+        cap = ("The title writes in", ms)
+    elif u < WORLD["sit"][1]:
+        cap = ("The title sits", ms)
+    elif u < WORLD["shrink"][1]:
+        cap = ("It shrinks into the header", ms)
+    elif u < WORLD["path"][1]:
+        cap = ("The path inks in to 4-1", ms)
+    elif u < WORLD["card"][0]:
+        cap = ("4-1 is circled: next!", ms)
+    else:
+        cap = ("4-1's card comes up", ms)
+    return html, cap
+
+
 # ------------------------------------------------------------------ output ----
 
 _taken = set(TR) | set(TB) | {(5, 7)}
@@ -1869,6 +1946,7 @@ SCENES = {  # name: (drawer, length in ms, crop x, y, w, h)
     "unlock": (scene_unlock, 3600, FULL),
     "alive-tap": (scene_alive_tap, 7400, FULL),
     "alive-arrive": (scene_alive_arrive, 9100, FULL),
+    "world": (scene_world, WORLD_AT + 4200 + 1000, FULL),
 }
 
 
@@ -1898,6 +1976,8 @@ STRIPS = {  # name: (scene, crop, scale, [(T, label)])
     "stars": ("end", (0, 470, W, 330), 1, [(END_AT + 1400 + u, f"{u} ms" if u == 0 else str(u)) for u in
                                            (0, 150, 300, 400, 500, 800, 1100)]),
     "unlock": ("unlock", FULL, 1, [(T, f"{T - 400} ms") for T in (400, 700, 1050, 1400, 1800, 2500)]),
+    "world": ("world", FULL, 1, [(WORLD_AT + u, f"{u} ms" if u == 300 else str(u)) for u in
+                                 (300, 1100, 1550, 2200, 2600 + cd.SHRINK_HALF_MS, 3100, 3500, 4200)]),
 }
 
 

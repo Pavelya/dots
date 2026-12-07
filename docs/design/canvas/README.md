@@ -313,6 +313,40 @@ canvas they sit after the whose-turn frames.
 | **Option 1, not chosen: a boss level at the board's width.** The phone's layout kept to the board's 574 dp. Nothing stretches, but the photo is still gone and the board stays at 41 dp. | <img src="wide-column-boss-light.png" width="320" alt="Light: option 1, the level kept to the board's width"> | <img src="wide-column-boss-dark.png" width="320" alt="Dark: option 1, the level kept to the board's width"> |
 | **Option 1, not chosen: two players at the board's width.** Blue's line in the top row and Red's line and Stop under the board, at its edges. | <img src="wide-column-two-light.png" width="320" alt="Light: option 1, two players kept to the board's width"> | <img src="wide-column-two-dark.png" width="320" alt="Dark: option 1, two players kept to the board's width"> |
 
+## A world opens
+
+A world's title over its new page, and "new!" beside a world that an update added
+([world-news.md, "The way Pinfold does it"](../world-news.md#the-way-pinfold-does-it); the times are in
+[motion.md, "A world opens"](../motion.md#a-world-opens)). Unlike the map frames above, these draw
+the map as the app lays it out: one path through every world, its rows stacked from the bottom, and
+the app's own map pictures where its map pages put them. The map has opened at World 4's first
+level, so the boss just passed, 3-20, sits at the foot, under World 4's banner, its start (the
+pier) and its levels. On the canvas they sit after the `sharp-*` sheets.
+
+**The title note.** "World 4" in Nunito 21 sp and the name in Caveat 60 sp: 1.5 times the
+header's 14 and 40 sp, so each line shrinks by one scale, 2/3, into its place in the header. The
+note is 300 dp wide and leaves the words 260 dp. Its middle is the new page's, 300 dp from the top,
+between the world's banner and the header, so the pier and the first level stay in view. The
+header's number and name are empty while the title shows; the note brings them.
+
+**The longest name.** Countryside, the longest so far, is 239 dp at 60 sp and 159 dp at 40 sp: one
+line on the note and in the header. A 20-letter name, "Wildflower Meadowland" here, is 482 dp at
+60 sp and 322 dp at 40 sp. On the note it takes **two lines**, broken at the space and balanced
+(214 and 254 dp). In the header it keeps **one line in smaller type**: as large as fits the 236 dp
+between the header's left edge and the Settings icon, never under 28 sp; this name gets 29 sp, and
+its line keeps its height, so nothing under it moves. On the banner it fits at 28 sp (225 dp), and
+"new!" beside it (37 dp), the two centred together (270 of the banner's 280 dp). A name too long for two
+lines of the note would shrink its type there too; no world has one.
+
+| Frame | Light | Dark |
+| --- | --- | --- |
+| **The title.** 2200 ms after the map shows: World 4's page has turned in, Boss 3-20 is beaten with its two new stars, and "World 4" and "Sea" sit on a taped note over the middle of the page. The header's world is empty. 4-1 still looks locked and the path from the pier to it is dotted: it inks in and 4-1 is circled once the title has gone. | <img src="world-title-light.png" width="180" alt="Light: World 4, Sea on a taped note over the new page"> | <img src="world-title-dark.png" width="180" alt="Dark: World 4, Sea on a taped note over the new page"> |
+| **Halfway into the header.** 2706 ms, 106 ms into the 300 ms shrink, where its ease in-out is halfway: the words are 5/6 of their size, halfway to the header and halfway from centred to its left edge; the paper is half faded, and the header's title line half in. | <img src="world-title-shrink-light.png" width="180" alt="Light: the title halfway into the header"> | <img src="world-title-shrink-dark.png" width="180" alt="Dark: the title halfway into the header"> |
+| **"new!" on a locked world.** An update has added a world the player can't open yet: they passed the last boss but have 68 of the 75 stars. The map opens at its banner, "new!" written beside the name in red, the stars needed below; the header names the last open world. World 4 stands in for the world the update adds: World 5 has no pictures yet. | <img src="world-new-light.png" width="180" alt="Light: the locked World 4 banner with new! beside Sea"> | <img src="world-new-dark.png" width="180" alt="Dark: the locked World 4 banner with new! beside Sea"> |
+| **"new!" beside a 20-letter name.** The name and "new!" centred together fit the banner. | <img src="world-new-long-light.png" width="180" alt="Light: new! beside Wildflower Meadowland on the banner"> | <img src="world-new-long-dark.png" width="180" alt="Dark: new! beside Wildflower Meadowland on the banner"> |
+| **A 20-letter name on the note.** Two lines of 60 sp, the longer 254 dp of the 260 dp. | <img src="world-title-long-light.png" width="180" alt="Light: Wildflower Meadowland on two lines of the title note"> | <img src="world-title-long-dark.png" width="180" alt="Dark: Wildflower Meadowland on two lines of the title note"> |
+| **A 20-letter name in the header.** The end of an update's opening: the name in 29 sp on one line, clear of Settings, and 4-1 circled. | <img src="world-title-long-end-light.png" width="180" alt="Light: Wildflower Meadowland in the header at 29 sp"> | <img src="world-title-long-end-dark.png" width="180" alt="Dark: Wildflower Meadowland in the header at 29 sp"> |
+
 ## Star chart
 
 Gold stars for you, ice-blue comets for the computer, on a chart with a small point at every
@@ -467,7 +501,8 @@ These choices are new here. They are proposals for the owner to accept or change
 
 The opponent's face and the map's trees, pond, house, mountains, castle and chest are simple ink
 doodles drawn in code. They show where the illustrations go and how big they are. The `fit-*` frames
-show the app's own faces instead, because they are about how small a face can get. The prompts for
+show the app's own faces instead, because they are about how small a face can get, and the `world-*`
+frames the app's own map pictures, because they show a world's page as it opens. The prompts for
 the illustrations are on [Illustrations](../illustrations.md).
 
 ## Redrawing
@@ -491,12 +526,15 @@ python3 docs/design/canvas/draw.py --only vs            # the 1 vs 1 note: who p
 python3 docs/design/canvas/draw.py --only turn          # whose turn between two players, phone and tablet
 python3 docs/design/canvas/draw.py --only wide          # the board on a tablet or phone held sideways
 python3 docs/design/canvas/draw.py --only sharp         # Neon arcade beside the other themes, and its options
+python3 docs/design/canvas/draw.py --only world         # a world opens: its title, and "new!"
 ```
 
 It needs Python 3, Google Chrome and a network connection (the fonts come from Google Fonts). The
-`fit-*`, `count-*`, `stars-*`, `level-note-*`, `pearls-*` and `wide-*` frames take their faces from the app's pictures in `app/src/main/res/drawable-nodpi/`. The
+`fit-*`, `count-*`, `stars-*`, `level-note-*`, `pearls-*` and `wide-*` frames take their faces from the app's pictures in `app/src/main/res/drawable-nodpi/`,
+and the `world-*` frames the map pictures, placed where the app's
+[`MapPage.kt`](../../../app/src/main/kotlin/io/github/pavelya/dots/ui/screen/MapPage.kt) puts them. The
 canvas does not take pictures written into a page, so before those canvas files go up, each
-face is uploaded to the canvas and its `data:` address in the file is replaced by the upload's
+face or picture is uploaded to the canvas and its `data:` address in the file is replaced by the upload's
 address. The
 Reef and Rocky Shore frames take their board from the level files,
 [`4-18.level`](../../../engine/src/main/resources/levels/4-18.level) and
