@@ -297,7 +297,7 @@ page must be live first: open
 | --- | --- |
 | Does your app collect or share any of the required user data types? | **Yes** |
 | Is all of the user data collected by your app encrypted in transit? | **Yes** |
-| Account creation | **My app does not allow users to create an account** (Pinfold has no accounts at launch; Play Games and online play come later, X-16) |
+| Account creation | **My app does not allow users to create an account** (Pinfold has no accounts and no sign-in; games with friends online are parked, decision 0047) |
 | Do you provide a way for users to request that their data is deleted? | **No**. Nothing the game sends names the player, so a request could not be matched; the policy says how long each part is kept. |
 
 *Data types*: tick exactly these six, and nothing else.
@@ -599,7 +599,7 @@ from what really exists.
 | Main store listing | English only. Name, short and full description, icon, feature graphic, eight phone screenshots with alt texts, all from `docs/store/README.md`, and the video's YouTube URL. |
 | Store settings | App type Game, category Board, tags from `docs/store/README.md`; the owner's contact email; website `https://pavelya.github.io/dots/`, the home page `site/index.html` ([GitHub](#github)). AdMob looks for `app-ads.txt` at the root of this address ([step 54](#part-11-after-the-launch-admob-sees-the-store)). |
 
-Anything else in Play Console (closed testing, production, Play Games)
+Anything else in Play Console (closed testing, production)
 is set up by the task that needs it, which then adds a row here.
 
 ### Google Cloud
@@ -629,7 +629,7 @@ Decision 0032.
 | Google Play link | Project settings > Integration > Google Play: linked to Pinfold. Switches: Crashlytics on (crashes can be filtered by Play track, internal or closed); App Distribution and Google Analytics off. |
 | Google Analytics | Project settings > Integrations > Google Analytics: linked to the Google Analytics property below. Store builds send the events of [Analytics](#analytics). |
 
-Online play (O-01) uses this project too, and adds rows here.
+If games with friends are built (O-01, parked), they use this project too, and add rows here.
 
 ### Google Analytics
 

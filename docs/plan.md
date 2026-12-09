@@ -10,7 +10,7 @@ one is finished, live only in [GitHub Issues](https://github.com/Pavelya/dots/is
 Pinfold is the classic paper game *Dots* on a 15x15 board that starts with four crosses. Solo play
 is a campaign of worlds. Each world teaches one new idea (a mission type, a board shape, a booster)
 and ends with an announced boss. Difficulty comes from the levels, not from a picker. Two people
-can play on one phone, and later online. At launch it looks like ink on squared paper; other
+can play on one phone. At launch it looks like ink on squared paper; other
 themes are cosmetics. Worlds, themes, map pages and board touches mean what
 [decision 0028](decisions/0028-worlds-and-themes.md) says. It earns money from cosmetics and optional rewarded ads, and nothing can be
 bought that helps you win.
@@ -29,7 +29,7 @@ Each phase is a milestone. Its issues hold the task cards: goal, dependencies, s
 | [4 App](https://github.com/Pavelya/dots/milestone/6) | The screens around the board: world map, level card and result, progress, boosters, tutorial, daily puzzle, settings, stats. They use the plain POC look until phase 5 restyles them. |
 | [5 Visuals](https://github.com/Pavelya/dots/milestone/7) | The look and feel the canvas promised: theme system, Notebook theme, pieces, animations, haptics, sound effects, music, world map pages. The asset register (V-01) starts at once, because it guards every asset. |
 | [6 Money](https://github.com/Pavelya/dots/milestone/8) | Cosmetics for sale and optional rewarded ads (decisions 0004 and 0030). Every cosmetic can also be earned by playing. No advantages for money, no loot boxes, no forced ads. What is sold, the prices and where ads appear: [`design/money.md`](design/money.md). |
-| [7 Online](https://github.com/Pavelya/dots/milestone/9) | After the launch: leaderboards, achievements and the Play Games backup first (decision 0037), then games with friends, turn by turn. Ranked games only once enough people play (decision 0014). Online games use the pure rules, without boosters. |
+| [7 Online](https://github.com/Pavelya/dots/milestone/9) | Parked: games with friends, turn by turn, decided after the series' split (Q-19) and built on the shared core (decision 0047). Online games would use the pure rules, without boosters. No Google Play Games and no ranked games. |
 | [8 Quality](https://github.com/Pavelya/dots/milestone/10) | Test coverage, speed on a cheap phone, accessibility, play-tests, crash reports, analytics, offline play. It runs beside phases 3 to 7 and must pass before the closed test. |
 | [9 Release](https://github.com/Pavelya/dots/milestone/11) | Play Console, release signing, privacy policy, age rating, store listing, the closed test, the launch and the work after it. |
 | [10 Worlds](https://github.com/Pavelya/dots/milestone/12) | New worlds after the launch, one every 1 to 2 months (decision 0015), each made the way [`design/new-world.md`](design/new-world.md) says: research, materials, design, build. Each world has a tracking card from the "New world" template. |
@@ -48,7 +48,7 @@ Each phase is a milestone. Its issues hold the task cards: goal, dependencies, s
 ![Phase dependencies: 10 phases, 2 gates](images/plan-phase-dependencies.png)
 
 Naming and design run beside the POC test week. Money, the app and quality all feed the release.
-Online play, leaderboards included, follows the launch.
+Games with friends online are parked until after the series' split.
 
 The P-10 testers can also be the 12 testers Google Play requires for the closed test
 ([R-06](https://github.com/Pavelya/dots/issues/108)), so recruit with that in mind.
@@ -103,12 +103,12 @@ section 8. What is set up in Play Console and Google Cloud, with every account's
 | Account | Why | Cost | First needed in |
 | --- | --- | --- | --- |
 | GitHub | Code, CI, releases, issues | Free | In use |
-| A Google account just for the game | Owns Play Console, Firebase, AdMob, Play Games | Free | [B-05](https://github.com/Pavelya/dots/issues/34) |
+| A Google account just for the game | Owns Play Console, Firebase, AdMob | Free | [B-05](https://github.com/Pavelya/dots/issues/34) |
 | A support email address on that account: `pinfoldsupport@gmail.com` | Shown in the store, answers players | Free | [B-05](https://github.com/Pavelya/dots/issues/34) |
 | Figma | Design files | Free | [D-07](https://github.com/Pavelya/dots/issues/41) |
 | Freesound | Downloading CC0 sounds | Free | [V-08](https://github.com/Pavelya/dots/issues/79) |
 | Suno (Pro for one month, then cancel) | Music with commercial rights | About $10 | [V-09](https://github.com/Pavelya/dots/issues/80) |
-| Google Play Console, personal, with identity check | Publishing; Play Games Services; in-app purchases | $25 once | [R-01](https://github.com/Pavelya/dots/issues/103) |
+| Google Play Console, personal, with identity check | Publishing; in-app purchases | $25 once | [R-01](https://github.com/Pavelya/dots/issues/103) |
 | Google Cloud project `pinfold-release`, with a service account | Uploading releases to Play from CI | Free | [R-02](https://github.com/Pavelya/dots/issues/104) |
 | Google payments profile (merchant) | Selling cosmetics | Free; Google keeps a share of each sale | [C-02](https://github.com/Pavelya/dots/issues/86) |
 | AdMob | Rewarded ads | Free | [C-03](https://github.com/Pavelya/dots/issues/87) |

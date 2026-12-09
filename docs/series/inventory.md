@@ -401,7 +401,7 @@ or **Pinfold only**. X-25 decides how series decisions move.
 | `0011-android-first` | Series | Android first, assets ready for iOS |
 | `0012-launch-theme-and-first-boosters` | Pinfold only | Notebook and Dots's boosters |
 | `0013-music-and-sound-sources` | Series | Music from Suno, effects made by us |
-| `0014-multiplayer-order` | Series | Same phone, then friends online, ranked later; online is in the core |
+| `0014-multiplayer-order` | Series | Same phone, then friends online; online is in the core. Its leaderboards and ranked games replaced by 0047 |
 | `0015-launch-size` | Pinfold only | Pinfold's levels at launch |
 | `0016-name-pinfold` | Pinfold only | Pinfold's name |
 | `0017-public-repository` | Series | The series' repository is public |
@@ -425,7 +425,7 @@ or **Pinfold only**. X-25 decides how series decisions move.
 | `0034-hole-edges-per-level` | Pinfold only | Holes in Dots |
 | `0035-one-dot-several-chains` | Pinfold only | A rule of Dots |
 | `0036-english-only` | Series | English only, which limits word games to English |
-| `0037-play-games-after-launch` | Pinfold only | Pinfold's timing; Play Games itself is in the core |
+| `0037-play-games-after-launch` | Pinfold only | Replaced by 0047 |
 | `0038-chests-offer-usable-boosters` | Series | Chests offer only boosters later levels allow |
 | `0039-second-dot-is-extra` | Pinfold only | A rule of Dots |
 | `0040-a-used-booster-never-comes-back` | Series | Sixth Stone follows it for charms |
@@ -435,6 +435,7 @@ or **Pinfold only**. X-25 decides how series decisions move.
 | `0044-us-state-laws-age-range-and-ad-opt-out` | Series | Play's age range and the ad opt-out |
 | `0045-whose-turn-two-players-no-banner` | Kit | Two players on one phone, for games played by two |
 | `0046-world-music-size-budget` | Kit | Music size per world, for games with worlds |
+| `0047-no-play-games-or-ranked-friends-play-parked` | Series | No Play Games or ranked games; games with friends, if built, come after the split, on the core |
 
 ## Merged since 2026-11-21
 
@@ -473,7 +474,7 @@ lands. The parts are in the tables above.
 | A-22 | World 1 becomes Countryside | Pinfold only (World 1's pictures and name) |
 | D-49, D-51, D-52, A-52 | How a world is made, telling players about it, a world's title, a test that each world has its music and board touches | Kit (`new-world.md`, `world-news.md`, `MapPage`'s test) |
 | Q-16 | Python caches out of the repository | Core (`.gitignore`) |
-| X-15, X-16 | English only, leaderboards after launch | Series (decision 0036); Pinfold only (decision 0037) |
+| X-15, X-16 | English only, leaderboards after launch | Series (decision 0036); Pinfold only (decision 0037, replaced by 0047) |
 
 ## Open cards that will add more
 
@@ -485,9 +486,7 @@ The "10 Worlds" and "7 Online" milestones, at `4f49af9`:
 | X-19 | Titles when new worlds add stars | Core (`Title`); the numbers are Pinfold's |
 | D-50 | World 5's research and brief | Pinfold only |
 | D-36, A-34 | The update-ready note; Google Play's in-app updates | Core |
-| O-01, X-07 | The online service | Core: one service for every game |
-| O-02 | Play Games sign-in and leaderboards | Core; each game has its own Play Games project |
+| O-01, X-07 | The online service, parked (decision 0047) | Core: one service for every game |
 | O-03 | Friends, turn by turn | Core: moves sent as the record's text, views per side for hidden games |
 | O-04 | Server move checks | Core: the server runs each game's engine, which is why it stays free of Android code |
 | O-05, O-06 | Notifications; safety and privacy online | Core |
-| O-07, X-08 | Ranked matchmaking and its gate | Core |

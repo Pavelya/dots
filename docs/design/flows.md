@@ -5,8 +5,8 @@ This page lists every screen in Pinfold and how a player moves between them. The
 here, and the prototype (D-10) follows these flows.
 
 Three decisions shape it: no difficulty picker (decision 0003), boosters only in the solo campaign
-(decision 0006), and two players on one phone at launch with online play after it (decision 0014).
-Leaderboards, achievements and the Play Games backup also come after the launch (decision 0037).
+(decision 0006), and two players on one phone (decision 0014). Games with friends online are
+parked, and there are no leaderboards, achievements or ranked games (decision 0047).
 
 ## Navigation in short
 
@@ -16,7 +16,7 @@ Leaderboards, achievements and the Play Games backup also come after the launch 
 - **Two notes and small labelled icons on the map** lead to everything else. The notes are pinned
   to the page: Today's puzzle at the top, and 1 vs 1 (games outside the levels, against the
   computer or two players) in the bottom right corner. The icons are How to play, Stats, Shop and
-  Settings. After launch, Online joins them.
+  Settings. If games with friends are built, Online joins them.
 - **One main action.** Every card and note has one big button. Anything else is a small icon or
   link. On the board, the only button above it is the pause icon.
 - **Over the map or the board, not instead of it.** The Level card, the chest, Today's puzzle,
@@ -117,17 +117,17 @@ saved first, so nothing is lost.
 
 ### After launch
 
+The weekly challenge (R-08) and, if they are built, games with friends, which are parked
+([Online, parked](#online-parked)).
+
 ```mermaid
 flowchart TD
     map(["World map (home)"])
     daily["Today's puzzle"]
-    stats["Stats"]
-    ranks["Leaderboards and achievements"]
     link(["Invite link"])
     notification(["Turn notification"])
     lobby["Online lobby"]
     invite["Invite"]
-    ranked["Ranked"]
     online[["Online game"]]
     result["Result"]
     board[["Game board"]]
@@ -138,15 +138,11 @@ flowchart TD
     invite -->|"Accept"| online
     lobby -->|"a game"| online
     notification --> online
-    lobby -->|"Ranked, once the gate is met"| ranked
-    ranked -->|"paired"| online
     online -->|"menu: Lobby"| lobby
     online -->|"game ends"| result
     result -->|"Rematch"| online
     result -->|"Lobby"| lobby
     daily -->|"Play on the weekly challenge card"| board
-    map -->|"Stats"| stats
-    stats -->|"Leaderboards or Achievements"| ranks
 ```
 
 ## Screens
@@ -172,7 +168,7 @@ over the map or the board, which stay visible around it.
 | Today's puzzle | The puzzle's note on the map | Over the map: the date, the mission, the streak, whether a freeze is left this week, and the time to the next puzzle. Play, Resume or View result. | A-07 |
 | 1 vs 1 | The 1 vs 1 note on the map | Over the map, under the title 1 vs 1, in two steps. First two big cards, Against the computer (free play) and Two players (two people on one phone), each with the board and length it starts with, or "resume your game". A card opens its mode's step: its setup, board size and game length, with Start; or, when a game of that mode is saved, the game with Resume and a small New game. Each mode remembers its own setup ([game-screens.md, "1 vs 1: who plays, then the board"](game-screens.md#1-vs-1-who-plays-then-the-board)). The computer plays at the strength reached in the campaign; two players use the pure rules. | A-08, A-44, A-45 |
 | Rules | How to play on the map or in Pause | Placing, capturing, empty rings, the border, how a game ends, rocks and pearls, and holes, with small board pictures. Play tutorial. | A-06 |
-| Stats | Stats on the map | Games played and won, captures, best capture, longest streak, stars per world, the player's title. After launch, it also opens Leaderboards and achievements. | A-11 |
+| Stats | Stats on the map | Games played and won, captures, best capture, longest streak, stars per world, the player's title. | A-11 |
 | Shop | Shop on the map | Themes, piece styles and ring effects, each on a small board, with its price, or how to earn it where Google Play can't sell; owned items marked. Restore purchases. The catalogue and prices are in [`money.md`](money.md). | C-02 |
 | Cosmetic preview | An item in Shop | The item on a sample board, its price and how to earn it, and whether it is owned or in use. Buy or Use. Where Google Play can't sell, only how to earn it. | C-02 |
 | Settings | Settings on the map | The controls listed under [Settings](#settings). | A-09 |
@@ -185,14 +181,13 @@ over the map or the board, which stay visible around it.
 
 ### After launch
 
+The online screens are parked with games with friends ([Online, parked](#online-parked)).
+
 | Screen | Opens from | What the player sees and does | Built in |
 | --- | --- | --- | --- |
-| Leaderboards and achievements | Leaderboards or Achievements on Stats | The daily puzzle and total-star leaderboards and the achievements, shown by Google Play Games. Asks to sign in when the player is not. Closing returns to Stats. | O-02 |
-| Play Games backup | A row in Settings, Help | Whether the player is signed in to Google Play Games and when the game was last saved there. Sign in. | O-02 |
 | Online lobby | Online on the map | Games grouped as Your turn, Waiting and Finished. Invite a friend or open a game. | O-03 |
 | Invite | Invite in the lobby, an invite link | Share an invite link, or see who invited you and accept. An expired or broken link offers the lobby. | O-03 |
 | Online game | A game in the lobby, a turn notification | The game board with the pure rules and no boosters. Shows waiting and reconnecting. The menu offers Lobby, Resign, Report and Block. It does not pause the game. | O-03, O-06 |
-| Ranked | Ranked in the lobby, once the gate is met | Rating and season; Find a game or Cancel. A found game uses the online game board and Result. | O-07 |
 | Weekly challenge | A card on Today's puzzle | The card shows the rule, the end date and the cosmetic reward. Tap it for details, or Play on the card to start. | R-08 |
 
 ## Settings
@@ -209,8 +204,8 @@ to the map.
 - **Help and app:** Replay tutorial, Send feedback (an email, A-12), Privacy (the policy, ad
   choices and Show ad offers, C-03), Credits and licences. The game is in English only (decision
   0036), so there is no Language row.
-- **After launch:** Play Games backup (O-02), above Credits and licences; notifications (O-05),
-  delete my online data (O-06).
+- **With games with friends, if they are built** ([Online, parked](#online-parked)): notifications
+  (O-05), delete my online data (O-06).
 
 ## Choosing a theme
 
@@ -340,13 +335,11 @@ the developer menu are left out.
 | Rules | How to play | 1 |
 | Tutorial | How to play → Play tutorial | 2 |
 | Stats | Stats | 1 |
-| Leaderboards or achievements (after launch) | Stats → Leaderboards or Achievements | 2 |
 | Shop and an item's preview | Shop → the item | 2 |
 | Settings | Settings | 1 |
 | Theme (when there is a choice) | Settings → Theme | 2 |
 | Pieces or Rings (when there is a choice) | Settings → Pieces or Rings | 2 |
-| Online lobby, a game or an invite (after launch) | Online → the game or Invite | 2 |
-| Ranked (after launch) | Online → Ranked | 2 |
+| Online lobby, a game or an invite (parked) | Online → the game or Invite | 2 |
 | Weekly challenge (after launch) | Today's puzzle → Play on the challenge card | 2 |
 
 ## First launch
@@ -434,8 +427,7 @@ The first tap a new player makes is a move on the board.
   offers Retry on Result. After a solve, the button becomes View result.
 - The streak allows one free freeze a week (A-07). Share sends the puzzle number and a summary
   without spoilers through Android's share screen.
-- The puzzles ship with the app, so the daily puzzle works offline (G-12). After launch, a
-  leaderboard score that waits for a connection is marked as waiting (O-02).
+- The puzzles ship with the app, so the daily puzzle works offline (G-12).
 - An attempt belongs to its date. If midnight passes during an attempt, it finishes as that day's
   puzzle, and Today's puzzle then shows the new one.
 
@@ -536,13 +528,13 @@ The words (the booster, the prices and the star counts are examples):
 | Cosmetic preview, purchase failed | The purchase didn’t go through. **Retry** |
 | Settings details, Privacy | **Show ad offers**, a switch, on. A booster for a short ad, after a lost level or at a chest. Never during a game. |
 
-## Online after launch
+## Online, parked
 
-- Leaderboards, achievements and the Play Games backup come after the launch, with O-02
-  (decision 0037). Until then, Stats has no Leaderboards or Achievements links and Settings has no
-  Play Games backup row. Once they ship, signing in to Google Play Games is optional: without it,
-  Stats and every offline mode still work. The game asks to sign in only where a feature needs it,
-  and closing a Play Games screen returns to the same place in Stats.
+- Games with friends are parked (decision 0047). They are decided after the series' split (Q-19),
+  with R-08's monthly numbers, and if built, they are built on the series' shared core. The rest of
+  this section, and the online screens above, are the design kept for when they are built.
+- There is no Google Play Games (no leaderboards, achievements or Play Games backup) and there are
+  no ranked games (decision 0047).
 - Online joins the icons on the map. Online games use the pure rules, without boosters
   (decision 0006).
 - An invite link opens Invite. A turn notification opens that game. If sign-in is needed, the
@@ -551,15 +543,7 @@ The words (the booster, the prices and the star counts are examples):
   works with notifications off.
 - If the connection drops, the board keeps the last confirmed position and catches up when the
   connection returns.
-- A finished game offers Rematch and Lobby. Ranked appears once the player-count gate (X-08) is
-  met.
-
-## Decided by other tasks
-
-These tasks change what some screens show:
-
-- **G-18** decides on timed games. A timed mode would be a new choice in 1 vs 1.
-- **X-08** sets the gate for ranked games.
+- A finished game offers Rematch and Lobby.
 
 ## Wireframes
 
@@ -585,11 +569,11 @@ people the owner has shared it with.
   Settings details, Theme (a debug build or after the Shop opens, and the theme in use), Pieces
   and Rings (a debug build or after the Shop opens, the theme in use, and the item in use), Invite
   and Ranked.
-- **Screens Google draws.** Leaderboards and achievements, and the other Android screens, are drawn
-  by Google. Their frame shows only what we draw: the sign-in question over Stats.
-- **After launch on the launch screens.** The Stats frame keeps Leaderboards and Achievements, and
-  the Settings and Settings details frames keep the Play Games backup. The launch build leaves
-  them out (decision 0037); O-02 adds them as drawn.
+- **Screens Google draws.** The Android screens are drawn by Google, so they have no frames.
+- **Frames the app leaves out.** The Stats frame shows Leaderboards and Achievements, with the
+  sign-in question over Stats; the Settings and Settings details frames show a Play Games backup
+  row; the after-launch row has Ranked. Decision 0047 dropped all of them, so the app does not
+  build them.
 
 The frames follow these layout rules:
 
@@ -629,7 +613,7 @@ On the prototype (D-10), and later on the app:
   both ways into a level.
 - **Leave and come back.** Try Back everywhere, a phone call mid-turn, a cold start, and midnight
   passing offline. The right board, date and map position come back. Cancel a purchase and an
-  ad, and after launch, close the Play Games sign-in.
+  ad.
 - **Reach and read.** Buttons and controls are at least 48 x 48 dp. Try large text and TalkBack.
   Players and states differ by shape and text, not by colour alone.
 
@@ -650,9 +634,8 @@ On the prototype (D-10), and later on the app:
 - [Apple: onboarding for games](https://developer.apple.com/app-store/onboarding-for-games/):
   teaching by playing.
 - [Play Billing](https://developer.android.com/google/play/billing/integrate),
-  [AdMob rewarded ads](https://developers.google.com/admob/android/rewarded),
-  [AdMob privacy choices](https://developers.google.com/admob/android/privacy) and
-  [Play Games leaderboards](https://developer.android.com/games/pgs/android/leaderboards):
-  purchases, ads, consent and leaderboards.
+  [AdMob rewarded ads](https://developers.google.com/admob/android/rewarded)
+  and [AdMob privacy choices](https://developers.google.com/admob/android/privacy):
+  purchases, ads and consent.
 - The design references ([`references.md`](references.md)): the world map, level card and result
   screens of other puzzle games.

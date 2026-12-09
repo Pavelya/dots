@@ -151,8 +151,8 @@ using it costs the same as using one of the level's own boosters, even when the 
 its kind were used up on earlier attempts. On every other level, a game that
 uses it earns 1 star, a pass, whatever the stars count. It counts as used once the game has used
 every booster of its kind, the ad's one too; one given back by an undo is not used. So ads can help
-a player pass a level, but never raise the stars that the total-star leaderboard counts once it
-ships after the launch (O-02, decision 0037). When a passed game earned 1 star this way, Result
+a player pass a level, but never raise the stars, which measure play: they unlock worlds and earn
+titles and cosmetics (decision 0047). When a passed game earned 1 star this way, Result
 shows its stars and its count with no "stars need" line (decision 0041). The booster offered is a
 kind the level allows, never Undo, and it changes from failure to failure: the first failure
 offers the first kind in the order a level file lists them (wall, hint, bomb, double dot), the
@@ -200,8 +200,7 @@ Crash reports never change. An answer that comes after the 10 seconds still appl
 ### Not used
 
 - **A daily reward to double.** The game has no daily reward. The daily puzzle and its streak stay
-  free of ads: the puzzle gets a leaderboard after the launch (O-02), and an ad to save a streak
-  would pressure players.
+  free of ads: an ad to save a streak would pressure players.
 - **Ads that give cosmetics.** Cosmetics are bought or earned by playing.
 - **"Remove ads" for sale.** Every ad is already optional, and the switch in Settings hides them
   for free.
