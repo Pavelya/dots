@@ -81,19 +81,40 @@ One session works on one issue. Given "Work on B-02" (a task ID):
    (`.github/ISSUE_TEMPLATE/world.md`).
 4. **Stay within the issue.** Anything else you notice (a bug, a stale doc, a better idea) becomes
    a new issue (`gh issue create`, using the task template, titled with a new ID), not an extra
-   change in this PR.
+   change in this PR. A new card takes its place in the line (see "The line" below).
 5. **Run the CI command** before pushing.
 6. **Open a PR** with `gh pr create`, following `.github/pull_request_template.md`: `Closes #<number>`,
    what changed, and the issue's "Done when" checklist copied with each item ticked or explained.
    Items that only a person can check stay unticked, with a note on what they should do. If the
    player sees something new, put each screenshot next to the design frame it was built from, and
    list every difference.
-7. **The owner merges.** Never run `gh pr merge`, never push to `main`, never force-push.
+7. **Update the tracker, last,** once the PR is open (see "The line" below).
+8. **The owner merges.** Never run `gh pr merge`, never push to `main`, never force-push.
    After review comments, add commits to the same branch.
 
 Labels: `agent` (checkable from the repository, CI or a script), `human` (needs the owner's eyes,
 a phone or taste), `blocked`, `decision` (closes with a record in `docs/decisions/`), `draft`
 (card to be revised after the POC test week).
+
+## The line
+
+Every open task has one place in one order: the tracker page "Pinfold road to launch"
+(https://claude.ai/artifact/LPEEb8MLHErjtMeThSfFf3; the artifact tools need its slug,
+`9cf82744-f9dd-426e-be03-486d42b9b316`). A row's number is the order to run it. A red line
+marks the launch: above it, only the launch path and what is safe before the launch; below it,
+everything that waits for the launch.
+
+- **A new card gets its place before it is opened.** From what it waits for and what waits for
+  it, choose the section and the task it runs right after. Write it in the card as
+  `**Place in the line:** <section>, after <ID>`, and make "Depends on" agree.
+- **Above the red line** only if it changes nothing in the app, or the launch can't go without
+  it. Say which in the PR.
+- **If its place isn't clear** (it might hold back the launch, or jump ahead of planned work),
+  put it in "Parked and on demand" and ask the owner in the PR.
+- **Update the page last** (session protocol, step 7). Read it first, then: add each new card's
+  row at its place; remove the rows of cards closed since the last update and add their IDs to
+  `DONE`; set this task's row note to what its PR did and what waits for the owner; check that
+  no row waits for a row below it. If the session can't edit the page, say so in the PR.
 
 ## Task IDs
 
