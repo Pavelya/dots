@@ -347,6 +347,22 @@ lines of the note would shrink its type there too; no world has one.
 | **A 20-letter name on the note.** Two lines of 60 sp, the longer 254 dp of the 260 dp. | <img src="world-title-long-light.png" width="180" alt="Light: Wildflower Meadowland on two lines of the title note"> | <img src="world-title-long-dark.png" width="180" alt="Dark: Wildflower Meadowland on two lines of the title note"> |
 | **A 20-letter name in the header.** The end of an update's opening: the name in 29 sp on one line, clear of Settings, and 4-1 circled. | <img src="world-title-long-end-light.png" width="180" alt="Light: Wildflower Meadowland in the header at 29 sp"> | <img src="world-title-long-end-dark.png" width="180" alt="Dark: Wildflower Meadowland in the header at 29 sp"> |
 
+## The update note
+
+The note that says a new version of the game has downloaded, with Restart to install it
+([game-screens.md, "The update note"](../game-screens.md#the-update-note)). It is pinned to World 1's
+map like Today's puzzle, a taped note on the card paper turned −1.5°, and the map is not dimmed.
+On the canvas they sit after the `world-*` frames. No frame shows a card closing with the note:
+the note never arrives with a card. It waits until the card has gone and the map has been at rest for
+1 second, and then arrives as in the third frame.
+
+| Frame | Light | Dark |
+| --- | --- | --- |
+| **The map with the note.** 360 x 800. Under Today's puzzle, 300 dp wide, its top 212 dp down, over the locked levels 12 to 14, the top of 11 and the boss's name. Level 7, the next, its "next!", the margin icons and 1 vs 1 stay clear. | <img src="update-map-light.png" width="180" alt="Light: the map with the note A new version is ready, Later and Restart, under Today's puzzle"> | <img src="update-map-dark.png" width="180" alt="Dark: the map with the update note under Today's puzzle"> |
+| **Small phone: the map with the note.** 320 x 568, where the path has moved up 260 dp. There is no room between Today's puzzle and level 7, so the note covers Today's puzzle, 14 dp from each edge, its top 124 dp down; level 7 and "next!" stay clear below it. | <img src="small-update-map-light.png" width="160" alt="Light: the update note over Today's puzzle on a small phone"> | <img src="small-update-map-dark.png" width="160" alt="Dark: the update note over Today's puzzle on a small phone"> |
+| **The note arriving.** 150 ms into its 300 ms (ease out, 84% of the way): 2 dp above its place, at 101% of its size and 84% opaque. | <img src="update-arrive-light.png" width="180" alt="Light: the update note halfway through pressing onto the map"> | <img src="update-arrive-dark.png" width="180" alt="Dark: the update note arriving"> |
+| **Option not chosen: a card.** The same words on a card at the bottom over the dimmed map, as the Level card. It covers level 7 and stops play for news the player may ignore. | <img src="update-card-light.png" width="180" alt="Light: the update note as a card over the dimmed map, covering level 7"> | <img src="update-card-dark.png" width="180" alt="Dark: the update note as a card over the dimmed map"> |
+
 ## Star chart
 
 Gold stars for you, ice-blue comets for the computer, on a chart with a small point at every
@@ -527,6 +543,7 @@ python3 docs/design/canvas/draw.py --only turn          # whose turn between two
 python3 docs/design/canvas/draw.py --only wide          # the board on a tablet or phone held sideways
 python3 docs/design/canvas/draw.py --only sharp         # Neon arcade beside the other themes, and its options
 python3 docs/design/canvas/draw.py --only world         # a world opens: its title, and "new!"
+python3 docs/design/canvas/draw.py --only update        # the note that says a new version is ready
 ```
 
 It needs Python 3, Google Chrome and a network connection (the fonts come from Google Fonts). The

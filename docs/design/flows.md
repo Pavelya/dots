@@ -181,10 +181,12 @@ over the map or the board, which stay visible around it.
 
 ### After launch
 
-The online screens are parked with games with friends ([Online, parked](#online-parked)).
+The update note comes with the first update (v1.1.0). The online screens are parked with games with
+friends ([Online, parked](#online-parked)).
 
 | Screen | Opens from | What the player sees and does | Built in |
 | --- | --- | --- | --- |
+| Update note | The map at rest, once a new version has downloaded | Pinned on the map, not over it: the map is not dimmed and stays in use. Under Today's puzzle; on a phone under 700 dp tall, over it. "A new version is ready" and "Pinfold closes for a moment and opens again. Your games are kept." One button, Restart: Google Play's page installs the new version, and the game opens again at the map. A small Later puts the note away until a newer version. Never during a game, over a card or note, or after Next ([game-screens.md, "The update note"](game-screens.md#the-update-note)). | A-34 |
 | Online lobby | Online on the map | Games grouped as Your turn, Waiting and Finished. Invite a friend or open a game. | O-03 |
 | Invite | Invite in the lobby, an invite link | Share an invite link, or see who invited you and accept. An expired or broken link offers the lobby. | O-03 |
 | Online game | A game in the lobby, a turn notification | The game board with the pure rules and no boosters. Shows waiting and reconnecting. The menu offers Lobby, Resign, Report and Block. It does not pause the game. | O-03, O-06 |
@@ -373,6 +375,12 @@ The first tap a new player makes is a move on the board.
   level is circled; a world that still needs stars gets "new!" beside its name. A player mid-world
   meets it later, after its boss. There is no phone notification
   ([world-news.md](world-news.md)).
+- **A new version has downloaded.** Google Play downloads it in the background, and the update
+  note waits for the map to be at rest: as the game opens, after a game, or when a card closes
+  without a game, never after Next. Restart installs it, and the game opens again at the map with
+  every saved game. Later puts the note away until a newer version. A note left unanswered when a
+  game starts comes back the next time the game opens ([game-screens.md, "The update
+  note"](game-screens.md#the-update-note)).
 - **Saved games.** Each mode keeps one unfinished game: the campaign, the daily puzzle, free play
   and two players. Starting a different game in the same mode asks before replacing the saved
   one. A saved game in one mode never blocks the others.
@@ -415,7 +423,8 @@ The first tap a new player makes is a move on the board.
 - To the map in Pause, and Map or Back on Result, return to the map (see
   [Around the board](#around-the-board)).
 - Back on Rules, Stats, Shop or Settings returns to the map (Rules opened from Pause returns to
-  Pause). Back on the map leaves the app.
+  Pause). Back on the map leaves the app, even with the update note on it: the note is pinned to the
+  map, not laid over it, and comes back the next time the game opens.
 - Confirmed moves, stars, unlocks and rewards are saved the moment they happen (Q-07). After a
   short interruption the same screen comes back. After the app is closed, it opens with the loading
   screen, then the map at the saved level.

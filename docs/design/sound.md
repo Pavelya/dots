@@ -149,6 +149,7 @@ These moments have no sound on purpose:
 | On the map: a doodle moving under a tap | Tapping the pictures is play, and it opens nothing; a sound would turn the map into a toy that beeps ([motion.md](motion.md#a-map-that-comes-alive), rule 8). |
 | On the map: a doodle moving once as it scrolls into view | It plays on almost every scroll; a sound each time would nag. |
 | Buttons, switches, and notes or cards sliding in and out | Interface sounds are what players find most annoying. |
+| The update note arriving on the map and leaving | It is news the player may ignore, not a reward or a warning. It comes when the map is at rest, often just after the app opens, and the app often opens in public places. |
 | The loading screen | The app often opens in public places. |
 | Scrolling the map | It happens all the time. |
 | A streak lost | No sound for a loss the player did not watch happen. |
@@ -182,6 +183,7 @@ Every moment on the [motion page](motion.md) has a sound or a deliberate silence
 | A world opens | `sfx_world_open` from 300 ms of the page turn; it plays on under the title; the title and "new!" silent |
 | Level opening | silent |
 | Notes and cards | silent |
+| The update note | silent |
 | Calls on arrival | silent |
 | The nudge | silent |
 | A doodle's move | silent |

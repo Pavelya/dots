@@ -14,6 +14,7 @@ two Google Fonts):
     python3 docs/design/canvas/draw.py --only turn        # whose turn between two players, phone and tablet (D-40)
     python3 docs/design/canvas/draw.py --only wide        # the board on a tablet or phone held sideways (D-48)
     python3 docs/design/canvas/draw.py --only sharp       # Neon arcade beside the other themes, and its options (D-41)
+    python3 docs/design/canvas/draw.py --only update      # the note that says a new version is ready (D-36)
 
 Every frame is 360 x 800 dp, the size of a common Android phone, or 320 x 568 dp for a small phone,
 drawn in the light and the dark
@@ -3529,6 +3530,68 @@ def small_level_card_frame(t, uid, card="rocky-shore"):
             f'{scrim}{level_card(t, uid, card, small=True)}</div>')
 
 
+# ------------------------------------------------------- the update note ----
+# D-36: the note that says a new version of the game has downloaded (A-34's flexible update), with Restart to
+# install it. It is pinned to the map like Today's puzzle and does not dim it, so the map stays in use. On a phone
+# 700 dp tall or more it sits under Today's puzzle, over the locked levels above the next one; on a shorter phone,
+# where there is no room between Today's puzzle and the next level, it sits over Today's puzzle.
+UPDATE_HEAD = "A new version is ready"
+UPDATE_LINE = "Pinfold closes for a moment and opens again. Your games are kept."
+UPDATE_TALKBACK = "A new version of Pinfold is ready. Restart to install it. Your games are kept."
+UPDATE_TOP = {"tall": 212, "short": 124}  # the note's top, under Today's puzzle (120 to 176) or over it
+
+
+def update_note(t, style="", card=False):
+    """The note: the head in handwriting, one line on what Restart does, a small Later and the big Restart. On the
+    map it is a taped note; card=True draws it as the card that dims the map, the option not chosen."""
+    later = (f'<button type="button" style="height: 56px; flex-shrink: 0; box-sizing: border-box; padding: 0 18px; '
+             f'border: 2px solid {t["graphite"]}; {BUTTON_SHAPE}; background: {t["card"]}; color: {t["pencil"]}; '
+             f'font-family: inherit; {TITLE}">Later</button>')
+    pin = "" if card else tape(t, 122, -9, 56, 3)
+    head = f'<div style="{HAND24}; font-size: 28px; line-height: 34px; color: {t["pencil"]}">{UPDATE_HEAD}</div>'
+    if card:  # the option not chosen: a card like the Level card, its head in the Level card's display type
+        head = f'<div style="{DISPLAY}; color: {t["blue"]}">{UPDATE_HEAD}</div>'
+    role = 'role="dialog" aria-modal="true"' if card else 'role="region" aria-live="polite"'
+    return (f'<div {role} aria-label="{UPDATE_TALKBACK}" style="position: absolute; box-sizing: border-box; '
+            f'padding: {16 if card else 12}px 16px 14px; display: flex; flex-direction: column; gap: 4px; '
+            f'font-family: Nunito, system-ui, sans-serif; {note_style(t, -0.8 if card else -1.5)}; {style}">{pin}'
+            f'{head}<div style="font-weight: 500; font-size: 14px; line-height: 20px; color: {t["graphite"]}">{UPDATE_LINE}</div>'
+            f'<div style="display: flex; gap: 12px; margin-top: 10px">{later}{main_button(t, "Restart", "flex: 1")}</div></div>')
+
+
+def ease_out(u):
+    """Compose's LinearOutSlowInEasing: the cubic Bezier (0, 0, 0.2, 1)."""
+    lo, hi = 0.0, 1.0
+    for _ in range(40):
+        s = (lo + hi) / 2
+        x = 3 * (1 - s) * s * s * 0.2 + s ** 3
+        lo, hi = (s, hi) if x < u else (lo, s)
+    s = (lo + hi) / 2
+    return 3 * (1 - s) * s * s + s ** 3
+
+
+def update_map_frame(t, uid, arrive=1.0):
+    """The map with the note (D-36), on a 360 x 800 phone. arrive is how far its arrival has eased (0 to 1): it
+    drops onto the page from 12 dp higher and 104%, fading in."""
+    a = arrive
+    move = (f"; opacity: {f(a)}; transform: translateY({f(-12 * (1 - a))}px) scale({f(1.04 - 0.04 * a)}) rotate(-1.5deg)"
+            if a < 1 else "")
+    note = update_note(t, f"left: 44px; right: 16px; top: {UPDATE_TOP['tall']}px{move}")
+    return map_frame(t, uid, note)
+
+
+def small_update_map_frame(t, uid):
+    """The map with the note on a 320 x 568 phone: over Today's puzzle, clear of the next level."""
+    note = update_note(t, f"left: 14px; right: 14px; top: {UPDATE_TOP['short']}px")
+    return map_frame(t, uid, note, w=SMALL_PHONE[0], h=SMALL_PHONE[1], shift=260)
+
+
+def update_card_frame(t, uid):
+    """The option not chosen: the note as a card at the bottom, over a dimmed map, as the Level card."""
+    scrim = f'<div aria-hidden="true" style="position: absolute; inset: 0; background: {t["scrim"]}"></div>'
+    return map_frame(t, uid, scrim + update_note(t, "left: 10px; right: 10px; bottom: 16px", card=True))
+
+
 # ---------------------------------------------------- the Shop's small boards ----
 # The Shop (D-27 wireframes, Shop) shows every item on a small board of 5 x 5 points: a red ring round
 # one blue piece, and a few loose pieces of each side. Themes draw their own; a piece style or a ring
@@ -3734,6 +3797,18 @@ PLAY_FRAMES = [  # file stem, canvas name, title, drawer, size
      lambda t, u: map_frame(t, u, play="words"), (W, H)),
     ("small-map-play-note", "SmallMapPlayNote", "Small phone: 1 vs 1 on the map",
      lambda t, u: map_frame(t, u, w=SMALL_PHONE[0], h=SMALL_PHONE[1], shift=260), SMALL_PHONE),
+]
+
+
+# The update note (D-36): the map with it on both phones, its arrival halfway, and the option not chosen.
+UPDATE_FRAMES = [  # file stem, canvas name, title, drawer, size
+    ("update-map", "UpdateMap", "The update note on the map", lambda t, u: update_map_frame(t, u), (W, H)),
+    ("small-update-map", "SmallUpdateMap", "Small phone: the update note on the map",
+     lambda t, u: small_update_map_frame(t, u), SMALL_PHONE),
+    ("update-arrive", "UpdateArrive", "The update note arriving, 150 ms of 300",
+     lambda t, u: update_map_frame(t, u, arrive=ease_out(0.5)), (W, H)),
+    ("update-card", "UpdateCard", "The update note, option not chosen: a card over the dimmed map",
+     lambda t, u: update_card_frame(t, u), (W, H)),
 ]
 
 
@@ -4331,6 +4406,11 @@ def jobs(only=None):
                          f"HolesRules{version[0]}"))
     if only in (None, "play"):
         for stem, name, title, draw, size in PLAY_FRAMES:
+            for version, t in THEMES.items():
+                out.append((f"{stem}-{version}", name + ("" if version == "light" else "Dark"), f"{title}, {version}",
+                            draw, size, t, f"{name}{version[0]}"))
+    if only in (None, "update"):
+        for stem, name, title, draw, size in UPDATE_FRAMES:
             for version, t in THEMES.items():
                 out.append((f"{stem}-{version}", name + ("" if version == "light" else "Dark"), f"{title}, {version}",
                             draw, size, t, f"{name}{version[0]}"))
