@@ -206,7 +206,7 @@ Your goal is that nobody can claim we used their work; being copied is acceptabl
 | --- | --- | --- | --- |
 | Concept art, backgrounds, portraits | ChatGPT (image generation) | Your Pro plan | You. OpenAI's terms assign their rights in outputs to the user, and note that other users may get similar outputs. |
 | Cleaning up, piece shapes, icons | Krita, Inkscape, GIMP | Free, open source | You (the program's licence does not cover what you draw) |
-| Screen mock-ups, the visual canvas | Figma | Free plan | You |
+| Screen mock-ups, the visual canvas | Claude design canvas, with the frames drawn by our script (decision 0048) | Your Claude plan | You. Anthropic's terms assign their rights in outputs to the user. |
 | Fonts | Google Fonts (Open Font License) | Free | The font's authors; the licence allows shipping it in an app. Keep the licence file. |
 | Interface icons | Material Symbols (Apache 2.0) | Free | Google; the licence allows commercial use with the licence notice |
 | Sound effects | Our recordings, sfxr, Kenney (CC0), Freesound (CC0 only) | Free | Ours, or public domain |

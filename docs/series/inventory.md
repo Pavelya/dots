@@ -436,6 +436,7 @@ or **Pinfold only**. X-25 decides how series decisions move.
 | `0045-whose-turn-two-players-no-banner` | Kit | Two players on one phone, for games played by two |
 | `0046-world-music-size-budget` | Kit | Music size per world, for games with worlds |
 | `0047-no-play-games-or-ranked-friends-play-parked` | Series | No Play Games or ranked games; games with friends, if built, come after the split, on the core |
+| `0048-design-canvas-not-figma` | Series | Design frames on Claude design canvases, drawn by a script; no Figma |
 
 ## Merged since 2026-11-21
 
