@@ -9,6 +9,10 @@ labels: []
 
 **Depends on:** <!-- IDs of the tasks that must be closed first (B-02), or "nothing" -->
 
+**Place in the line:** <!-- the tracker page's section and the task this one runs after, for
+     example "v1.2.0: World 5, after G-42". Above the launch line only if it changes nothing in the
+     app or the launch needs it. CLAUDE.md, "The line". -->
+
 **Design inputs** (open each before writing code)
 <!-- For a task that changes what the player sees or hears: each piece of design work to build
      from, with the part to read and the task that made it. For example:

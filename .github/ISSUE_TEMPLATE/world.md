@@ -11,6 +11,9 @@ design, build.
 
 **Depends on:** <!-- the research card (D) that wrote the brief, and the decision cards it opened -->
 
+**Place in the line:** <!-- the tracker page's section and the task this world runs after (CLAUDE.md,
+     "The line"). Its cards follow it there, in the order of the stages below. -->
+
 **Brief:** `docs/design/world-<N>.md`
 
 **Cards.** Each task card of this world lists its stage of `new-world.md` in "Design inputs".
