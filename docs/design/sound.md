@@ -152,7 +152,7 @@ These moments have no sound on purpose:
 | The loading screen | The app often opens in public places. |
 | Scrolling the map | It happens all the time. |
 | A streak lost | No sound for a loss the player did not watch happen. |
-| Google Play screens (sign-in, achievements, purchase, ads) | Not ours; they bring their own. |
+| Google Play screens (purchase, ads, consent) | Not ours; they bring their own. |
 
 ## Check against the motion storyboard
 
