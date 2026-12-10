@@ -73,7 +73,8 @@ look's two inks assume two sides.
 
 ## The shared parts
 
-The shared parts are what every game uses and no game may change once a second game ships. They
+The shared parts are what every game uses and no game may change once a second game ships (its
+production launch, decision 0050). They
 hold what every kind in scope needs, and nothing a kind brings for itself.
 
 | Shared part | What it holds | Why this shape |
@@ -184,11 +185,13 @@ Every kind uses every shared part except where the table says otherwise.
 
 ## The fit test
 
-The test, and every game's answer, are in [`games.md`](games.md), "The fit test". In short: nine
-questions about players, turns, sight, board, moves, chance, words, the computer and the end. An
-answer that needs a change to a shared part is no-go. An answer that needs a part the core lacks
-is go by adding, checked by CI: if any shipped game's tests or screenshots change in the pull
-request that adds the part, it was not an addition. Otherwise it is go.
+The test is [decision 0050](../decisions/0050-series-fit-test.md); every game's answer is in
+[`games.md`](games.md), "The fit test". In short: nine questions about players, turns, sight,
+board, moves, chance, words, the computer and the end. An answer that needs a change to a shared
+part is no-go. An answer that needs a part the core lacks is go by adding, checked by CI: a pull
+request labelled `addition` fails if it changes a shipped game's folder (tests and screenshots
+included) or a shared part. Otherwise it is go. The shared parts are fixed on Sixth Stone's
+production launch; until then they may change in pull requests of their own.
 
 ## The game's look
 
@@ -519,7 +522,7 @@ Each is a decision card, to be settled before any code moves. The close-to-perma
 | Card | Decision | This write-up proposes |
 | --- | --- | --- |
 | X-20 | Which kinds of paper game are in scope | Decided in decision 0049: kinds 1 to 7 in; 8 (more than two people) out, with `Side` holding an index; 9 (party, drawing and dice) out |
-| X-21 | The fit test and its go / no-go rule | The nine questions and the three answers of [`games.md`](games.md); "go by adding" checked by CI; the shared parts fixed once a second game ships |
+| X-21 | The fit test and its go / no-go rule | Decided in decision 0050: the nine questions and the three answers of [`games.md`](games.md); "go by adding" checked by a CI job on pull requests labelled `addition`; the shared parts fixed on the second game's production launch |
 | X-22 | The studio brand the games are released under | No proposal: a name nobody else uses for games, the studio mark, and the repository's new name |
 | X-23 | One app per game, one collection app, or both later | One app per game: each has its own listing, look and audience, and the store's spam policy on repetitive apps judges each on its own |
 | X-24 | Shop themes invented per game, or a small set of theme ideas in every game | Per game: shared theme ideas make the games look alike, the second risk below |

@@ -30,6 +30,28 @@ labels: []
      The files are in docs/design/. Delete this section if the player sees and hears no change. -->
 -
 
+**Fit test** (a new game's first card only)
+<!-- Answer decision 0050's nine questions from the game's rules and the core's list of parts
+     (`core/README.md`; until it exists, `docs/series/games.md`, "What the core holds today").
+     The questions and the answers that fit are in `games.md`, "The fit test". Delete this section
+     on any other card. -->
+| # | Question | The game's answer | Fits? |
+| --- | --- | --- | --- |
+| 1 | Players | | |
+| 2 | Turns | | |
+| 3 | Sight | | |
+| 4 | Board | | |
+| 5 | Moves | | |
+| 6 | Chance | | |
+| 7 | Words | | |
+| 8 | The computer | | |
+| 9 | End | | |
+
+**Answer:** <!-- Go, go by adding, or no-go. For go by adding, the codes of the parts it adds
+     (B3, I3, O3, K1: `docs/series/shared-core.md`, "The places for additions"); each addition is
+     its own card, and its pull request carries the `addition` label. A no-go game gets no more
+     cards. -->
+
 **Steps**
 -
 
