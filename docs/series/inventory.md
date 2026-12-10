@@ -437,6 +437,7 @@ or **Pinfold only**. X-25 decides how series decisions move.
 | `0046-world-music-size-budget` | Kit | Music size per world, for games with worlds |
 | `0047-no-play-games-or-ranked-friends-play-parked` | Series | No Play Games or ranked games; games with friends, if built, come after the split, on the core |
 | `0048-design-canvas-not-figma` | Series | Design frames on Claude design canvases, drawn by a script; no Figma |
+| `0049-series-kinds-of-paper-game` | Series | The kinds of paper game the shared core is built for: 1 to 7 in, 8 and 9 out |
 
 ## Merged since 2026-11-21
 

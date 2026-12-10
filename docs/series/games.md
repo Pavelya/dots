@@ -32,10 +32,10 @@ G-30, the article wins:
 
 ## The kinds
 
-A kind is a family of rules that ask the same things of the core. "Proposed" is this write-up's
-proposal. The owner decides scope in X-20.
+A kind is a family of rules that ask the same things of the core. "Scope" is the series' scope,
+set by [decision 0049](../decisions/0049-series-kinds-of-paper-game.md).
 
-| Kind | Games on the list | What it asks of the core | Proposed |
+| Kind | Games on the list | What it asks of the core | Scope |
 | --- | --- | --- | --- |
 | **1. Marks on a board**, everything in view | Dots, Tic-tac-toe, 3D tic-tac-toe, Ultimate tic-tac-toe, Wild tic-tac-toe, Quantum tic-tac-toe, Notakto, Number Scrabble, Harary's generalized tic-tac-toe, Nd game, Treblecross, Gomoku, Renju, Connect6, Connect Four, Connect 4x4, Score four, M,n,k-game, Kaplansky's game, Order and Chaos, SOS, Hex, Col, Pixel, Irensei, Bōku, Cram, Domineering, Virus War, Klopodavka | Square and hex grids, several boards side by side (3D, Notakto), a map of regions (Col). Marks that fall (Connect Four) or are taken off (Irensei, Bōku, Virus War). Marks either side may place, with a symbol to choose (Wild, Order and Chaos, SOS). Several marks in one turn (Connect6, Virus War) | **In.** The core's first game (Pinfold) is one, and most of the list is |
 | **2. Lines between points** | Sim, Dots and boxes, Shannon switching game (Bridg-It), Join five, Sprouts | Points with lines between chosen pairs, picked by dragging from point to point. Free-hand curves that add points (Sprouts) | **In.** Sixth Stone is one |
@@ -44,7 +44,7 @@ proposal. The owner decides scope in X-20.
 | **5. Hidden information and secret choices** | Battleship, Bulls and cows, Jotto, Tennis, Spellbinder, Patterns II, Labyrinth, Superghost (the hidden word behind a bluff) | Each side sees only its own view. A setup phase. Choices made in secret at the same time (Tennis, Spellbinder, Battleship's setup). A computer that guesses, or that holds the secret | **In.** This is the kind that can't be added later: see [`shared-core.md`](shared-core.md), "What must be in the shared parts now" |
 | **6. Words** | Hangman, Jotto, Superghost, Balda, Categories | A dictionary (English only, decision 0036) and a letter keyboard | **In, English only.** The shared parts need nothing more than a move that carries a letter, which kinds 1 and 7 need anyway. The dictionary is a kit part, with its licence in the asset register |
 | **7. Solo puzzles** | Sudoku, KenKen, Join five played alone | One side and no opponent: a puzzle, its checker and hints | **In.** One side must be allowed by the shared parts now, or never |
-| **8. More than two people** | Patterns II, Labyrinth (three or more); Pixel, Connect 4x4, Balda (two to four, playable by two) | A third and fourth seat, inks and tallies for each | **Out.** Every screen, the look's two inks, 1 vs 1 on one phone and online with friends are built for two. Games that can be played by two are built for two |
+| **8. More than two people** | Patterns II, Labyrinth (three or more); Pixel, Connect 4x4, Balda (two to four, playable by two) | A third and fourth seat, inks and tallies for each | **Out.** Every screen, the look's two inks, 1 vs 1 on one phone and online with friends are built for two. Games that can be played by two are built for two. The engine's `Side` holds a number, not two names, so the engine could grow; nothing else does |
 | **9. Party, drawing and dice games** | Consequences, Picture consequences, Exquisite corpse, MASH, FLAMES, Beetle, Categories | Several people round one sheet, free writing or drawing judged by people, or dice that decide everything | **Out.** Nothing for a computer to play, and nothing for one player to decide |
 | **Not games for this series** | Charlie Charlie challenge; the five journal-writing games; Bertie the Brain, OXO (old computers that played tic-tac-toe); Test Card F; Toss Across (a toy); the television shows; Gomocup, Renju International Federation, RIF rating list (a tournament, a federation, a ranking); the list and topic pages | A ritual, journals, a computer, a toy, television, organisations | **Out** |
 

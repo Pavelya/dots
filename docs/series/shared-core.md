@@ -51,9 +51,10 @@ use it, with settings; *Pinfold only* means the rules of Dots and Pinfold's own 
 
 ## The kinds of game
 
-[`games.md`](games.md) reads every game's rules and sorts them into kinds. Proposed in scope:
+[`games.md`](games.md) reads every game's rules and sorts them into kinds. The scope is
+[decision 0049](../decisions/0049-series-kinds-of-paper-game.md):
 
-| Kind | Example | Proposed |
+| Kind | Example | Scope |
 | --- | --- | --- |
 | 1. Marks on a board | Dots, Gomoku, Connect Four | In |
 | 2. Lines between points | Sim, Dots and boxes | In |
@@ -62,7 +63,7 @@ use it, with settings; *Pinfold only* means the rules of Dots and Pinfold's own 
 | 5. Hidden information and secret choices | Battleship, Tennis | In |
 | 6. Words | Hangman, Jotto | In, English only |
 | 7. Solo puzzles | Sudoku, KenKen | In |
-| 8. More than two people | Patterns II, Labyrinth | Out |
+| 8. More than two people | Patterns II, Labyrinth | Out, with a hedge in the engine |
 | 9. Party, drawing and dice games | Consequences, MASH, Beetle | Out |
 
 Two kinds cost the shared parts something now and would be no-go for good if left out of them:
@@ -149,7 +150,7 @@ comes later, which means no-go for every game that needs it.
   additions below.
 - **Missions, star rules, booster effects.** Each game's own logic, behind "a level's end" and
   "a move that names its booster".
-- **More than two sides,** if X-20 leaves kind 8 out. A `Side` holds an index rather than two
+- **More than two sides.** Kind 8 is out (decision 0049). A `Side` holds an index rather than two
   names, so the engine side could grow; the look's two inks and every screen could not.
 
 ## The places for additions
@@ -517,7 +518,7 @@ Each is a decision card, to be settled before any code moves. The close-to-perma
 
 | Card | Decision | This write-up proposes |
 | --- | --- | --- |
-| X-20 | Which kinds of paper game are in scope | Kinds 1 to 7 in; 8 (more than two people) and 9 (party, drawing and dice) out |
+| X-20 | Which kinds of paper game are in scope | Decided in decision 0049: kinds 1 to 7 in; 8 (more than two people) out, with `Side` holding an index; 9 (party, drawing and dice) out |
 | X-21 | The fit test and its go / no-go rule | The nine questions and the three answers of [`games.md`](games.md); "go by adding" checked by CI; the shared parts fixed once a second game ships |
 | X-22 | The studio brand the games are released under | No proposal: a name nobody else uses for games, the studio mark, and the repository's new name |
 | X-23 | One app per game, one collection app, or both later | One app per game: each has its own listing, look and audience, and the store's spam policy on repetitive apps judges each on its own |
@@ -533,7 +534,7 @@ Each is a decision card, to be settled before any code moves. The close-to-perma
 | **Pinfold slows down after launch** | Players waiting for World 5 while code moves | Moves fit between world releases; a world's content (levels, pictures, music) needs no move to land |
 | **A core shaped like Dots or like Sim** | The third game fights it | The core never reads a board or a move; the shapes were checked against 65 games, not two |
 | **A core so general that every game pays for it** | Every game written against interfaces it doesn't need | The shared parts are 13, each small; board shapes, inputs and opponents are added only when a game being made needs them ("design for every kind in scope, build for the game being made") |
-| **A kind left out that is wanted later** | A change every shipped game is tested again for | X-20 decides with the list in front of it; the two costly kinds (5 and 7) are in the shared parts now |
+| **A kind left out that is wanted later** | A change every shipped game is tested again for | Decision 0049 set the scope with the list in front of it; the two costly kinds (5 and 7) are in the shared parts now |
 | **Games that look alike** | Players feel they bought Pinfold again; Google Play's spam policy on repetitive apps | Each game owns its paper, inks, medium, cast, board frame, signature moments and music; no Notebook in the core |
 | **One change breaks several apps** | A crash in every game at once | Every pull request runs every game's tests and screenshots; games release on their own tags, so a broken core change ships only when a game chooses to release |
 | **The rename breaks the privacy policy's address** | Play Console and AdMob flag the app; shipped builds link a dead page | Move 2 moves the site before the rename |
