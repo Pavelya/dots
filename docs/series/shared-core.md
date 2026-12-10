@@ -442,6 +442,9 @@ paper-games/                    Pinfold's repository, renamed (the name follows 
 
 ## Releases per game
 
+Each game ships as its own app (decision 0051), and only once it is a whole game: its own
+campaign, its own look and its own store listing.
+
 | | Per game |
 | --- | --- |
 | Tags | `pinfold-v1.3.0`, `sixthstone-v0.2.0`. The release workflow reads the prefix and builds and uploads only that game (decision 0031 per game). Pinfold's `v*` tags are read as `pinfold-v*` until the first `pinfold-` tag |
@@ -524,7 +527,7 @@ Each is a decision card, to be settled before any code moves. The close-to-perma
 | X-20 | Which kinds of paper game are in scope | Decided in decision 0049: kinds 1 to 7 in; 8 (more than two people) out, with `Side` holding an index; 9 (party, drawing and dice) out |
 | X-21 | The fit test and its go / no-go rule | Decided in decision 0050: the nine questions and the three answers of [`games.md`](games.md); "go by adding" checked by a CI job on pull requests labelled `addition`; the shared parts fixed on the second game's production launch |
 | X-22 | The studio brand the games are released under | No proposal: a name nobody else uses for games, the studio mark, and the repository's new name |
-| X-23 | One app per game, one collection app, or both later | One app per game: each has its own listing, look and audience, and the store's spam policy on repetitive apps judges each on its own |
+| X-23 | One app per game, one collection app, or both later | Decided in decision 0051: one app per game, and no collection planned. A game ships as its own app only if it is a whole game: its own campaign, look and store listing |
 | X-24 | Shop themes invented per game, or a small set of theme ideas in every game | Per game: shared theme ideas make the games look alike, the second risk below |
 | X-25 | Which Pinfold decisions become series decisions | The ones [`inventory.md`](inventory.md), "Decisions", marks *series*: adopted by one series record that names them, kept where they are; a later change is a new series record |
 | X-26 | G-30's result: go, wait or stop | Go, after R-07, in the order above |
@@ -538,7 +541,7 @@ Each is a decision card, to be settled before any code moves. The close-to-perma
 | **A core shaped like Dots or like Sim** | The third game fights it | The core never reads a board or a move; the shapes were checked against 65 games, not two |
 | **A core so general that every game pays for it** | Every game written against interfaces it doesn't need | The shared parts are 13, each small; board shapes, inputs and opponents are added only when a game being made needs them ("design for every kind in scope, build for the game being made") |
 | **A kind left out that is wanted later** | A change every shipped game is tested again for | Decision 0049 set the scope with the list in front of it; the two costly kinds (5 and 7) are in the shared parts now |
-| **Games that look alike** | Players feel they bought Pinfold again; Google Play's spam policy on repetitive apps | Each game owns its paper, inks, medium, cast, board frame, signature moments and music; no Notebook in the core |
+| **Games that look alike** | Players feel they bought Pinfold again; Google Play's spam policy on repetitive apps | Each game owns its paper, inks, medium, cast, board frame, signature moments and music; no Notebook in the core. A game ships as its own app only with its own campaign, look and listing (decision 0051) |
 | **One change breaks several apps** | A crash in every game at once | Every pull request runs every game's tests and screenshots; games release on their own tags, so a broken core change ships only when a game chooses to release |
 | **The rename breaks the privacy policy's address** | Play Console and AdMob flag the app; shipped builds link a dead page | Move 2 moves the site before the rename |
 | **Another 14-day closed test per game** | Each launch waits two more weeks | Planned into each game's release card from the start |

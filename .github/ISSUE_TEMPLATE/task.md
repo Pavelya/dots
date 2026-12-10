@@ -52,6 +52,10 @@ labels: []
      its own card, and its pull request carries the `addition` label. A no-go game gets no more
      cards. -->
 
+**Its own app** (decision 0051): <!-- Its campaign (worlds and levels), its look (paper, inks,
+     medium, cast, board frame, music) and its store listing (name, icon, screenshots, video). A game
+     without all three doesn't ship as its own app: it waits, or becomes content inside another game. -->
+
 **Steps**
 -
 
