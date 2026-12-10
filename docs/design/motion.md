@@ -81,6 +81,7 @@ does while the animation runs.
 | [A world opens](#a-world-opens) | the map shows after Next, when a world opens; or the first map after an update that adds one | 4200 ms after the boss, 3000 ms after a replay, 2500 ms after an update | 0 | jumps to the end, with the Level card up after the boss or a replay | the new page, the title in the header and the card at once |
 | [Level opening](#level-opening-notes-and-cards) | the board shows | 1500 ms | 0 | finishes it and counts | the corner note at once |
 | [Notes and cards](#level-opening-notes-and-cards) | a note is opened or closed | 300 ms in, 200 ms out | 0: the buttons work at once | counts as usual | the note at once |
+| [The update note](#level-opening-notes-and-cards) | a new version has downloaded and the map has been at rest for 1 s | 300 ms in, 200 ms out | 0: the buttons work at once | counts as usual | the note at once |
 | [Calls on arrival](#a-map-that-comes-alive) | the map shows after the app opens or a level not passed | next level 300 ms, chest 500 ms, Today's puzzle 700 ms, each 300 ms after the last | 0 | ends them and counts | nothing moves |
 | [The nudge](#a-map-that-comes-alive) | 6 s, then 16 s, without a touch on the map | 300 ms | 0 | counts as usual | nothing moves |
 | [A doodle's move](#a-map-that-comes-alive) | a tap on it, or its first time fully in view in a visit | 200 to 1600 ms | 0 | counts as usual | nothing moves |
@@ -586,6 +587,17 @@ These have no GIF. The canvas frame "Game: the level opens" shows the opening.
 - **Notes and cards** over the map or the board (Level card, Pause, Result, Chest, Today's
   puzzle, 1 vs 1, the booster preview): they slide up from below in 300 ms (ease out) while
   the background dims; they leave by sliding down in 200 ms (ease in). Their buttons work at once.
+- **The update note** ([game-screens.md, "The update note"](game-screens.md#the-update-note)) is
+  pinned to the map, not laid over it, so it does not slide up or dim the map. It is pressed onto
+  the page: in 300 ms (ease out) it comes down from 12 dp higher and from 104% of its size to its
+  place and turn, fading in from nothing. Later fades it out in 200 ms (ease in); Restart hands over
+  to Google Play's page at once. It waits for the map to be at rest (nothing over it, no level
+  unlock, world opening or call on arrival playing, no touch or scroll for 1 second), so it is
+  never a second call beside another ([rule 2 for the map](#rules-for-the-map-and-still-screens)).
+  It stays still once in place; the nudges go on as usual. Google Play's update question, which
+  comes before it, is Google's dialog with Google's own motion; it waits for the same rest. With animations removed it appears and
+  goes at once. No sound. The canvas frame `update-arrive` shows it halfway: 150 ms in, eased to
+  84%, so 2 dp high, at 101% and 84% opaque.
 - **1 vs 1's two steps.** A card's tap turns the note into that mode's step in 300 ms (ease
   in-out): the card's picture and name move to their place under the title while its colour
   shrinks into the round badge, the other card slides down and fades out, and the note's height

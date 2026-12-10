@@ -783,6 +783,105 @@ needs locking.
 - **Reach.** Every booster, Stop and Done is at least 48 x 48 dp and in the lower two thirds of the
   screen.
 
+### The update note
+
+A new version reaches the player in two steps (A-34's flexible update):
+
+1. **Google Play's question.** Google Play shows its own small dialog over the map, asking the
+   player to accept the update. The game draws nothing for it and can't change its words. If the
+   player accepts, the new version downloads in the background while they play. Nothing shows
+   while it downloads.
+2. **The update note.** Once the new version has downloaded, a note on the map says so and offers
+   **Restart** to install it. Google draws nothing for this step, so the game does.
+
+An update that must be installed before the game can be played uses Google Play's own full-screen
+page instead, before the map, and the game draws nothing for it.
+
+**Google Play's question waits as the note does.** The game asks Google Play to show it only when
+the map is at rest (see "When" below). So it never stands between the player and the next level,
+and never shows during a game, over a card or over a note, even though it is Google's dialog.
+It is asked at most once per sitting. If the player declines it, by its button or by Back, it is
+not asked again for that version: only a newer one asks again. Play's own automatic updates still
+reach that player. The question and the note never come in the same moment of rest. A download
+that finishes while the player is still on the map brings the note at the next moment of rest.
+
+**Where.** On the map only: never during a game, over a card or over another note. The note is
+pinned to the page like Today's puzzle and does not dim the map, so the map stays in use: the next
+level, Today's puzzle, 1 vs 1 and the icons all still work, and a level under the note can be
+scrolled into view. It stays in place as the map scrolls, as the other notes do.
+
+- On a phone 700 dp tall or more, it sits under Today's puzzle, over the locked levels above the
+  next one: 16 dp from the right edge, 300 dp wide, its top 212 dp down.
+- On a shorter phone there is no room between Today's puzzle and the next level, so it sits over
+  Today's puzzle, 14 dp from each edge, its top 124 dp down. Today's puzzle shows again when it
+  goes.
+
+**When.** The note, like Google Play's question before it, waits for the map to be **at rest**: the map shows with nothing over it, no
+level unlock, world opening or call on arrival is playing, and nothing has touched or scrolled it
+for 1 second. So it comes:
+
+- as the game opens, after the map's calls on arrival;
+- when the player leaves a game for the map (To the map in Pause, Map on Result);
+- when a card or note over the map closes without starting a game, such as the Level card's close
+  or Back;
+- or at the first moment of rest, when the download finishes while the player is on the map.
+
+It never comes after Next. There the level unlock plays and the next level's card comes up; the
+note waits until that card closes without a game, or until the map is next at rest. So it never
+stands between the player and the next level. A download that finishes during a game waits for
+the map.
+
+**How often.** Once per version, and once per sitting:
+
+- **Later** puts the note away for this version. It comes back only when a newer version has
+  downloaded.
+- The note stays on the map while the player opens a card, Today's puzzle, Rules, Stats, the Shop
+  or Settings and comes back. **Starting a game** takes it away for this sitting, unanswered.
+  An unanswered note comes back the next time the game is opened, if the update is still waiting.
+- Back on the map leaves the game, as always. The note is then unanswered too.
+
+**What it says.** No list of changes: the game doesn't know what is new. The store listing's
+"What's new" says that.
+
+| Part | Text |
+| --- | --- |
+| Head, Caveat 28 sp | A new version is ready |
+| Line, 14 sp, graphite | Pinfold closes for a moment and opens again. Your games are kept. |
+| Small button, as Result's small Retry: 56 dp tall, a pencil border | Later |
+| The big button | Restart |
+
+There is no close icon: Later closes it, and says that the new version will wait.
+
+**Restart.** Restart asks Google Play to install the new version. Play shows its own full-screen
+page while it installs, then the game opens again from the loading screen, at the map. If the
+update adds a world the player can open, that world's opening plays there
+([world-news.md](world-news.md#the-way-pinfold-does-it), case 3a). If the install fails, the game
+goes on, and the note comes back the next time the game opens, if the update is still waiting.
+
+The games in progress are kept. Each mode's unfinished game is a file in the game's own storage,
+written after every move (`GameStore`), and an update keeps the game's files. The note shows only on
+the map, after the last game has been saved. One case loses a game today, after any update, not
+only this one: a saved campaign game whose level the update changes may no longer replay, and the
+game drops it on start (Q-20).
+
+**Its look.** A taped note in the Notebook theme, on the card paper, turned −1.5°, like the 1 vs 1
+note. It stays Notebook's in every board theme, as the map does. Option not chosen: a card that
+dims the map, as the Level card does (frame `update-card`). It would cover the next level and stop
+play for news the player may ignore.
+
+**Motion and sound.** The note is pressed onto the page: in 300 ms (ease out) it comes down from
+12 dp higher and from 104% of its size to its place, fading in. Later fades it out in 200 ms
+(ease in). Restart hands over to Google Play's page at once. Both buttons work from the start. With
+animations removed, the note appears and goes at once. It has no sound
+([motion.md](motion.md#level-opening-notes-and-cards), [sound.md](sound.md#deliberate-silences)).
+
+**TalkBack.** As the note arrives, TalkBack says once, after whatever it is reading: "A new version
+of Pinfold is ready. Restart to install it. Your games are kept." The note does not take TalkBack's
+focus. In the reading order it comes right after the map's header, before Today's puzzle: the head
+and the line as one item, then Later, then Restart, read as "Restart and install the new version".
+
+The frames are on the canvas ([canvas README, "The update note"](canvas/README.md#the-update-note)).
+
 ## Fidelity
 
 The wireframes are sketches in the Notebook theme: squared paper, red and blue ink, hand-drawn
@@ -835,6 +934,7 @@ mark where art goes; the art itself comes later (D-07 and phase 5).
 | Stats | The player's title, totals, stars per world. | P07 |
 | Shop | Themes, piece styles, ring effects, each on a small board, with its price and how to earn it ([`money.md`](money.md)). | U03 |
 | Settings | Sound, vibration, high-contrast pieces, threat highlights, help, privacy. | U02 |
+| Update note | A new version has downloaded: a taped note on the map, under Today's puzzle (over it on a small phone), when the map is at rest. "A new version is ready", what Restart does, a small Later and Restart. The map is not dimmed (see [The update note](#the-update-note)). | — |
 | After launch | Weekly challenge, and the online lobby, invite and online game of games with friends, which are parked (decision 0047): drawn the same way, on paper. | — |
 
 ## Navigation
