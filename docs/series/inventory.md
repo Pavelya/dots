@@ -439,6 +439,7 @@ or **Pinfold only**. X-25 decides how series decisions move.
 | `0048-design-canvas-not-figma` | Series | Design frames on Claude design canvases, drawn by a script; no Figma |
 | `0049-series-kinds-of-paper-game` | Series | The kinds of paper game the shared core is built for: 1 to 7 in, 8 and 9 out |
 | `0050-series-fit-test` | Series | The fit test, its three answers, the CI check for "go by adding", and when the shared parts become fixed |
+| `0051-series-one-app-per-game` | Series | One app per game, no collection; a game ships as its own app only with its own campaign, look and store listing |
 
 ## Merged since 2026-11-21
 
