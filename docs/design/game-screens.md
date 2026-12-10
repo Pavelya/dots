@@ -785,11 +785,25 @@ needs locking.
 
 ### The update note
 
-When Google Play has downloaded a new version of the game in the background (A-34's flexible
-update), a note on the map says so and offers **Restart** to install it. Google draws nothing for
-this step, so the game does. Nothing shows while the new version downloads. An update that must be
-installed before the game can be played uses Google Play's own full-screen page, before the map,
-and the game draws nothing for it.
+A new version reaches the player in two steps (A-34's flexible update):
+
+1. **Google Play's question.** Google Play shows its own small dialog over the map, asking the
+   player to accept the update. The game draws nothing for it and can't change its words. If the
+   player accepts, the new version downloads in the background while they play. Nothing shows
+   while it downloads.
+2. **The update note.** Once the new version has downloaded, a note on the map says so and offers
+   **Restart** to install it. Google draws nothing for this step, so the game does.
+
+An update that must be installed before the game can be played uses Google Play's own full-screen
+page instead, before the map, and the game draws nothing for it.
+
+**Google Play's question waits as the note does.** The game asks Google Play to show it only when
+the map is at rest (see "When" below). So it never stands between the player and the next level,
+and never shows during a game, over a card or over a note, even though it is Google's dialog.
+It is asked at most once per sitting. If the player declines it, by its button or by Back, it is
+not asked again for that version: only a newer one asks again. Play's own automatic updates still
+reach that player. The question and the note never come in the same moment of rest. A download
+that finishes while the player is still on the map brings the note at the next moment of rest.
 
 **Where.** On the map only: never during a game, over a card or over another note. The note is
 pinned to the page like Today's puzzle and does not dim the map, so the map stays in use: the next
@@ -802,7 +816,7 @@ scrolled into view. It stays in place as the map scrolls, as the other notes do.
   Today's puzzle, 14 dp from each edge, its top 124 dp down. Today's puzzle shows again when it
   goes.
 
-**When.** The note waits for the map to be **at rest**: the map shows with nothing over it, no
+**When.** The note, like Google Play's question before it, waits for the map to be **at rest**: the map shows with nothing over it, no
 level unlock, world opening or call on arrival is playing, and nothing has touched or scrolled it
 for 1 second. So it comes:
 

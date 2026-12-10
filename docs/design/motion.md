@@ -594,7 +594,8 @@ These have no GIF. The canvas frame "Game: the level opens" shows the opening.
   to Google Play's page at once. It waits for the map to be at rest (nothing over it, no level
   unlock, world opening or call on arrival playing, no touch or scroll for 1 second), so it is
   never a second call beside another ([rule 2 for the map](#rules-for-the-map-and-still-screens)).
-  It stays still once in place; the nudges go on as usual. With animations removed it appears and
+  It stays still once in place; the nudges go on as usual. Google Play's update question, which
+  comes before it, is Google's dialog with Google's own motion; it waits for the same rest. With animations removed it appears and
   goes at once. No sound. The canvas frame `update-arrive` shows it halfway: 150 ms in, eased to
   84%, so 2 dp high, at 101% and 84% opaque.
 - **1 vs 1's two steps.** A card's tap turns the note into that mode's step in 300 ms (ease
