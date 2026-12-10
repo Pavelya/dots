@@ -441,6 +441,7 @@ or **Pinfold only**. X-25 decides how series decisions move.
 | `0050-series-fit-test` | Series | The fit test, its three answers, the CI check for "go by adding", and when the shared parts become fixed |
 | `0051-series-one-app-per-game` | Series | One app per game, no collection; a game ships as its own app only with its own campaign, look and store listing |
 | `0052-series-studio-school-25` | Series | Every game is released under School 25; where its name and mark show |
+| `0053-series-cosmetics-per-game` | Series | Each game invents its own Shop cosmetics; the series shares how they are sold, earned and chosen |
 
 ## Merged since 2026-11-21
 
