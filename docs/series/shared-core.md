@@ -271,7 +271,7 @@ and feels.
 | The sound rules | Works on mute; few sounds in a level; sound starts with its vibration; notes made in code use D, E, G and A | `sound.md`, "Rules for all sound"; decision 0020 |
 | The money rules | Cosmetics only, every one earnable; boosters never sold; ads only where the player asks | `money.md`; decisions 0004, 0006, 0030 |
 | Accessibility | 48 dp targets, TalkBack, font scaling, high-contrast pieces, colour-blind checks | `docs/poc/architecture.md`; `pieces.md` |
-| A small studio mark | One mark on the loading screen and the store pages, the same in every game | X-22 |
+| A small studio mark | School 25's mark on the loading screen and Google Play's developer page, the same in every game | Decision 0052 |
 
 **Each game owns:**
 
@@ -402,7 +402,7 @@ One repository holds the core and every game. Each game's `app` is its own Andro
 with its own permanent app ID, built, signed and released on its own.
 
 ```
-paper-games/                    Pinfold's repository, renamed (the name follows X-22)
+dots/                           Pinfold's repository; it keeps its name
   core/
     engine/                     pure Kotlin: sides, turns, records, opponent, campaign, daily, log
     cli/                        log-check, the asset register check, the bench frame
@@ -526,7 +526,7 @@ Each is a decision card, to be settled before any code moves. The close-to-perma
 | --- | --- | --- |
 | X-20 | Which kinds of paper game are in scope | Decided in decision 0049: kinds 1 to 7 in; 8 (more than two people) out, with `Side` holding an index; 9 (party, drawing and dice) out |
 | X-21 | The fit test and its go / no-go rule | Decided in decision 0050: the nine questions and the three answers of [`games.md`](games.md); "go by adding" checked by a CI job on pull requests labelled `addition`; the shared parts fixed on the second game's production launch |
-| X-22 | The studio brand the games are released under | No proposal: a name nobody else uses for games, the studio mark, and the repository's new name |
+| X-22 | The studio brand the games are released under | Decided in decision 0052: School 25, already Pinfold's maker in Credits, the site and Play Console. Its mark goes on the loading screen and Google Play's developer page, never on a game's own listing graphics |
 | X-23 | One app per game, one collection app, or both later | Decided in decision 0051: one app per game, and no collection planned. A game ships as its own app only if it is a whole game: its own campaign, look and store listing |
 | X-24 | Shop themes invented per game, or a small set of theme ideas in every game | Per game: shared theme ideas make the games look alike, the second risk below |
 | X-25 | Which Pinfold decisions become series decisions | The ones [`inventory.md`](inventory.md), "Decisions", marks *series*: adopted by one series record that names them, kept where they are; a later change is a new series record |

@@ -378,7 +378,7 @@ Counted as Pinfold's, they bring core and kit down to 18,058 lines (56%). The tr
 | `docs/design/illustrations.md` | Core and Pinfold only | "The look of every picture" and "Making the pictures" are the series'; the cast is Pinfold's |
 | `docs/design/world-1.md`, `world-2.md`, `world-3.md`, `world-4.md`, `difficulty.md` | Pinfold only | Pinfold's worlds and difficulty |
 | `docs/design/names.md`, `investigation.md`, `references.md` | Pinfold only | Pinfold's naming and research |
-| `docs/design/brand` | Pinfold only | Pinfold's icon and logo. The studio mark (X-22) is the series' |
+| `docs/design/brand` | Pinfold only | Pinfold's icon and logo. School 25's mark (decision 0052) is the series' |
 | `docs/design/canvas`, `docs/design/motion`, `docs/design/sound`, `docs/design/illustrations`, `docs/design/pieces`, `docs/design/moodboards` | Pinfold only | Pinfold's frames, mock-ups, sounds, pictures and mood boards (the scripts in them are above) |
 
 ## Decisions
@@ -440,6 +440,7 @@ or **Pinfold only**. X-25 decides how series decisions move.
 | `0049-series-kinds-of-paper-game` | Series | The kinds of paper game the shared core is built for: 1 to 7 in, 8 and 9 out |
 | `0050-series-fit-test` | Series | The fit test, its three answers, the CI check for "go by adding", and when the shared parts become fixed |
 | `0051-series-one-app-per-game` | Series | One app per game, no collection; a game ships as its own app only with its own campaign, look and store listing |
+| `0052-series-studio-school-25` | Series | Every game is released under School 25; where its name and mark show |
 
 ## Merged since 2026-11-21
 

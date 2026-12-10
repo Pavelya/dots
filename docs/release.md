@@ -582,6 +582,7 @@ from what really exists.
 
 | What | How it is set |
 | --- | --- |
+| Developer name | **School 25**, the series' studio (decision 0052). Google Play shows it under each app's title. |
 | App | **Pinfold**, package `io.github.pavelya.pinfold`, Game, Free. The package name can never change; Free can never become paid. |
 | App signing | Play App Signing: Google holds the app signing key. |
 | Upload key certificate | SHA-256 `D1:DF:DE:33:F4:45:1F:F8:0F:F6:B3:82:B5:75:89:11:71:1B:38:D4:36:3E:40:A7:61:6A:B3:91:39:B8:C0:41`. Every release must be signed with this key; the workflow prints the certificate in its "Signing certificate" step. |
