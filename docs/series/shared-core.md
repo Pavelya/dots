@@ -219,7 +219,7 @@ choose (decision 0028):
 | Picture inks | The four inks, light and dark, that `make_pictures.py` recolours every sheet into | Red, blue, red pale, blue pale | Ember, moss, their pale inks |
 | Brand marks | App icon, loading screen icon and colours, the window behind Android's start-up screen, the game's name in shared text | Pinfold's ring | Its own |
 | Sounds and music | The effects and tracks the core plays, by event and screen | Notebook's sounds, the world tracks | Folk tracks, pen and thread sounds |
-| **Board themes** (`GameTheme`, as today) | The board's inks and sizes, pieces, sounds and face inks; light and dark; high contrast | Notebook, Star chart, Neon arcade | Its own (decided after launch) |
+| **Board themes** (`GameTheme`, as today) | The board's inks and sizes, pieces, sounds and face inks; light and dark; high contrast | Notebook, Star chart, Neon arcade | Its own launch look; its Shop themes are its own ideas, chosen after launch (decision 0053) |
 
 ### Every place Notebook is hard-coded today
 
@@ -285,6 +285,7 @@ and feels.
 | Boosters | Wall, Hint, Bomb, Double dot, Undo, from the rules of Dots | Seven charms from Sim's rule that owning a line is bad |
 | Music family | Bright, bouncy played band (piano, bass, drums), one track per world | Cozy folk fantasy: harp, flute, pizzicato |
 | Source sounds | A ballpoint tap, a pen circle, a book's thud | Pen strokes, a scribble, scissors, wings |
+| Shop cosmetics (decision 0053) | Star chart, Neon arcade; Hearts and clubs, Flame and frost; Lasso, Rubber stamp | Its own, after launch |
 
 ## The split in depth
 
@@ -528,7 +529,7 @@ Each is a decision card, to be settled before any code moves. The close-to-perma
 | X-21 | The fit test and its go / no-go rule | Decided in decision 0050: the nine questions and the three answers of [`games.md`](games.md); "go by adding" checked by a CI job on pull requests labelled `addition`; the shared parts fixed on the second game's production launch |
 | X-22 | The studio brand the games are released under | Decided in decision 0052: School 25, already Pinfold's maker in Credits, the site and Play Console. Its mark goes on the loading screen and Google Play's developer page, never on a game's own listing graphics |
 | X-23 | One app per game, one collection app, or both later | Decided in decision 0051: one app per game, and no collection planned. A game ships as its own app only if it is a whole game: its own campaign, look and store listing |
-| X-24 | Shop themes invented per game, or a small set of theme ideas in every game | Per game: shared theme ideas make the games look alike, the second risk below |
+| X-24 | Shop themes invented per game, or a small set of theme ideas in every game | Decided in decision 0053: per game, for every cosmetic. No cosmetic's name or colours appear in a second game; the series shares how cosmetics are sold, earned and chosen |
 | X-25 | Which Pinfold decisions become series decisions | The ones [`inventory.md`](inventory.md), "Decisions", marks *series*: adopted by one series record that names them, kept where they are; a later change is a new series record |
 | X-26 | G-30's result: go, wait or stop | Go, after R-07, in the order above |
 
@@ -541,7 +542,7 @@ Each is a decision card, to be settled before any code moves. The close-to-perma
 | **A core shaped like Dots or like Sim** | The third game fights it | The core never reads a board or a move; the shapes were checked against 65 games, not two |
 | **A core so general that every game pays for it** | Every game written against interfaces it doesn't need | The shared parts are 13, each small; board shapes, inputs and opponents are added only when a game being made needs them ("design for every kind in scope, build for the game being made") |
 | **A kind left out that is wanted later** | A change every shipped game is tested again for | Decision 0049 set the scope with the list in front of it; the two costly kinds (5 and 7) are in the shared parts now |
-| **Games that look alike** | Players feel they bought Pinfold again; Google Play's spam policy on repetitive apps | Each game owns its paper, inks, medium, cast, board frame, signature moments and music; no Notebook in the core. A game ships as its own app only with its own campaign, look and listing (decision 0051) |
+| **Games that look alike** | Players feel they bought Pinfold again; Google Play's spam policy on repetitive apps | Each game owns its paper, inks, medium, cast, board frame, signature moments and music; no Notebook in the core. A game ships as its own app only with its own campaign, look and listing (decision 0051), and sells only its own cosmetics (decision 0053) |
 | **One change breaks several apps** | A crash in every game at once | Every pull request runs every game's tests and screenshots; games release on their own tags, so a broken core change ships only when a game chooses to release |
 | **The rename breaks the privacy policy's address** | Play Console and AdMob flag the app; shipped builds link a dead page | Move 2 moves the site before the rename |
 | **Another 14-day closed test per game** | Each launch waits two more weeks | Planned into each game's release card from the start |
