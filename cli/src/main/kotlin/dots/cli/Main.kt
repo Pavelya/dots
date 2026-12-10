@@ -38,11 +38,15 @@ private const val USAGE = """Dots - terminal prototype
   bench levels [games] [level...]       the difficulty curve: weak, average and strong stand-ins play
                                         every level (or the given ones), then the curve's checks
   bench levels [games] stand-in [level...]  one stand-in (weak, average, strong, a tier, or border)
+  bench stars [games] [stand-in...] [level...]  stars earned on each level by each stand-in
+                                        (easy, normal, hard and expert unless given)
   bench spare [games] [level...]        levels with stars for moves or dots to spare: shortest pass,
                                         first moves within each star limit, stand-ins' 2 and 3 stars
   bench duel ...                        two custom configurations play each other (run it for help)
   bench variants [games]                how much happens in each game format (draws, captures, ...)
   bench variety [tier] [margin]         how often a tier answers the same position differently
+  bench balance [games] [attack weights] [danger weights]
+                                        how often each tier attacks or defends
   check-levels [file...] [--seconds N]  solve every puzzle level (or the files); fails on one that is
                                         unsolvable, undecided in N seconds, or has over 3 winning first moves
   daily <year> <file>                   make the daily puzzle of every day of the year, write them to the file
