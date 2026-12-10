@@ -50,9 +50,11 @@ set by [decision 0049](../decisions/0049-series-kinds-of-paper-game.md).
 
 ## The fit test
 
-The fit test is a short list of questions about a game's rules. Anyone can answer them from the
-rules alone, without knowing the core's code. It is run on every game before any work on it
-starts, and its answer goes on the game's first card.
+The fit test is a short list of questions about a game's rules, set by
+[decision 0050](../decisions/0050-series-fit-test.md). Anyone can answer them from the rules and
+the core's list of parts, without knowing the core's code. It is run on every game before any work
+on it starts, and its answer goes on the game's first card (the task template's "Fit test"
+section), measured against the core on the day the card is opened.
 
 **What the core holds today.** The answers are measured against the core after the move: the
 shared parts of [`shared-core.md`](shared-core.md), plus the parts Pinfold and Sixth Stone bring.
@@ -85,10 +87,16 @@ The core keeps a list of its parts in `core/README.md`. Until it exists, this is
   shipped games use, or it is not a game the core plays.
 - **Go by adding** if every answer fits but at least one names a part the core lacks. The part is
   added in its place for additions ([`shared-core.md`](shared-core.md), "The places for
-  additions"). CI checks the claim: if any shipped game's tests or screenshots change in the pull
-  request that adds the part, it was not an addition, and the answer becomes no-go.
+  additions"). CI checks the claim: the pull request that adds the part carries the `addition`
+  label, and fails if it changes any file in a shipped game's folder (its tests and screenshots
+  included) or any file of a shared part. If the addition can't pass without such a change, it
+  was not an addition, and the answer becomes no-go.
 - **Go** if every answer fits with parts the core has. Only the game's own logic goes in its
   folder.
+
+**The shared parts are fixed once a second game ships**, that is, on Sixth Stone's production
+launch. Until then a shared part may change in a pull request of its own, so a game that needs one
+changed is not no-go yet. After it, changing a shared part takes a new decision record.
 
 A game "as written" is its rules in its own article. Where a small change makes a no-go game fit,
 such as a solo version of a game for three, the answer says so, and the changed game takes the
