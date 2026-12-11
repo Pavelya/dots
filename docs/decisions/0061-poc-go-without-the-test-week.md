@@ -1,6 +1,6 @@
-# 0019: POC "go" without the full test week
+# 0061: POC "go" without the full test week
 
-**Date:** 2026-11-06 · **Status:** accepted
+**Date:** 2026-11-06 · **Status:** accepted · **Number:** 0061. P-10 filed it as a second 0019; decision 0019 is "No domain of our own"
 
 ## Context
 

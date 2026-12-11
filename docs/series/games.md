@@ -33,7 +33,7 @@ G-30, the article wins:
 ## The kinds
 
 A kind is a family of rules that ask the same things of the core. "Scope" is the series' scope,
-set by [decision 0049](../decisions/0049-series-kinds-of-paper-game.md).
+set by [decision 0049](decisions/0049-series-kinds-of-paper-game.md).
 
 | Kind | Games on the list | What it asks of the core | Scope |
 | --- | --- | --- | --- |
@@ -51,7 +51,7 @@ set by [decision 0049](../decisions/0049-series-kinds-of-paper-game.md).
 ## The fit test
 
 The fit test is a short list of questions about a game's rules, set by
-[decision 0050](../decisions/0050-series-fit-test.md). Anyone can answer them from the rules and
+[decision 0050](decisions/0050-series-fit-test.md). Anyone can answer them from the rules and
 the core's list of parts, without knowing the core's code. It is run on every game before any work
 on it starts, and its answer goes on the game's first card (the task template's "Fit test"
 section), measured against the core on the day the card is opened.

@@ -79,5 +79,5 @@ English, Play Store release.
 - [Tasks](https://github.com/Pavelya/dots/milestone/2): the POC work, one issue per task, each with its goal and how it is verified.
 - [Test protocol](test-protocol.md): how the test week runs and what is measured.
 - [Results](results.md): what the POC test found, and where each finding went. The decision is
-  [0019](../decisions/0019-poc-go-without-the-test-week.md).
+  [0061](../decisions/0061-poc-go-without-the-test-week.md).
 - Decision records: `docs/decisions/`.

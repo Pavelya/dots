@@ -15,6 +15,8 @@ Three pages make up the write-up:
 - [`inventory.md`](inventory.md): every part of Pinfold sorted into core, kit or Pinfold only, and
   every decision record. [`check_inventory.sh`](check_inventory.sh) shows nothing is missing.
 
+The series' decision records are in [`decisions/`](decisions/) (see [Series decisions](#series-decisions)).
+
 **Checked against** Pinfold at commit
 [`4f49af9`](https://github.com/Pavelya/dots/commit/4f49af9ab8331d8fc41d1fa7117b3902716e35da)
 (2026-12-07, D-52) and Gnome-Grove at commit
@@ -43,16 +45,17 @@ use it, with settings; *Pinfold only* means the rules of Dots and Pinfold's own 
   campaign, the daily puzzle, the money, sound, motion and the stores. Dots itself (its rules,
   computer, solver, board drawing) is the rest. The range is there because five big files hold
   both ([`inventory.md`](inventory.md), "The code in numbers").
-- **Twenty-two moves**, each one pull request, take Pinfold from one app to a core and a game
-  folder, then bring Sixth Stone in. Pinfold builds, passes and can be released after each.
-- **Two findings change the plan in the card.** Renaming the repository breaks the privacy
-  policy's address, which shipped apps, Play Console and AdMob use, so the site moves first.
-  And the closed test of 12 testers for 14 days should be planned for every new app.
+- **Twenty-one moves**, each one card and one pull request, take Pinfold from one app to a core
+  and a game folder, then bring Sixth Stone in. Pinfold builds, passes and can be released after
+  each.
+- **The repository keeps its name `dots`,** so the privacy policy's address, which shipped apps,
+  Play Console and AdMob use, never changes. **Every new app** needs a closed test of 12 testers
+  for 14 days, planned from its first card.
 
 ## The kinds of game
 
 [`games.md`](games.md) reads every game's rules and sorts them into kinds. The scope is
-[decision 0049](../decisions/0049-series-kinds-of-paper-game.md):
+[decision 0049](decisions/0049-series-kinds-of-paper-game.md):
 
 | Kind | Example | Scope |
 | --- | --- | --- |
@@ -185,7 +188,7 @@ Every kind uses every shared part except where the table says otherwise.
 
 ## The fit test
 
-The test is [decision 0050](../decisions/0050-series-fit-test.md); every game's answer is in
+The test is [decision 0050](decisions/0050-series-fit-test.md); every game's answer is in
 [`games.md`](games.md), "The fit test". In short: nine questions about players, turns, sight,
 board, moves, chance, words, the computer and the end. An answer that needs a change to a shared
 part is no-go. An answer that needs a part the core lacks is go by adding, checked by CI: a pull
@@ -404,6 +407,8 @@ with its own permanent app ID, built, signed and released on its own.
 
 ```
 dots/                           Pinfold's repository; it keeps its name
+  CLAUDE.md                     how every session works; each game adds its own (decision 0056)
+  README.md                     the series and its games
   core/
     engine/                     pure Kotlin: sides, turns, records, opponent, campaign, daily, log
     cli/                        log-check, the asset register check, the bench frame
@@ -415,12 +420,15 @@ dots/                           Pinfold's repository; it keeps its name
       engine/                   Dots rules, computer, solver, levels, daily file
       cli/                      the terminal game, benches, level tools
       app/                      application io.github.pavelya.pinfold: look, board, pictures, sounds
-      docs/                     Pinfold's design, store, release and decisions
+      docs/                     Pinfold's plan, design, store, release notes, register and decisions
+      CLAUDE.md, README.md      Pinfold's session notes, and its rules and computer
     sixthstone/
-      engine/  cli/  app/  docs/
+      engine/  cli/  app/  docs/  CLAUDE.md  README.md
   site/                         the series' web pages: Pinfold's at the root, every later game's
                                 under its slug (site/sixthstone/privacy/), decision 0059
-  docs/                         the series' plan, decisions, kinds and fit test
+  docs/                         the core's docs: the asset register's rules, the service terms,
+                                how to release, the design rules every game follows
+    series/                     the series: this write-up, the kinds, the fit test, the decisions
   gradle/libs.versions.toml     one version catalog for every module
 ```
 
@@ -431,7 +439,7 @@ dots/                           Pinfold's repository; it keeps its name
   players never see them. The core takes new ones (for example `paper.core`).
 - **Every pull request runs every game's tests** and screenshots. That is what makes "go by
   adding" a check, not a promise. The test plan is
-  [decision 0057](../decisions/0057-series-test-plan.md): the core's own tests (with a small test
+  [decision 0057](decisions/0057-series-test-plan.md): the core's own tests (with a small test
   game of its own), a shared test kit every game's rules pass, and each game's tests.
 - **CI time.** Today's test job takes about 6 minutes and the release build about 4, in parallel
   (run [47817184393](https://github.com/Pavelya/dots/actions/runs/47817184393)). One job per game
@@ -444,6 +452,55 @@ dots/                           Pinfold's repository; it keeps its name
   in move 4: a pull request's CI under 10 minutes with two games, and the configuration cache
   reused on a second run. Decision 0057 makes 10 minutes the budget with any number of games,
   with 6 minutes for each game's tests.
+
+### Where each doc lives
+
+Docs have three owners, as assets do (decision 0058):
+
+- **The series**, in `docs/series/`: what the series is and what it decided. This write-up, the
+  kinds and the fit test, the inventory, and the series' decision records. It never moves.
+- **The core**, in `docs/` outside `docs/series/`: how every game is built, checked and released.
+  The asset register's rules, the service terms, the release steps, and the design rules every
+  game's screens, motion, sound and pictures follow.
+- **Each game**, in `games/<slug>/docs/`: its plan, proof of concept, design, store listing, its
+  part of the release notes, its asset register and its decision records. Until Pinfold's folder
+  exists, its docs stay where they are now.
+
+A file that holds a shared part and Pinfold's own splits: the shared part stays in the core's
+place and Pinfold's part goes to `games/pinfold/docs/`. The pull request that moves a file fixes
+every link to it. A script goes with its folder; a kit or core script that a second game needs
+moves to the core in that game's card.
+
+**Decision records.** A series record goes in `docs/series/decisions/`. A Pinfold record goes in
+Pinfold's folder: `docs/decisions/` now, `games/pinfold/docs/decisions/` after F-26. Both take
+numbers from one line (decision 0054), so the next record is 0062, whoever owns it.
+`DecisionRecordsTest` (in `:cli:test`) fails if two records on the line share a number. Pinfold's
+series and kit records, the two tables of decision 0054, stay in Pinfold's folder and move with
+it. Every other game has its own line, from 0001, in `games/<slug>/docs/decisions/`.
+
+| Now | Owner | After the move | Card |
+| --- | --- | --- | --- |
+| `docs/series/`: `shared-core.md`, `games.md`, `inventory.md`, `check_inventory.sh` | Series | Stays | |
+| `docs/series/decisions/`: 0049 to 0060 | Series | Stays | F-16 |
+| `docs/decisions/`: 0001 to 0048 and 0061 | Pinfold, with the series and kit records decision 0054 adopts | `games/pinfold/docs/decisions/` | F-26 |
+| `docs/plan.md` | Pinfold | `games/pinfold/docs/plan.md` | F-26 |
+| `docs/poc/` | Pinfold | `games/pinfold/docs/poc/`. The rules in `architecture.md` that every game follows go to `core/README.md` | F-26 |
+| `docs/release.md` | Core and Pinfold | The release steps stay in `docs/release.md`. Pinfold's accounts, IDs, Data safety answers and "What is set up" go to `games/pinfold/docs/release.md` | R-18 (move 19) |
+| `docs/assets.md` | Core and Pinfold | The rules and the core's rows stay. Pinfold's rows go to `games/pinfold/docs/assets.md` (decision 0058) | F-21 |
+| `docs/licences/` | Core and Pinfold | Suno's and OpenAI's terms stay. The OFL copy goes to `games/pinfold/docs/licences/` (decision 0058) | F-21 |
+| `docs/images/` | Pinfold | `games/pinfold/docs/images/` | F-26 |
+| `docs/store/` | Pinfold; its two scripts are kit | `games/pinfold/docs/store/` | F-26 |
+| `docs/design/flows.md`, `game-screens.md` | Core | Stay in `docs/design/`. A part only Pinfold has goes to `games/pinfold/docs/design/` | F-26 |
+| `docs/design/money.md` | Core and Pinfold | The money rules stay; Pinfold's catalogue goes to `games/pinfold/docs/design/money.md` | F-26 |
+| `docs/design/motion.md`, `sound.md`, `illustrations.md` | Core and Pinfold | The rules for all motion, sound and pictures stay; Pinfold's moments, effects, tracks and cast go to `games/pinfold/docs/design/` | F-26 |
+| `docs/design/new-world.md`, `world-news.md` | Kit | Stay in `docs/design/` | |
+| `docs/design/brand/` | Pinfold, and the series' studio mark | Pinfold's icon and logo go to `games/pinfold/docs/design/brand/`. School 25's mark and `studio.md` (B-06) stay | F-26 |
+| The rest of `docs/design/`: the three theme pages and their `.svg` files, `pieces.md`, `cosmetics.md`, `rocks-and-pearls.md`, the worlds, `difficulty.md`, `names.md`, `investigation.md`, `references.md`, and `canvas/`, `motion/`, `sound/`, `illustrations/`, `pieces/`, `moodboards/` | Pinfold | `games/pinfold/docs/design/` | F-26 |
+| `README.md` | Pinfold | `games/pinfold/README.md`. The root gets a short page on the series and its games | F-26 |
+| `CLAUDE.md` | Core | What every game shares stays. Pinfold's layout, commands, design inputs and tracker page go to `games/pinfold/CLAUDE.md` (decision 0056) | F-22 (move 18) |
+| `SECURITY.md` | Core | Stays | |
+| `site/` | Core; each page is its game's | Stays. Pinfold's pages at the root, a later game's under its slug (decision 0059) | R-21 for Sixth Stone's |
+| Sixth Stone's docs, decisions, `CLAUDE.md` and `README.md`, in Gnome-Grove | Sixth Stone | `games/sixthstone/` | F-23 (move 21) |
 
 ## Releases per game
 
@@ -485,49 +542,67 @@ Dashboard shows whether "Apply for production" waits for a closed test.
 
 ## The move
 
-Each step is one pull request that leaves Pinfold building, passing its tests and releasable. None
-starts before R-07; the owner's "go" is decision 0055, which also puts Pinfold's releases first.
-The order matters: the site moves before the
-rename, and the shared parts are reshaped while Pinfold is the only game, so only Pinfold needs
-testing again by hand.
+Each move is one card and one pull request that leaves Pinfold building, passing its tests and
+releasable. The stages are the cards' milestones:
 
-| # | Move | Pinfold stays releasable because |
+| Stage | Milestone | When |
 | --- | --- | --- |
-| 1 | **Series docs.** Add `docs/series/` decisions from X-20 to X-25; label issues `core`, `game:pinfold` and `game:sixthstone` (decision 0056) | Docs only |
-| 2 | **The site keeps its addresses.** Publish `site/` through the user site (`Pavelya/pavelya.github.io`) under `/dots/`, so `pavelya.github.io/dots/privacy/` and `/terms/` stay after the rename. GitHub redirects everything after a rename except project site addresses ([GitHub Docs, Renaming a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/renaming-a-repository)), and the privacy address is in every shipped app, Play Console, AdMob's consent messages and the trader declaration | The same pages at the same addresses; `PrivacyPolicyTest` and `TermsPageTest` pass |
-| 3 | **Empty core modules.** `core/engine`, `core/cli`, `core/app` (Android library), included in the build, used by nobody | Nothing uses them |
-| 4 | **Gradle and CI for many modules.** Configuration cache on; CI jobs split by module; times measured against the target above | The same tasks run; CI must stay green |
-| 5 | **Sides and turns.** `Side`, `Turn` (with `Both`), `Rules`, `Opponent` and `Clock` in `core:engine`. Pinfold's engine implements them in an adapter; no Pinfold behaviour changes | Every Pinfold test and screenshot unchanged |
-| 6 | **Views and results.** `view()` and `Result`; Pinfold's view is its whole state; `GameViewModel` and the computer read through them | As above |
-| 7 | **Records and the log.** The record shape in the core; `GameLogEntry` gains `game` and scores per side, and reads every old line | Old saved games and logs still read (tests with real old lines) |
-| 8 | **The match.** Best of N in the core; Pinfold plays best of one | One round; nothing changes for players |
-| 9 | **Daily puzzle.** `Day`, `DailyClock`, `Streak`, `DailyProgress`, `DailyRecord`, `DailyShare` (with the game's name) and both daily sources into `core:engine` | `daily/2027.txt` reads the same; share text unchanged |
-| 10 | **Campaign frame.** `World`, `Progress`, `Title`, `Chest`, `Cosmetic`, the star frame, a level's end, the level file's syntax and core keys into `core:engine`. Dots's keys stay in Pinfold | All 75 level files read the same; `check-levels` passes |
-| 11 | **Boosters.** Booster ids, inventory, "used never comes back", reasons a booster can't be used, the boss's announcement | Pinfold's boosters behave the same |
-| 12 | **Pinfold's engine and CLI move** to `games/pinfold/engine` and `games/pinfold/cli`; core CLI tools (`log-check`, the asset register check) to `core/cli` | Module paths change, code doesn't |
-| 13 | **Sound, haptics, motion** (`audio`, `haptics`, `ui/motion` clocks and rules) into `core:app` | Screenshots unchanged |
-| 14 | **Money and privacy** (`shop`, `ads`, `age`, `analytics`) into `core:app` | Billing and ad tests pass |
-| 15 | **Data stores** (`data`: settings, saved games, progress, daily, stats, review, credits frame) into `core:app` | Backup and damaged-file tests pass |
-| 16 | **The look object.** `GameLook` replaces every hard-coded Notebook value listed above; Pinfold's look is its first value | Every screenshot unchanged: the proof the look moved, not changed |
-| 17 | **Screens** (map, level card, notes, result, settings, stats, shop, choice pages, loading, the game screen's frame) into `core:app`, drawing from the look | Screenshots unchanged |
-| 18 | **Pinfold's app moves** to `games/pinfold/app`, the application module; its app ID `io.github.pavelya.pinfold` and keys unchanged | A release built from the branch installs over the store build |
-| 19 | **Releases per game.** `pinfold-v*` tags, the release workflow per game, secrets renamed, `release.md` split into the series' part and Pinfold's | A test tag reaches the internal track |
-| 20 | **Rename the repository** (owner, in GitHub's settings) and update the links in docs and workflows | Redirects keep clones and links working; move 2 kept the site |
-| 21 | **Sixth Stone moves in.** Gnome-Grove's `engine`, `cli`, `docs` and decisions into `games/sixthstone/`, with history; `Player` becomes `Side`, its record and level fields use the core's shapes; then Gnome-Grove is archived | Pinfold's code is untouched; every game's tests run |
-| 22 | **B2 and I2 in the core.** Points with lines between chosen pairs, and picking a move from point to point, in `core:app` with tests of their own | An addition: Pinfold's tests and screenshots don't change, which CI checks |
+| I | 11 Series: Prepare | Now. Its cards change nothing in the app |
+| II | 12 Series: Split | After R-07 (decision 0055), where the line has it, between Pinfold's releases. A release always goes first |
+| III | 13 Series: Sixth Stone moves in | After Q-19, the stage gate: Pinfold released from the new layout |
+| IV | 14 Series: Second game | After Sixth Stone is in |
+
+The cards run in the line's order, which their "Depends on" lines set. A move's number is its
+name, not its place in the order: move 4 (F-18) runs in stage I, before move 3, and move 23 (F-26)
+runs after move 19. There are no moves 2 and 20: they moved the site and renamed the repository,
+and the repository keeps its name `dots`. The shared parts are reshaped while Pinfold is the only
+game, so only Pinfold needs testing again by hand.
+
+| # | Card | Stage | Move | Pinfold stays releasable because |
+| --- | --- | --- | --- | --- |
+| 1 | F-16 | I | **Series docs.** The series' decision records in `docs/series/decisions/`, where each doc lives (above), and one scope label on every card: `core`, `game:pinfold` or `game:sixthstone` (decision 0056) | Docs and labels only |
+| 3 | F-19 | II | **Empty core modules.** `core/engine`, `core/cli`, `core/app` (Android library), included in the build, used by nobody | Nothing uses them |
+| 4 | F-18 | I | **Gradle and CI for many modules.** Configuration cache on; CI jobs split by module; times measured against the target above | The same tasks run; CI must stay green |
+| 5 | G-47 | II | **Sides and turns.** `Side`, `Turn` (with `Both`), `Rules`, `Opponent` and `Clock` in `core:engine`. Pinfold's engine implements them in an adapter; no Pinfold behaviour changes | Every Pinfold test and screenshot unchanged |
+| 6 | G-48 | II | **Views and results.** `view()` and `Result`; Pinfold's view is its whole state; `GameViewModel` and the computer read through them | As above |
+| 7 | G-49 | II | **Records and the log.** The record shape in the core; `GameLogEntry` gains `game` and scores per side, and reads every old line | Old saved games and logs still read (tests with real old lines) |
+| 8 | G-50 | II | **The match.** Best of N in the core; Pinfold plays best of one | One round; nothing changes for players |
+| 9 | G-51 | II | **Daily puzzle.** `Day`, `DailyClock`, `Streak`, `DailyProgress`, `DailyRecord`, `DailyShare` (with the game's name) and both daily sources into `core:engine` | `daily/2027.txt` reads the same; share text unchanged |
+| 10 | G-52 | II | **Campaign frame.** `World`, `Progress`, `Title`, `Chest`, `Cosmetic`, the star frame, a level's end, the level file's syntax and core keys into `core:engine`. Dots's keys stay in Pinfold | All 75 level files read the same; `check-levels` passes |
+| 11 | G-53 | II | **Boosters.** Booster ids, inventory, "used never comes back", reasons a booster can't be used, the boss's announcement | Pinfold's boosters behave the same |
+| 12 | F-20 | II | **Pinfold's engine and CLI move** to `games/pinfold/engine` and `games/pinfold/cli`; core CLI tools (`log-check`, the asset register check) to `core/cli` | Module paths change, code doesn't |
+| 13 | A-54 | II | **Sound, haptics, motion** (`audio`, `haptics`, `ui/motion` clocks and rules) into `core:app` | Screenshots unchanged |
+| 14 | A-55 | II | **Money and privacy** (`shop`, `ads`, `age`, `analytics`) into `core:app` | Billing and ad tests pass |
+| 15 | A-56 | II | **Data stores** (`data`: settings, saved games, progress, daily, stats, review, credits frame) into `core:app` | Backup and damaged-file tests pass |
+| 16 | V-39 | II | **The look object.** `GameLook` replaces every hard-coded Notebook value listed above; Pinfold's look is its first value | Every screenshot unchanged: the proof the look moved, not changed |
+| 17 | A-57 | II | **Screens** (map, level card, notes, result, settings, stats, shop, choice pages, loading, the game screen's frame) into `core:app`, drawing from the look | Screenshots unchanged |
+| 18 | F-22 | II | **Pinfold's app moves** to `games/pinfold/app`, the application module; its app ID `io.github.pavelya.pinfold` and keys unchanged | A release built from the branch installs over the store build |
+| 19 | R-18 | II | **Releases per game.** `pinfold-v*` tags, the release workflow per game, secrets renamed, `release.md` split into the series' part and Pinfold's | A test tag reaches the internal track |
+| 21 | F-23 | III | **Sixth Stone moves in.** Gnome-Grove's `engine`, `cli`, `docs` and decisions into `games/sixthstone/`, with history; `Player` becomes `Side`, its record and level fields use the core's shapes. R-19 archives Gnome-Grove later | Pinfold's code is untouched; every game's tests run |
+| 22 | A-58 | III | **B2 and I2 in the core.** Points with lines between chosen pairs, and picking a move from point to point, in `core:app` with tests of their own | An addition: Pinfold's tests and screenshots don't change, which CI checks |
+| 23 | F-26 | II | **Pinfold's docs move** to `games/pinfold/docs/`, as [Where each doc lives](#where-each-doc-lives) says. A file with a shared part splits, and the shared part stays in `docs/`. Pinfold's README moves to `games/pinfold/README.md`; the root's becomes a short page on the series | Docs only. The tests that read docs (the theme pages' colours, the asset register) read the new paths and pass unchanged |
+
+**Cards with no move of their own.** Stage II: F-21 splits the asset register and the licences
+(decision 0058), Q-18 builds the shared test kit (decision 0057), and Q-19 is the stage gate.
+Stage III: F-24 opens Sixth Stone's cards here under their `SS-` IDs. Stage IV: R-19 archives
+Gnome-Grove; R-20 (Sixth Stone's accounts and keys), A-59 (its first build), R-21 (its privacy
+and terms pages) and R-22 (its closed test and launch) release the second game.
 
 **Sixth Stone's waiting tasks:**
 
-| Sixth Stone's task | Unblocked by |
+| Sixth Stone's task | Waits for |
 | --- | --- |
-| SS-F-02 Check its core table against the G-30 write-up | This write-up, once merged. Its gaps become `core` issues after move 3, when `core/` exists |
-| F-23 Move into `games/sixthstone/` (Gnome-Grove's old plan called it F-03; the archive is R-19) | Move 21, which is F-23 itself; it needs moves 5 to 12 first |
-| SS-G-19 Join its level checker and bench to the core's levels | Move 10 (the level format and core keys) and move 21 |
-| SS-A-01 The board view | Moves 16, 17 (the look and the game screen's frame), 21 and 22 |
+| SS-F-02 Check its core table against the G-30 write-up | Nothing here: the write-up is merged. Its gaps go on F-19 and become `core` cards once F-19 (move 3) makes `core/` |
+| SS-G-19 Join its level checker and bench to the core's levels | G-52 (move 10) and F-23 (move 21) |
+| SS-A-01 The board view | V-39 (move 16), A-57 (move 17), F-23 (move 21) and A-58 (move 22) |
+
+Sixth Stone's own move, its old SS-F-03, is F-23 (move 21). It waits for Q-19 and F-26, so Sixth
+Stone's docs arrive in a repository already laid out by owner.
 
 ## Series decisions
 
-Each is a decision card, to be settled before any code moves. The close-to-permanent ones first.
+Each is a decision card, settled before any code moves, and each record is in
+[`decisions/`](decisions/). The close-to-permanent ones first.
 
 | Card | Decision | This write-up proposes |
 | --- | --- | --- |
@@ -548,14 +623,13 @@ Each is a decision card, to be settled before any code moves. The close-to-perma
 
 | Risk | What it would cost | How the plan meets it |
 | --- | --- | --- |
-| **The move costs too much** | Weeks with no new worlds or features for Pinfold | Twenty-two small steps, each releasable; the move can pause between any two |
+| **The move costs too much** | Weeks with no new worlds or features for Pinfold | Twenty-one small steps, each releasable; the move can pause between any two |
 | **Pinfold slows down after launch** | Players waiting for World 5 while code moves | Moves fit between world releases, and a release goes first (decision 0055); a world's content (levels, pictures, music) needs no move to land |
 | **A core shaped like Dots or like Sim** | The third game fights it | The core never reads a board or a move; the shapes were checked against 65 games, not two |
 | **A core so general that every game pays for it** | Every game written against interfaces it doesn't need | The shared parts are 13, each small; board shapes, inputs and opponents are added only when a game being made needs them ("design for every kind in scope, build for the game being made") |
 | **A kind left out that is wanted later** | A change every shipped game is tested again for | Decision 0049 set the scope with the list in front of it; the two costly kinds (5 and 7) are in the shared parts now |
 | **Games that look alike** | Players feel they bought Pinfold again; Google Play's spam policy on repetitive apps | Each game owns its paper, inks, medium, cast, board frame, signature moments and music; no Notebook in the core. A game ships as its own app only with its own campaign, look and listing (decision 0051), and sells only its own cosmetics (decision 0053) |
 | **One change breaks several apps** | A crash in every game at once | Every pull request runs every game's tests and screenshots, and every game's rules pass the shared test kit (decision 0057); games release on their own tags, so a broken core change ships only when a game chooses to release |
-| **The rename breaks the privacy policy's address** | Play Console and AdMob flag the app; shipped builds link a dead page | Move 2 moves the site before the rename |
 | **Another 14-day closed test per game** | Each launch waits two more weeks | Planned into each game's release card from the start |
 
 ## The work
@@ -563,13 +637,13 @@ Each is a decision card, to be settled before any code moves. The close-to-perma
 In broad steps, not days:
 
 1. **Decisions** (X-20 to X-27): the owner reads, decides, and the records are written.
-2. **The site and the build** (moves 1 to 4): small, mechanical, and they have to come first.
+2. **The docs and the build** (moves 1, 3 and 4): small, mechanical, and they have to come first.
 3. **The shared parts in the engine** (moves 5 to 11): the biggest step, and the one that needs
    care, because it reshapes Pinfold's turn, views, records and campaign onto the core while every
    test stays green. About half the work.
 4. **Moving modules** (moves 12 to 15, 17, 18): mechanical, many files, few decisions.
 5. **The look object** (move 16): moderate; the screenshots prove it.
-6. **Releases and the rename** (moves 19, 20): small, with owner steps in GitHub and Play Console.
+6. **Releases and Pinfold's docs** (moves 19, 23): small, with owner steps in Play Console.
 7. **Sixth Stone in** (moves 21, 22): moderate, since its engine already has the core's shapes.
 
 ## How this was checked

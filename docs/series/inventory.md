@@ -366,8 +366,8 @@ Counted as Pinfold's, they bring core and kit down to 18,058 lines (56%). The tr
 | `docs/licences` | Core and Pinfold only | Suno's and OpenAI's terms are kept once, in the core; the OFL copy with Caveat's and Nunito's lines is Pinfold's (decision 0058) |
 | `docs/images` | Pinfold only | Diagrams of Pinfold's plan and campaign |
 | `docs/store` | Pinfold only | Pinfold's listing text, images and video |
-| `docs/decisions` | Core and Pinfold only | See [Decisions](#decisions) |
-| `docs/series` | Core | This write-up, the kinds and the fit test |
+| `docs/decisions` | Pinfold only | Pinfold's records, among them the series and kit records decision 0054 adopts by number. See [Decisions](#decisions) |
+| `docs/series` | Core | This write-up, the kinds and the fit test, and the series' own decision records in `docs/series/decisions` |
 | `site` | Core | The series' site and its workflow. The pages in it are each game's: Pinfold's at the root, a later game's under its slug (decision 0059) |
 | `docs/design/flows.md`, `game-screens.md` | Core | The screens and flows every game follows |
 | `docs/design/motion.md` | Core and Pinfold only | Its rules for all motion are the series'; its moments are Pinfold's |
@@ -385,7 +385,9 @@ Counted as Pinfold's, they bring core and kit down to 18,058 lines (56%). The tr
 
 Each decision record: **series** (every game follows it), **kit** (games with that part follow it),
 or **Pinfold only**. Decision 0054 adopts the series and kit records by number and says which part
-of each every game follows.
+of each every game follows. Records 0049 to 0060 were written for the series and are in
+[`decisions/`](decisions/); the rest are in Pinfold's `docs/decisions/`. Both folders take numbers
+from one line, and `DecisionRecordsTest` (`:cli:test`) fails if two records share a number.
 
 | Record | Group | Why |
 | --- | --- | --- |
@@ -408,7 +410,6 @@ of each every game follows.
 | `0017-public-repository` | Series | The series' repository is public |
 | `0018-personal-email-in-history` | Series | The history moves with the repository |
 | `0019-no-domain` | Series | The site stays on GitHub Pages at `pavelya.github.io/dots/`; the repository keeps its name |
-| `0019-poc-go-without-the-test-week` | Pinfold only | Pinfold's POC gate |
 | `0020-few-sound-effects-and-suno-sounds` | Series | Few sounds in a level; the count of 17 is Pinfold's |
 | `0021-screenshots-recorded-in-ci` | Series | Screenshots recorded on Linux in CI |
 | `0022-worlds-open-with-boss-and-stars` | Kit | The rule for games with worlds; the star counts are each game's |
@@ -450,6 +451,7 @@ of each every game follows.
 | `0058-series-licences-and-asset-registers` | Series | A register and a licence folder per owner (the core or a game), service terms kept once in the core, Credits per game from the core's entries and its own, one register check over the whole repository |
 | `0059-series-privacy-and-terms-per-game` | Series | A privacy policy and a terms page for each game, their addresses, each game's checks, and one set of AdMob consent messages |
 | `0060-series-accounts-and-keys-per-game` | Series | Which accounts, keys and secrets each game has of its own and which it shares: one Play account, AdMob account and service account; per game its Play app, signing keys, Firebase project, Analytics property and AdMob app |
+| `0061-poc-go-without-the-test-week` | Pinfold only | Pinfold's POC gate |
 
 ## Merged since 2026-11-21
 

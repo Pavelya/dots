@@ -1,8 +1,9 @@
 #!/bin/sh
 # Checks that docs/series/inventory.md names every part of the repository it must cover: every
 # Kotlin source file of engine, cli and app, every resource, source-set and test folder, every
-# script, workflow, document folder and top-level file, and every decision record. With `gh`
-# signed in, it also checks every task merged since 2026-11-21 (the date G-30 was first written).
+# script, workflow, document folder and top-level file, and every decision record (Pinfold's and
+# the series'). With `gh` signed in, it also checks every task merged since 2026-11-21 (the date
+# G-30 was first written).
 # Run from anywhere in the repository: sh docs/series/check_inventory.sh
 # Prints each part that is missing and exits 1 if there is one.
 
@@ -33,7 +34,7 @@ done
 for f in $(git ls-files | cut -d/ -f1 | sort -u); do
     check "$f" "top-level $f"
 done
-for f in docs/decisions/*.md; do
+for f in docs/decisions/*.md docs/series/decisions/*.md; do
     check "\`$(basename "$f" .md)" "$f"
 done
 
