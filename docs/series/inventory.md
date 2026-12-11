@@ -368,7 +368,7 @@ Counted as Pinfold's, they bring core and kit down to 18,058 lines (56%). The tr
 | `docs/store` | Pinfold only | Pinfold's listing text, images and video |
 | `docs/decisions` | Core and Pinfold only | See [Decisions](#decisions) |
 | `docs/series` | Core | This write-up, the kinds and the fit test |
-| `site` | Core | The series' site: a home page, and privacy and terms per game |
+| `site` | Core | The series' site and its workflow. The pages in it are each game's: Pinfold's at the root, a later game's under its slug (decision 0059) |
 | `docs/design/flows.md`, `game-screens.md` | Core | The screens and flows every game follows |
 | `docs/design/motion.md` | Core and Pinfold only | Its rules for all motion are the series'; its moments are Pinfold's |
 | `docs/design/sound.md` | Core and Pinfold only | Its rules for all sound are the series'; its effects and tracks are Pinfold's |
@@ -448,6 +448,7 @@ of each every game follows.
 | `0056-series-task-ids-labels-tags` | Series | Task IDs across games (SS-G-19), scope labels, milestones, release tags, tracker pages and a CLAUDE.md per game |
 | `0057-series-test-plan` | Series | The three layers of tests, the shared test kit's checks, every test on every pull request, the time budget, and how the tests' strength is checked |
 | `0058-series-licences-and-asset-registers` | Series | A register and a licence folder per owner (the core or a game), service terms kept once in the core, Credits per game from the core's entries and its own, one register check over the whole repository |
+| `0059-series-privacy-and-terms-per-game` | Series | A privacy policy and a terms page for each game, their addresses, each game's checks, and one set of AdMob consent messages |
 
 ## Merged since 2026-11-21
 
@@ -468,7 +469,7 @@ lands. The parts are in the tables above.
 | A-49, A-51, V-14 | Credits and their check against the libraries, licence copies | Core (`Credits`, the libraries' licence texts, Suno's and OpenAI's terms in `docs/licences`); the fonts, sounds, music and the OFL copy are Pinfold's (decision 0058) |
 | Q-12, Q-11, Q-09, Q-13, F-14 | The game log's limit, a damaged settings file, the store build's crash, a library raised, Android 37.1 | Core (`GameStore`, `PreferencesStore`, the build) |
 | A-31 | The developer menu only on debug builds | Core (`SettingsScreen`) |
-| R-03, Q-10, R-09, R-10, Q-15 | Privacy policy, Data safety, terms, home page, release.md's steps | Core (`site`, `docs/release.md`) |
+| R-03, Q-10, R-09, R-10, Q-15 | Privacy policy, Data safety, terms, home page, release.md's steps | Core (`site`'s workflow, `docs/release.md`'s steps); the pages, their checks and the Data safety answers are Pinfold's (decision 0059) |
 | R-05 | The store listing | Pinfold only (`docs/store`) |
 | V-37, V-38 | Livelier world music and its size budget (decision 0046) | Pinfold only (the tracks); kit (`make_music.py`, decision 0046) |
 | A-15, D-32, G-43, V-31, V-32 | Holes, rocks and pearls: board, design, starting dots on pearls, the pearl's 2 | Pinfold only (`GameState`, `BoardView`, `SpecialPoints`) |
