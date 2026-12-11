@@ -4,7 +4,7 @@ Pinfold is the first game of a series of paper games. This page defines the seri
 what the core handles for every game, what each game brings, the test that says whether a game can
 be built on the core, and how Pinfold's repository becomes the series' repository in small moves.
 It moves no code. The move it describes goes ahead after Pinfold's launch (R-07), as the owner
-decided (X-20 to X-26, decisions 0049 to 0055).
+decided (X-20 to X-27, decisions 0049 to 0056).
 
 Three pages make up the write-up:
 
@@ -19,7 +19,7 @@ Three pages make up the write-up:
 [`4f49af9`](https://github.com/Pavelya/dots/commit/4f49af9ab8331d8fc41d1fa7117b3902716e35da)
 (2026-12-07, D-52) and Gnome-Grove at commit
 [`5404a2d`](https://github.com/Pavelya/Gnome-Grove/commit/5404a2db42b68052fd601cea36e9e62a37fda0d7)
-(2026-12-07, Sixth Stone's G-14). Anything merged after them is not in it.
+(2026-12-07, SS-G-14). Anything merged after them is not in it.
 
 **Words used here.** A *side* is one of the two players, or the only one in a puzzle. A *move* is
 one action of a side: a mark placed, a line drawn, a booster used, a guess. A *view* is what one
@@ -310,7 +310,7 @@ Read from Gnome-Grove's `engine` at `5404a2d` (22 files, 2,800 lines) and its `c
 | The level format | `LevelSetup` (points, who starts, start lines, pebbles, fog, computer, charms, `drawCountsAsPass`) | Yes | Its fields become its keys in the core's level file. `world`, `level`, `name`, `boosters`, `stars`, `rounds` and `first` are the core's |
 | A level's end | `LevelSetup.passes(end)`; stars: 1 for a win, 2 without a charm, 3 with the danger warning off | Yes | The star rule is Sim's. The danger warning is the core's assist setting, which a level can force |
 | Daily puzzle | `Puzzle` and `puzzles.txt`: 1,095 puzzles in a fixed order, no dates | Yes | The core's daily source takes either a dated file (Pinfold) or a list in order from a first day (Sixth Stone) |
-| Bench and checker | `LevelBench.prove()`, `StandIn` (weak, average, strong), `PuzzleChecker` | Yes | The core's bench runs every game's stand-ins against every level in CI; the game gives the stand-ins and the proof. This is Sixth Stone's G-19 |
+| Bench and checker | `LevelBench.prove()`, `StandIn` (weak, average, strong), `PuzzleChecker` | Yes | The core's bench runs every game's stand-ins against every level in CI; the game gives the stand-ins and the proof. This is SS-G-19 |
 | Boss announcements | `AnnouncedSolver` and its `BossScript`: the boss marks its trick one turn ahead, and a broken mark fizzles (its decision 0009) | Yes | The core shows an announcement: what, in how many turns, and where. Pinfold's boss countdown (`BossCountdown`, `TurnRule`) is the same thing without a mark |
 | Board shape, input | Points on a polygon, lines between every pair; drag from point to point | Adds B2 and I2 | B2 is "points anywhere, lines between chosen pairs", so Dots and boxes and Shisima use it too, not "a polygon" |
 
@@ -448,7 +448,7 @@ campaign, its own look and its own store listing.
 
 | | Per game |
 | --- | --- |
-| Tags | `pinfold-v1.3.0`, `sixthstone-v0.2.0`. The release workflow reads the prefix and builds and uploads only that game (decision 0031 per game). Pinfold's `v*` tags are read as `pinfold-v*` until the first `pinfold-` tag |
+| Tags | `pinfold-v1.3.0`, `sixthstone-v0.2.0`, each starting with the game's slug (decision 0056). The release workflow reads the prefix and builds and uploads only that game (decision 0031 per game). Pinfold's `v*` tags are read as `pinfold-v*` until the first `pinfold-` tag |
 | Version numbers | Each game's own, from its tag, by decision 0031's formula |
 | Signing | Each game its own upload key and Play App Signing key, in its own Actions secrets (`PINFOLD_UPLOAD_KEYSTORE_BASE64`) |
 | Play Console | One developer account, one app per game: its own listing, Data safety, content rating, ads declaration and target audience |
@@ -457,7 +457,7 @@ campaign, its own look and its own store listing.
 | AdMob | One AdMob account, one AdMob app and ad unit per game. One `app-ads.txt` at the site's root serves every game that names the same website |
 | Privacy and terms | One site, a page for each game |
 | Store images and video | Each game's `docs/store/`, made by the core's scripts from its own screenshots |
-| Release notes, issues | Per game; issues labelled `game:pinfold`, `game:sixthstone` or `core` |
+| Release notes, issues | Per game; issues labelled `game:pinfold`, `game:sixthstone` or `core`. Sixth Stone's task IDs start with its code: SS-G-19 (decision 0056) |
 
 ### Does the 12-tester closed test apply to every new app?
 
@@ -488,7 +488,7 @@ testing again by hand.
 
 | # | Move | Pinfold stays releasable because |
 | --- | --- | --- |
-| 1 | **Series docs.** Add `docs/series/` decisions from X-20 to X-25; label issues `core` and `game:pinfold` | Docs only |
+| 1 | **Series docs.** Add `docs/series/` decisions from X-20 to X-25; label issues `core`, `game:pinfold` and `game:sixthstone` (decision 0056) | Docs only |
 | 2 | **The site keeps its addresses.** Publish `site/` through the user site (`Pavelya/pavelya.github.io`) under `/dots/`, so `pavelya.github.io/dots/privacy/` and `/terms/` stay after the rename. GitHub redirects everything after a rename except project site addresses ([GitHub Docs, Renaming a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/renaming-a-repository)), and the privacy address is in every shipped app, Play Console, AdMob's consent messages and the trader declaration | The same pages at the same addresses; `PrivacyPolicyTest` and `TermsPageTest` pass |
 | 3 | **Empty core modules.** `core/engine`, `core/cli`, `core/app` (Android library), included in the build, used by nobody | Nothing uses them |
 | 4 | **Gradle and CI for many modules.** Configuration cache on; CI jobs split by module; times measured against the target above | The same tasks run; CI must stay green |
@@ -515,10 +515,10 @@ testing again by hand.
 
 | Sixth Stone's task | Unblocked by |
 | --- | --- |
-| F-02 Check its core table against the G-30 write-up | This write-up, once merged. Its gaps become `core` issues after move 3, when `core/` exists |
-| F-03 Move into `games/sixthstone/` and archive Gnome-Grove | Move 21, which is F-03 itself; it needs moves 5 to 12 first |
-| G-19 Join its level checker and bench to the core's levels | Move 10 (the level format and core keys) and move 21 |
-| A-01 The board view | Moves 16, 17 (the look and the game screen's frame), 21 and 22 |
+| SS-F-02 Check its core table against the G-30 write-up | This write-up, once merged. Its gaps become `core` issues after move 3, when `core/` exists |
+| F-23 Move into `games/sixthstone/` (Gnome-Grove's old plan called it F-03; the archive is R-19) | Move 21, which is F-23 itself; it needs moves 5 to 12 first |
+| SS-G-19 Join its level checker and bench to the core's levels | Move 10 (the level format and core keys) and move 21 |
+| SS-A-01 The board view | Moves 16, 17 (the look and the game screen's frame), 21 and 22 |
 
 ## Series decisions
 
@@ -533,6 +533,7 @@ Each is a decision card, to be settled before any code moves. The close-to-perma
 | X-24 | Shop themes invented per game, or a small set of theme ideas in every game | Decided in decision 0053: per game, for every cosmetic. No cosmetic's name or colours appear in a second game; the series shares how cosmetics are sold, earned and chosen |
 | X-25 | Which Pinfold decisions become series decisions | Decided in decision 0054: the series and kit records of [`inventory.md`](inventory.md), "Decisions", adopted by number and kept where they are, each with the part every game follows. One number line for the series and Pinfold; other games keep their own. A later change is a new series record |
 | X-26 | G-30's result: go, wait or stop | Decided in decision 0055: go, after R-07, in the order above. The split runs after v1.1.0, World 5 and the tasks the line puts before it, then between Pinfold's releases; a release always goes first |
+| X-27 | Task IDs, labels, milestones, release tags and session rules for several games | Decided in decision 0056: Pinfold, the core and the series keep their IDs; every other game's IDs start with its code (SS-G-19). One scope label per card (`core`, `game:pinfold`, `game:sixthstone`), milestones per game and phase, tags per game (`sixthstone-v0.2.0`), a tracker page and a `games/<slug>/CLAUDE.md` per game |
 
 ## Risks
 
@@ -552,7 +553,7 @@ Each is a decision card, to be settled before any code moves. The close-to-perma
 
 In broad steps, not days:
 
-1. **Decisions** (X-20 to X-26): the owner reads, decides, and the records are written.
+1. **Decisions** (X-20 to X-27): the owner reads, decides, and the records are written.
 2. **The site and the build** (moves 1 to 4): small, mechanical, and they have to come first.
 3. **The shared parts in the engine** (moves 5 to 11): the biggest step, and the one that needs
    care, because it reshapes Pinfold's turn, views, records and campaign onto the core while every

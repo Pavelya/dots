@@ -123,6 +123,9 @@ F foundation, P POC, B brand, D design, G game design and engine, A app, V visua
 C money, O online, Q quality, R release, X open decisions. A new issue takes the next free number
 of its letter, and its title starts with the ID (`B-06 Store subtitle`).
 
+Sixth Stone's tasks start with its code, `SS-` (SS-G-19), even while they are still in
+Gnome-Grove; Pinfold, the core and the series keep plain IDs (decision 0056).
+
 Refer to tasks only by ID, in chat, docs, code comments, commits and PRs. Issue numbers appear
 only where GitHub needs them: `Closes #<number>` and `gh` commands. Decision records keep their
 own four-digit numbers (decision 0016); those are documents, not tasks.

@@ -355,7 +355,7 @@ Counted as Pinfold's, they bring core and kit down to 18,058 lines (56%). The tr
 | Part | Group | Why |
 | --- | --- | --- |
 | `README.md` | Pinfold only | Pinfold's rules and computer. The series gets its own |
-| `CLAUDE.md` | Core | How the series works; each game adds its own commands |
+| `CLAUDE.md` | Core | How the series works; each game's own layout, commands and design inputs move to `games/<slug>/CLAUDE.md` (decision 0056) |
 | `SECURITY.md` | Core | The series' security contact |
 | `.gitignore`, `.claude` | Core | Repository settings |
 | `docs` | Core and Pinfold only | Splits into the series' `docs/` and each game's `games/<game>/docs/`, row by row below |
@@ -445,6 +445,7 @@ of each every game follows.
 | `0053-series-cosmetics-per-game` | Series | Each game invents its own Shop cosmetics; the series shares how they are sold, earned and chosen |
 | `0054-series-adopts-pinfolds-decisions` | Series | Adopts the series and kit records above by number; one number line for the series and Pinfold; how records are changed and named |
 | `0055-series-the-move-goes-ahead` | Series | The move to a shared core goes ahead after the launch, in the line's order; Pinfold's releases come first |
+| `0056-series-task-ids-labels-tags` | Series | Task IDs across games (SS-G-19), scope labels, milestones, release tags, tracker pages and a CLAUDE.md per game |
 
 ## Merged since 2026-11-21
 
