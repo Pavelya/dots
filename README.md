@@ -11,7 +11,8 @@ version that finds out whether people enjoy the game, before any visual work.
 - [`docs/poc/`](docs/poc/README.md): the POC's question, scope and test plan.
 - [`docs/plan.md`](docs/plan.md): the road from the POC to the store, based on the design
   investigation ([`docs/design/investigation.md`](docs/design/investigation.md)).
-- [`docs/decisions/`](docs/decisions/): settled choices, one file each.
+- [`docs/decisions/`](docs/decisions/): settled choices, one file each. The series' own are in
+  [`docs/series/decisions/`](docs/series/decisions/).
 - [GitHub Issues](https://github.com/Pavelya/dots/issues): every task and its status, one pull
   request per issue. How a task is picked up and finished: [`CLAUDE.md`](CLAUDE.md).
 

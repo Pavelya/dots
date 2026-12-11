@@ -17,8 +17,8 @@ explains the rules and how the computer opponent works.
 | `docs/plan.md` | The plan: the game, phases, gates, tools and accounts. Task cards are issues. |
 | `docs/poc/` | The proof of concept: charter, architecture, test protocol. |
 | `docs/design/` | Design work: names, investigation, references, mood boards, the Notebook theme, the brand, the screens and flows (`flows.md`), money: what is sold and where ads appear (`money.md`), and how a new world is made (`new-world.md`). |
-| `docs/decisions/` | One file per settled decision, `NNNN-short-title.md`. |
-| `docs/series/` | The series of paper games: the shared core, the kinds of game and the fit test (`games.md`), Pinfold sorted into core, kit and Pinfold only (`inventory.md`, checked by `check_inventory.sh`). |
+| `docs/decisions/` | Pinfold's decision records, one file per settled decision, `NNNN-short-title.md`. |
+| `docs/series/` | The series of paper games: the shared core and where each doc lives (`shared-core.md`), the kinds of game and the fit test (`games.md`), Pinfold sorted into core, kit and Pinfold only (`inventory.md`, checked by `check_inventory.sh`), and the series' decision records (`decisions/`). |
 | `docs/store/` | The Google Play listing: its text, alt texts and video plan (`README.md`), and the images `draw.py` makes from the app's screenshots. |
 | `docs/release.md` | Store releases: the `v*` tag, version numbers, signing keys. "What is set up" lists what exists in Play Console and Google Cloud and every account's rights; a task that changes them updates it. |
 
@@ -66,7 +66,8 @@ command was not run locally.
 One session works on one issue. Given "Work on B-02" (a task ID):
 
 1. **Read the issue.** Find its number with `gh issue list --state all --search "B-02 in:title"`,
-   then `gh issue view <number> --comments`. Comments can change the task. If it
+   and take the issue whose title starts with the whole ID and a space (the search for G-19 also
+   finds SS-G-19), then `gh issue view <number> --comments`. Comments can change the task. If it
    depends on an open issue, or is labelled `blocked`, stop and say so.
 2. **Branch** `task/<ID>-<slug>` from the latest `main`, e.g. `task/F-3-safe-to-publish`
    (`git fetch origin && git switch -c task/F-3-safe-to-publish origin/main`).
@@ -93,8 +94,12 @@ One session works on one issue. Given "Work on B-02" (a task ID):
    After review comments, add commits to the same branch.
 
 Labels: `agent` (checkable from the repository, CI or a script), `human` (needs the owner's eyes,
-a phone or taste), `blocked`, `decision` (closes with a record in `docs/decisions/`), `draft`
+a phone or taste), `blocked`, `decision` (closes with a decision record), `draft`
 (card to be revised after the POC test week).
+
+Every card also carries one scope label (decision 0056): `core` (the shared code, and the series'
+docs, decisions, accounts and the move itself), `game:pinfold` (Pinfold only) or `game:sixthstone`
+(Sixth Stone only).
 
 ## The line
 
@@ -124,7 +129,8 @@ C money, O online, Q quality, R release, X open decisions. A new issue takes the
 of its letter, and its title starts with the ID (`B-06 Store subtitle`).
 
 Sixth Stone's tasks start with its code, `SS-` (SS-G-19), even while they are still in
-Gnome-Grove; Pinfold, the core and the series keep plain IDs (decision 0056).
+Gnome-Grove; Pinfold, the core and the series keep plain IDs (decision 0056). A new card gets one
+scope label (see Labels above) when it is opened.
 
 Refer to tasks only by ID, in chat, docs, code comments, commits and PRs. Issue numbers appear
 only where GitHub needs them: `Closes #<number>` and `gh` commands. Decision records keep their
@@ -139,8 +145,11 @@ own four-digit numbers (decision 0016); those are documents, not tasks.
 - **Every image, sound or font** enters the repository with a row in the asset register
   (`docs/assets.md`): source, tool, licence, author. Without a row, it does not enter, and
   `:cli:test` fails.
-- **Decisions** go in `docs/decisions/`, one short file each (Context, Decision, Consequences).
-  Changing a settled decision means a new record, not an edit of the old one.
+- **Decisions** go in `docs/decisions/` (Pinfold's) or `docs/series/decisions/` (the series',
+  which every game follows), one short file each (Context, Decision, Consequences). Both folders
+  take numbers from one line (decision 0054): a new record takes the next free number of the two,
+  and `:cli:test` fails if two records share one. Changing a settled decision means a new record,
+  not an edit of the old one.
 - **Numbers in "Done when"** are targets. If one turns out wrong, change it in the issue and say
   so in the PR; don't change it silently in code.
 - **Writing:** plain English, short sentences, no jargon a newcomer would not know. Docs describe

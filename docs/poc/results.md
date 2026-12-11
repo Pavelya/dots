@@ -5,7 +5,7 @@
 The owner and a few friends played the POC build informally. This was not the week described
 in the [test protocol](test-protocol.md): there were no game logs, no survey and no daily
 schedule. The results below are therefore notes from play, not numbers. The decision based on
-them is [decision 0019](../decisions/0019-poc-go-without-the-test-week.md).
+them is [decision 0061](../decisions/0061-poc-go-without-the-test-week.md).
 
 ## Hypotheses
 
