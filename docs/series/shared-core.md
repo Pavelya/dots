@@ -530,7 +530,7 @@ Each is a decision card, to be settled before any code moves. The close-to-perma
 | X-22 | The studio brand the games are released under | Decided in decision 0052: School 25, already Pinfold's maker in Credits, the site and Play Console. Its mark goes on the loading screen and Google Play's developer page, never on a game's own listing graphics |
 | X-23 | One app per game, one collection app, or both later | Decided in decision 0051: one app per game, and no collection planned. A game ships as its own app only if it is a whole game: its own campaign, look and store listing |
 | X-24 | Shop themes invented per game, or a small set of theme ideas in every game | Decided in decision 0053: per game, for every cosmetic. No cosmetic's name or colours appear in a second game; the series shares how cosmetics are sold, earned and chosen |
-| X-25 | Which Pinfold decisions become series decisions | The ones [`inventory.md`](inventory.md), "Decisions", marks *series*: adopted by one series record that names them, kept where they are; a later change is a new series record |
+| X-25 | Which Pinfold decisions become series decisions | Decided in decision 0054: the series and kit records of [`inventory.md`](inventory.md), "Decisions", adopted by number and kept where they are, each with the part every game follows. One number line for the series and Pinfold; other games keep their own. A later change is a new series record |
 | X-26 | G-30's result: go, wait or stop | Go, after R-07, in the order above |
 
 ## Risks

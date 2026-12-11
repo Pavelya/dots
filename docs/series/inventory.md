@@ -384,7 +384,8 @@ Counted as Pinfold's, they bring core and kit down to 18,058 lines (56%). The tr
 ## Decisions
 
 Each decision record: **series** (every game follows it), **kit** (games with that part follow it),
-or **Pinfold only**. X-25 decides how series decisions move.
+or **Pinfold only**. Decision 0054 adopts the series and kit records by number and says which part
+of each every game follows.
 
 | Record | Group | Why |
 | --- | --- | --- |
@@ -395,18 +396,18 @@ or **Pinfold only**. X-25 decides how series decisions move.
 | `0005-audience-casual-adults` | Series | The default; a game may widen it (Sixth Stone's 0002 adds teens) |
 | `0006-boosters-campaign-only` | Series | Boosters earned, never sold |
 | `0007-languages` | Pinfold only | Replaced by 0036 |
-| `0008-budget` | Series | Free tools; a Suno month per game's music |
+| `0008-budget` | Series | Free tools; the Play account once, a Suno month per game (decision 0054) |
 | `0009-asset-ownership` | Series | Clean, recorded sources for every asset |
 | `0010-own-name` | Series | Each game its own name; the paper game's name only as a word |
 | `0011-android-first` | Series | Android first, assets ready for iOS |
 | `0012-launch-theme-and-first-boosters` | Pinfold only | Notebook and Dots's boosters |
 | `0013-music-and-sound-sources` | Series | Music from Suno, effects made by us |
-| `0014-multiplayer-order` | Series | Same phone, then friends online; online is in the core. Its leaderboards and ranked games replaced by 0047 |
+| `0014-multiplayer-order` | Kit | Two players on one phone, for games played by two; the rest replaced by 0047 |
 | `0015-launch-size` | Pinfold only | Pinfold's levels at launch |
 | `0016-name-pinfold` | Pinfold only | Pinfold's name |
 | `0017-public-repository` | Series | The series' repository is public |
 | `0018-personal-email-in-history` | Series | The history moves with the repository |
-| `0019-no-domain` | Series | The site stays on GitHub Pages; the rename must keep its addresses (move 2) |
+| `0019-no-domain` | Series | The site stays on GitHub Pages at `pavelya.github.io/dots/`; the repository keeps its name |
 | `0019-poc-go-without-the-test-week` | Pinfold only | Pinfold's POC gate |
 | `0020-few-sound-effects-and-suno-sounds` | Series | Few sounds in a level; the count of 17 is Pinfold's |
 | `0021-screenshots-recorded-in-ci` | Series | Screenshots recorded on Linux in CI |
@@ -442,6 +443,7 @@ or **Pinfold only**. X-25 decides how series decisions move.
 | `0051-series-one-app-per-game` | Series | One app per game, no collection; a game ships as its own app only with its own campaign, look and store listing |
 | `0052-series-studio-school-25` | Series | Every game is released under School 25; where its name and mark show |
 | `0053-series-cosmetics-per-game` | Series | Each game invents its own Shop cosmetics; the series shares how they are sold, earned and chosen |
+| `0054-series-adopts-pinfolds-decisions` | Series | Adopts the series and kit records above by number; one number line for the series and Pinfold; how records are changed and named |
 
 ## Merged since 2026-11-21
 
