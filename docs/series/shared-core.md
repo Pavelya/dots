@@ -429,7 +429,9 @@ dots/                           Pinfold's repository; it keeps its name
 - **Packages:** Pinfold's code keeps its packages (`dots.*`, `io.github.pavelya.dots`), since
   players never see them. The core takes new ones (for example `paper.core`).
 - **Every pull request runs every game's tests** and screenshots. That is what makes "go by
-  adding" a check, not a promise.
+  adding" a check, not a promise. The test plan is
+  [decision 0057](../decisions/0057-series-test-plan.md): the core's own tests (with a small test
+  game of its own), a shared test kit every game's rules pass, and each game's tests.
 - **CI time.** Today's test job takes about 6 minutes and the release build about 4, in parallel
   (run [47817184393](https://github.com/Pavelya/dots/actions/runs/47817184393)). One job per game
   keeps the wall time near today's with two and with five games: each job builds the core and one
@@ -439,7 +441,8 @@ dots/                           Pinfold's repository; it keeps its name
   so the move turns it on in its own step (move 4) and measures configuration and build times
   with one game and with two. G-30 measures nothing, since it moves no code. The target to check
   in move 4: a pull request's CI under 10 minutes with two games, and the configuration cache
-  reused on a second run.
+  reused on a second run. Decision 0057 makes 10 minutes the budget with any number of games,
+  with 6 minutes for each game's tests.
 
 ## Releases per game
 
@@ -534,6 +537,7 @@ Each is a decision card, to be settled before any code moves. The close-to-perma
 | X-25 | Which Pinfold decisions become series decisions | Decided in decision 0054: the series and kit records of [`inventory.md`](inventory.md), "Decisions", adopted by number and kept where they are, each with the part every game follows. One number line for the series and Pinfold; other games keep their own. A later change is a new series record |
 | X-26 | G-30's result: go, wait or stop | Decided in decision 0055: go, after R-07, in the order above. The split runs after v1.1.0, World 5 and the tasks the line puts before it, then between Pinfold's releases; a release always goes first |
 | X-27 | Task IDs, labels, milestones, release tags and session rules for several games | Decided in decision 0056: Pinfold, the core and the series keep their IDs; every other game's IDs start with its code (SS-G-19). One scope label per card (`core`, `game:pinfold`, `game:sixthstone`), milestones per game and phase, tags per game (`sixthstone-v0.2.0`), a tracker page and a `games/<slug>/CLAUDE.md` per game |
+| Q-17 | The series' test plan | Decided in decision 0057: three layers (the core's tests with its test game, a shared test kit of eleven checks, each game's tests); every pull request runs every test; a pull request's CI under 10 minutes; planted bugs in each shared part and weekly mutation testing of the core's engine |
 
 ## Risks
 
@@ -545,7 +549,7 @@ Each is a decision card, to be settled before any code moves. The close-to-perma
 | **A core so general that every game pays for it** | Every game written against interfaces it doesn't need | The shared parts are 13, each small; board shapes, inputs and opponents are added only when a game being made needs them ("design for every kind in scope, build for the game being made") |
 | **A kind left out that is wanted later** | A change every shipped game is tested again for | Decision 0049 set the scope with the list in front of it; the two costly kinds (5 and 7) are in the shared parts now |
 | **Games that look alike** | Players feel they bought Pinfold again; Google Play's spam policy on repetitive apps | Each game owns its paper, inks, medium, cast, board frame, signature moments and music; no Notebook in the core. A game ships as its own app only with its own campaign, look and listing (decision 0051), and sells only its own cosmetics (decision 0053) |
-| **One change breaks several apps** | A crash in every game at once | Every pull request runs every game's tests and screenshots; games release on their own tags, so a broken core change ships only when a game chooses to release |
+| **One change breaks several apps** | A crash in every game at once | Every pull request runs every game's tests and screenshots, and every game's rules pass the shared test kit (decision 0057); games release on their own tags, so a broken core change ships only when a game chooses to release |
 | **The rename breaks the privacy policy's address** | Play Console and AdMob flag the app; shipped builds link a dead page | Move 2 moves the site before the rename |
 | **Another 14-day closed test per game** | Each launch waits two more weeks | Planned into each game's release card from the start |
 
