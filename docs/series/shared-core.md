@@ -3,8 +3,8 @@
 Pinfold is the first game of a series of paper games. This page defines the series' shared core:
 what the core handles for every game, what each game brings, the test that says whether a game can
 be built on the core, and how Pinfold's repository becomes the series' repository in small moves.
-It moves no code. The move it describes waits for Pinfold's launch (R-07) and for the owner's
-decisions (X-20 to X-26).
+It moves no code. The move it describes goes ahead after Pinfold's launch (R-07), as the owner
+decided (X-20 to X-26, decisions 0049 to 0055).
 
 Three pages make up the write-up:
 
@@ -481,7 +481,8 @@ Dashboard shows whether "Apply for production" waits for a closed test.
 ## The move
 
 Each step is one pull request that leaves Pinfold building, passing its tests and releasable. None
-starts before R-07 and the owner's "go" (X-26). The order matters: the site moves before the
+starts before R-07; the owner's "go" is decision 0055, which also puts Pinfold's releases first.
+The order matters: the site moves before the
 rename, and the shared parts are reshaped while Pinfold is the only game, so only Pinfold needs
 testing again by hand.
 
@@ -531,14 +532,14 @@ Each is a decision card, to be settled before any code moves. The close-to-perma
 | X-23 | One app per game, one collection app, or both later | Decided in decision 0051: one app per game, and no collection planned. A game ships as its own app only if it is a whole game: its own campaign, look and store listing |
 | X-24 | Shop themes invented per game, or a small set of theme ideas in every game | Decided in decision 0053: per game, for every cosmetic. No cosmetic's name or colours appear in a second game; the series shares how cosmetics are sold, earned and chosen |
 | X-25 | Which Pinfold decisions become series decisions | Decided in decision 0054: the series and kit records of [`inventory.md`](inventory.md), "Decisions", adopted by number and kept where they are, each with the part every game follows. One number line for the series and Pinfold; other games keep their own. A later change is a new series record |
-| X-26 | G-30's result: go, wait or stop | Go, after R-07, in the order above |
+| X-26 | G-30's result: go, wait or stop | Decided in decision 0055: go, after R-07, in the order above. The split runs after v1.1.0, World 5 and the tasks the line puts before it, then between Pinfold's releases; a release always goes first |
 
 ## Risks
 
 | Risk | What it would cost | How the plan meets it |
 | --- | --- | --- |
 | **The move costs too much** | Weeks with no new worlds or features for Pinfold | Twenty-two small steps, each releasable; the move can pause between any two |
-| **Pinfold slows down after launch** | Players waiting for World 5 while code moves | Moves fit between world releases; a world's content (levels, pictures, music) needs no move to land |
+| **Pinfold slows down after launch** | Players waiting for World 5 while code moves | Moves fit between world releases, and a release goes first (decision 0055); a world's content (levels, pictures, music) needs no move to land |
 | **A core shaped like Dots or like Sim** | The third game fights it | The core never reads a board or a move; the shapes were checked against 65 games, not two |
 | **A core so general that every game pays for it** | Every game written against interfaces it doesn't need | The shared parts are 13, each small; board shapes, inputs and opponents are added only when a game being made needs them ("design for every kind in scope, build for the game being made") |
 | **A kind left out that is wanted later** | A change every shipped game is tested again for | Decision 0049 set the scope with the list in front of it; the two costly kinds (5 and 7) are in the shared parts now |
