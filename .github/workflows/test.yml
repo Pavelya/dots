@@ -104,6 +104,9 @@ jobs:
       - name: Constructors that libraries call by reflection
         # v0.2.1 crashed on start because R8 removed one (Q-09).
         run: python3 .github/scripts/check-release-dex.py app/build/outputs/bundle/release/app-release.aab
+      - name: Notices on the Licences page
+        # The open-source notices the bundle carries, made at build time (A-61).
+        run: .github/scripts/check-release-notices.sh app/build/outputs/bundle/release/app-release.aab
       - name: Reports, when something failed
         # R8 writes the keep rules it was missing to missing_rules.txt.
         if: failure()

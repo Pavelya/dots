@@ -363,6 +363,22 @@ the note never arrives with a card. It waits until the card has gone and the map
 | **The note arriving.** 150 ms into its 300 ms (ease out, 84% of the way): 2 dp above its place, at 101% of its size and 84% opaque. | <img src="update-arrive-light.png" width="180" alt="Light: the update note halfway through pressing onto the map"> | <img src="update-arrive-dark.png" width="180" alt="Dark: the update note arriving"> |
 | **Option not chosen: a card.** The same words on a card at the bottom over the dimmed map, as the Level card. It covers level 7 and stops play for news the player may ignore. | <img src="update-card-light.png" width="180" alt="Light: the update note as a card over the dimmed map, covering level 7"> | <img src="update-card-dark.png" width="180" alt="Dark: the update note as a card over the dimmed map"> |
 
+## The Licences page's notices
+
+Settings > Credits and licences > Open-source licences, below the libraries and the licence texts
+(A-61). A red heading, "Notices from the libraries", a short card on what they are, and one row
+per notice the store build carries, about 270, A to Z, under the names the libraries give. A row
+opens its text in place on a white card, as the licences above are printed, and its chevron turns
+up. A notice that is only the Apache License's address says the text is printed above. The page
+stays one scroll, in the Notebook look; no Android or Google screen opens. On the canvas they sit
+after the `update-*` frames.
+
+| Frame | Light | Dark |
+| --- | --- | --- |
+| **The notices.** Scrolled past the end of the Play Core terms: the heading, the card and the first rows. | <img src="licences-notices-light.png" width="180" alt="Light: the heading Notices from the libraries, a card, and rows from Activity to Android SDK Platforms"> | <img src="licences-notices-dark.png" width="180" alt="Dark: the notices from the libraries"> |
+| **A notice under the Apache License, open.** Activity's Maven file gives only the licence's address, so its card says where the text is. | <img src="licences-notice-apache-light.png" width="180" alt="Light: the Activity row open, Under the Apache License 2.0, printed in full above"> | <img src="licences-notice-apache-dark.png" width="180" alt="Dark: the Activity row open"> |
+| **Protocol Buffers' notice, open.** The BSD 3-Clause licence with Google's copyright line. | <img src="licences-notice-bsd-light.png" width="180" alt="Light: the Protocol Buffers row open, its BSD notice starting Copyright 2008, Google Inc."> | <img src="licences-notice-bsd-dark.png" width="180" alt="Dark: Protocol Buffers' notice open"> |
+
 ## Star chart
 
 Gold stars for you, ice-blue comets for the computer, on a chart with a small point at every
@@ -544,6 +560,7 @@ python3 docs/design/canvas/draw.py --only wide          # the board on a tablet 
 python3 docs/design/canvas/draw.py --only sharp         # Neon arcade beside the other themes, and its options
 python3 docs/design/canvas/draw.py --only world         # a world opens: its title, and "new!"
 python3 docs/design/canvas/draw.py --only update        # the note that says a new version is ready
+python3 docs/design/canvas/draw.py --only licences      # the Licences page's notices from the libraries
 ```
 
 It needs Python 3, Google Chrome and a network connection (the fonts come from Google Fonts). The

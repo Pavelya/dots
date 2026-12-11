@@ -8,6 +8,7 @@ plugins {
     alias(libs.plugins.roborazzi) apply false
     alias(libs.plugins.google.services) apply false
     alias(libs.plugins.firebase.crashlytics) apply false
+    alias(libs.plugins.oss.licenses) apply false
 }
 
 // JVM 17 bytecode so the engine can be consumed by the Android app.

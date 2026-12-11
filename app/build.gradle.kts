@@ -8,6 +8,11 @@ plugins {
     // project's public settings; the Crashlytics plugin sends R8's mapping file to Firebase.
     alias(libs.plugins.google.services)
     alias(libs.plugins.firebase.crashlytics)
+    // The Licences page's notices (A-61): at build time, every library's licence from its Maven
+    // file, and the notices that Google's libraries carry for the open-source code inside them,
+    // into res/raw/third_party_licenses and third_party_license_metadata. Only store builds get
+    // the list: debug builds get one placeholder entry. Its runtime library is not used.
+    alias(libs.plugins.oss.licenses)
 }
 
 /*
@@ -184,4 +189,7 @@ tasks.withType<Test>().configureEach {
     // Robolectric downloads its Android runtime itself, outside Gradle. Where Maven Central is
     // rate-limited, ROBOLECTRIC_REPO_URL can point it at a mirror; unset (as on CI), it uses Central.
     System.getenv("ROBOLECTRIC_REPO_URL")?.let { systemProperty("robolectric.dependency.repo.url", it) }
+    // The notices taken out of a release bundle (CI's release-build job): ReleaseNoticesTest checks
+    // them, and skips when this is unset.
+    System.getenv("RELEASE_NOTICES")?.let { systemProperty("dots.releaseNotices", it) }
 }
