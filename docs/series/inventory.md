@@ -449,6 +449,7 @@ of each every game follows.
 | `0057-series-test-plan` | Series | The three layers of tests, the shared test kit's checks, every test on every pull request, the time budget, and how the tests' strength is checked |
 | `0058-series-licences-and-asset-registers` | Series | A register and a licence folder per owner (the core or a game), service terms kept once in the core, Credits per game from the core's entries and its own, one register check over the whole repository |
 | `0059-series-privacy-and-terms-per-game` | Series | A privacy policy and a terms page for each game, their addresses, each game's checks, and one set of AdMob consent messages |
+| `0060-series-accounts-and-keys-per-game` | Series | Which accounts, keys and secrets each game has of its own and which it shares: one Play account, AdMob account and service account; per game its Play app, signing keys, Firebase project, Analytics property and AdMob app |
 
 ## Merged since 2026-11-21
 

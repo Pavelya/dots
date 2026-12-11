@@ -454,11 +454,11 @@ campaign, its own look and its own store listing.
 | --- | --- |
 | Tags | `pinfold-v1.3.0`, `sixthstone-v0.2.0`, each starting with the game's slug (decision 0056). The release workflow reads the prefix and builds and uploads only that game (decision 0031 per game). Pinfold's `v*` tags are read as `pinfold-v*` until the first `pinfold-` tag |
 | Version numbers | Each game's own, from its tag, by decision 0031's formula |
-| Signing | Each game its own upload key and Play App Signing key, in its own Actions secrets (`PINFOLD_UPLOAD_KEYSTORE_BASE64`) |
-| Play Console | One developer account, one app per game: its own listing, Data safety, content rating, ads declaration and target audience |
-| Play upload | One service account, given release rights for each app separately |
-| Firebase | One project per game, so each game's Analytics and Crashlytics stay apart (decisions 0032, 0033) |
-| AdMob | One AdMob account, one AdMob app and ad unit per game. One `app-ads.txt`, at `pavelya.github.io/app-ads.txt`, serves every game whose listing names a website on that domain (decision 0059) |
+| Signing | Each game its own upload key and Play App Signing key (Google generates it), in its own Actions secrets (`PINFOLD_UPLOAD_KEYSTORE_BASE64`, `SIXTHSTONE_UPLOAD_KEYSTORE_BASE64`). The test key that signs CI test builds is shared (decision 0060) |
+| Play Console | One developer account, one app per game: its own listing, Data safety, content rating, ads declaration and target audience. The package is `io.github.pavelya.<slug>`. The payments profile, public details, trader status, license testers and the support email `pinfoldsupport@gmail.com` are shared (decision 0060) |
+| Play upload | One Google Cloud project and one service account, given release rights for each app separately; one secret, `PLAY_SERVICE_ACCOUNT_JSON` (decision 0060) |
+| Firebase | One project per game, so each game's Analytics and Crashlytics stay apart (decisions 0032, 0033). Each project's Analytics property sits in one Google Analytics account, `School 25` (decision 0060) |
+| AdMob | One AdMob account (Google allows one), one AdMob app and ad unit per game. One `app-ads.txt`, at `pavelya.github.io/app-ads.txt`, serves every game whose listing names a website on that domain (decision 0059) |
 | Privacy and terms | One site, a privacy policy and a terms page for each game (decision 0059). Pinfold keeps `pavelya.github.io/dots/privacy/` and `/terms/`; every later game's pages go under its slug: `/dots/sixthstone/privacy/` and `/dots/sixthstone/terms/`. Each AdMob app has its own privacy address and joins the same two consent messages |
 | Store images and video | Each game's `docs/store/`, made by the core's scripts from its own screenshots |
 | Assets and licences | Each game's asset register and licence copies in `games/<slug>/docs/`; Suno's and OpenAI's terms kept once in the core's `docs/licences/`; Credits lists the core's entries and the game's; one check reads every register (decision 0058) |
@@ -541,6 +541,7 @@ Each is a decision card, to be settled before any code moves. The close-to-perma
 | X-27 | Task IDs, labels, milestones, release tags and session rules for several games | Decided in decision 0056: Pinfold, the core and the series keep their IDs; every other game's IDs start with its code (SS-G-19). One scope label per card (`core`, `game:pinfold`, `game:sixthstone`), milestones per game and phase, tags per game (`sixthstone-v0.2.0`), a tracker page and a `games/<slug>/CLAUDE.md` per game |
 | F-17 | Licences and the asset register for several games | Decided in decision 0058: a register and a licence folder per owner, the core or a game; Suno's and OpenAI's terms kept once in the core, since neither limits output to one app; each game's Credits lists the core's entries and its own; one register check over the whole repository, in the core's CI job |
 | R-16 | Privacy policy and terms for several games | Decided in decision 0059: a privacy policy and a terms page for each game, at `/dots/<slug>/privacy/` and `/terms/`; Pinfold's addresses stay. Each game's checks read its own pages; AdMob's two consent messages serve every game |
+| R-17 | Accounts and keys for each game | Decided in decision 0060: the accounts are shared (Play, Google Cloud and its service account, Google Analytics, AdMob, the support email); each game has its own Play app, signing keys, Firebase project, Analytics property and AdMob app. R-20 holds the checklist |
 | Q-17 | The series' test plan | Decided in decision 0057: three layers (the core's tests with its test game, a shared test kit of eleven checks, each game's tests); every pull request runs every test; a pull request's CI under 10 minutes; planted bugs in each shared part and weekly mutation testing of the core's engine |
 
 ## Risks
