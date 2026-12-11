@@ -321,7 +321,7 @@ Counted as Pinfold's, they bring core and kit down to 18,058 lines (56%). The tr
 | `app/src/main/res/values-night`, `app/src/main/res/values-v31` | Core | The window's dark and Android 12 start-up settings |
 | `app/src/main/res/xml` | Core | Backup rules and the file provider for the game log |
 | `app/src/main/assets/audio` | Pinfold only | Pinfold's effects and music; the core plays whatever the look names |
-| `app/src/main/assets/licences` | Core | Licence texts Credits opens; each game adds its own |
+| `app/src/main/assets/licences` | Core and Pinfold only | Licence texts Credits opens: the libraries' (Apache 2.0, Android SDK, Play Core) are the core's; the OFL with Caveat's and Nunito's copyright lines is Pinfold's (decision 0058) |
 | `app/src/main/AndroidManifest.xml`, `app/src/release/AndroidManifest.xml` | Core | One activity and the permissions every game needs; each game's app ID is its own |
 | `app/build.gradle.kts` | Pinfold only | The application module: app ID, versions, signing. The core gets a library module |
 | `app/src/test` | Core and Pinfold only | Tests and screenshots of core screens move with them; tests of Dots and Pinfold's look stay. The store video recorder (`StoreVideoTest`, `StoreVideoShots`) is kit |
@@ -362,8 +362,8 @@ Counted as Pinfold's, they bring core and kit down to 18,058 lines (56%). The tr
 | `docs/plan.md` | Pinfold only | Pinfold's plan, phases and gates |
 | `docs/poc` | Pinfold only | Pinfold's POC: charter, architecture, test protocol, results. `architecture.md`'s rules become the series' |
 | `docs/release.md` | Core and Pinfold only | How to release is the series'; Pinfold's accounts, IDs and answers are Pinfold's |
-| `docs/assets.md` | Core | The asset register: one per game, and the core's, all checked by one test |
-| `docs/licences` | Core | Licence copies of the tools (Suno, OpenAI, OFL) every game uses |
+| `docs/assets.md` | Core and Pinfold only | The register's rules and the core's rows; every row today is Pinfold's and moves to its own register. One check reads every register (decision 0058) |
+| `docs/licences` | Core and Pinfold only | Suno's and OpenAI's terms are kept once, in the core; the OFL copy with Caveat's and Nunito's lines is Pinfold's (decision 0058) |
 | `docs/images` | Pinfold only | Diagrams of Pinfold's plan and campaign |
 | `docs/store` | Pinfold only | Pinfold's listing text, images and video |
 | `docs/decisions` | Core and Pinfold only | See [Decisions](#decisions) |
@@ -447,6 +447,7 @@ of each every game follows.
 | `0055-series-the-move-goes-ahead` | Series | The move to a shared core goes ahead after the launch, in the line's order; Pinfold's releases come first |
 | `0056-series-task-ids-labels-tags` | Series | Task IDs across games (SS-G-19), scope labels, milestones, release tags, tracker pages and a CLAUDE.md per game |
 | `0057-series-test-plan` | Series | The three layers of tests, the shared test kit's checks, every test on every pull request, the time budget, and how the tests' strength is checked |
+| `0058-series-licences-and-asset-registers` | Series | A register and a licence folder per owner (the core or a game), service terms kept once in the core, Credits per game from the core's entries and its own, one register check over the whole repository |
 
 ## Merged since 2026-11-21
 
@@ -464,7 +465,7 @@ lands. The parts are in the tables above.
 | A-40, D-37, G-44, A-39, A-41, A-42, D-46 | Teaching rocks and pearls, their lines on the Level card and in How to play, holes in How to play | Pinfold only (`FirstMeetings`, `SpecialPoints`, `RulesScreen`, levels 4-1, 4-2) |
 | D-43, V-34, V-35, F-15, V-30 | The map's moving doodles, its calls to the next level, chest and puzzle, the cog for Settings | Core (`DoodleMoves`, `MapCalls`, `MapScreen`, `Doodles`) |
 | R-11, R-14, R-15 | The store video, its recorder and the final cut | Kit (`StoreVideoTest`, `store-video.yml`, `docs/store/video/make.py`); the video is Pinfold's |
-| A-49, A-51, V-14 | Credits and their check against the libraries, licence copies | Core (`Credits`, `docs/licences`) |
+| A-49, A-51, V-14 | Credits and their check against the libraries, licence copies | Core (`Credits`, the libraries' licence texts, Suno's and OpenAI's terms in `docs/licences`); the fonts, sounds, music and the OFL copy are Pinfold's (decision 0058) |
 | Q-12, Q-11, Q-09, Q-13, F-14 | The game log's limit, a damaged settings file, the store build's crash, a library raised, Android 37.1 | Core (`GameStore`, `PreferencesStore`, the build) |
 | A-31 | The developer menu only on debug builds | Core (`SettingsScreen`) |
 | R-03, Q-10, R-09, R-10, Q-15 | Privacy policy, Data safety, terms, home page, release.md's steps | Core (`site`, `docs/release.md`) |
