@@ -444,6 +444,7 @@ of each every game follows.
 | `0052-series-studio-school-25` | Series | Every game is released under School 25; where its name and mark show |
 | `0053-series-cosmetics-per-game` | Series | Each game invents its own Shop cosmetics; the series shares how they are sold, earned and chosen |
 | `0054-series-adopts-pinfolds-decisions` | Series | Adopts the series and kit records above by number; one number line for the series and Pinfold; how records are changed and named |
+| `0055-series-the-move-goes-ahead` | Series | The move to a shared core goes ahead after the launch, in the line's order; Pinfold's releases come first |
 
 ## Merged since 2026-11-21
 
