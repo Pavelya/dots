@@ -108,7 +108,7 @@ class CreditsTest {
         val play = main.resolve("assets").resolve(Credits.Licence.PLAY_CORE_TERMS.file).readText()
         assertTrue(play.contains("Play Core Software Development Kit Terms of Service"))
         val sdk = main.resolve("assets").resolve(Credits.Licence.ANDROID_SDK.file).readText()
-        assertTrue(sdk.contains("This is the Android Software Development Kit License Agreement."))
+        assertTrue(sdk.contains("This is the Android Software Development Kit License Agreement"))
     }
 
     @Test

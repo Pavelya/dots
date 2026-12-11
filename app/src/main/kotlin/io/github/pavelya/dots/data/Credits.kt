@@ -24,8 +24,9 @@ object Credits {
         /**
          * The Android Software Development Kit License Agreement, under which Google ships the Play
          * Billing Library, the Play Age Signals library, the Mobile Ads SDK, the User Messaging
-         * Platform and Firebase Analytics; not an open-source licence. The text is the one the
-         * libraries carry.
+         * Platform and Firebase Analytics; not an open-source licence. The text is the agreement at
+         * developer.android.com/studio/terms, the page each of these libraries' Maven files names
+         * as its licence (the version of 28 April 2026, R-12).
          */
         ANDROID_SDK("Android SDK License", "licences/android-sdk-license.txt"),
     }

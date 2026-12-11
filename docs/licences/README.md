@@ -21,6 +21,11 @@ day it was saved (`name-YYYY-MM-DD`), and the register's Licence column links to
 page's own date is earlier. OpenAI's Europe terms were in force before the first ChatGPT image
 (2026-11-07). The OFL 1.1 text has not changed since 2007.
 
+**Last checked on 2026-12-11** (R-12, before production): suno.com/terms still showed the revision
+copied here (last revised 2026-08-10, in force from 2026-09-03), OpenAI's Europe terms still the
+one updated 2026-01-16, and the four Suno help pages still said what their copies say. So no new
+copies were needed.
+
 **OpenAI's Europe terms apply** because the owner lives in the EU. They say the user owns the
 output, and OpenAI assigns to the user any rights it has in it ("Ownership of content").
 
