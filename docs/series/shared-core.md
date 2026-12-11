@@ -418,7 +418,8 @@ dots/                           Pinfold's repository; it keeps its name
       docs/                     Pinfold's design, store, release and decisions
     sixthstone/
       engine/  cli/  app/  docs/
-  site/                         the series' web pages: a home page, and privacy and terms per game
+  site/                         the series' web pages: Pinfold's at the root, every later game's
+                                under its slug (site/sixthstone/privacy/), decision 0059
   docs/                         the series' plan, decisions, kinds and fit test
   gradle/libs.versions.toml     one version catalog for every module
 ```
@@ -457,8 +458,8 @@ campaign, its own look and its own store listing.
 | Play Console | One developer account, one app per game: its own listing, Data safety, content rating, ads declaration and target audience |
 | Play upload | One service account, given release rights for each app separately |
 | Firebase | One project per game, so each game's Analytics and Crashlytics stay apart (decisions 0032, 0033) |
-| AdMob | One AdMob account, one AdMob app and ad unit per game. One `app-ads.txt` at the site's root serves every game that names the same website |
-| Privacy and terms | One site, a page for each game |
+| AdMob | One AdMob account, one AdMob app and ad unit per game. One `app-ads.txt`, at `pavelya.github.io/app-ads.txt`, serves every game whose listing names a website on that domain (decision 0059) |
+| Privacy and terms | One site, a privacy policy and a terms page for each game (decision 0059). Pinfold keeps `pavelya.github.io/dots/privacy/` and `/terms/`; every later game's pages go under its slug: `/dots/sixthstone/privacy/` and `/dots/sixthstone/terms/`. Each AdMob app has its own privacy address and joins the same two consent messages |
 | Store images and video | Each game's `docs/store/`, made by the core's scripts from its own screenshots |
 | Assets and licences | Each game's asset register and licence copies in `games/<slug>/docs/`; Suno's and OpenAI's terms kept once in the core's `docs/licences/`; Credits lists the core's entries and the game's; one check reads every register (decision 0058) |
 | Release notes, issues | Per game; issues labelled `game:pinfold`, `game:sixthstone` or `core`. Sixth Stone's task IDs start with its code: SS-G-19 (decision 0056) |
@@ -539,6 +540,7 @@ Each is a decision card, to be settled before any code moves. The close-to-perma
 | X-26 | G-30's result: go, wait or stop | Decided in decision 0055: go, after R-07, in the order above. The split runs after v1.1.0, World 5 and the tasks the line puts before it, then between Pinfold's releases; a release always goes first |
 | X-27 | Task IDs, labels, milestones, release tags and session rules for several games | Decided in decision 0056: Pinfold, the core and the series keep their IDs; every other game's IDs start with its code (SS-G-19). One scope label per card (`core`, `game:pinfold`, `game:sixthstone`), milestones per game and phase, tags per game (`sixthstone-v0.2.0`), a tracker page and a `games/<slug>/CLAUDE.md` per game |
 | F-17 | Licences and the asset register for several games | Decided in decision 0058: a register and a licence folder per owner, the core or a game; Suno's and OpenAI's terms kept once in the core, since neither limits output to one app; each game's Credits lists the core's entries and its own; one register check over the whole repository, in the core's CI job |
+| R-16 | Privacy policy and terms for several games | Decided in decision 0059: a privacy policy and a terms page for each game, at `/dots/<slug>/privacy/` and `/terms/`; Pinfold's addresses stay. Each game's checks read its own pages; AdMob's two consent messages serve every game |
 | Q-17 | The series' test plan | Decided in decision 0057: three layers (the core's tests with its test game, a shared test kit of eleven checks, each game's tests); every pull request runs every test; a pull request's CI under 10 minutes; planted bugs in each shared part and weekly mutation testing of the core's engine |
 
 ## Risks
