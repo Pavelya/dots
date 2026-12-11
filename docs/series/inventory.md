@@ -446,6 +446,7 @@ of each every game follows.
 | `0054-series-adopts-pinfolds-decisions` | Series | Adopts the series and kit records above by number; one number line for the series and Pinfold; how records are changed and named |
 | `0055-series-the-move-goes-ahead` | Series | The move to a shared core goes ahead after the launch, in the line's order; Pinfold's releases come first |
 | `0056-series-task-ids-labels-tags` | Series | Task IDs across games (SS-G-19), scope labels, milestones, release tags, tracker pages and a CLAUDE.md per game |
+| `0057-series-test-plan` | Series | The three layers of tests, the shared test kit's checks, every test on every pull request, the time budget, and how the tests' strength is checked |
 
 ## Merged since 2026-11-21
 
