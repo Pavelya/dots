@@ -66,7 +66,7 @@ class LockNoteTodayTest {
 
     private fun worldBoss(dark: Boolean) {
         show(Progress(Campaign.levels.take(14).associate { it.code to 2 }), dark)
-        compose.onNodeWithTag(MAP_PATH_TAG).performScrollToNode(hasContentDescription("World 2", substring = true))
+        compose.onNodeWithTag(MAP_PATH_TAG).performScrollToNode(androidx.compose.ui.test.hasText("Garden"))
         compose.onNodeWithText("Garden").performClick()
         shot("today-world-boss-" + if (dark) "dark" else "light")
     }

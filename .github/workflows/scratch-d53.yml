@@ -14,7 +14,7 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v6
-      - run: ./gradlew :app:testDebugUnitTest --tests '*.LockNoteTodayTest'
+      - run: ./gradlew :app:testDebugUnitTest -Proborazzi.test.record=true --tests '*.LockNoteTodayTest'
       - if: always()
         run: grep -h -A5 '<failure' app/build/test-results/testDebugUnitTest/*.xml || true
       - if: always()
