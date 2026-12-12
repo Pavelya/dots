@@ -5,6 +5,13 @@ package io.github.pavelya.dots.data
  * ships with, and the open-source libraries built into it, each with its licence. CreditsTest
  * checks this list against the app's files and dependencies, so nothing shipped is left out.
  * Every asset also has a row in docs/assets.md, the asset register.
+ *
+ * Below these, the Licences page lists every notice the store build carries (A-61): each
+ * library's licence, read from its Maven file, and the notices Google's libraries carry for the
+ * open-source code built into them. Google's oss-licenses plugin writes that list when the app is
+ * built ([Notices]), so it follows every library update. [licenceAddresses] and [noticeTexts] say
+ * what the page shows for a notice that is only a licence's address or lacks its copyright line;
+ * ReleaseNoticesTest checks the store build's list against them.
  */
 object Credits {
     /**
@@ -29,6 +36,13 @@ object Credits {
          * as its licence (the version of 28 April 2026, R-12).
          */
         ANDROID_SDK("Android SDK License", "licences/android-sdk-license.txt"),
+
+        /**
+         * The BSD 3-Clause License of Protocol Buffers, which DataStore carries in its
+         * datastore-preferences-external-protobuf module. The text is Protocol Buffers' own notice,
+         * with Google's copyright line, which the module's copy leaves out.
+         */
+        BSD_3_PROTOBUF("BSD 3-Clause License", "licences/protobuf-bsd-3.txt"),
     }
 
     /**
@@ -121,7 +135,9 @@ object Credits {
         Library("AndroidX Activity", Licence.APACHE_2, listOf("androidx.activity")),
         Library("AndroidX Lifecycle", Licence.APACHE_2, listOf("androidx.lifecycle")),
         Library("AndroidX Navigation", Licence.APACHE_2, listOf("androidx.navigation")),
-        Library("AndroidX DataStore", Licence.APACHE_2, listOf("androidx.datastore")),
+        // DataStore's modules are Apache 2.0, except the copy of Protocol Buffers it carries.
+        Library("AndroidX DataStore", Licence.APACHE_2, listOf("androidx.datastore:datastore-preferences")),
+        Library("Protocol Buffers (in DataStore)", Licence.BSD_3_PROTOBUF, listOf("androidx.datastore:datastore-preferences-external-protobuf")),
         Library("AndroidX WorkManager", Licence.APACHE_2, listOf("androidx.work")),
         // The two Play libraries share a Maven group but not a licence, so each names its module.
         Library("Google Play In-App Review", Licence.PLAY_CORE_TERMS, listOf("com.google.android.play:review")),
@@ -135,6 +151,35 @@ object Credits {
         // modules, Google's data transport, Guava and Error Prone annotations under Apache 2.0.
         Library("Firebase Crashlytics", Licence.APACHE_2, listOf("com.google.firebase:firebase-crashlytics")),
         Library("Firebase Analytics", Licence.ANDROID_SDK, listOf("com.google.firebase:firebase-analytics")),
+    )
+
+    /**
+     * The licences whose full text the page prints above the notices, by the address a library's
+     * Maven file gives in place of the text: such a notice says where to read it. Every address
+     * the store build's Maven files use is here (ReleaseNoticesTest).
+     */
+    val licenceAddresses: Map<String, Licence> = mapOf(
+        "http://www.apache.org/licenses/LICENSE-2.0.txt" to Licence.APACHE_2,
+        "https://www.apache.org/licenses/LICENSE-2.0.txt" to Licence.APACHE_2,
+        "https://developer.android.com/studio/terms.html" to Licence.ANDROID_SDK,
+        "https://developer.android.com/guide/playcore/license" to Licence.PLAY_CORE_TERMS,
+    )
+
+    /**
+     * Notices the page shows from the app's assets in place of the build's text, by the notice's
+     * name: the MIT and BSD licences require the copyright line, and these notices come without
+     * one. DataStore's Protocol Buffers and Checker Framework's annotations (through Guava) give
+     * only their licence's address; Google's copies of Checker Framework's notice leave out its
+     * copyright line, and so does archive-patcher's (in Play Core) for its MIT part. The texts:
+     * Protocol Buffers' notice; checker-qual's, from its jar; archive-patcher's, from its
+     * repository, with the copyright line of libdivsufsort, which its MIT part comes from.
+     */
+    val noticeTexts: Map<String, String> = mapOf(
+        "Preferences External Protobuf" to Licence.BSD_3_PROTOBUF.file,
+        "Checker Qual" to "licences/checker-framework-mit.txt",
+        "Checker Framework Annotations" to "licences/checker-framework-mit.txt",
+        "checker_framework_util" to "licences/checker-framework-mit.txt",
+        "archive_patcher" to "licences/archive-patcher.txt",
     )
 
     /** Every licence something in the app relies on, each once. */

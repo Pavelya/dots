@@ -23,6 +23,7 @@ fragment = "1.9.1"
 firebase-bom = "35.2.0"
 google-services = "4.6.0"
 firebase-crashlytics-plugin = "3.0.8"
+oss-licenses-plugin = "0.13.0"
 
 [libraries]
 compose-bom = { module = "androidx.compose:compose-bom", version.ref = "compose-bom" }
@@ -63,3 +64,4 @@ android-application = { id = "com.android.application", version.ref = "agp" }
 roborazzi = { id = "io.github.takahirom.roborazzi", version.ref = "roborazzi" }
 google-services = { id = "com.google.gms.google-services", version.ref = "google-services" }
 firebase-crashlytics = { id = "com.google.firebase.crashlytics", version.ref = "firebase-crashlytics-plugin" }
+oss-licenses = { id = "com.google.android.gms.oss-licenses-plugin", version.ref = "oss-licenses-plugin" }

@@ -172,7 +172,8 @@ Counted as Pinfold's, they bring core and kit down to 18,058 lines (56%). The tr
 | --- | --- | --- | --- |
 | `AppSettings.kt` | 133 | Core | Settings every game has (sound, vibration, placing method); the free game's board size and length are Pinfold's |
 | `CampaignJournal.kt` | 62 | Core | How a level's game ended, once saved |
-| `Credits.kt` | 142 | Core | Credits and their check against the app's files; the list is Pinfold's |
+| `Credits.kt` | 188 | Core | Credits and their check against the app's files; the list is Pinfold's |
+| `Notices.kt` | 65 | Core | The open-source notices the build carries (A-61), read from the oss-licenses plugin's files; which licence or text a notice shows is in `Credits` |
 | `DailyRepository.kt` | 159 | Core | The daily puzzle's clock and saved attempts |
 | `GameStore.kt` | 211 | Core | A saved game per mode, and the game log |
 | `PreferencesStore.kt` | 20 | Core | Opens a store, replacing a damaged one |
@@ -272,7 +273,7 @@ Counted as Pinfold's, they bring core and kit down to 18,058 lines (56%). The tr
 | `ResultNote.kt` | 560 | Core | One result note for every mode |
 | `RulesScreen.kt` | 171 | Pinfold only | How to play Dots, with real positions; the page's frame is the core's |
 | `ScreenHeader.kt` | 22 | Core | Back and the title |
-| `SettingsDetails.kt` | 116 | Core | Privacy, Credits, licences |
+| `SettingsDetails.kt` | 216 | Core | Privacy, Credits, licences and the notices from the libraries |
 | `SettingsScreen.kt` | 287 | Core | Settings and the developer menu's door |
 | `ShopScreen.kt` | 604 | Core | The Shop; its tabs are each game's cosmetics |
 | `SpecialPoints.kt` | 127 | Pinfold only | Holes, rocks and pearls |
@@ -321,7 +322,7 @@ Counted as Pinfold's, they bring core and kit down to 18,058 lines (56%). The tr
 | `app/src/main/res/values-night`, `app/src/main/res/values-v31` | Core | The window's dark and Android 12 start-up settings |
 | `app/src/main/res/xml` | Core | Backup rules and the file provider for the game log |
 | `app/src/main/assets/audio` | Pinfold only | Pinfold's effects and music; the core plays whatever the look names |
-| `app/src/main/assets/licences` | Core and Pinfold only | Licence texts Credits opens: the libraries' (Apache 2.0, Android SDK, Play Core) are the core's; the OFL with Caveat's and Nunito's copyright lines is Pinfold's (decision 0058) |
+| `app/src/main/assets/licences` | Core and Pinfold only | Licence texts Credits opens: the libraries' (Apache 2.0, Android SDK, Play Core, and the notices A-61 adds for Protocol Buffers, Checker Framework and archive-patcher) are the core's; the OFL with Caveat's and Nunito's copyright lines is Pinfold's (decision 0058) |
 | `app/src/main/AndroidManifest.xml`, `app/src/release/AndroidManifest.xml` | Core | One activity and the permissions every game needs; each game's app ID is its own |
 | `app/build.gradle.kts` | Pinfold only | The application module: app ID, versions, signing. The core gets a library module |
 | `app/src/test` | Core and Pinfold only | Tests and screenshots of core screens move with them; tests of Dots and Pinfold's look stay. The store video recorder (`StoreVideoTest`, `StoreVideoShots`) is kit |
@@ -340,6 +341,7 @@ Counted as Pinfold's, they bring core and kit down to 18,058 lines (56%). The tr
 | `.github/workflows/poc-release.yml` | Pinfold only | POC builds from `poc-v*` tags |
 | `.github/scripts/play-upload.sh` | Core | Uploads a bundle through the Play Developer API |
 | `.github/scripts/check-release-dex.py` | Core | Checks the shrunk release build |
+| `.github/scripts/check-release-notices.sh` | Core | Checks the open-source notices in a release bundle (A-61) |
 | `.github/ISSUE_TEMPLATE`, `.github/pull_request_template.md`, `.github/dependabot.yml` | Core | How the series works |
 | `.github`, `.github/workflows`, `.github/scripts` | Core | The folders of the above |
 | `gradle`, `gradlew`, `gradlew.bat`, `build.gradle.kts`, `settings.gradle.kts`, `gradle.properties` | Core | One build for every module; `settings.gradle.kts` lists each game |

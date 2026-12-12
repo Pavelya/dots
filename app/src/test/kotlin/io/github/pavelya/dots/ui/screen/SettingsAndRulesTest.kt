@@ -26,6 +26,7 @@ import dots.engine.Player
 import dots.engine.Pos
 import io.github.pavelya.dots.data.AppSettings
 import io.github.pavelya.dots.data.Credits
+import io.github.pavelya.dots.data.Notices
 import io.github.pavelya.dots.data.PlacingMethod
 import io.github.pavelya.dots.ui.board.LinksShown
 import io.github.pavelya.dots.ui.theme.DotsTheme
@@ -211,6 +212,18 @@ class SettingsAndRulesTest {
             compose.onAllNodes(hasText("TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION", substring = true)).fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNode(hasText("END OF TERMS AND CONDITIONS", substring = true)).assertExists()
+    }
+
+    @Test
+    fun `the licences page reads the notices the build wrote, and a row opens its text`() {
+        // A debug build's list from the oss-licenses plugin is its one placeholder (A-61).
+        compose.setContent { SettingsDetailsScreen(SettingsPage.LICENCES, onPage = {}, onBack = {}) }
+        compose.waitUntil(timeoutMillis = 5_000) { compose.onAllNodes(hasText(Notices.DEBUG_ENTRY)).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("Notices from the libraries").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText(Notices.DEBUG_ENTRY).performScrollTo().performClick()
+        compose.onNodeWithText("Licenses are only provided in build variants", substring = true).assertExists()
+        compose.onNodeWithText(Notices.DEBUG_ENTRY).performClick()
+        compose.onNodeWithText("Licenses are only provided in build variants", substring = true).assertDoesNotExist()
     }
 
     @Test

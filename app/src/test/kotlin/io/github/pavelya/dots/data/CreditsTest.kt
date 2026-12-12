@@ -112,6 +112,27 @@ class CreditsTest {
     }
 
     @Test
+    fun `Protocol Buffers' licence carries its copyright line`() {
+        val protobuf = main.resolve("assets").resolve(Credits.Licence.BSD_3_PROTOBUF.file).readText()
+        assertTrue(protobuf.contains("Copyright 2008 Google Inc.") && protobuf.contains("Redistribution and use in source and binary forms"))
+    }
+
+    @Test
+    fun `a notice that points to a licence above finds it printed there`() {
+        val missing = Credits.licenceAddresses.values.distinct().filterNot { it in Credits.licences }
+        assertEquals("Licences that notices point to but the Licences page doesn't print", emptyList<Credits.Licence>(), missing)
+    }
+
+    @Test
+    fun `every notice text the app carries is in its assets, with its copyright line`() {
+        for ((name, file) in Credits.noticeTexts) {
+            val text = main.resolve("assets").resolve(file)
+            assertTrue("$name: no $file in the assets", text.isFile)
+            assertTrue("$name: $file has no copyright line", NoticeChecks.hasCopyrightLine(text.readText()))
+        }
+    }
+
+    @Test
     fun `every licence title fits one line of a heading`() {
         // "SIL Open Font License 1.1" just fits one line of a heading; the Licences page cuts a longer
         // title ("Play Core Software Development Kit Terms of Service" lost its last four words).

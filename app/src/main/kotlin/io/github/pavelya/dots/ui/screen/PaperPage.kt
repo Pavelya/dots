@@ -314,7 +314,8 @@ internal fun IntroCard(text: String) {
     )
 }
 
-private fun Modifier.dashedUnderline(style: Palette): Modifier = drawBehind {
+/** The dashed line under a Settings row, in blue at a quarter strength. */
+internal fun Modifier.dashedUnderline(style: Palette): Modifier = drawBehind {
     val y = size.height - 0.5.dp.toPx()
     drawLine(
         style.blue.copy(alpha = 0.25f),

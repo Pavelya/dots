@@ -486,6 +486,12 @@
     <string name="developer_age_now_teen">Now: non-personalised ads only</string>
     <string name="developer_age_now_child">Now: no ad offers, Analytics off</string>
     <string name="licences_intro">Pinfold is built with these libraries. Each may be used under the licence printed below.</string>
+    <!-- The Licences page's notices from the libraries (A-61). -->
+    <string name="notices_head">Notices from the libraries</string>
+    <string name="notices_intro">The libraries above hold code from other open-source projects too. Here is every notice the game carries, collected when this version was built. Tap one to read it.</string>
+    <string name="notice_above">Under the %1$s, printed in full above.</string>
+    <string name="notice_opened">open</string>
+    <string name="notice_shut">closed</string>
 
     <plurals name="preview_stars_of">
         <item quantity="one">%1$d of %2$d star</item>

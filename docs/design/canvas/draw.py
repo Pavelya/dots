@@ -15,6 +15,7 @@ two Google Fonts):
     python3 docs/design/canvas/draw.py --only wide        # the board on a tablet or phone held sideways (D-48)
     python3 docs/design/canvas/draw.py --only sharp       # Neon arcade beside the other themes, and its options (D-41)
     python3 docs/design/canvas/draw.py --only update      # the note that says a new version is ready (D-36)
+    python3 docs/design/canvas/draw.py --only licences    # the Licences page's notices from the libraries (A-61)
 
 Every frame is 360 x 800 dp, the size of a common Android phone, or 320 x 568 dp for a small phone,
 drawn in the light and the dark
@@ -3592,6 +3593,98 @@ def update_card_frame(t, uid):
     return map_frame(t, uid, scrim + update_note(t, "left: 10px; right: 10px; bottom: 16px", card=True))
 
 
+# ------------------------------------------------- the Licences page's notices ----
+# Settings > Credits and licences > Open-source licences (A-61), drawn as the app's PaperPage draws it: squared paper,
+# the margin line, Back and the handwritten title, and a column from 64 dp to 16 dp from the right edge that scrolls
+# under them. Below today's libraries and licence texts, a heading and one row per notice the store build carries,
+# made when the game is built: the libraries' own and the code from other projects inside Google's libraries. A row
+# opens its text on a white card in place, as the licence texts above are drawn; a library whose notice is only the
+# Apache License's address says where its text is.
+
+NOTICES_HEAD = "Notices from the libraries"
+NOTICES_INTRO = ("The libraries above hold code from other open-source projects too. Here is every notice the game "
+                 "carries, collected when this version was built. Tap one to read it.")
+NOTICES_APACHE = "Under the Apache License 2.0, printed in full above."
+NOTICES_START = ["Activity", "Activity Compose", "Activity Kotlin Extensions", "Android App Startup Runtime",
+                 "Android Arch-Common", "Android Arch-Runtime", "Android Graphics Path", "Android Resources Library",
+                 "Android SDK Extras", "Android SDK Platforms"]
+NOTICES_BSD = ["Preferences External Protobuf", "Privacy Sandbox for Ad Services", "Profile Installer", "Protobuf Nano",
+               "Protocol Buffers", "Protocol Buffers for Go v2"]
+PROTOBUF_NOTICE = (  # Protocol Buffers' notice, as Play services carries it (third_party_licenses.json), reflowed
+    "Copyright 2008, Google Inc. All rights reserved.\n\n"
+    "Redistribution and use in source and binary forms, with or without modification, are permitted provided that "
+    "the following conditions are met:\n\n"
+    "* Redistributions of source code must retain the above copyright notice, this list of conditions and the "
+    "following disclaimer. * Redistributions in binary form must reproduce the above copyright notice, this list of "
+    "conditions and the following disclaimer in the documentation and/or other materials provided with the "
+    "distribution. * Neither the name of Google Inc. nor the names of its contributors may be used to endorse or "
+    "promote products derived from this software without specific prior written permission.\n\n"
+    "THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS \"AS IS\" AND ANY EXPRESS OR IMPLIED "
+    "WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A "
+    "PARTICULAR PURPOSE ARE DISCLAIMED.")
+PLAY_CORE_END = ("Google may make changes to these terms at any time with notice and the opportunity to decline "
+                 "further use of the Play Core Software Development Kit. Google will post notice of modifications to "
+                 "the terms at https://developer.android.com/guide/playcore/license. Changes will not be retroactive.")
+CHEVRON = "M9 5l7 7-7 7"  # the app's Doodles.CHEVRON, pointing right; turned down for a shut row and up for an open one
+
+
+def paper_page(t, title, body, top):
+    """The app's PaperPage: the status bar's 24 dp, Back and the title in a 56 dp row, then the column, scrolled so
+    that its content starts at top (dp from the top of the screen); the column is clipped under the title row."""
+    head = (f'<div style="position: absolute; left: 0; right: 0; top: 24px; height: 56px; display: flex; '
+            f'align-items: center; gap: 8px; padding-left: 4px">'
+            f'{icon_button(t, "left", "Back", t["blue"], isize=26)}'
+            f'<h1 style="margin: 0; {DISPLAY}; font-size: 34px; line-height: 40px; color: {t["blue"]}; '
+            f'white-space: nowrap">{title}</h1></div>')
+    column = (f'<div style="position: absolute; left: 64px; right: 16px; top: {top}px">{body}</div>')
+    return root(t, f'<div style="position: absolute; left: 0; right: 0; top: 80px; bottom: 0; overflow: hidden">'
+                   f'<div style="position: absolute; left: 0; right: 0; top: -80px">{column}</div></div>{head}',
+                grid=True, margin=True)
+
+
+def section_head(t, text):
+    return (f'<h2 style="margin: 0; height: 40px; box-sizing: border-box; display: flex; align-items: flex-end; '
+            f'padding-bottom: 4px; {HAND24}; font-size: 24px; color: {t["red"]}; white-space: nowrap">{text}</h2>')
+
+
+def page_card(t, text, size=14, line=20, pad="10px 12px", top=4, bottom=8):
+    paras = "".join(f'<p style="margin: 0 0 {line}px">{p}</p>' for p in text.split("\n\n"))
+    return (f'<div style="margin: {top}px 0 {bottom}px; padding: {pad}; background: {t["card"]}; '
+            f'box-shadow: 0 1px 3px {t["shadow"]}; font-weight: 500; font-size: {size}px; line-height: {line}px; '
+            f'color: {t["pencil"]}; white-space: pre-line; overflow-wrap: anywhere">'
+            f'<div style="margin-bottom: -{line}px">{paras}</div></div>')
+
+
+def notice_row(t, name, opened=False):
+    """A notice's row: its name in the menu rows' type, and a chevron that points down, or up while the row is open;
+    the dashed line under it as under every Settings row. TalkBack hears the name and whether it is open."""
+    turn = -90 if opened else 90
+    chevron = (f'<span aria-hidden="true" style="display: block; width: 18px; height: 18px; transform: '
+               f'rotate({turn}deg)">{icon(CHEVRON, t["blue"], 18, 2)}</span>')
+    line = (f'background-image: linear-gradient(90deg, {t["blue"]}40 4px, transparent 4px); '
+            f'background-size: 7px 1px; background-repeat: repeat-x; background-position: left bottom')
+    return (f'<button type="button" aria-expanded="{str(opened).lower()}" style="width: 100%; min-height: 48px; '
+            f'display: flex; align-items: center; gap: 8px; padding: 0; border: none; background-color: transparent; '
+            f'{line}; font-family: inherit; text-align: left; color: {t["pencil"]}">'
+            f'<span style="flex: 1; {LABEL}; font-size: 15px">{name}</span>{chevron}</button>')
+
+
+def notices_frame(t, uid, moment):
+    """The notices part of the Licences page: "start" scrolled to its heading, "apache" with the first row open,
+    whose notice is only the Apache License's address, "bsd" scrolled to Protocol Buffers, open."""
+    if moment == "bsd":
+        rows = "".join(notice_row(t, n, n == "Protocol Buffers") +
+                       (page_card(t, PROTOBUF_NOTICE, 12, 16, "12px", 4, 4) if n == "Protocol Buffers" else "")
+                       for n in NOTICES_BSD[2:])
+        return paper_page(t, "Open-source licences", rows, 80 - 4)
+    rows = "".join(notice_row(t, n, moment == "apache" and i == 0) +
+                   (page_card(t, NOTICES_APACHE, 12, 16, "12px", 4, 4) if moment == "apache" and i == 0 else "")
+                   for i, n in enumerate(NOTICES_START))
+    end = page_card(t, PLAY_CORE_END, 12, 16, "12px", 4, 0)
+    return paper_page(t, "Open-source licences",
+                      end + section_head(t, NOTICES_HEAD) + page_card(t, NOTICES_INTRO) + rows, 80 - 72)
+
+
 # ---------------------------------------------------- the Shop's small boards ----
 # The Shop (D-27 wireframes, Shop) shows every item on a small board of 5 x 5 points: a red ring round
 # one blue piece, and a few loose pieces of each side. Themes draw their own; a piece style or a ring
@@ -3809,6 +3902,15 @@ UPDATE_FRAMES = [  # file stem, canvas name, title, drawer, size
      lambda t, u: update_map_frame(t, u, arrive=ease_out(0.5)), (W, H)),
     ("update-card", "UpdateCard", "The update note, option not chosen: a card over the dimmed map",
      lambda t, u: update_card_frame(t, u), (W, H)),
+]
+
+
+# The Licences page's notices (A-61): the heading and the first rows, a row whose notice is the Apache License's
+# address, open, and Protocol Buffers' BSD notice, open.
+NOTICE_FRAMES = [  # file stem, canvas name, title, moment
+    ("licences-notices", "LicencesNotices", "Licences: the notices from the libraries, under the licence texts", "start"),
+    ("licences-notice-apache", "LicencesNoticeApache", "Licences: a notice under the Apache License, open", "apache"),
+    ("licences-notice-bsd", "LicencesNoticeBsd", "Licences: Protocol Buffers' notice, open", "bsd"),
 ]
 
 
@@ -4447,6 +4549,11 @@ def jobs(only=None):
             for version, t in THEMES.items():
                 out.append((f"{stem}-{version}", name + ("" if version == "light" else "Dark"), f"{title}, {version}",
                             lambda t, u, key=key, sz=size: level_note_frame(t, key, u, *sz), size, t, f"{name}{version[0]}"))
+    if only in (None, "licences"):
+        for stem, name, title, moment in NOTICE_FRAMES:
+            for version, t in THEMES.items():
+                out.append((f"{stem}-{version}", name + ("" if version == "light" else "Dark"), f"{title}, {version}",
+                            lambda t, u, m=moment: notices_frame(t, u, m), (W, H), t, f"{name}{version[0]}"))
     if only in (None, "world"):
         for stem, name, title, draw in WORLD_FRAMES:
             for version, t in THEMES.items():

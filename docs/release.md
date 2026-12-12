@@ -356,6 +356,36 @@ same pull request, with a new date at the top.
 2. Pinfold > **Policy and programs** > **App content**: the app's trader confirmation, with
    `https://pavelya.github.io/dots/terms/` as its terms of service.
 
+## Licences
+
+Settings > Credits and licences > Open-source licences shows three things: the libraries named in
+`Credits.libraries`, the full text of each licence they use, and under "Notices from the libraries"
+every open-source notice the store build carries.
+
+The notices are made when the game is built. Google's `oss-licenses-plugin` reads every library
+in the build: its licence from its Maven file, and the notices that Google's closed libraries
+(Play services, Firebase, Billing and the rest) carry for the open-source code built into them.
+It writes them into the build as `res/raw/third_party_licenses` and
+`third_party_license_metadata`, so the list follows every library update by itself. Only store
+builds get the list; debug builds get one placeholder entry.
+
+Some notices need help from the app, and `Credits` gives it:
+
+- **A licence's address.** A library known only from its Maven file has its licence's address as
+  its notice. `Credits.licenceAddresses` says which licence the page prints for each address the
+  build uses (Apache 2.0, the Android SDK License, the Play Core terms).
+- **No copyright line.** The MIT and BSD licences let the code be shipped only with its copyright
+  line. `Credits.noticeTexts` gives the app's own copy for notices that come without one
+  (Protocol Buffers in DataStore, Checker Framework, archive-patcher's MIT part), from
+  `app/src/main/assets/licences/`.
+
+**The check.** CI's release-build job and the release workflow run
+`.github/scripts/check-release-notices.sh` on the bundle. It prints how many notices the bundle
+carries and fails when the list is missing, empty or a debug placeholder, lacks Protocol Buffers
+or Checker Framework, has an address `Credits.licenceAddresses` doesn't know, or shows an MIT, BSD
+or zlib notice without its copyright line. When a library update makes it fail, add the address
+or a text in `Credits`, as its message says.
+
 ## The money setup
 
 Pinfold earns money in two ways. The **Shop** sells six cosmetics through Google Play
