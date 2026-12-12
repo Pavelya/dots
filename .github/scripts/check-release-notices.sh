@@ -14,4 +14,7 @@ done
 count=$(grep -c . "$out/third_party_license_metadata" || true)
 echo "Notices in the release bundle: $count"
 [ -n "${GITHUB_STEP_SUMMARY:-}" ] && echo "Notices in the release bundle: $count" >> "$GITHUB_STEP_SUMMARY"
-RELEASE_NOTICES="$out" ./gradlew :app:testDebugUnitTest --tests 'io.github.pavelya.dots.data.ReleaseNoticesTest'
+# The test is a debug unit test and signs nothing. The release workflow gives every step the upload
+# key's file but only its build step the password, and the app's build file stops on a key without
+# its password, so the test runs without the key's file.
+env -u UPLOAD_KEYSTORE_FILE RELEASE_NOTICES="$out" ./gradlew :app:testDebugUnitTest --tests 'io.github.pavelya.dots.data.ReleaseNoticesTest'
