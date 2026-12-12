@@ -2,7 +2,6 @@ package io.github.pavelya.dots.ui.screen
 
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.Surface
-import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
@@ -18,6 +17,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToKey
 import androidx.compose.ui.test.performTouchInput
+import androidx.test.espresso.Espresso
 import com.github.takahirom.roborazzi.captureRoboImage
 import dots.campaign.Campaign
 import dots.campaign.CampaignMap
@@ -249,12 +249,10 @@ class LockNoteTest {
     @Test
     fun `Back closes the note and opens nothing`() {
         chestNote()
-        compose.runOnUiThread {
-            compose.activity.onBackPressedDispatcher.onBackPressed()
-            Snapshot.sendApplyNotifications()
-        }
-        compose.waitForIdle()
-        assertTrue(compose.onAllNodes(hasContentDescription(chestSaid)).fetchSemanticsNodes().isEmpty())
+        compose.onNodeWithContentDescription(chestSaid).assertIsDisplayed()
+        Espresso.pressBack()
+        compose.waitUntil(timeoutMillis = 3_000) { compose.onAllNodes(hasContentDescription(chestSaid)).fetchSemanticsNodes().isEmpty() }
+        assertTrue(compose.onAllNodes(hasContentDescription("Close")).fetchSemanticsNodes().isEmpty())
         assertTrue(opened.isEmpty())
         assertEquals(0, chests)
     }
