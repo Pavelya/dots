@@ -615,7 +615,8 @@ class NavigationTest {
         val note = "World 2, level 11, locked. Pass level 2-10 to open it."
         compose.onNodeWithContentDescription("Level 2-11, locked").performClick()
         waitForSide(note)
-        tap("Close")
+        // The dimmed map around the note, as TalkBack's Close (a click at its centre would land on the note).
+        compose.onNodeWithContentDescription("Close").performSemanticsAction(SemanticsActions.OnClick)
         compose.waitUntil(timeoutMillis = 5_000) { compose.onAllNodes(hasContentDescription(note)).fetchSemanticsNodes().isEmpty() }
         assertEquals(Routes.MAP, nav.currentDestination?.route)
 

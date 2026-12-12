@@ -2,6 +2,7 @@ package io.github.pavelya.dots.ui.screen
 
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
@@ -248,7 +249,10 @@ class LockNoteTest {
     @Test
     fun `Back closes the note and opens nothing`() {
         chestNote()
-        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        compose.runOnUiThread {
+            compose.activity.onBackPressedDispatcher.onBackPressed()
+            Snapshot.sendApplyNotifications()
+        }
         compose.waitForIdle()
         assertTrue(compose.onAllNodes(hasContentDescription(chestSaid)).fetchSemanticsNodes().isEmpty())
         assertTrue(opened.isEmpty())
