@@ -183,8 +183,10 @@ class MapScreenTest {
         compose.onNodeWithContentDescription("World 1, Countryside, Apprentice, 15 of 45 stars").assertIsDisplayed()
         capture("map_world_needs_stars")
 
+        // Its lock note says the same, and leads to the first level with stars left to win.
         compose.onNodeWithText("Garden").performClick()
-        compose.onAllNodes(hasText("Stars needed: 20. You have 15.")).fetchSemanticsNodes().let { assertEquals(2, it.size) }
+        compose.onNodeWithContentDescription("World 2, Garden, locked. Stars needed: 20. You have 15. Level 1-1 has stars left to win.").assertIsDisplayed()
+        compose.onNodeWithText("Go to level 1-1").assertIsDisplayed()
         assertTrue(opened.isEmpty())
     }
 
@@ -201,11 +203,11 @@ class MapScreenTest {
     }
 
     @Test
-    fun `a chest still ahead says which level opens it`() {
+    fun `a chest still ahead says which levels open it`() {
         show(Progress.NONE)
         compose.onNodeWithTag(MAP_PATH_TAG).performScrollToNode(hasContentDescription("Chest after level 1-10", substring = true))
         compose.onNodeWithContentDescription("Chest after level 1-10, locked").performClick()
-        compose.onNodeWithText("Pass level 1-10 to open this chest.").assertIsDisplayed()
+        compose.onNodeWithContentDescription("World 1, chest, locked. Pass levels 1-1 to 1-10 to open it.").assertIsDisplayed()
         assertTrue(chests.isEmpty())
     }
 
@@ -296,7 +298,7 @@ class MapScreenTest {
         compose.onNodeWithContentDescription("Level 2-11, locked").performClick()
 
         assertEquals(listOf("2-10", "2-9"), opened.map { it.code })
-        compose.onNodeWithText("Pass level 2-10 to open this one.").assertIsDisplayed()
+        compose.onNodeWithContentDescription("World 2, level 11, locked. Pass level 2-10 to open it.").assertIsDisplayed()
     }
 
     @Test

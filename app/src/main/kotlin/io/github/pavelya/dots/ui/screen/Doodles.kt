@@ -38,6 +38,8 @@ object Doodles {
     const val TICK = "M4.5 12.5l5 5L19.5 6.5"
     const val RETRY = "M20 12a8 8 0 1 1-2.3-5.7 M20 4v5h-5"
     const val NEXT = "M3 12h16M13 6l6 6-6 6"
+    /** The padlock on a lock note (D-53, draw.py `LOCK`). */
+    const val LOCK = "M7.5 11V8a4.5 4.5 0 0 1 9 0v3 M5 11h14v10H5z M12 15v2.5"
     /** The (i) in the mission note's first row: the note opens the level note (D-38, draw.py `ICONS["info"]`). */
     const val INFO = "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 11v5.6 M12 7.7h.01"
     const val TARGET = "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 16.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9z M12 12.5v-1"
