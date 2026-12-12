@@ -611,12 +611,22 @@ class NavigationTest {
         back()
         at(Routes.MAP)
 
-        // A locked level says what opens it, over the map.
+        // A locked level says what opens it, over the map; a tap around the note closes it.
+        val note = "World 2, level 11, locked. Pass level 2-10 to open it."
         compose.onNodeWithContentDescription("Level 2-11, locked").performClick()
-        waitFor("Pass level 2-10 to open this one.")
+        waitForSide(note)
         tap("Close")
-        gone("Pass level 2-10 to open this one.")
+        compose.waitUntil(timeoutMillis = 5_000) { compose.onAllNodes(hasContentDescription(note)).fetchSemanticsNodes().isEmpty() }
         assertEquals(Routes.MAP, nav.currentDestination?.route)
+
+        // Its button opens the level that leads there.
+        compose.onNodeWithContentDescription("Level 2-11, locked").performClick()
+        waitForSide(note)
+        tap("Go to level 2-10")
+        at(Routes.LEVEL)
+        waitFor("World 2 · Level 10")
+        back()
+        at(Routes.MAP)
     }
 
     /**

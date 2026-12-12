@@ -101,3 +101,15 @@ fun Modifier.slideUp(up: () -> Float): Modifier = graphicsLayer {
 
 /** The background behind a note, dimmed by [scrim] as far as the note is [up]. */
 fun Modifier.dim(scrim: Color, up: () -> Float): Modifier = drawBehind { drawRect(scrim, alpha = up()) }
+
+/**
+ * How far a note that hands over to another one still dims the background, [t] ms after the
+ * handover began (motion.md, "A lock note's button"). The other note dims the same background by a
+ * [scrim] of this opacity as it comes up ([NoteSlide]); together they keep it dimmed as by one
+ * note, and once the other is up this one dims nothing.
+ */
+fun handingOver(t: Float, scrim: Float): Float {
+    val other = scrim * NoteSlide.coming(t)
+    if (scrim <= 0f || other >= scrim) return 0f
+    return (1f - (1f - scrim) / (1f - other)) / scrim
+}

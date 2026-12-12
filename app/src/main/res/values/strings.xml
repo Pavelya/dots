@@ -13,7 +13,6 @@
         <item>Whoever captures more wins.</item>
     </string-array>
     <string name="map_level">Level %1$s</string>
-    <string name="map_world">World %1$d · %2$s</string>
     <string name="map_world_number">World %1$d</string>
     <string name="map_world_stars_short">%1$d of %2$d</string>
     <string name="map_boss">Boss %1$d</string>
@@ -21,15 +20,26 @@
     <string name="map_rules_icon">Rules</string>
     <string name="map_next">next</string>
     <string name="map_locked">locked</string>
-    <string name="map_locked_level_title">Not open yet</string>
-    <string name="map_pass_first">Pass level %1$s to open this one.</string>
     <string name="map_locked_boss">Opens when you pass level %1$s, %2$s.</string>
     <string name="map_locked_stars">Stars needed: %1$d. You have %2$d.</string>
     <string name="map_more_coming">More worlds are coming.</string>
     <string name="map_chest">Chest after level %1$s</string>
     <string name="map_chest_ready">ready to open</string>
     <string name="map_chest_opened">opened</string>
-    <string name="map_chest_locked">Pass level %1$s to open this chest.</string>
+    <!-- A lock note (game-screens.md, "Lock notes"): what is locked, what opens it, and the way there. -->
+    <string name="lock_level">Level %1$d</string>
+    <string name="lock_chest">Chest</string>
+    <string name="lock_new">new!</string>
+    <string name="lock_pass_one">Pass level %1$s to open it.</string>
+    <string name="lock_pass_range">Pass levels %1$s to %2$s to open it.</string>
+    <string name="lock_stars_left">Level %1$s has stars left to win.</string>
+    <string name="lock_go">Go to level %1$s</string>
+    <string name="lock_ok">OK</string>
+    <!-- What TalkBack reads for a lock note's words, then its lines: "World 1, level 12, locked." -->
+    <string name="lock_said">%1$s, %2$s, locked.</string>
+    <string name="lock_said_level">level %1$d</string>
+    <string name="lock_said_chest">chest</string>
+    <string name="lock_said_new">%1$s, new</string>
     <string name="title_novice">Novice</string>
     <string name="title_apprentice">Apprentice</string>
     <string name="title_strategist">Strategist</string>

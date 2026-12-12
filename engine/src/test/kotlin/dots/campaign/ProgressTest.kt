@@ -53,7 +53,7 @@ class ProgressTest {
         val states = map.worlds.flatMap { it.levels }.map { it.state }
         assertEquals(LevelState.OPEN, states.first())
         assertTrue(states.drop(1).all { it == LevelState.LOCKED })
-        assertEquals(CampaignMap.Lock.PassFirst(level("1-1")), map.lock(level("1-2")))
+        assertEquals(CampaignMap.Lock.PassFirst(level("1-1"), level("1-1")), map.lock(level("1-2")))
         assertNull(map.lock(level("1-1")))
     }
 
@@ -88,7 +88,7 @@ class ProgressTest {
         assertEquals(5, garden.starsNeeded)
         assertNull(garden.bossNeeded)
         assertNull(map.next, "nothing new to play: the player replays for stars")
-        assertEquals(CampaignMap.Lock.WorldClosed(garden), map.lock(level("2-1")))
+        assertEquals(CampaignMap.Lock.WorldClosed(garden, level("1-1"), forStars = true), map.lock(level("2-1")))
     }
 
     @Test

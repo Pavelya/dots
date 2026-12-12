@@ -285,19 +285,68 @@ class CampaignMap(val worlds: List<WorldStop>, val totalStars: Int, val chests: 
     fun stop(level: Level): LevelStop = worlds[level.world - 1].levels[level.number - 1]
 
     /**
-     * Why [level] is locked: the level to pass first, or the world that needs stars or its
-     * previous boss. Null when the level is not locked.
+     * The first passed level, in campaign order, with stars left to win. Null when every passed
+     * level has all its stars.
+     */
+    val starsLeft: Level? get() = worlds.firstNotNullOfOrNull { world ->
+        world.levels.firstOrNull { it.state == LevelState.PASSED && it.stars < Stars.MAX }?.level
+    }
+
+    /**
+     * Why [level] is locked, and the way there (docs/design/game-screens.md, "Lock notes"). Null
+     * when the level is not locked. A level in a locked world is locked by its world.
      */
     fun lock(level: Level): Lock? {
         if (stop(level).state != LevelState.LOCKED) return null
         val world = worlds[level.world - 1]
-        return if (world.isOpen) Lock.PassFirst(world.levels[level.number - 2].level) else Lock.WorldClosed(world)
+        return if (world.isOpen) passFirst(world, world.levels[level.number - 2].level) else lock(world)
     }
 
-    sealed interface Lock {
-        data class PassFirst(val level: Level) : Lock
+    /**
+     * Why a chest still ahead is locked, and the way there. Null once it is ready or opened. A
+     * chest in a locked world is locked by its world.
+     */
+    fun lock(chest: ChestStop): Lock? {
+        if (chest.state != ChestState.LOCKED) return null
+        val world = worlds[chest.chest.after.world - 1]
+        return if (world.isOpen) passFirst(world, chest.chest.after) else lock(world)
+    }
 
-        data class WorldClosed(val world: WorldStop) : Lock
+    /**
+     * Why [world] is locked, and the way there. Null when it is open. While the boss before it is
+     * not passed, the way is the [next] level; once it waits only for stars, or when no level is
+     * open, it is the first level with stars left to win ([starsLeft]). Null when no level of the
+     * campaign leads there.
+     */
+    fun lock(world: WorldStop): Lock.WorldClosed? {
+        if (world.isOpen) return null
+        val next = next?.takeIf { world.bossNeeded != null }
+        return if (next != null) Lock.WorldClosed(world, next, forStars = false) else Lock.WorldClosed(world, starsLeft, forStars = true)
+    }
+
+    /** In an open [world]: pass its next level, the first one open, up to [last]. */
+    private fun passFirst(world: WorldStop, last: Level): Lock.PassFirst =
+        Lock.PassFirst(world.levels.first { it.state == LevelState.OPEN }.level, last)
+
+    /** Why something on the map is locked, and the level that leads there. */
+    sealed interface Lock {
+        /** The level to play to get closer to the lock; null when no level of the campaign leads there. */
+        val way: Level?
+
+        /**
+         * A level or a chest in an open world: pass the levels from [way], the next one, to [last],
+         * the last before the lock. They are the same level when only one is left.
+         */
+        data class PassFirst(override val way: Level, val last: Level) : Lock
+
+        /**
+         * A locked [world], or a level or a chest in it. [forStars]: the [way] is a passed level to
+         * replay for stars, not the next level.
+         */
+        data class WorldClosed(val world: WorldStop, override val way: Level?, val forStars: Boolean) : Lock {
+            /** True when the world waits only for stars: the boss before it is passed. */
+            val starsOnly: Boolean get() = world.bossNeeded == null
+        }
     }
 
     /**

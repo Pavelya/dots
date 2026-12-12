@@ -85,4 +85,18 @@ class NoteMotionTest {
         assertEquals(0f, motion.up)
         assertTrue(motion.gone)
     }
+
+    @Test
+    fun `a lock note handing over to a card keeps the map dimmed as by one note`() {
+        for (scrim in listOf(0.4f, 0.55f)) {
+            assertEquals(1f, handingOver(0f, scrim), 1e-5f)
+            for (t in 0..300 step 10) {
+                val note = scrim * handingOver(t.toFloat(), scrim)
+                val card = scrim * NoteSlide.coming(t.toFloat())
+                // Two layers of black, one over the other.
+                assertEquals("at $t ms", scrim, 1f - (1f - note) * (1f - card), 1e-4f)
+            }
+            assertEquals(0f, handingOver(NoteSlide.IN, scrim), 1e-5f)
+        }
+    }
 }

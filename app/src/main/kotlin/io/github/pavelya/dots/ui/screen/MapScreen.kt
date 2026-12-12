@@ -5,6 +5,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -27,7 +28,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -87,13 +87,13 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
 import dots.campaign.CampaignMap
 import dots.campaign.Chest
 import dots.campaign.ChestState
@@ -162,12 +162,15 @@ data class Unlock(val level: Level, val starsBefore: Int, val stars: Int, val ne
  * view with its stars (top left), Settings (top right), Today's puzzle as a taped note, Shop, Stats
  * and Rules in the left margin, and 1 vs 1, the games outside the levels, as a taped note in the
  * bottom right corner. The map opens with the next level low on the screen, near the thumb and
- * above that note. A level opens its Level card; a locked level or world
- * says what opens it. There are no Play buttons on levels.
+ * above that note. A level opens its Level card. There are no Play buttons on levels.
  *
  * After every 10th level a chest sits on the path: closed with rays until it is opened, then open
- * and empty. A ready chest opens the Chest ([MapActions.onChest]); one still ahead says which level
- * opens it. The header shows the player's title beside the stars.
+ * and empty. A ready chest opens the Chest ([MapActions.onChest]). The header shows the player's
+ * title beside the stars.
+ *
+ * A locked level, a locked world's banner or a chest still ahead opens a lock note ([LockNote]):
+ * what opens it, and Go to the level that leads there, which opens that level's card with the map
+ * moved at once to show it. A world in [newWorlds], added by an update, has "new!" on its note.
  *
  * [map] is null while the progress is read. The map lies on the menu screens' squared paper; the
  * inks come from the theme ([MapStyle]). Today's puzzle shows the [streak] when there is one. A
@@ -203,10 +206,13 @@ fun MapScreen(
     onArrived: () -> Unit = {},
     calls: MapCalls = rememberMapCalls(),
     doodles: DoodleMoves = rememberDoodleMoves(),
+    newWorlds: Set<Int> = emptySet(),
 ) {
     val style = MapStyle.current
-    var lock by remember { mutableStateOf<CampaignMap.Lock?>(null) }
-    var lockedChest by remember { mutableStateOf<Chest?>(null) }
+    var shownLock by remember { mutableStateOf<ShownLock?>(null) }
+    // A level the map moves to at once, to show it above the card a lock note hands over to.
+    var bring by remember { mutableStateOf<Level?>(null) }
+    val worldNote = { lock: CampaignMap.Lock.WorldClosed -> Locked.OfWorld(lock, lock.world.world.number in newWorlds) }
     val shown = unlock?.takeIf { map != null }
     val clock = rememberTimeline(shown, shown?.length ?: 0f)
     val still = LocalReduceMotion.current
@@ -217,7 +223,7 @@ fun MapScreen(
     val under by rememberUpdatedState(covered)
     val arrived by rememberUpdatedState(onArrived)
     // A lock note over the map counts as a note: nothing nudges under it.
-    val noted by rememberUpdatedState(lock != null || lockedChest != null)
+    val noted by rememberUpdatedState(shownLock != null)
     LaunchedEffect(shown) {
         if (shown == null) return@LaunchedEffect
         snapshotFlow { clock.running || under }.first { !it }
@@ -225,93 +231,139 @@ fun MapScreen(
         done()
     }
     Box(Modifier.fillMaxSize().squaredPaper(Palette.current).touches(calls)) {
-        if (map != null) {
-            val rows = remember(map) { rows(map) }
-            // The list is drawn from the bottom up. One level below the start keeps it off the
-            // screen's edge; under a world's first level, that is the boss just passed, below the
-            // world's start and banner. The place the player scrolled to is kept until the start changes, for
-            // example when a level is passed and the next one is further up. (A key, not an input of
-            // rememberSaveable: a saved place is restored whatever the inputs say.)
-            val start = startRow(rows)
-            val first = belowStart(rows, start)
-            val state = key(first) { rememberLazyListState(initialFirstVisibleItemIndex = first) }
-            // The calls on arrival read what they point at from the path in view, in any world: the
-            // next level, and the lowest ready chest. After a passed level the unlock plays instead.
-            LaunchedEffect(arrival, shown == null) {
-                val coming = arrival ?: return@LaunchedEffect
-                if (shown == null) {
-                    snapshotFlow { !under && state.layoutInfo.visibleItemsInfo.isNotEmpty() }.first { it }
-                    val inView = state.layoutInfo.visibleItemsInfo.map { it.index }.sorted()
-                    val next = inView.any { (rows[it] as? MapRow.Stop)?.isNext == true }
-                    val chest = inView.firstOrNull { (rows[it] as? MapRow.ChestRow)?.chest?.state == ChestState.READY }?.let { rows[it].key }
-                    calls.arrive(ArrivalCalls(next, chest != null, coming.puzzle), chest, still)
-                }
-                arrived()
-            }
-            // The nudge: the count starts when the map is still (no note, unlock, call or scroll)
-            // and again at each touch; after the second nudge the map waits for a touch.
-            val hasNext = remember(rows) { rows.any { it is MapRow.Stop && it.isNext } }
-            LaunchedEffect(calls, still, hasNext, state, clock) {
-                if (still || !hasNext) return@LaunchedEffect
-                snapshotFlow { (under || noted || clock.running || calls.calling || state.isScrollInProgress) to calls.touches }
-                    .collectLatest { (busy, _) ->
-                        if (busy) return@collectLatest
-                        delay(MapNudge.STILL.toLong())
-                        calls.nudge()
-                        delay(MapNudge.AGAIN.toLong())
-                        calls.nudge()
+        // Under an open lock note, TalkBack reads only the note.
+        Box(Modifier.fillMaxSize().then(if (shownLock?.open == true) Modifier.clearAndSetSemantics { } else Modifier)) {
+            if (map != null) {
+                val rows = remember(map) { rows(map) }
+                // The list is drawn from the bottom up. One level below the start keeps it off the
+                // screen's edge; under a world's first level, that is the boss just passed, below the
+                // world's start and banner. The place the player scrolled to is kept until the start changes, for
+                // example when a level is passed and the next one is further up. (A key, not an input of
+                // rememberSaveable: a saved place is restored whatever the inputs say.)
+                val start = startRow(rows)
+                val first = belowStart(rows, start)
+                val state = key(first) { rememberLazyListState(initialFirstVisibleItemIndex = first) }
+                // The calls on arrival read what they point at from the path in view, in any world: the
+                // next level, and the lowest ready chest. After a passed level the unlock plays instead.
+                LaunchedEffect(arrival, shown == null) {
+                    val coming = arrival ?: return@LaunchedEffect
+                    if (shown == null) {
+                        snapshotFlow { !under && state.layoutInfo.visibleItemsInfo.isNotEmpty() }.first { it }
+                        val inView = state.layoutInfo.visibleItemsInfo.map { it.index }.sorted()
+                        val next = inView.any { (rows[it] as? MapRow.Stop)?.isNext == true }
+                        val chest = inView.firstOrNull { (rows[it] as? MapRow.ChestRow)?.chest?.state == ChestState.READY }?.let { rows[it].key }
+                        calls.arrive(ArrivalCalls(next, chest != null, coming.puzzle), chest, still)
                     }
-            }
-            // The doodles look at the path each time it is laid out: a light one wakes the first
-            // time all of it is in view below the header. Not during an unlock, which has the eye.
-            val density = LocalDensity.current
-            LaunchedEffect(doodles, state, clock, density) {
-                snapshotFlow { state.layoutInfo }
-                    .filter { it.visibleItemsInfo.isNotEmpty() }
-                    .collect { doodles.look(with(density) { HEADER_HEIGHT.toPx() }, clock.running, density) }
-            }
-            MapPath(
-                rows = rows,
-                state = state,
-                style = style,
-                calls = calls,
-                doodles = doodles,
-                motion = shown?.let { UnlockMotion(it, clock) },
-                onLevel = { stop -> map.lock(stop.level)?.let { lock = it } ?: actions.onLevel(stop.level) },
-                onLockedWorld = { lock = CampaignMap.Lock.WorldClosed(it) },
-                onChest = { chest -> if (chest.state == ChestState.READY) actions.onChest(chest.chest) else lockedChest = chest.chest },
-            )
-            // The header names the world of the next level while it is on the screen, otherwise the
-            // world in the middle of the screen; never a locked one, whose banner says what opens it.
-            val inView by remember(map, rows, state) {
-                derivedStateOf {
-                    val visible = state.layoutInfo.visibleItemsInfo
-                    val next = visible.firstOrNull { (rows[it.index] as? MapRow.Stop)?.isNext == true }
-                    var world = worldOf(rows, next?.index ?: visible.getOrNull(visible.size / 2)?.index ?: first)
-                    while (world > 1 && !map.worlds[world - 1].isOpen) world--
-                    world
+                    arrived()
                 }
+                // The nudge: the count starts when the map is still (no note, unlock, call or scroll)
+                // and again at each touch; after the second nudge the map waits for a touch.
+                val hasNext = remember(rows) { rows.any { it is MapRow.Stop && it.isNext } }
+                LaunchedEffect(calls, still, hasNext, state, clock) {
+                    if (still || !hasNext) return@LaunchedEffect
+                    snapshotFlow { (under || noted || clock.running || calls.calling || state.isScrollInProgress) to calls.touches }
+                        .collectLatest { (busy, _) ->
+                            if (busy) return@collectLatest
+                            delay(MapNudge.STILL.toLong())
+                            calls.nudge()
+                            delay(MapNudge.AGAIN.toLong())
+                            calls.nudge()
+                        }
+                }
+                // The doodles look at the path each time it is laid out: a light one wakes the first
+                // time all of it is in view below the header. Not during an unlock, which has the eye.
+                val density = LocalDensity.current
+                LaunchedEffect(doodles, state, clock, density) {
+                    snapshotFlow { state.layoutInfo }
+                        .filter { it.visibleItemsInfo.isNotEmpty() }
+                        .collect { doodles.look(with(density) { HEADER_HEIGHT.toPx() }, clock.running, density) }
+                }
+                MapPath(
+                    rows = rows,
+                    state = state,
+                    style = style,
+                    calls = calls,
+                    doodles = doodles,
+                    motion = shown?.let { UnlockMotion(it, clock) },
+                    onLevel = { stop ->
+                        when (val lock = map.lock(stop.level)) {
+                            null -> actions.onLevel(stop.level)
+                            is CampaignMap.Lock.PassFirst -> shownLock = ShownLock(Locked.OfLevel(stop.level, lock))
+                            is CampaignMap.Lock.WorldClosed -> shownLock = ShownLock(worldNote(lock))
+                        }
+                    },
+                    onLockedWorld = { world -> map.lock(world)?.let { shownLock = ShownLock(worldNote(it)) } },
+                    onChest = { chest ->
+                        when (val lock = map.lock(chest)) {
+                            null -> if (chest.state == ChestState.READY) actions.onChest(chest.chest)
+                            is CampaignMap.Lock.PassFirst -> shownLock = ShownLock(Locked.OfChest(chest.chest, lock))
+                            is CampaignMap.Lock.WorldClosed -> shownLock = ShownLock(worldNote(lock))
+                        }
+                    },
+                )
+                // A lock note's button: the map moves at once to show the level high on the screen, under
+                // the header and Today's puzzle, above the card that comes up.
+                LaunchedEffect(bring) {
+                    val level = bring ?: return@LaunchedEffect
+                    val index = rows.indexOfFirst { it is MapRow.Stop && it.stop.level.code == level.code }
+                    if (index >= 0) state.bringUp(index, (rows[index] as MapRow.Stop).height, density)
+                    bring = null
+                }
+                // The header names the world of the next level while it is on the screen, otherwise the
+                // world in the middle of the screen; never a locked one, whose banner says what opens it.
+                val inView by remember(map, rows, state) {
+                    derivedStateOf {
+                        val visible = state.layoutInfo.visibleItemsInfo
+                        val next = visible.firstOrNull { (rows[it.index] as? MapRow.Stop)?.isNext == true }
+                        var world = worldOf(rows, next?.index ?: visible.getOrNull(visible.size / 2)?.index ?: first)
+                        while (world > 1 && !map.worlds[world - 1].isOpen) world--
+                        world
+                    }
+                }
+                Header(map.worlds[inView - 1], map.title, style)
             }
-            Header(map.worlds[inView - 1], map.title, style)
+            TopIcon(
+                Doodles.SETTINGS, stringResource(R.string.home_settings), style, actions.onSettings,
+                Modifier.align(Alignment.TopEnd).padding(top = 26.dp, end = 6.dp),
+            )
+            DailyNote(style, streak, actions.onDaily, Modifier.align(Alignment.TopEnd).padding(top = 120.dp, end = 12.dp), lift = calls::lifting)
+            Column(
+                Modifier.align(Alignment.BottomStart).padding(start = 1.dp, bottom = 22.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                MarginIcon(Doodles.SHOP, stringResource(R.string.map_shop), style, actions.onShop, isNew = shopNew, newLabel = stringResource(R.string.map_shop_new))
+                MarginIcon(Doodles.STATS, stringResource(R.string.map_stats), style, actions.onStats)
+                MarginIcon(Doodles.HELP, stringResource(R.string.map_rules_icon), style, actions.onRules)
+            }
+            VsNote(style, actions.onPlay, Modifier.align(Alignment.BottomEnd).padding(end = 12.dp, bottom = 24.dp))
+            if (shown != null) Box(Modifier.fillMaxSize().pointerInput(clock) { detectTapGestures { clock.finish() } })
         }
-        TopIcon(
-            Doodles.SETTINGS, stringResource(R.string.home_settings), style, actions.onSettings,
-            Modifier.align(Alignment.TopEnd).padding(top = 26.dp, end = 6.dp),
-        )
-        DailyNote(style, streak, actions.onDaily, Modifier.align(Alignment.TopEnd).padding(top = 120.dp, end = 12.dp), lift = calls::lifting)
-        Column(
-            Modifier.align(Alignment.BottomStart).padding(start = 1.dp, bottom = 22.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            MarginIcon(Doodles.SHOP, stringResource(R.string.map_shop), style, actions.onShop, isNew = shopNew, newLabel = stringResource(R.string.map_shop_new))
-            MarginIcon(Doodles.STATS, stringResource(R.string.map_stats), style, actions.onStats)
-            MarginIcon(Doodles.HELP, stringResource(R.string.map_rules_icon), style, actions.onRules)
+        shownLock?.let { note ->
+            key(note) {
+                LockNote(
+                    note,
+                    onGo = { level ->
+                        bring = level
+                        actions.onLevel(level)
+                    },
+                    onGone = { if (shownLock === note) shownLock = null },
+                )
+            }
         }
-        VsNote(style, actions.onPlay, Modifier.align(Alignment.BottomEnd).padding(end = 12.dp, bottom = 24.dp))
-        if (shown != null) Box(Modifier.fillMaxSize().pointerInput(clock) { detectTapGestures { clock.finish() } })
     }
-    lock?.let { LockNote(it, onClose = { lock = null }) }
-    lockedChest?.let { ChestLockNote(it, onClose = { lockedChest = null }) }
+}
+
+/**
+ * Moves the map at once so that row [index], [height] tall, stands high on the screen: its top
+ * under the room the list keeps for the header and Today's puzzle, or as high as the path goes.
+ */
+private suspend fun LazyListState.bringUp(index: Int, height: Dp, density: Density) {
+    // The list is drawn from the bottom up: the row first stands at the foot, above the list's
+    // bottom room, and scrolling back moves it up.
+    scrollToItem(index)
+    val room = with(density) { (PATH_TOP + PATH_BOTTOM + height).toPx() }
+    val up = layoutInfo.viewportSize.height - room
+    if (up > 0f) scrollBy(-up)
 }
 
 /** The map's rows, from the bottom: each world's banner, then its levels; at the top, the end. */
@@ -376,6 +428,10 @@ private sealed interface MapRow {
 }
 
 internal val STOP_HEIGHT = 72.dp
+
+/** The room the path keeps above it for the header and Today's puzzle, and below it for the next level to open above 1 vs 1. */
+private val PATH_TOP = 184.dp
+private val PATH_BOTTOM = 84.dp
 
 /** The header's height over the top of the map; the path scrolls away under it. */
 private val HEADER_HEIGHT = 124.dp
@@ -501,7 +557,7 @@ private fun MapPath(
         state = state,
         reverseLayout = true,
         // Room for the header and the puzzle note above, and below for the next level to open above 1 vs 1.
-        contentPadding = PaddingValues(top = 184.dp, bottom = 84.dp),
+        contentPadding = PaddingValues(top = PATH_TOP, bottom = PATH_BOTTOM),
         modifier = Modifier
             .fillMaxSize()
             // When the unlock opens a world, its page turns in from the right.
@@ -734,7 +790,7 @@ private fun Banner(world: WorldStop, style: MapStyle, onLocked: () -> Unit) {
 
 /** What a locked world waits for: the previous boss, the stars, or both. */
 @Composable
-private fun lockLines(world: WorldStop): List<String> = buildList {
+internal fun lockLines(world: WorldStop): List<String> = buildList {
     world.bossNeeded?.let { add(stringResource(R.string.map_locked_boss, it.code, it.name)) }
     if (world.starsNeeded > 0) add(stringResource(R.string.map_locked_stars, world.world.starsToOpen, world.world.starsToOpen - world.starsNeeded))
 }
@@ -1158,7 +1214,7 @@ private fun Start(row: MapRow.Start, style: MapStyle, moves: DoodleMoves) {
 
 /** A place on the path at its own size ([PLACE_PX_PER_DP]), in the light or dark version. */
 @Composable
-private fun PlacePicture(picture: Picture, modifier: Modifier = Modifier) =
+internal fun PlacePicture(picture: Picture, modifier: Modifier = Modifier) =
     PlacePicture(ImageBitmap.imageResource(picture.of(GameTheme.isDark)), modifier)
 
 @Composable
@@ -1215,18 +1271,6 @@ private inline fun DrawScope.moved(move: DoodleMove?, t: Float, box: Rect, draw:
     }) { draw() }
 }
 
-/** A note over the map on what opens a chest still ahead. */
-@Composable
-private fun ChestLockNote(chest: Chest, onClose: () -> Unit) {
-    Dialog(onDismissRequest = onClose) {
-        Note {
-            Text(stringResource(R.string.map_locked_level_title), style = NoteText.title)
-            Text(stringResource(R.string.map_chest_locked, chest.after.code), style = MaterialTheme.typography.bodyLarge)
-            TextButton(onClick = onClose) { Text(stringResource(R.string.close)) }
-        }
-    }
-}
-
 /** The player's title as the app names it. */
 @Composable
 internal fun titleName(title: Title): String = stringResource(
@@ -1238,23 +1282,3 @@ internal fun titleName(title: Title): String = stringResource(
         Title.GRANDMASTER -> R.string.title_grandmaster
     },
 )
-
-/** A note over the map on why a level or world is locked. */
-@Composable
-private fun LockNote(lock: CampaignMap.Lock, onClose: () -> Unit) {
-    Dialog(onDismissRequest = onClose) {
-        Note {
-            when (lock) {
-                is CampaignMap.Lock.PassFirst -> {
-                    Text(stringResource(R.string.map_locked_level_title), style = NoteText.title)
-                    Text(stringResource(R.string.map_pass_first, lock.level.code), style = MaterialTheme.typography.bodyLarge)
-                }
-                is CampaignMap.Lock.WorldClosed -> {
-                    Text(stringResource(R.string.map_world, lock.world.world.number, lock.world.world.name), style = NoteText.title)
-                    for (line in lockLines(lock.world)) Text(line, style = MaterialTheme.typography.bodyLarge)
-                }
-            }
-            TextButton(onClick = onClose) { Text(stringResource(R.string.close)) }
-        }
-    }
-}
