@@ -4439,6 +4439,108 @@ WORLD_FRAMES = [
 ]
 
 
+# ------------------------------------------------------------ the lock notes ----
+# A tap on a locked level, a locked world's banner or a chest still ahead (D-53): a taped note at the bottom of the
+# dimmed map, as Pause is over the board (TapedNote: card paper, turned -1 degree, tape at the top). One note for all
+# three, centred: what was tapped as the map draws it, with a small padlock; where it is (the world) and what it is,
+# the head in Caveat in the locked ink; what opens it; and one big button to the level that leads there.
+LOCK = "M7.5 11V8a4.5 4.5 0 0 1 9 0v3 M5 11h14v10H5z M12 15v2.5"
+LOCK_SIDE, LOCK_FOOT = 24, 32  # the note's margins: each side, and below it
+
+
+def padlock(t, size, badge=False):
+    """The lock doodle in Graphite; as a badge, on a round patch of the note's paper."""
+    pic = icon(LOCK, t["graphite"], size, 1.8)
+    if not badge:
+        return pic
+    return (f'<span aria-hidden="true" style="position: absolute; right: -10px; bottom: -6px; width: {size + 6}px; '
+            f'height: {size + 6}px; border-radius: 50%; background: {t["card"]}; display: flex; align-items: center; '
+            f'justify-content: center">{pic}</span>')
+
+
+def lock_mark(t, kind, level=None):
+    """What was tapped, drawn as on the map: a locked level's dashed stop with its number, the closed chest, or for a
+    world the padlock alone."""
+    if kind == "world":
+        return f'<div aria-hidden="true" style="height: 44px; display: flex; align-items: center">{padlock(t, 40)}</div>'
+    if kind == "chest":
+        data = app_picture_file(t, "map_world_1_places_chest")
+        pw, ph = int.from_bytes(data[16:20], "big"), int.from_bytes(data[20:24], "big")
+        w = pw / PLACE_PX_PER_DP
+        src = "data:image/png;base64," + base64.b64encode(data).decode()
+        inner = f'<img alt="" src="{src}" style="display: block; width: {f(w)}px; height: {f(w * ph / pw)}px">'
+    else:
+        ring = svg(44, 44, el("circle", cx=22, cy=22, r=21, fill=t["card"], stroke=t["graphite"], stroke_width=2,
+                              stroke_dasharray="5 4"), style="position: absolute; left: 0; top: 0")
+        inner = (f'<div style="position: relative; width: 44px; height: 44px; display: flex; align-items: center; '
+                 f'justify-content: center; font-size: 16px; font-weight: 700; color: {t["graphite"]}">'
+                 f'{ring}<span style="position: relative">{level}</span></div>')
+    return (f'<div aria-hidden="true" style="position: relative; margin-right: 6px">{inner}'
+            f'{padlock(t, 18, badge=True)}</div>')
+
+
+def lock_note(t, kind, label, head, lines, button, talkback, mark=None, new=False):
+    """The note. label is where (the world), head what is locked, lines what opens it, button the way there; new
+    writes "new!" beside a world an update added. talkback is what TalkBack reads for the note's words."""
+    new_mark = (f'<span aria-hidden="true" style="{HAND24}; color: {t["red"]}; white-space: nowrap; '
+                f'transform: translateY(-4px) rotate(-6deg)">new!</span>') if new else ""
+    words = "".join(f'<div style="{BODY}; color: {t["pencil"]}; text-wrap: balance">{ln}</div>' for ln in lines)
+    width = W - 2 * LOCK_SIDE
+    return (f'<div role="dialog" aria-modal="true" aria-label="{talkback}" style="position: absolute; '
+            f'left: {LOCK_SIDE}px; right: {LOCK_SIDE}px; bottom: {LOCK_FOOT}px; box-sizing: border-box; '
+            f'padding: 18px 16px 16px; display: flex; flex-direction: column; align-items: center; gap: 10px; '
+            f'text-align: center; font-family: Nunito, system-ui, sans-serif; {note_style(t, -1)}">'
+            f'{tape(t, width / 2 - 32, -9, 64, 3, 18)}{lock_mark(t, kind, mark)}'
+            f'<div><div style="{LABEL}; color: {t["graphite"]}">{label}</div>'
+            f'<div style="display: flex; align-items: baseline; justify-content: center; gap: 8px">'
+            f'<span style="{HEADLINE}; font-weight: 700; color: {t["graphite"]}">{head}</span>{new_mark}</div></div>'
+            f'<div>{words}</div><div style="width: 100%; margin-top: 6px">{main_button(t, button, icon_d=ICONS["next"])}</div></div>')
+
+
+def lock_scrim(t):
+    return f'<div aria-hidden="true" style="position: absolute; inset: 0; background: {t["scrim"]}"></div>'
+
+
+# The words of each note, as the frames show them, and what TalkBack reads for them (game-screens.md, "Lock notes").
+LOCK_NOTES = {
+    "level": dict(kind="level", mark=12, label="World 1", head="Level 12",
+                  lines=("Pass levels 1-7 to 1-11 to open it.",), button="Go to level 1-7",
+                  talkback="World 1, level 12, locked. Pass levels 1-7 to 1-11 to open it."),
+    "chest": dict(kind="chest", label="World 1", head="Chest",
+                  lines=("Pass levels 1-7 to 1-10 to open it.",), button="Go to level 1-7",
+                  talkback="World 1, chest, locked. Pass levels 1-7 to 1-10 to open it."),
+    "world": dict(kind="world", label="World 4", head="Sea",
+                  lines=("Opens when you pass level 3-20, Comet.", "Stars needed: 75. You have 52."),
+                  button="Go to level 3-20",
+                  talkback="World 4, Sea, locked. Opens when you pass level 3-20, Comet. Stars needed: 75. You have 52."),
+    "world-new": dict(kind="world", label="World 4", head="Sea", new=True,
+                      lines=("Stars needed: 75. You have 68.", "Level 1-4 has stars left to win."),
+                      button="Go to level 1-4",
+                      talkback="World 4, Sea, new, locked. Stars needed: 75. You have 68. Level 1-4 has stars left to win."),
+}
+
+
+def lock_frame(t, uid, key):
+    """The map dimmed under a lock note: World 1's map for a level and the chest, with 1-7 next; for a world, the map
+    as the app lays it out at World 4's locked banner, after World 3's boss (still next, or passed)."""
+    n = LOCK_NOTES[key]
+    note = lock_scrim(t) + lock_note(t, n["kind"], n["label"], n["head"], n["lines"], n["button"], n["talkback"],
+                                     mark=n.get("mark"), new=n.get("new", False))
+    if key == "world":
+        return world_map(t, uid, header="old", boss="next", locked=n["lines"], extra=note)
+    if key == "world-new":
+        return world_map(t, uid, header="old", locked=n["lines"][:1], new=1.0, extra=note)
+    return map_frame(t, uid, note)
+
+
+LOCK_FRAMES = [  # file stem, canvas name, title, key
+    ("lock-level", "LockLevel", "A locked level: its note over the dimmed map", "level"),
+    ("lock-chest", "LockChest", "A chest still ahead: its note over the dimmed map", "chest"),
+    ("lock-world", "LockWorld", "A locked world: the boss and the stars it waits for", "world"),
+    ("lock-world-new", "LockWorldNew", "A locked world an update added: new!, and the stars it waits for", "world-new"),
+]
+
+
 def jobs(only=None):
     """Every frame to draw: (file stem, canvas file name, title, drawer, size, theme colours, uid)."""
     out = []
@@ -4559,6 +4661,11 @@ def jobs(only=None):
             for version, t in THEMES.items():
                 out.append((f"{stem}-{version}", name + ("" if version == "light" else "Dark"), f"{title}, {version}",
                             draw, (W, H), t, f"{name}{version[0]}"))
+    if only in (None, "lock"):
+        for stem, name, title, key in LOCK_FRAMES:
+            for version, t in THEMES.items():
+                out.append((f"{stem}-{version}", name + ("" if version == "light" else "Dark"), f"{title}, {version}",
+                            lambda t, u, key=key: lock_frame(t, u, key), (W, H), t, f"{name}{version[0]}"))
     return out
 
 

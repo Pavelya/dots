@@ -363,6 +363,22 @@ the note never arrives with a card. It waits until the card has gone and the map
 | **The note arriving.** 150 ms into its 300 ms (ease out, 84% of the way): 2 dp above its place, at 101% of its size and 84% opaque. | <img src="update-arrive-light.png" width="180" alt="Light: the update note halfway through pressing onto the map"> | <img src="update-arrive-dark.png" width="180" alt="Dark: the update note arriving"> |
 | **Option not chosen: a card.** The same words on a card at the bottom over the dimmed map, as the Level card. It covers level 7 and stops play for news the player may ignore. | <img src="update-card-light.png" width="180" alt="Light: the update note as a card over the dimmed map, covering level 7"> | <img src="update-card-dark.png" width="180" alt="Dark: the update note as a card over the dimmed map"> |
 
+## Lock notes
+
+What a tap on something locked on the map says: a locked level, a locked world's banner, or a chest
+still ahead ([game-screens.md, "Lock notes"](../game-screens.md#lock-notes)). One taped note for all
+three, at the bottom of the dimmed map, 24 dp from each side and 32 dp from the bottom: Pause's look,
+the card paper turned −1° with tape at the top. Centred: what was tapped with a small padlock, the
+world, what is locked in Caveat, what opens it, and Go to the level that leads there. On the canvas
+they sit after the `licences-*` frames.
+
+| Frame | Light | Dark |
+| --- | --- | --- |
+| **A locked level.** World 1's map with level 7 next; the player tapped level 12. Its dashed stop with the padlock, "World 1", "Level 12", "Pass levels 1-7 to 1-11 to open it.", Go to level 1-7. | <img src="lock-level-light.png" width="180" alt="Light: the lock note of level 12 over the dimmed map, Go to level 1-7"> | <img src="lock-level-dark.png" width="180" alt="Dark: the lock note of level 12"> |
+| **A chest still ahead.** The same map; the player tapped the chest after level 10. The closed chest picture with the padlock, "Chest", "Pass levels 1-7 to 1-10 to open it.", Go to level 1-7. | <img src="lock-chest-light.png" width="180" alt="Light: the lock note of the chest after level 10"> | <img src="lock-chest-dark.png" width="180" alt="Dark: the lock note of the chest"> |
+| **A locked world.** The map as the app lays it out at World 4's locked banner, World 3's boss still next. The padlock, "World 4", "Sea", the banner's two lines, the boss and the stars, and Go to level 3-20. | <img src="lock-world-light.png" width="180" alt="Light: the lock note of World 4, Sea: pass 3-20, Comet, and 75 stars"> | <img src="lock-world-dark.png" width="180" alt="Dark: the lock note of World 4"> |
+| **A locked world an update added.** World 3's boss passed, only stars missing: "new!" beside "Sea", as on the banner, the stars line, "Level 1-4 has stars left to win.", Go to level 1-4. | <img src="lock-world-new-light.png" width="180" alt="Light: the lock note of World 4 with new!, the stars, and Go to level 1-4"> | <img src="lock-world-new-dark.png" width="180" alt="Dark: the lock note of World 4 added by an update"> |
+
 ## The Licences page's notices
 
 Settings > Credits and licences > Open-source licences, below the libraries and the licence texts
@@ -561,11 +577,12 @@ python3 docs/design/canvas/draw.py --only sharp         # Neon arcade beside the
 python3 docs/design/canvas/draw.py --only world         # a world opens: its title, and "new!"
 python3 docs/design/canvas/draw.py --only update        # the note that says a new version is ready
 python3 docs/design/canvas/draw.py --only licences      # the Licences page's notices from the libraries
+python3 docs/design/canvas/draw.py --only lock          # the lock notes of a level, a chest and a world
 ```
 
 It needs Python 3, Google Chrome and a network connection (the fonts come from Google Fonts). The
 `fit-*`, `count-*`, `stars-*`, `level-note-*`, `pearls-*` and `wide-*` frames take their faces from the app's pictures in `app/src/main/res/drawable-nodpi/`,
-and the `world-*` frames the map pictures, placed where the app's
+and the `world-*` and `lock-*` frames the map pictures, placed where the app's
 [`MapPage.kt`](../../../app/src/main/kotlin/io/github/pavelya/dots/ui/screen/MapPage.kt) puts them. The
 canvas does not take pictures written into a page, so before those canvas files go up, each
 face or picture is uploaded to the canvas and its `data:` address in the file is replaced by the upload's
