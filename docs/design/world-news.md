@@ -242,7 +242,7 @@ written. "<name>" stands for it.
 | --- | --- | --- |
 | 1 and 2 | "World 5, <name>, is open!" (`result_world_open`) | On Result, as today. The map does not say it again: the title note has no words of its own for TalkBack. |
 | 3a | "World 5, <name>, is open!", the same string | Once, as the title writes in, after whatever TalkBack is reading. No Result has said it. |
-| 3b | "World 5, <name>, new, locked. Stars needed: 100. You have 92." | When the player reaches the banner, a button that opens the lock note. No announcement: nothing has opened. |
+| 3b | "World 5, <name>, new, locked. Stars needed: 100. You have 92." | When the player reaches the banner, a button that opens the lock note ([game-screens.md, "Lock notes"](game-screens.md#lock-notes)). No announcement: nothing has opened. |
 | Every case, after | "World 5, <name>, Apprentice, 0 of 60 stars" | The header, a heading, when the player reaches it, as for any world. |
 
 With animations removed, case 3a's words are read at once, with the sound. The frames are on the

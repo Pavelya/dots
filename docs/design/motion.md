@@ -584,9 +584,14 @@ These have no GIF. The canvas frame "Game: the level opens" shows the opening.
 
 - **Level opening.** The mission note sits big over the board for 1200 ms, then shrinks into its
   corner in 300 ms (ease in-out). A tap ends it at once and counts as a tap.
-- **Notes and cards** over the map or the board (Level card, Pause, Result, Chest, Today's
-  puzzle, 1 vs 1, the booster preview): they slide up from below in 300 ms (ease out) while
+- **Notes and cards** over the map or the board (Level card, Pause, Result, Chest, a lock note,
+  Today's puzzle, 1 vs 1, the booster preview): they slide up from below in 300 ms (ease out) while
   the background dims; they leave by sliding down in 200 ms (ease in). Their buttons work at once.
+- **A lock note's button** ([game-screens.md, "Lock notes"](game-screens.md#lock-notes)) hands
+  over to the Level card: the lock note slides down in 200 ms (ease in) as the card slides up in
+  300 ms (ease out), both starting at the tap, and the map stays dimmed between them. Behind them
+  the map moves at once to put the level in view. With animations removed the card replaces the
+  note at once. No sound.
 - **The update note** ([game-screens.md, "The update note"](game-screens.md#the-update-note)) is
   pinned to the map, not laid over it, so it does not slide up or dim the map. It is pressed onto
   the page: in 300 ms (ease out) it comes down from 12 dp higher and from 104% of its size to its

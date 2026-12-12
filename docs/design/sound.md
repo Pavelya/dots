@@ -137,6 +137,7 @@ These moments have no sound on purpose:
 | The computer's count, at every number | Its own dot sound marks each of its turns. The count is for the player to read, not a warning, so `sfx_dots_low` is for the player's count only. |
 | The out-of-dots note, and the tool bar leaving for it | The computer's last dots start a second later, each with its own sound. A sound for the note would crowd the player's last dot and the computer's first. |
 | A tap where a dot cannot go | The tap simply does nothing; a buzz would scold. |
+| A tap on a locked level, world or chest, and its lock note | The note answers the tap in words; a buzz would scold, as on the board. |
 | The level opening | The level's music starting is enough. |
 | The booster count dropping | The booster's own sound covers it. |
 | Stop's note, its circles, the "stopped" chip and the collector's row | The stop's own sound marks the change. |

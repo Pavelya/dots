@@ -783,6 +783,68 @@ needs locking.
 - **Reach.** Every booster, Stop and Done is at least 48 x 48 dp and in the lower two thirds of the
   screen.
 
+### Lock notes
+
+A tap on something locked on the map answers with a note: a locked level, a locked world's banner,
+or a chest still ahead. The note says what is locked, what opens it, and takes the player to the
+level that leads there.
+
+**One note for all three.** A taped note at the bottom of the map, which dims behind it, as it does
+behind the Chest and the Level card. It has Pause's look: the card paper, turned −1°, a strip of
+tape at the top, 24 dp from each side and 32 dp from the bottom. Its parts are centred, top to
+bottom:
+
+| Part | A locked level | A chest still ahead | A locked world |
+| --- | --- | --- | --- |
+| The mark: what was tapped, as the map draws it, with a small padlock at its foot | The level's dashed stop with its number | The closed chest picture | The padlock alone, 40 dp |
+| Label, 14 sp bold, Graphite | World 1 | World 1 | World 4 |
+| Head, Caveat 28 sp bold, Graphite (the locked world's ink on its banner) | Level 12 | Chest | Sea, and "new!" in red beside it while the banner shows it ([world-news.md](world-news.md#the-way-pinfold-does-it), case 3b) |
+| Lines, 16 sp, Pencil | Pass level 1-7 to open it. *Or, for a level further on:* Pass levels 1-7 to 1-11 to open it. | Pass level 1-10 to open it. *Or:* Pass levels 1-7 to 1-10 to open it. | The banner's lines: Opens when you pass level 3-20, Comet. Stars needed: 75. You have 52. *When only stars are missing, one more line:* Level 1-4 has stars left to win. |
+| The big button, with an arrow | Go to level 1-7 | Go to level 1-7 | Go to level 3-20, *or* Go to level 1-4 |
+
+**The way there.** Each note names one level, the one to play to get closer to the lock:
+
+- **A locked level or a chest:** the next level, the one circled "next!". The line runs from it to
+  the last level before the lock: "Pass level 1-7" when that is one level, "Pass levels 1-7 to
+  1-11" when it is more. A locked level in a locked world gets the world's note.
+- **A locked world that still waits for levels:** the next level. The lines are the banner's: the
+  boss to pass and the stars.
+- **A locked world that waits only for stars:** the first passed level, in campaign order, with
+  fewer than three stars. A third line names it.
+- **No such level** (no level of today's campaign leads here): the button says OK and closes the note.
+
+**The button** opens that level's Level card, as a tap on its stop does. The lock note slides down
+as the card slides up, the map stays dimmed, and behind them it moves at once to put the level in
+view above the card. Closing the card leaves the map there.
+
+**What closes it.** A tap on the dimmed map around it, or Back. That tap only closes the note: it
+does not open what is under it. There is no close icon, as on the Chest.
+
+**Its look in other themes.** Notebook's in every board theme, as the map is (decision 0028). The
+dark version takes the dark paper and inks.
+
+**Motion and sound.** It comes and goes as every note over the map: up from below in 300 ms (ease
+out) while the map dims, down in 200 ms (ease in). With animations removed it appears and goes at
+once. A tap on a locked stop plays no sound and no vibration
+([motion.md](motion.md#level-opening-notes-and-cards), [sound.md](sound.md#deliberate-silences)).
+
+**TalkBack.** The locked level, banner and chest are buttons, read as today ("Level 1-12,
+locked"; "Chest after level 1-10, locked"; a world as its banner reads). When the note opens,
+TalkBack moves to it. It reads the label, the head, "locked" for the padlock, and the lines as one
+item, then the button, then the dimmed map as "Close":
+
+| Note | What TalkBack reads |
+| --- | --- |
+| A locked level | "World 1, level 12, locked. Pass levels 1-7 to 1-11 to open it." Then "Go to level 1-7". |
+| A chest still ahead | "World 1, chest, locked. Pass levels 1-7 to 1-10 to open it." Then "Go to level 1-7". |
+| A locked world | "World 4, Sea, locked. Opens when you pass level 3-20, Comet. Stars needed: 75. You have 52." Then "Go to level 3-20". |
+| A locked world an update added | "World 4, Sea, new, locked. Stars needed: 75. You have 68. Level 1-4 has stars left to win." Then "Go to level 1-4". |
+
+**On a small phone** the note keeps its margins. With a world's three lines it is about 300 dp
+tall, so it fits a 320 x 568 phone.
+
+The frames are on the canvas ([canvas README, "Lock notes"](canvas/README.md#lock-notes)).
+
 ### The update note
 
 A new version reaches the player in two steps (A-34's flexible update):
@@ -898,6 +960,7 @@ mark where art goes; the art itself comes later (D-07 and phase 5).
 | Map (home) | The world's path through a doodled landscape. Finished stops with stars, the next stop circled twice and marked "next", near the thumb; tapping it opens its card. The boss fortress, a chest every 10 levels. Today's puzzle as a sticky note at the top and 1 vs 1, games outside the levels, as a sticky note in the bottom right corner (see [1 vs 1](#1-vs-1-games-outside-the-levels)). Small labelled icons: Shop, Stats, How to play; Settings. The player's title and stars. | P01, P06, P07, P03, P08; mood boards 4 and 7 |
 | Map: a world opens | After the last star needed, or on the first map after an update that adds a world: the next world's page turns, its title is written over it and shrinks into the header, and the path continues. A world from an update that still needs stars gets "new!" beside its name ([world-news.md](world-news.md)). The title is "World 4" in 21 sp and the name in 60 sp on a taped note over the middle of the new page, shrinking by 2/3 into the header's 14 and 40 sp. A 20-letter name takes two lines on the note, and one line of smaller type in the header (29 sp, never under 28). Frames `world-*`, light and dark ([canvas README](canvas/README.md#a-world-opens)). | P02, P06; Monument Valley's chapter titles |
 | Level card | A page torn from the notebook, over the map: the mission in one line, the board picture, the opponent's face and head start (and its dots, where it has more than the player), the boosters allowed with how many are left for the level (a used one never comes back, decision 0040; tap one to see what it does; one or two sit beside the board picture, three to five share one row under it), the star targets. One button: Start. | U01, P04 |
+| Lock note | A tap on a locked level, a locked world's banner or a chest still ahead: a taped note at the bottom of the dimmed map with what is locked, what opens it, and Go to the level that leads there (see [Lock notes](#lock-notes)). Frames `lock-*`. | — |
 | Boss card | The level card with the boss's name, face and rule as a banner. | U01, M07 |
 | Chest | Every 10 levels: one or two rewards, each a booster the next levels allow. Pick one of two, or keep the only one. | U04 |
 | 1 vs 1 | A small sheet from the map: against the computer, or with a friend on one phone. A card opens its mode's setup, board and length, with Start, or its saved game with Resume (see [1 vs 1: who plays, then the board](#1-vs-1-who-plays-then-the-board)). | U05, U07, U09, U10, U12, U13 |
