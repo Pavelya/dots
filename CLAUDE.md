@@ -40,8 +40,11 @@ Needs JDK 21 and, for `app`, the Android SDK. The Gradle wrapper fetches everyth
 ./gradlew --continue :engine:test :cli:test :cli:installDist :app:verifyRoborazziDebug :app:lintDebug :app:assembleDebug
 ```
 
-CI also builds the shrunk release bundle (`./gradlew :app:bundleRelease`) in a second job. Lint treats warnings as errors. If a change alters what the app draws, record new screenshots,
-look at them, and commit them with the change.
+CI also builds the shrunk release bundle (`./gradlew :app:bundleRelease`) in a second job, and in
+a third checks that `docs/series/inventory.md` names every part (`sh docs/series/check_inventory.sh`):
+a new source file, script, doc folder or decision record needs its row there. Lint treats warnings
+as errors. If a change alters what the app draws, record new screenshots, look at them, and commit
+them with the change.
 
 **Recording screenshots** (decision 0021). The committed screenshots come from CI, which runs
 Linux; a Mac may draw them slightly differently, so the local `recordRoborazziDebug` is only for a
