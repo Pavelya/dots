@@ -15,6 +15,8 @@ This page has:
 - [Privacy](#privacy): the privacy policy page, what the store build sends, and the Data safety
   answers.
 - [Terms](#terms): the terms of service page, and where its link goes.
+- [Before production](#before-production): the last check before a build goes to production:
+  Google Play's rules, security, and what should not ship, answered for the build checked.
 - [The money setup](#the-money-setup): **start here for anything about money.** How the money
   reaches you, every console step for the Shop, the ads, payouts, taxes and the store forms, in
   order, with what is set up and what is left.
@@ -386,6 +388,173 @@ or Checker Framework, has an address `Credits.licenceAddresses` doesn't know, or
 or zlib notice without its copyright line. When a library update makes it fail, add the address
 or a text in `Credits`, as its message says.
 
+## Before production
+
+The last check before a build goes to production: Google Play's rules, security, and what should
+not ship. Run it on the commit that goes to production, once no other change to the app is left.
+Run part 1 a first time during the closed test too, so a rejection reason turns up early. A
+finding that would get the game rejected, or that is a security problem, gets its own card in
+R-07's "Depends on"; anything smaller is fixed in the same pull request or gets a card below the
+launch line.
+
+**How to run it.**
+
+1. Read Google's pages in [Sources](#sources), and note in the table what changed since the date
+   there. Google's list of announcements is the quickest way to see what changed.
+2. Build the store bundle of the commit: Actions > "store release" > Run workflow on its branch
+   (a dry run, [Make a release](#make-a-release)). Download it:
+
+   ```sh
+   gh run download <run-id> -D ../bundle
+   ```
+
+3. Search it. The `.aab` is a zip file; `base/dex/classes.dex` is the code, `base/resources.pb`
+   the texts, and the R8 mapping file (`app/build/outputs/mapping/release/mapping.txt` in the
+   download) lists every class that is left. Each of these must print 0:
+
+   ```sh
+   cd ../bundle && mkdir aab && cd aab && unzip -q ../*/pinfold-*.aab
+   ```
+
+   ```sh
+   for s in ca-app-pub-3940256099942544 "Developer menu" "Ads as in the EU" "In such a state" "Debug build" "Test log" "A year ahead" "A stand-in"; do echo "$s: $(grep -c -a -F "$s" base/dex/classes.dex) $(grep -c -a -F "$s" base/resources.pb)"; done
+   ```
+
+   ```sh
+   grep -E "^io\.github\.pavelya\.dots\.[^ ]*(Developer|Fake|StandIn)[^ ]* -> " ../*/app/build/outputs/mapping/release/mapping.txt | wc -l
+   ```
+
+   The mapping file also names `DeveloperScreen` under `ComposeStackTrace`: that is Compose's
+   table of source names for crash reports, not code, and it never reaches phones.
+4. Fill in the right-hand column of each table for the build, and tick the owner's checks at the
+   end as they are done.
+
+**The build checked:** the commit of R-13's pull request, to be tagged `v0.9.13` for the closed
+track, so the build that goes to production is one the testers played. Its bundle came from a dry
+run of "store release" on that branch (run 49147941319, version 0.0.13 as dry runs use), on 13 December 2026.
+
+### 1. Why games like ours get rejected
+
+**What changed in Google's rules in the last year** (announcements of 9 December 2025 to
+9 December 2026, read 13 December 2026):
+
+- **New for every game: memory limits** (9 December 2026). From 15 February 2027, Android vitals
+  measures memory in use (the 90th percentile over 7 days, from Android 16 phones). A game above
+  the limit can lose visibility or have new installs paused. For games the limit is 2.25 GB in the
+  foreground on a 4 GB phone, and 200 MB of pictures in the background. Pinfold is far below
+  that, but it can only be read once players have it: R-08 checks Android vitals > Memory each
+  month after the launch. The same requirement asks games with more than 50 MB of code to shrink
+  it; Pinfold's code is 8.5 MB and R8 shrinks it.
+- **Trader status** must be declared in Play Console (November 2026): done, as a trader
+  ([Your public details](#your-public-details-and-trader-status)).
+- **Japan's payment law** (29 October 2026): a developer who sells to players in Japan, from
+  anywhere, authorises Google as its payment collection agent, in Payments Center, by
+  1 December 2026; otherwise Google holds every payout, in every country, until it is done. The
+  Shop sells in Japan, so this is an owner check below.
+- **Android developer verification** (by 30 September 2026): Pinfold is registered.
+- **Target API 36** for new apps and updates since 31 August 2026: the game targets 37.
+- **Unrated apps are not allowed** (July 2026): Pinfold has its IARC rating (R-04).
+- **Not for Pinfold:** anonymous chat aimed at children, contacts, location, SMS and call log,
+  local network and geofencing permissions, account transfer, AppFunctions, subscriptions,
+  alternative billing and external links in the US, personal loans, crypto, and government seals
+  in listings. The game uses none of them.
+- **No change** to the ads, Families, Data safety or User Data policies in that time.
+
+| Check | This build |
+| --- | --- |
+| **Target audience and Families.** The age groups in Play Console match the content and the ads. A group under 13 brings the Families policy: Families-certified ad SDKs only, child-directed ads, no IDs. The listing must not look made for children. | Audience 13–15, 16–17, 18 and over (decisions 0005 and 0041), so the Families policy doesn't apply: it applies when "one of the target audiences for your app is children". Google notes 13–15 may count as children in some countries; the game's answer is decision 0044 (in US states with age laws, under 13 sees no ads and sends no Analytics). AdMob's ads are rated PG at most, and the game sends no advertising ID. |
+| **Ads.** Rewarded ads only when the player chooses one, with the reward named first. No ad at the start of a level or as a surprise. "Contains ads" declared. Ad content fits the audience. Store builds use the real ad unit, debug builds Google's test unit. | Rewarded ads only, opted into from two places (Result of a failed level from World 2, a chest), each naming its booster; Google's policy on unexpected ads "does not apply to rewarded ads which are explicitly opted-in". No interstitial or banner. "Contains ads": yes. Maximum ad content rating PG. The store bundle holds only the unit `…/6766356268`; Google's test publisher `ca-app-pub-3940256099942544` is not in it (bundle search). |
+| **In-app purchases.** Google Play Billing only. Purchases acknowledged (Google refunds those not acknowledged within 3 days). Prices from Google Play. Restore works. Random paid items show their odds. | Billing 9.1 only (`PlayBilling`). Every purchase is acknowledged as soon as Google Play reports it paid, and one that fails is tried again on the next refresh (`PlayStore.acknowledge`). Prices are Google Play's `formattedPrice`. Pending purchases wait for payment. Restore purchases answers the player (A-50). No random paid items: chests are free and give boosters only (decision 0027), so no odds are needed. |
+| **Data safety and privacy policy.** The answers match what Crashlytics, Analytics, AdMob and the consent form collect at the versions that ship. The policy link works in Play Console and inside the game. Consent where the law asks for it. | No library was added since R-12; [Privacy](#privacy) and `PrivacyPolicyTest` cover the store build's libraries. The policy opens from Settings > Privacy and is set in App content (User Data policy: a link "in the designated field within Play Console, and … within the app itself"). Google's consent form opens first in the EU, the EEA and the UK, and Analytics collects nothing before its answer. No accounts, so no account deletion is needed. |
+| **Store listing.** No other game's trademark. Screenshots and video show the real game. No "#1", "best" or ratings claims, no keyword lists, no misleading icon. Within Play's limits. | `docs/store/README.md`: name "Pinfold" (7 of 30 characters), short description 75 of 80, no ranking, price or pressure words, "dots" only for the pieces (decision 0010). Screenshots are the app's own screens from the tests; the video is recorded from real games (R-15). |
+| **Broken or unfinished features.** Every button does something. No "coming soon" or stand-in screen can be reached. No dead links. No crashes in the pre-launch report. | The O-02 stand-in screens (Leaderboards and achievements, the Play Games backup) are removed with their routes and texts (decision 0047); the bundle holds none of their text. Before 1 January 2027 Today's puzzle says "The first puzzle comes on 1 January 2027", while the listing says "A puzzle every day": the feature works and says when it starts, so the risk is low, and it is gone once review falls in 2027. The puzzles run out on 1 January 2028 unless G-54 ships 2028's. Pre-launch report: owner's check. |
+| **Declarations.** Content rating, ads, app access (no login), news, health, financial features and government apps match the game. | The answers in [App content: the short answers](#app-content-the-short-answers) still hold; nothing in the game changed them. Owner's check in Play Console. |
+| **Technical requirements.** Target API meets the rule. Native libraries support 16 KB pages. No outdated or unsafe SDK version. | Target 37, minimum 24. The bundle's two androidx native libraries (`libandroidx.graphics.path.so`, `libdatastore_shared_counter.so`, four ABIs each) have every LOAD segment aligned to 16 KB; the bundle stores them uncompressed with 16 KB page alignment, and in the APKs bundletool makes from it each starts on a 16 KB boundary (what `zipalign -c -P 16` checks). Google enforces this for updates from 1 February 2027. Dependabot keeps the libraries current (Billing 9.1, Ads 25.5, UMP 4.0, Firebase BoM 35.2) and shows no security alert; Play's SDK Index warnings: owner's check. |
+| **Account.** Identity and contact details verified, trader status matches the terms page, the support email works. | Identity verified (R-01), trader with the terms link (R-09), developer verification registered. Support email: owner's check. |
+
+### 2. Security
+
+| Check | This build |
+| --- | --- |
+| **The store build is not debuggable and is shrunk.** | The bundle's manifest has no `debuggable` or `testOnly`; R8 and resource shrinking are on for release (`app/build.gradle.kts`). |
+| **No debug-only code it can reach:** the developer menu, `FakeAge`, the debug build's "every item offered" (decision 0029), fake stores and fake ads. | All of it sits behind `debugBuild`, which is `BuildConfig.DEBUG`, false in store builds; R8 sees it never changes there and removes the code behind it. Bundle search: no class `DeveloperScreen`, `FakeAge` or `StandIn` in the mapping, and none of the developer menu's texts ("Developer menu", "Ads as in the EU", "In such a state", "A year ahead", "Test log", "Debug build") in the code or the resources. Fake stores and fake ads exist only in `app/src/test`. `NoStore` and `NoAds` ship on purpose: they are what a phone without Google Play gets. |
+| **No secrets in the repository or its history.** | `gitleaks git --log-opts=--all` (gitleaks 8.30.1, 305 commits of every branch, 13 December 2026): one hit, the Firebase API key in `app/google-services.json`, which is public by design: it names the Firebase project and every copy of the app holds it. The AdMob app and ad unit IDs are public in the same way. A search of every path ever committed finds one key file, `app/poc-test.keystore`, the burned POC test key (decision 0017). GitHub's secret scanning and push protection are on. |
+| **Manifest:** only the launcher activity is exported; no cleartext traffic. | Exported: `MainActivity` (the launcher), and three library parts only the system can call: WorkManager's `SystemJobService` (`BIND_JOB_SERVICE`), its `DiagnosticsReceiver` and the `ProfileInstallReceiver` (both `DUMP`). No `usesCleartextTraffic` and no network security config, so cleartext is off (the default from API 28). |
+| **Backup:** a restored backup must not grant purchases Google Play doesn't confirm. | Backup and device transfer take only `datastore/progress.preferences_pb` (`BackupRulesTest`). The cache of Google Play's last answer about purchases is a separate file that is not backed up, so a restore on a new account starts with no purchases until Google Play answers for that account. |
+| **Logs and Crashlytics hold no personal data.** | The store build logs only audio and vibration failures with file names; no custom Crashlytics keys or user IDs. |
+| **Dependabot, code scanning and lint.** | Dependabot alerts are on, 0 open. Code scanning is not set up: owner's check. `:app:lintDebug` passes in CI with warnings as errors, its security checks included. |
+
+### 3. Good practice Google checks (Android vitals and quality)
+
+| Check | This build |
+| --- | --- |
+| **Crash and ANR rates** within Play's limits: user-perceived crashes under 1.09% and ANRs under 0.47%, and under 8% on any phone model, over 28 days. Above them Play may hide the game or warn on its listing. | Owner's check in Android vitals and Crashlytics (R-06 asks for 99.5% crash-free sessions). |
+| **Behaviour changes of the target API.** | Edge-to-edge: `MainActivity` has called `enableEdgeToEdge()` from the start, so Android 16 removing the opt-out changes nothing. Predictive back is on by default from target 36: the game uses `BackHandler` and never overrides `onBackPressed`. Android 17 rules: the music stops when the game leaves the screen, so no background audio. |
+| **Tablets and both orientations.** | Both orientations; held sideways, the parts above and below the board move beside it (`flows.md`, "Held sideways"; D-40). |
+| **In-app review prompt.** No reward, no question first, no button, not after a loss. | Asked only after a level won with three stars, not in practice or the tutorial, at most once a month, with no reward and no question before it (`askForReview`). |
+| **Start-up time and size.** | Bundle 34.5 MB, of which R8's mapping file is 6.6 MB (it never reaches phones). Download 27.4 MB on every phone type (bundletool 1.18.3 `get-size total`, 27,375,737 to 27,417,872 bytes). The largest files are the six music tracks (5.3 MB), the code (4.4 MB compressed) and the open-source notices (0.6 MB). Start-up time: owner's check in Android vitals. |
+
+### 4. Clean-up: what should not ship
+
+| Check | This build |
+| --- | --- |
+| **TODO, FIXME and XXX** in `app`, `engine` and `cli`. | None left. |
+| **Task IDs, developer words or placeholder text** the player can see. | The only one, "A stand-in. O-02 builds this screen.", is removed. The developer menu's texts are left out of the store bundle (search above). |
+| **Unused resources, code, assets and dependencies.** | Lint's unused-resource check fails the build. A search for code nothing calls found `Grounding.liveCount` and `PaperPage`'s footer slot, both removed. Every library is used; WorkManager and Fragment are direct on purpose (Q-09). |
+| **Files committed by mistake, personal details.** | None: the scripts in the repository are the documented drawing and release tools. No personal email, phone number or home path in any file; the support address is public on purpose. Four early commits, from before decision 0017, carry a personal email in their author field; removing it would mean rewriting `main`'s history, which only the owner can choose. |
+| **`versionName` and `versionCode`** are right for the tag. | They come from the tag (decision 0031): `v0.9.13` gives 0.9.13 and 9013, `v1.0.0` gives 1.0.0 and 1000000. |
+
+### The owner's checks in Play Console
+
+- [ ] App content: the content rating questionnaire, Ads, App access, News, Health, Financial
+      features, Government apps and Target audience still match [App content: the short
+      answers](#app-content-the-short-answers).
+- [ ] Payments Center: the Japan authorisation (Google as payment collection agent) is done, or
+      its invitation is answered now. Google also asks a few questions under Japan's Installment
+      Sales Act after the first sale in Japan.
+- [ ] Testing > Pre-launch report of the build: no crashes.
+- [ ] Android vitals for the closed test: crash rate under 1.09%, ANR rate under 0.47%, and the
+      start-up time noted here.
+- [ ] No SDK warning on the release's page or under Policy status.
+- [ ] The support email receives mail: send one from another account.
+- [ ] GitHub's Security tab: no open secret scanning alert. Code scanning: turn on CodeQL's
+      default setup (Settings > Code security > Code scanning), or decide it isn't needed.
+- [ ] The four early commits with a personal email: keep them, or rewrite history (no task does
+      this without your word).
+
+### Sources
+
+All read on 13 December 2026.
+
+- Policy announcements: [9 December 2026](https://support.google.com/googleplay/android-developer/answer/19029379),
+  [29 October 2026](https://support.google.com/googleplay/android-developer/answer/18100766),
+  [15 July 2026](https://support.google.com/googleplay/android-developer/answer/17134731),
+  [15 April 2026](https://support.google.com/googleplay/android-developer/answer/16926792),
+  [28 January 2026](https://support.google.com/googleplay/android-developer/answer/16797260),
+  [9 December 2025](https://support.google.com/googleplay/android-developer/answer/16671517),
+  [the list of announcements](https://support.google.com/googleplay/android-developer/announcements/13412212)
+  and [the deadlines](https://support.google.com/googleplay/android-developer/table/12921780).
+- Memory and code size: [the requirement](https://support.google.com/googleplay/android-developer/answer/18852573)
+  and [its enforcement](https://support.google.com/googleplay/android-developer/answer/18948494).
+- Japan: [verifying as a developer selling into or out of Japan](https://support.google.com/paymentscenter/answer/17595997).
+- Policies: [Ads](https://support.google.com/googleplay/android-developer/answer/9857753),
+  [Payments](https://support.google.com/googleplay/android-developer/answer/9858738),
+  [Families](https://support.google.com/googleplay/android-developer/answer/9893335),
+  [Target audience and content](https://support.google.com/googleplay/android-developer/answer/9867159),
+  [Metadata](https://support.google.com/googleplay/android-developer/answer/9898842),
+  [Functionality and user experience](https://support.google.com/googleplay/android-developer/answer/9898783),
+  [Data safety](https://support.google.com/googleplay/android-developer/answer/10787469),
+  [User Data](https://support.google.com/googleplay/android-developer/answer/9888076),
+  [Enforcement](https://support.google.com/googleplay/android-developer/answer/9899234).
+- Technical: [target API](https://developer.android.com/google/play/requirements/target-sdk),
+  [16 KB page sizes](https://developer.android.com/guide/practices/page-sizes),
+  [Android vitals](https://developer.android.com/topic/performance/vitals),
+  [in-app review](https://developer.android.com/guide/playcore/in-app-review),
+  [Android 16](https://developer.android.com/about/versions/16/behavior-changes-16) and
+  [Android 17](https://developer.android.com/about/versions/17/behavior-changes-17) behaviour
+  changes, [core app quality](https://developer.android.com/docs/quality-guidelines/core-app-quality).
+  [Google Play SDK Index](https://play.google.com/sdks) shows its search only in a browser.
+
 ## The money setup
 
 Pinfold earns money in two ways. The **Shop** sells six cosmetics through Google Play
@@ -466,6 +635,7 @@ Shop and the ads first, then the forms that start the closed test, then the laun
 | ⬜ | US tax form and bank account for Google Play | Payments profile | you, [steps 48 and 49](#part-10-payouts-and-taxes) |
 | ⬜ | The 15% service fee tier | Play Console | you, step 50 |
 | ⬜ | AdMob's payment details, identity and US tax form. AdMob keeps a new app at "Getting ready", with few ads, until these are done. | AdMob | you, step 51 |
+| ⬜ | Japan: authorise Google as your payment collection agent under Japan's Payment Services Act, from the invitation in Payments Center or Play Console (due 1 December 2026). Until it is done, Google holds every payout, from every country. After the first sale in Japan, Google also asks a few questions under Japan's Installment Sales Act. | Payments Center | you, [Before production](#before-production) |
 | ✅ | The US state regulations message, so US players can opt out of personalised ads (decision 0044): **Privacy & messaging** > **US state regulations** > **Create message**, for Pinfold, in English, with the privacy policy URL of step 44. **Publish**. Before the closed-test build. | AdMob | you |
 | ✅ | An age rating for each of the six products, if Play Console asks for one (decision 0044): every item suits any age | Play Console | you |
 
