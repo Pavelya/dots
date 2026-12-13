@@ -91,6 +91,11 @@ Save each picture as the PNG named under its prompt. Claude converts it to a 102
 draft gets a reverse image search with [Google Lens](https://lens.google.com) and
 [TinEye](https://tineye.com); the result goes in its row.
 
+**What the search checks.** A number in a box is a common picture, so the search always finds
+many similar ones: other 25s on doors, badges and stickers. That is expected and doesn't fail the
+draft. The draft fails if a result is the same drawing (the same digits in the same box, only
+resized or recoloured), or if a studio, game or app already uses a boxed 25 as its mark.
+
 All five prompts start with the same paragraph, so the drafts differ only in the idea. Only the
 pick, draft 2, is kept in `drafts/`; the owner dropped the other four on sight, so they were never
 added.
