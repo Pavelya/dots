@@ -1,8 +1,28 @@
 # School 25's studio mark
 
 School 25 is the studio every game in the series is released under (decision 0052). Its mark is
-one small drawing, the same file in every game. This page gives the brief, the drafts and their
-prompts, and how the chosen draft becomes the final mark.
+one small drawing, the same file in every game. This page gives the mark, the brief, the drafts and
+their prompts, and how the chosen draft became the final mark.
+
+<img src="school25-mark.svg" alt="School 25's mark: the number 25, drawn by hand in thick rounded strokes, inside a rounded square drawn with one thick line" width="160">
+
+## The mark
+
+A hand-drawn 25 in a rounded square, like the number painted on a school's door: draft 2, the
+owner's pick. It says the studio's name with no letters, and it is a sign, not a game: no board,
+no pieces, no paper. The other drafts looked like an app's logo someone already has (the paper
+plane) or not like a mark at all.
+
+[`school25-mark.svg`](school25-mark.svg) is three pen strokes in one colour, `#1A1A1A`: the
+square, the 2 and the 5, with round ends and corners. The view box is the mark's own box, 103.2
+wide and 100 tall, so the mark is drawn at the height it is given. Each stroke follows the
+draft's line; the square's corners keep the draft's small differences, so it still looks drawn
+by hand. The digits are shapes, not a font.
+
+| Size | Light paper | Dark paper |
+| --- | --- | --- |
+| 24 dp, the loading screen | Reads as a boxed 25; the square's line is about 2 dp | The same, in the game's light ink |
+| 512 px, the developer page | [`school25-mark-512.png`](school25-mark-512.png): the mark 336 px tall on white | Not used: Google Play shows the icon as it is |
 
 ## Where the mark shows
 
@@ -71,7 +91,9 @@ Save each picture as the PNG named under its prompt. Claude converts it to a 102
 draft gets a reverse image search with [Google Lens](https://lens.google.com) and
 [TinEye](https://tineye.com); the result goes in its row.
 
-All five prompts start with the same paragraph, so the drafts differ only in the idea.
+All five prompts start with the same paragraph, so the drafts differ only in the idea. Only the
+pick, draft 2, is kept in `drafts/`; the owner dropped the other four on sight, so they were never
+added.
 
 ### 1. Twenty-five strokes
 
@@ -84,7 +106,9 @@ File: `studio-draft-1.png`
 Square image. A small studio emblem, seen straight on, flat and simple: one bold mark in a single flat colour, near-black ink, on a plain pure white background. No other colours, no grey, no shading, no gradients, no shadow, no 3D, no gloss, no texture, no paper, no frame around the image. Few shapes, thick lines and solid areas, so the mark still reads when it is shown tiny, about the height of a line of text. The mark sits in the middle, with a wide empty white margin on every side. The lines look drawn by a confident hand: a little uneven, but clean and thick. The mark: five groups of tally marks, the way a score is kept on a school desk. Each group is four short upright strokes crossed by one diagonal stroke. The groups sit in two rows, three above and two below, centred, so the whole block is about as wide as it is tall. No text, letters, numbers, logos or signatures anywhere in the image.
 ```
 
-### 2. The number on the door
+### 2. The number on the door: the pick
+
+<img src="drafts/studio-draft-2.jpg" alt="Draft 2: a thick hand-drawn 25 inside a rounded square, in black on white" width="240">
 
 The number of the school, as it is painted on a school's door: a thick hand-drawn 25 inside a
 plain rounded square.
@@ -129,22 +153,28 @@ Square image. A small studio emblem, seen straight on, flat and simple: one bold
 
 ## From draft to mark
 
-1. The owner picks one draft. It goes at the top of this page, with the reason.
-2. Claude redraws it as a clean SVG: simple paths in one colour, no traced pixels, the digits
-   drawn as shapes.
-3. The owner opens the SVG in [Inkscape](https://inkscape.org), adjusts it, and saves the final.
-   A person finishes key art (prompt rule 5).
-4. The final is reverse-image-searched like the drafts.
-5. Claude renders the 512 px PNG from it and adds the loading-screen frame, light and dark, to
-   the wireframe canvas beside today's Loading frame.
+1. The owner picked draft 2.
+2. Claude redrew it as three strokes in code: each stroke's line and width were fitted to the
+   draft by laying the two on top of each other until 94% of their ink matched. The rest is the
+   draft's wobble, left out on purpose. No pixels were traced.
+3. The owner can open the SVG in [Inkscape](https://inkscape.org) and adjust it. A person
+   finishes key art (prompt rule 5). After any change, render the PNG again:
+   `rsvg-convert -h 336 school25-mark.svg`, then centre it on a white 512 px square.
+4. The final is reverse-image-searched like the draft.
+5. The loading screen with the mark, light and dark, is drawn at the app's own sizes on the
+   [wireframe canvas](../flows.md#wireframes), at the end of the first row: "Loading with the
+   mark" and "Loading with the mark, dark". The pictures below are the same drawing.
+
+<img src="studio-loading-light.png" alt="The loading screen on light paper: the Pinfold icon and name in the middle, the tip near the bottom, and the small boxed 25 under it" width="180"> <img src="studio-loading-dark.png" alt="The same loading screen on dark paper, the boxed 25 in light grey under the tip" width="180">
 
 ## Files
 
 | File | What it is |
 | --- | --- |
-| `docs/design/brand/drafts/studio-draft-*.jpg` | The ChatGPT drafts. Reference only, never shipped. |
+| `docs/design/brand/drafts/studio-draft-2.jpg` | The picked ChatGPT draft. Reference only, never shipped. |
 | `docs/design/brand/school25-mark.svg` | The mark's source: one colour, on a transparent square, so the app can tint it |
-| `docs/design/brand/school25-mark-512.png` | Google Play's developer page icon: the mark in `#1A1A1A` on `#FFFFFF`, 512 x 512 px |
+| `docs/design/brand/school25-mark-512.png` | Google Play's developer page icon: the mark in `#1A1A1A` on `#FFFFFF`, 512 x 512 px, the mark 336 px tall in the middle |
+| `docs/design/brand/studio-loading-*.png` | The loading screen with the mark, light and dark: the frames A-60 builds from |
 
 The mark enters the app with A-60 (the loading screen) and Google Play with R-23 (the developer
 page). When the games split (F-26), this page and the mark's files stay in the core;
