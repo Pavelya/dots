@@ -36,6 +36,15 @@ jobs:
           done <<< "$commits"
           exit $status
 
+  inventory:
+    # docs/series/inventory.md names every source file, folder, script and decision record, so a
+    # new one needs its row (F-27). Its own job, so a missing row never hides the tests' results.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: inventory.md names every part
+        run: sh docs/series/check_inventory.sh
+
   test:
     runs-on: ubuntu-latest
     steps:

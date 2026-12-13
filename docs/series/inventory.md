@@ -12,8 +12,8 @@ for additions are in [`shared-core.md`](shared-core.md).
 
 `check_inventory.sh` (in this folder) lists every source file, resource folder, test folder,
 script, workflow, document folder and decision record from the repository, and fails if this page
-leaves one out. With `gh` signed in, it also checks that every task merged since 2026-11-21 is
-named below.
+leaves one out. CI runs it (the `inventory` job of `test.yml`). With `gh` signed in, it also
+checks that every task merged since 2026-11-21 is named below.
 
 ## The code in numbers
 
@@ -261,6 +261,7 @@ Counted as Pinfold's, they bring core and kit down to 18,058 lines (56%). The tr
 | `LevelOnBoard.kt` | 310 | Core | The mission note on the board; its Dots missions are Pinfold's |
 | `LevelText.kt` | 223 | Pinfold only | A Dots mission in words |
 | `LoadingScreen.kt` | 196 | Core | The loading screen; its icon and colours come from the look |
+| `LockNote.kt` | 305 | Core | The taped note for a locked level, world or chest; every game's map has levels, worlds and chests |
 | `LookScreens.kt` | 179 | Kit | Piece style and ring names, for games with those cosmetics |
 | `MapCalls.kt` | 116 | Core | The map's calls on arrival |
 | `MapPage.kt` | 255 | Core | A world's map pictures, light and dark |
