@@ -48,12 +48,9 @@ import io.github.pavelya.dots.ui.theme.Palette
 /** The number of taps on the version line that opens the developer menu, as Android's "Build number" does. */
 const val DEVELOPER_TAPS = 7
 
-/** The pages Settings opens (the wireframes' Settings details, and the stand-ins of later tasks), by [key] in the route. */
+/** The pages Settings opens (the wireframes' Settings details), by [key] in the route. */
 enum class SettingsPage(val key: String) {
     PRIVACY("privacy"),
-
-    /** The Play Games backup, which O-02 builds. No row opens it until then (decision 0037). */
-    BACKUP("backup"),
     CREDITS("credits"),
 
     /** The open-source libraries and the full text of their licences, from Credits. */
@@ -75,8 +72,7 @@ enum class SettingsPage(val key: String) {
  * threat highlights, links between dots, and placing a dot by drag, the default, or two taps,
  * decisions 0024 and 0026), and help (Replay the tutorial, Send feedback, Privacy, Credits and
  * licences). Send feedback goes to [onFeedback], which opens an email; the other help rows open
- * their pages through [onPage]. The Play Games backup row shows only with [playGamesBackup], which
- * the app turns on once O-02 builds it (decision 0037). Every change goes to [onChange] at once.
+ * their pages through [onPage]. Every change goes to [onChange] at once.
  * Tapping the version line [DEVELOPER_TAPS] times opens the developer menu through [onDeveloperMenu];
  * without it, as on store builds, the version line takes no taps.
  */
@@ -96,7 +92,6 @@ fun SettingsScreen(
     onPieces: () -> Unit = {},
     rings: RingEffectId? = null,
     onRings: () -> Unit = {},
-    playGamesBackup: Boolean = false,
 ) {
     val style = Palette.current
     PaperPage(stringResource(R.string.home_settings), onBack) {
@@ -137,7 +132,6 @@ fun SettingsScreen(
         LinkRow(stringResource(R.string.settings_replay_tutorial), onClick = onReplayTutorial)
         LinkRow(stringResource(R.string.settings_feedback), onClick = onFeedback)
         LinkRow(stringResource(R.string.settings_privacy)) { onPage(SettingsPage.PRIVACY) }
-        if (playGamesBackup) LinkRow(stringResource(R.string.settings_backup)) { onPage(SettingsPage.BACKUP) }
         LinkRow(stringResource(R.string.settings_credits)) { onPage(SettingsPage.CREDITS) }
 
         var taps by rememberSaveable { mutableIntStateOf(0) }

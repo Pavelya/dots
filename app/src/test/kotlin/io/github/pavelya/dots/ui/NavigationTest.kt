@@ -202,7 +202,7 @@ class NavigationTest {
         back()
         at(Routes.MAP)
 
-        // Stats opens no leaderboards or achievements until O-02 builds them (decision 0037).
+        // Stats opens no leaderboards or achievements: there is no Google Play Games (decision 0047).
         tap("Stats")
         at(Routes.STATS)
         waitFor("Stars per world")
@@ -259,8 +259,8 @@ class NavigationTest {
         tap("To the map")
         at(Routes.MAP)
 
-        // Every route but Leaderboards, which no screen opens until O-02 (decision 0037).
-        assertEquals(Routes.ALL.toSet() - Routes.LEADERBOARDS, visited)
+        // Every route.
+        assertEquals(Routes.ALL.toSet(), visited)
     }
 
     @Test
@@ -462,7 +462,7 @@ class NavigationTest {
         tap("Settings")
         at(Routes.SETTINGS)
         waitFor("Send feedback")
-        // No Play Games backup row until O-02 builds it (decision 0037).
+        // No Play Games backup row: there is no Google Play Games (decision 0047).
         compose.onNodeWithText("Play Games backup").assertDoesNotExist()
         for ((row, page) in listOf("Privacy" to "privacy", "Credits and licences" to "credits")) {
             compose.onNodeWithText(row).performScrollTo().performClick()

@@ -277,7 +277,6 @@ Counted as Pinfold's, they bring core and kit down to 18,058 lines (56%). The tr
 | `SettingsScreen.kt` | 287 | Core | Settings and the developer menu's door |
 | `ShopScreen.kt` | 604 | Core | The Shop; its tabs are each game's cosmetics |
 | `SpecialPoints.kt` | 127 | Pinfold only | Holes, rocks and pearls |
-| `StandIn.kt` | 48 | Core | A stand-in for a screen not built yet |
 | `StatsScreen.kt` | 150 | Core | Stats; its totals are each game's |
 | `StopViews.kt` | 252 | Pinfold only | Stop and Done, rules of Dots |
 | `ThemeScreen.kt` | 90 | Core | Choosing a board theme |

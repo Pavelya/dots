@@ -75,9 +75,6 @@
     <string name="stats_stars_per_world">Stars per world</string>
     <!-- A world's stars out of the most it has: 21/45. -->
     <string name="stats_world_stars">%1$d/%2$d</string>
-    <string name="stats_leaderboards">Leaderboards</string>
-    <string name="stats_achievements">Achievements</string>
-    <string name="screen_leaderboards">Leaderboards and achievements</string>
     <string name="map_daily">Today’s puzzle</string>
     <string name="map_streak">Streak %1$d</string>
     <!-- 1 vs 1, the note on the map for games outside the levels. The first 1 is drawn in red, the last in blue: keep two 1s. -->
@@ -127,7 +124,6 @@
     <string name="restart_question">Start a new game? This one will be lost.</string>
     <string name="restart_cancel">Keep playing</string>
     <string name="result_map">Map</string>
-    <string name="stand_in">A stand-in. %1$s builds this screen.</string>
     <string name="screen_boosters">Boosters</string>
     <string name="screen_chest">Chest</string>
     <string name="screen_stats">Stats</string>
@@ -434,7 +430,6 @@
     <string name="feedback_details">\n\n\nPinfold %1$s, Android %2$s, %3$s</string>
     <string name="feedback_no_email">No email app found. Write to us at %1$s</string>
     <string name="settings_privacy">Privacy</string>
-    <string name="settings_backup">Play Games backup</string>
     <string name="back_to_settings">Back to settings</string>
     <string name="privacy_intro">Your progress, settings and games stay on this phone. Pinfold sends Google crash reports and a few game events, never your name, and the ads you choose to watch come from Google AdMob.</string>
     <string name="privacy_policy">Privacy policy</string>
