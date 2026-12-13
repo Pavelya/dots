@@ -111,7 +111,6 @@ import io.github.pavelya.dots.ui.screen.ShopScreen
 import io.github.pavelya.dots.ui.screen.ShopTab
 import io.github.pavelya.dots.ui.screen.ShopView
 import io.github.pavelya.dots.ui.screen.tab
-import io.github.pavelya.dots.ui.screen.StandInScreen
 import io.github.pavelya.dots.ui.screen.StatsScreen
 import io.github.pavelya.dots.ui.screen.ThemeScreen
 import io.github.pavelya.dots.ui.screen.PiecesScreen
@@ -166,11 +165,6 @@ object Routes {
     const val RULES = "rules"
     const val STATS = "stats"
 
-    /**
-     * The leaderboards and achievements of Google Play Games, which O-02 builds and opens from
-     * Stats. Until then no screen opens it (decision 0037).
-     */
-    const val LEADERBOARDS = "leaderboards"
     /** The Shop, open at a tab: Themes from the map, or the tab a Settings page's link names. */
     const val SHOP = "shop?tab={tab}"
     fun shop(tab: ShopTab = ShopTab.THEMES) = "shop?tab=${tab.key}"
@@ -196,7 +190,7 @@ object Routes {
     /** The POC's test settings; opens from the version line in Settings. */
     const val DEVELOPER = "developer"
 
-    val ALL = listOf(LOADING, MAP, LEVEL, BOOSTERS, CHEST, DAILY, PLAY, GAME, RULES, STATS, LEADERBOARDS, SHOP, COSMETIC, SETTINGS, SETTINGS_DETAILS, THEME, PIECES, RINGS, DEVELOPER)
+    val ALL = listOf(LOADING, MAP, LEVEL, BOOSTERS, CHEST, DAILY, PLAY, GAME, RULES, STATS, SHOP, COSMETIC, SETTINGS, SETTINGS_DETAILS, THEME, PIECES, RINGS, DEVELOPER)
 }
 
 @Composable
@@ -677,9 +671,6 @@ fun DotsApp(navController: NavHostController = rememberNavController()) {
                     composable(Routes.STATS) {
                         StatsRoute(app.progress.map, app.stats.stats, app.daily.saved, onBack = back)
                     }
-                    composable(Routes.LEADERBOARDS) {
-                        StandInScreen(R.string.screen_leaderboards, "O-02", onBack = back)
-                    }
                     composable(Routes.SHOP, arguments = listOf(navArgument("tab") { type = NavType.StringType; defaultValue = ShopTab.THEMES.key })) { entry ->
                         var tab by rememberSaveable { mutableStateOf(ShopTab.of(entry.arguments?.getString("tab")).key) }
                         val view = shopView(app, themeInUse, piecesInUse, ringsInUse)
@@ -877,7 +868,6 @@ internal fun StatsRoute(map: StateFlow<CampaignMap?>, stats: StateFlow<PlayerSta
             map = campaign,
             stats = played,
             longestStreak = progress?.longestStreak ?: 0,
-            // No Leaderboards or Achievements until O-02 builds them (decision 0037).
             onBack = onBack,
         )
     }

@@ -41,8 +41,7 @@ import kotlinx.coroutines.withContext
 
 /**
  * A page Settings opens, on the same paper (the wireframes' frame "Settings details"): Privacy,
- * Credits, the open-source licences, and a stand-in for the Play Games backup, which O-02 builds
- * and no row opens until then (decision 0037). Credits opens the licences with [onPage].
+ * Credits and the open-source licences. Credits opens the licences with [onPage].
  *
  * Privacy (the wireframes' Settings details: Privacy, D-28): what the game keeps and sends; the
  * privacy policy, which opens in the browser ([onPrivacyPolicy]); Ad choices, which opens Google's
@@ -70,9 +69,6 @@ fun SettingsDetailsScreen(
             LinkRow(stringResource(R.string.privacy_policy), stringResource(R.string.privacy_policy_detail), onClick = onPrivacyPolicy)
             if (adChoices) LinkRow(stringResource(R.string.privacy_ad_choices), stringResource(R.string.privacy_ad_choices_detail), onClick = onAdChoices)
             SwitchRow(stringResource(R.string.privacy_show_ad_offers), showAdOffers, stringResource(R.string.privacy_show_ad_offers_detail), onShowAdOffers)
-        }
-        SettingsPage.BACKUP -> PaperPage(stringResource(R.string.settings_backup), onBack, stringResource(R.string.back_to_settings)) {
-            IntroCard(stringResource(R.string.stand_in, "O-02"))
         }
         SettingsPage.CREDITS -> PaperPage(stringResource(R.string.credits_title), onBack, stringResource(R.string.back_to_settings)) {
             InfoRow(stringResource(R.string.credits_made_by), Credits.MADE_BY)

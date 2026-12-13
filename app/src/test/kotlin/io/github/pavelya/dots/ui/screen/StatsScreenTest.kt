@@ -28,7 +28,7 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * Stats (A-11), as the wireframes' frame "Stats" draws it: the title, six totals and the stars of
- * each world. The frame's Leaderboards and Achievements wait for O-02 (decision 0037). Reference
+ * each world. The frame's Leaderboards and Achievements are left out (decision 0047). Reference
  * images in app/src/test/screenshots; they are recorded in CI (CLAUDE.md, "Recording screenshots").
  */
 @RunWith(RobolectricTestRunner::class)
@@ -43,13 +43,13 @@ class StatsScreenTest {
 
     private val stats = PlayerStats(played = 48, won = 31, captured = 212, bestCapture = 9)
 
-    private val tapped = mutableListOf<String>()
+    private var backs = 0
 
     /**
      * Draws Stats as the phone would: 24 dp of status bar at the top, 12 dp of gesture bar at the
-     * bottom. With [links], Stats gets Leaderboards and Achievements, as O-02 will give them.
+     * bottom.
      */
-    private fun show(dark: Boolean = false, stats: PlayerStats = this.stats, longestStreak: Int = 12, progress: Progress = this.progress, links: Boolean = false) {
+    private fun show(dark: Boolean = false, stats: PlayerStats = this.stats, longestStreak: Int = 12, progress: Progress = this.progress) {
         compose.setContent {
             DotsTheme(GameTheme.NOTEBOOK, dark) {
                 Surface {
@@ -58,9 +58,7 @@ class StatsScreenTest {
                             map = Campaign.map(progress),
                             stats = stats,
                             longestStreak = longestStreak,
-                            onBack = { tapped += "back" },
-                            onLeaderboards = if (links) ({ tapped += "leaderboards" }) else null,
-                            onAchievements = if (links) ({ tapped += "achievements" }) else null,
+                            onBack = { backs++ },
                         )
                     }
                 }
@@ -97,23 +95,13 @@ class StatsScreenTest {
     }
 
     @Test
-    fun `Stats has no Leaderboards or Achievements until O-02 builds them`() {
+    fun `Stats has no Leaderboards or Achievements, and Back returns to the map`() {
         show()
 
         compose.onNodeWithText("Leaderboards").assertDoesNotExist()
         compose.onNodeWithText("Achievements").assertDoesNotExist()
         compose.onNodeWithContentDescription("Back to the map").performClick()
-        assertEquals(listOf("back"), tapped)
-    }
-
-    @Test
-    fun `with O-02's links, Leaderboards, Achievements and Back`() {
-        show(links = true)
-
-        compose.onNodeWithText("Leaderboards").performClick()
-        compose.onNodeWithText("Achievements").performClick()
-        compose.onNodeWithContentDescription("Back to the map").performClick()
-        assertEquals(listOf("leaderboards", "achievements", "back"), tapped)
+        assertEquals(1, backs)
     }
 
     @Test

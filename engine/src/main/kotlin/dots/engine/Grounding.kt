@@ -117,15 +117,6 @@ object Grounding {
         }
     }
 
-    /** How many of [player]'s dots are live (not captured). */
-    fun liveCount(state: GameState, player: Player): Int {
-        var count = 0
-        for (y in 0 until state.height) {
-            for (x in 0 until state.width) if (isLive(state, player, x, y)) count++
-        }
-        return count
-    }
-
     private val STRAIGHT = listOf(-1 to 0, 1 to 0, 0 to -1, 0 to 1)
 
     /** The points where [member] holds, in groups joined orthogonally or diagonally. */
