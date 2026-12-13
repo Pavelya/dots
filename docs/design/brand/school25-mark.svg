@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- School 25's studio mark (B-06, decision 0052): a hand-drawn 25 in a rounded square.
+     One colour, so each game can tint it with its own ink; the mark fills the view box edge to
+     edge, so its height is the height it is shown at. Redrawn as pen strokes from the owner's
+     pick, draft 2 (docs/design/brand/studio.md). Strokes, not outlines: change a line's path or
+     its width and the round ends follow. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="103.2" height="100" viewBox="0 0 103.2 100">
+  <title>School 25</title>
+  <g id="mark" fill="none" stroke="#1A1A1A" stroke-linecap="round" stroke-linejoin="round">
+    <path id="frame" stroke-width="8.96" d="M23.1,4.5 L82.2,4.5 C90.8,4.5 97.8,11.4 97.8,20.0 L98.8,80.6 C98.8,88.8 92.1,95.5 83.8,95.5 L19.4,95.5 C11.2,95.5 4.5,88.8 4.5,80.6 L4.5,23.1 C4.5,12.8 12.8,4.5 23.1,4.5 Z"/>
+    <path id="two" stroke-width="13.43" d="M17.8,33.3 C20.0,28.6 26.0,23.9 33.0,23.9 C39.9,23.9 43.7,28.6 43.7,34.6 C43.7,44.3 33.5,53.2 27.2,60.0 C22.5,65.2 19.5,70.1 18.3,75.1 L46.1,72.8"/>
+    <path id="five" stroke-width="13.43" d="M82.0,24.6 L61.3,27.1 L59.6,49.4 C64.2,47.5 69.2,45.8 74.1,46.3 C82.2,47.5 85.0,55.0 84.7,60.6 C84.2,69.3 78.5,76.1 69.8,76.2 C64.6,76.4 60.8,73.4 59.0,70.1"/>
+  </g>
+</svg>
