@@ -19,6 +19,7 @@ explains the rules and how the computer opponent works.
 | `docs/design/` | Design work: names, investigation, references, mood boards, the Notebook theme, the brand, the screens and flows (`flows.md`), money: what is sold and where ads appear (`money.md`), and how a new world is made (`new-world.md`). |
 | `docs/decisions/` | Pinfold's decision records, one file per settled decision, `NNNN-short-title.md`. |
 | `docs/series/` | The series of paper games: the shared core and where each doc lives (`shared-core.md`), the kinds of game and the fit test (`games.md`), how a new game is made, from picking it to its launch (`new-game.md`), Pinfold sorted into core, kit and Pinfold only (`inventory.md`, checked by `check_inventory.sh`), and the series' decision records (`decisions/`). |
+| `docs/line/` | The tracker pages: each game's line file (the order of its tasks), the builder that reads GitHub, and the page (`README.md`). |
 | `docs/store/` | The Google Play listing: its text, alt texts and video plan (`README.md`), and the images `draw.py` makes from the app's screenshots. |
 | `docs/release.md` | Store releases: the `v*` tag, version numbers, signing keys. "What is set up" lists what exists in Play Console and Google Cloud and every account's rights; a task that changes them updates it. |
 
@@ -42,7 +43,8 @@ Needs JDK 21 and, for `app`, the Android SDK. The Gradle wrapper fetches everyth
 
 CI also builds the shrunk release bundle (`./gradlew :app:bundleRelease`) in a second job, and in
 a third checks that `docs/series/inventory.md` names every part (`sh docs/series/check_inventory.sh`):
-a new source file, script, doc folder or decision record needs its row there. Lint treats warnings
+a new source file, script, doc folder or decision record needs its row there. A fourth runs the
+tracker builder's tests (`python3 -m unittest discover -s docs/line`). Lint treats warnings
 as errors. If a change alters what the app draws, record new screenshots, look at them, and commit
 them with the change.
 
@@ -92,7 +94,8 @@ One session works on one issue. Given "Work on B-02" (a task ID):
    Items that only a person can check stay unticked, with a note on what they should do. If the
    player sees something new, put each screenshot next to the design frame it was built from, and
    list every difference.
-7. **Update the tracker, last,** once the PR is open (see "The line" below).
+7. **Update the tracker, last,** once the PR is open: build and publish the page, and write this
+   task's row note (see "The line" below).
 8. **The owner merges.** Never run `gh pr merge`, never push to `main`, never force-push.
    After review comments, add commits to the same branch.
 
@@ -112,17 +115,32 @@ Every open task has one place in one order: the tracker page "Pinfold road to la
 marks the launch: above it, only the launch path and what is safe before the launch; below it,
 everything that waits for the launch.
 
+The page builds its rows from GitHub (`docs/line/README.md`). The order is the line file,
+`docs/line/pinfold.md`; each row's title, state, labels, waits and pull request come from its card.
+A card's "Depends on" is the only list of what it waits for, so keep it true.
+
 - **A new card gets its place before it is opened.** From what it waits for and what waits for
   it, choose the section and the task it runs right after. Write it in the card as
-  `**Place in the line:** <section>, after <ID>`, and make "Depends on" agree.
+  `**Place in the line:** <section>, after <ID>`, and make "Depends on" agree. The page shows it
+  there at the next build; the same PR adds its row to the line file, after that ID.
 - **Above the red line** only if it changes nothing in the app, or the launch can't go without
   it. Say which in the PR.
 - **If its place isn't clear** (it might hold back the launch, or jump ahead of planned work),
   put it in "Parked and on demand" and ask the owner in the PR.
-- **Update the page last** (session protocol, step 7). Read it first, then: add each new card's
-  row at its place; remove the rows of cards closed since the last update and add their IDs to
-  `DONE`; set this task's row note to what its PR did and what waits for the owner; check that
-  no row waits for a row below it. If the session can't edit the page, say so in the PR.
+- **A change of order** (a card moves, a section or step changes) is an edit of the line file, in
+  the PR of the task that changes it.
+- **Update the page last** (session protocol, step 7):
+  1. Build it: `python3 docs/line/build.py pinfold` (`--local` when this PR changes the line
+     file). Fix what it prints under "check" that this task caused: a row that waits for a row
+     below it, a card nothing places.
+  2. Publish `build/line/pinfold/line.json` to the page with `publish_files` (and `index.html`
+     too if this PR changed `docs/line/page.html`).
+  3. By hand, in the page's `notes.html` (`edit_version` with `path: notes.html`): set this task's
+     row note to what its PR did and what waits for the owner, and remove the notes of closed
+     cards. A series card also adds its dated line to "The series: notes".
+
+  Closed rows, new rows, titles and waits need no edit. If the session can't publish, say so in
+  the PR.
 
 ## Task IDs
 

@@ -1,0 +1,389 @@
+<!doctype html><html lang="en"><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<title>{{TITLE}}</title>
+<meta name="claude:search" content="A task tracker for a game's road to launch, drawn as squared notebook paper. Open tasks are numbered rows in the order to run them, read from the game's GitHub issues, grouped into sections that end in release stamps, with a red line across the page. Each row shows what it waits for and unblocks, and a button copies a prompt to start it. A roadmap or project plan with dated notes.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Nunito:wght@500;700;800&display=swap">
+<style>
+/* One design for every game's tracker (docs/line/README.md): a page of squared notebook paper; each
+   section is a ruled list of task rows, closed by a release stamp. */
+:root {
+  --paper: #FBF8F1;
+  --sheet: #FFFFFF;
+  --grid: #E3EAF4;
+  --margin: #EBB2AA;
+  --ink: #2E2E2E;
+  --muted: #5E5A53;
+  --red: #C0392B;
+  --red-wash: #F6DCD7;
+  --blue: #1F4E9C;
+  --blue-wash: #DCE6F5;
+  --amber: #A86200;
+  --amber-wash: #F7E7CC;
+  --green: #2E7D4F;
+  --line: #D3DFEE;
+  --shadow: 0 1px 4px rgba(46,46,46,0.16);
+  --display: "Caveat", "Segoe Print", "Comic Sans MS", cursive;
+  --body: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #1C1E24; --sheet: #25282F; --grid: #262A33; --margin: #5A2F2B;
+    --ink: #ECE8E0; --muted: #A9A49A; --red: #EE7D6F; --red-wash: #43262A;
+    --blue: #8DB4F0; --blue-wash: #22314A; --amber: #E3A64F; --amber-wash: #3D3020;
+    --green: #7CCB9A; --line: #333946;
+    --shadow: 0 1px 4px rgba(0,0,0,0.5); color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #1C1E24; --sheet: #25282F; --grid: #262A33; --margin: #5A2F2B;
+  --ink: #ECE8E0; --muted: #A9A49A; --red: #EE7D6F; --red-wash: #43262A;
+  --blue: #8DB4F0; --blue-wash: #22314A; --amber: #E3A64F; --amber-wash: #3D3020;
+  --green: #7CCB9A; --line: #333946;
+  --shadow: 0 1px 4px rgba(0,0,0,0.5); color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background-color: var(--paper);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding-block: 32px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+header { display: flex; flex-direction: column; gap: 8px; }
+h1 {
+  font-family: var(--display);
+  font-size: clamp(44px, 7vw, 64px);
+  line-height: 1;
+  font-weight: 700;
+  color: var(--blue);
+  margin: 0;
+  text-wrap: balance;
+}
+h1 .ring { color: var(--red); }
+.lede { margin: 0; max-width: 70ch; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 13px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.swatch-money { width: 4px; height: 18px; background: var(--red); border-radius: 2px; }
+.draft { font-weight: 800; color: var(--amber); }
+.newcard { font-weight: 800; color: var(--green); }
+
+/* The route: one line of release stamps across the top. */
+.route { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; }
+.route a { text-decoration: none; color: var(--blue); font-weight: 800; background: var(--sheet); box-shadow: var(--shadow); border-radius: 3px; padding: 2px 8px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.route a:hover, .route a:focus-visible { background: var(--blue-wash); }
+.route .arrow { color: var(--muted); }
+
+.waves { display: flex; flex-direction: column; gap: 36px; }
+.wave { display: flex; flex-direction: column; gap: 10px; scroll-margin-top: 16px; }
+.wave-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; border-bottom: 2px solid var(--blue); padding-bottom: 4px; }
+.wave-head h2 { font-family: var(--display); font-size: 34px; line-height: 1.1; font-weight: 700; color: var(--blue); margin: 0; }
+.wave-head p { margin: 0; color: var(--muted); font-size: 14px; }
+/* A step inside a wave: the rows under it run before the next step's. */
+.step { font-family: var(--display); font-size: 26px; line-height: 1.1; font-weight: 700; color: var(--red); margin: 10px 0 0; }
+.step span { font-family: var(--body); font-size: 13px; font-weight: 500; color: var(--muted); margin-left: 8px; }
+
+.cols, .row {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 2.3fr) minmax(0, 1.4fr) minmax(0, 1.6fr) minmax(0, 1fr) 112px;
+  gap: 12px;
+  align-items: start;
+}
+.cols { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); padding: 0 12px; }
+.row {
+  position: relative;
+  background: var(--sheet);
+  box-shadow: var(--shadow);
+  border-radius: 3px;
+  padding: 10px 12px;
+  scroll-margin-top: 24px;
+}
+.row.money::before { content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 4px; border-radius: 0 2px 2px 0; background: var(--red); }
+.row:target, .row.lit { outline: 2px solid var(--blue); outline-offset: 2px; }
+.n { font-family: var(--display); font-size: 26px; line-height: 1; color: var(--red); font-variant-numeric: tabular-nums; padding-top: 2px; }
+.task { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.task-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.id { font-weight: 800; color: var(--blue); text-decoration: none; font-variant-numeric: tabular-nums; }
+a.id:hover, a.id:focus-visible { text-decoration: underline; }
+span.id { color: var(--green); }
+.title { font-weight: 700; }
+.note { font-size: 13px; color: var(--muted); }
+.change { font-size: 13px; color: var(--ink); background: var(--amber-wash); border-radius: 3px; padding: 2px 6px; margin-top: 4px; }
+.change b { color: var(--amber); }
+.label { display: none; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; min-width: 0; }
+.chip {
+  display: inline-flex; align-items: center;
+  height: 24px; padding: 0 8px; border-radius: 12px;
+  font-size: 13px; font-weight: 800; text-decoration: none; font-variant-numeric: tabular-nums;
+  border: 1.5px solid transparent;
+}
+a.chip.wait { background: var(--blue-wash); color: var(--blue); }
+a.chip.unblock { background: var(--red-wash); color: var(--red); }
+a.chip:hover, a.chip:focus-visible { border-color: currentColor; }
+.chip.closed { background: transparent; color: var(--green); border: 1.5px solid var(--green); font-weight: 700; }
+.chip.closed::before { content: "✓"; margin-right: 3px; }
+.row.is-done { background: color-mix(in srgb, var(--sheet) 55%, transparent); box-shadow: none; outline: 1px dashed var(--line); outline-offset: -1px; }
+.row.is-done .n { color: var(--green); }
+.row.is-done .title { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--green); text-decoration-thickness: 2px; }
+.row.is-done .who, .row.is-done .chips { opacity: 0.7; }
+.donemark { justify-self: start; height: 28px; display: inline-flex; align-items: center; gap: 4px; padding: 0 10px; border: 2px solid var(--green); border-radius: 6px; color: var(--green); font-family: var(--display); font-size: 22px; font-weight: 700; transform: rotate(-4deg); white-space: nowrap; }
+.donetag { font-weight: 800; color: var(--green); }
+.wave-count { font-size: 13px; font-weight: 800; color: var(--green); margin-left: auto; font-variant-numeric: tabular-nums; }
+.release.is-released { border-style: solid; border-color: var(--green); }
+.release.is-released .stamp { color: var(--green); border-color: var(--green); }
+.release.no-tag { border-color: var(--line); }
+.release.no-tag .stamp { color: var(--muted); border-color: var(--line); font-size: 24px; }
+.route a.is-done { color: var(--green); }
+.chip.done { background: transparent; color: var(--muted); border: 1.5px dashed var(--line); font-weight: 700; }
+.plain { font-size: 13px; color: var(--muted); }
+/* The red line: the launch. Above it, safe now; below it, after the launch. */
+.redline { display: flex; align-items: center; gap: 12px; color: var(--red); font-family: var(--display); font-size: 30px; font-weight: 700; line-height: 1; margin-top: 4px; }
+.redline::before, .redline::after { content: ""; flex: 1; height: 4px; border-radius: 2px; background: var(--red); }
+.redline-note { margin: 6px 0 0; text-align: center; font-size: 14px; font-weight: 800; color: var(--red); }
+.route .redmark { color: var(--red); font-weight: 800; }
+.who { font-size: 13px; }
+.copy {
+  height: 32px; padding: 0 10px; border-radius: 16px 18px 14px 20px / 18px 14px 20px 16px;
+  border: 1.5px solid var(--blue); background: transparent; color: var(--blue);
+  font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; white-space: nowrap;
+}
+.copy:hover { background: var(--blue-wash); }
+.copy:focus-visible, a:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+.copy.ok { border-color: var(--red); color: var(--red); }
+
+/* Release stamp: the end of a wave. Dashed like a tear-off line, with the tag in a rubber-stamp box. */
+.release {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 8px 16px;
+  align-items: center;
+  border: 2px dashed var(--red);
+  border-radius: 4px;
+  padding: 10px 14px;
+  background: var(--sheet);
+}
+.stamp {
+  font-family: var(--display); font-size: 30px; line-height: 1; font-weight: 700; color: var(--red);
+  border: 2.5px solid var(--red); border-radius: 6px; padding: 2px 10px 4px; transform: rotate(-3deg);
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.release-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.release-text strong { font-weight: 800; }
+.release-text span { font-size: 13px; color: var(--muted); }
+.release-text code { font-family: var(--mono); font-size: 12px; color: var(--ink); overflow-wrap: anywhere; }
+
+.notes { background: var(--sheet); box-shadow: var(--shadow); border-radius: 3px; padding: 14px 16px; position: relative; }
+.notes::before { content: ""; position: absolute; left: 40px; top: 0; bottom: 0; width: 1px; background: var(--margin); }
+.notes ul { margin: 0; padding-left: 44px; display: flex; flex-direction: column; gap: 8px; max-width: 80ch; }
+.notes strong { font-weight: 800; }
+.notes code { font-family: var(--mono); font-size: 12.5px; background: var(--blue-wash); border-radius: 2px; padding: 1px 4px; }
+.earlier > summary { cursor: pointer; font-weight: 800; color: var(--blue); padding: 6px 2px; }
+.earlier > summary:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+.earlier[open] > summary { margin-bottom: 10px; }
+.foot { font-size: 13px; color: var(--muted); margin: 0; }
+.foot a { color: var(--blue); }
+
+@media (max-width: 760px) {
+  .cols { display: none; }
+  .row { grid-template-columns: 30px minmax(0, 1fr); gap: 6px 10px; padding: 12px; }
+  .row > :not(.n) { grid-column: 2; }
+  .label { display: block; margin-bottom: 2px; }
+  .copy { justify-self: start; margin-top: 4px; }
+  .release { grid-template-columns: minmax(0, 1fr); }
+  .stamp { justify-self: start; }
+  .release .copy { justify-self: start; }
+  .step span { display: block; margin-left: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+/* Read from GitHub: a wait on a row below, a card the line file doesn't name yet, another repository, a pull request. */
+a.chip.late, span.chip.late { background: var(--red); color: var(--sheet); }
+.chip.unknown { background: transparent; color: var(--muted); border: 1.5px dashed var(--muted); }
+.row.late { outline: 2px solid var(--red); outline-offset: 2px; }
+.latetag { font-weight: 800; color: var(--red); }
+.repo { font-weight: 800; color: var(--blue); border: 1.5px solid var(--blue); border-radius: 3px; padding: 0 4px; font-size: 12px; }
+.pr { font-weight: 800; color: var(--blue); }
+.more > summary { cursor: pointer; display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border-radius: 12px; font-size: 13px; font-weight: 800; color: var(--muted); border: 1.5px dashed var(--line); list-style: none; }
+.more > summary::-webkit-details-marker { display: none; }
+.more[open] > summary { margin-bottom: 4px; }
+.more .chips { display: flex; }
+.status { margin: 0; font-weight: 800; color: var(--muted); }
+.status.error { color: var(--red); }
+.checks ul { color: var(--muted); font-size: 14px; }
+</style></head><body>
+
+<div class="page">
+  <header>
+    <h1 id="title"></h1>
+    <p class="lede" id="lede"></p>
+    <nav class="route" aria-label="Sections" id="route"></nav>
+    <div class="legend" aria-label="Legend">
+      <span><span class="swatch-money" aria-hidden="true"></span>Money task</span>
+      <span><span class="chip wait" style="height:20px">ID</span>Waits for (still open)</span>
+      <span><span class="chip unblock" style="height:20px">ID</span>Unblocks</span>
+      <span><span class="chip late" style="height:20px">ID</span>Waits for a row below it</span>
+      <span><span class="chip closed" style="height:20px">ID</span>Waited for, now closed</span>
+      <span><span class="draft">draft</span>Revise the card first</span>
+    </div>
+  </header>
+  <p class="status" id="status" role="status">Reading the line…</p>
+  <main class="waves" id="waves"></main>
+  <div class="waves" id="notes"></div>
+  <p class="foot" id="foot"></p>
+</div>
+
+<script>
+{
+// The rows come from line.json, which docs/line/build.py writes from GitHub; the notes come from
+// notes.html, written by hand. Both are this artifact's own files.
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const bold = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+const status = document.getElementById("status");
+const read = (path, json) => fetch(path, { cache: "no-store" }).then(r => {
+  if (!r.ok) throw new Error(path + " answered " + r.status);
+  return json ? r.json() : r.text();
+});
+
+function chip(c, kind) {
+  const k = c.state === "closed" ? "closed" : c.late ? "late" : c.state === "unknown" ? "unknown" : kind;
+  const why = c.state === "closed" ? `${c.id} is closed` : c.late ? `${c.id} is below this row, so it runs later` :
+    c.state === "unknown" ? `No card is called ${c.id}` : c.state === "planned" ? `${c.id} is planned, not created yet` : "";
+  const text = esc(c.id);
+  const tip = [c.repo ? `A card of ${c.repo}’s repository` : "", why].filter(Boolean).join(". ");
+  const title = tip ? ` title="${esc(tip)}"` : "";
+  if (c.key) return `<a class="chip ${k}" href="#${esc(c.key)}" data-key="${esc(c.key)}"${title}>${text}</a>`;
+  if (c.url && c.url.startsWith("https://")) return `<a class="chip ${k}" href="${esc(c.url)}" target="_blank" rel="noopener"${title}>${text}</a>`;
+  return `<span class="chip ${k}"${title}>${text}</span>`;
+}
+function cell(label, list, kind, also, empty) {
+  const shown = list.slice(0, 8).map(c => chip(c, kind)).join("");
+  const rest = list.length > 8 ? `<details class="more"><summary>${list.length - 8} more</summary><div class="chips">${list.slice(8).map(c => chip(c, kind)).join("")}</div></details>` : "";
+  let inner = shown + rest + (also ? `<span class="plain">${esc(also)}</span>` : "");
+  if (!inner) inner = `<span class="chip done">${empty}</span>`;
+  return `<div><span class="label">${label}</span><div class="chips">${inner}</div></div>`;
+}
+
+function row(r, notes) {
+  const id = r.url && r.url.startsWith("https://") ? `<a class="id" href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.id)}</a>` : `<span class="id">${esc(r.id)}</span>`;
+  const tags = [];
+  if (r.repo) tags.push(`<span class="repo">${esc(r.repo)}</span> · a card of ${esc(r.repo)}’s repository`);
+  if (r.planned) tags.push('<span class="newcard">planned</span> · not created yet');
+  if (r.placedBy) tags.push('<span class="newcard">placed by its card</span> · not in the line file yet');
+  if (r.draft) tags.push('<span class="draft">draft</span> · revise the card first');
+  if (r.late) tags.push('<span class="latetag">waits for a row below it</span>');
+  for (const p of r.prs) if (p.url.startsWith("https://")) tags.push(`<a class="pr" href="${esc(p.url)}" target="_blank" rel="noopener">${p.draft ? "draft " : ""}pull request #${esc(p.number)}</a> open`);
+  const note = notes.get(r.key);
+  const copy = r.home && !r.planned ? `<button type="button" class="copy" id="copy-${esc(r.key)}" data-text="Work on ${esc(r.id)}" aria-label="Copy “Work on ${esc(r.id)}”">Copy prompt</button>` : "<span></span>";
+  return `<article class="row${r.money ? " money" : ""}${r.late ? " late" : ""}" id="${esc(r.key)}">
+    <div class="n">${esc(r.n)}</div>
+    <div class="task"><div class="task-top">${id}<span class="title">${esc(r.title)}</span></div>
+      ${tags.length ? `<span class="note">${tags.join(" · ")}</span>` : ""}
+      ${note ? `<span class="note">${note}</span>` : ""}</div>
+    ${cell("Waits for", r.waits, "wait", r.waitsAlso, "nothing")}
+    ${cell("Unblocks", r.unblocks, "unblock", r.unblocksAlso, "nothing")}
+    <div><span class="label">Who</span><span class="who">${esc(r.who)}</span></div>
+    ${copy}
+  </article>`;
+}
+
+function section(s, i, notes) {
+  const el = document.createElement("section");
+  el.className = "wave";
+  el.id = "s" + (i + 1);
+  el.setAttribute("aria-labelledby", "sh" + (i + 1));
+  let html = `<div class="wave-head"><h2 id="sh${i + 1}">${esc(s.name)}</h2><p>${esc(s.sub)}</p></div>`;
+  html += `<div class="cols" aria-hidden="true"><span>#</span><span>Task</span><span>Waits for</span><span>Unblocks</span><span>Who</span><span></span></div>`;
+  for (const st of s.steps) {
+    if (st.head) html += `<h3 class="step">${esc(st.head)}${st.detail ? `<span>${esc(st.detail)}</span>` : ""}</h3>`;
+    html += st.rows.map(r => row(r, notes)).join("");
+  }
+  if (!s.loose) {
+    const tag = s.tag || "";
+    const cmd = !tag || tag.includes("x") ? "" : `git tag ${tag} origin/main && git push origin ${tag}`;
+    const headline = s.released ? `Released: ${tag} was tagged on ${s.released}.` : (s.when || "Release when every task above is closed.");
+    html += `<div class="release${s.released ? " is-released" : ""}${tag ? "" : " no-tag"}" aria-label="Release after ${esc(s.name)}">
+      <div class="stamp">${tag ? esc(tag) : "no tag"}</div>
+      <div class="release-text"><strong>${esc(headline)}</strong>
+        ${s.what ? `<span>${esc(s.what)}</span>` : ""}${s.who ? `<span>${esc(s.who)}</span>` : ""}
+        ${cmd && !s.released ? `<code>${esc(cmd)}</code>` : ""}</div>
+      ${cmd && !s.released ? `<button type="button" class="copy" id="tag-${i + 1}" data-text="${esc(cmd)}" aria-label="Copy the tag command for ${esc(tag)}">Copy tag</button>` : "<span></span>"}
+    </div>`;
+  }
+  if (s.redline) html += `<div class="redline" role="separator" aria-label="${esc(s.redline)}">${esc(s.redline)}</div>${s.redlineNote ? `<p class="redline-note">${esc(s.redlineNote)}</p>` : ""}`;
+  el.innerHTML = html;
+  return el;
+}
+
+function render(d, notesHtml) {
+  // notes.html: <p data-row="ID"> row notes, then whole sections, each with an id and a data-route name.
+  const t = document.createElement("template");
+  t.innerHTML = notesHtml;
+  const notes = new Map();
+  for (const p of t.content.querySelectorAll("[data-row]")) { notes.set(p.dataset.row, p.innerHTML); p.remove(); }
+
+  const words = d.page.split(" ");
+  document.getElementById("title").innerHTML = esc(words.slice(0, -1).join(" ")) + ` <span class="ring">${esc(words.at(-1))}</span>`;
+  document.getElementById("lede").innerHTML = bold(d.lede);
+  const shown = d.sections.filter(s => s.steps.length);
+  const waves = document.getElementById("waves");
+  waves.replaceChildren(...shown.map((s, i) => section(s, i, notes)));
+  if (d.problems.length) {
+    const box = document.createElement("section");
+    box.className = "wave checks";
+    box.id = "checks";
+    box.innerHTML = `<div class="wave-head"><h2>For the next session</h2><p>What the build found: tidy the line file or the cards in the next pull request.</p></div><div class="notes"><ul>${d.problems.map(p => `<li>${esc(p)}</li>`).join("")}</ul></div>`;
+    waves.appendChild(box);
+  }
+  document.getElementById("notes").replaceChildren(t.content);
+
+  const links = shown.map((s, i) => `<a href="#s${i + 1}"${s.released ? ' class="is-done"' : ""}>${s.released ? "✓ " : ""}${esc(s.name)}${s.tag && !s.name.includes(s.tag) ? " · " + esc(s.tag) : ""}</a>` + (s.redline ? `<span class="redmark">┃ ${esc(s.redline.toLowerCase())} ┃</span>` : ""));
+  const extra = [...document.querySelectorAll("#notes [data-route]")].map(e => `<a href="#${esc(e.id)}">${esc(e.dataset.route)}</a>`);
+  document.getElementById("route").innerHTML = links.join('<span class="arrow" aria-hidden="true">→</span>') + (extra.length ? '<span class="arrow" aria-hidden="true">·</span>' + extra.join(" ") : "");
+
+  const built = new Date(d.built);
+  const when = isNaN(built) ? d.built : built.toLocaleString("en-GB", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+  const repo = d.home.split("/").map(encodeURIComponent).join("/");
+  document.getElementById("foot").innerHTML = `Rows read from GitHub on ${esc(when)}, in the order of ${esc(d.line)}. Each task’s state lives in its issue: <a href="https://github.com/${repo}/issues" target="_blank" rel="noopener">github.com/${esc(d.home)}/issues</a>.`;
+  status.hidden = true;
+  if (location.hash) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
+}
+
+Promise.all([read("line.json", true), read("notes.html").catch(() => "")])
+  .then(([d, n]) => render(d, n))
+  .catch(e => { status.textContent = "The line could not be read: " + e.message; status.classList.add("error"); });
+
+// Copy the prompt or the tag command; fall back to showing the text when the clipboard is refused.
+document.addEventListener("click", e => {
+  const b = e.target.closest(".copy");
+  if (!b) return;
+  const text = b.dataset.text;
+  const label = b.textContent;
+  const done = shown => { b.textContent = shown; b.classList.add("ok"); setTimeout(() => { b.textContent = label; b.classList.remove("ok"); }, 1600); };
+  try {
+    navigator.clipboard.writeText(text).then(() => done("Copied"), () => done(text));
+  } catch (_) { done(text); }
+});
+
+// Hovering a chip outlines the row it points to.
+document.addEventListener("pointerover", e => {
+  const c = e.target.closest("a.chip");
+  document.querySelectorAll(".row.lit").forEach(r => r.classList.remove("lit"));
+  if (c && c.dataset.key) document.getElementById(c.dataset.key)?.classList.add("lit");
+});
+}
+</script>
+</body></html>

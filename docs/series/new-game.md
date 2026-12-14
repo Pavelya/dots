@@ -46,7 +46,8 @@ plain IDs from the series' line, as the core's cards do, with the label `core` a
 the game has a slug and a code (decision 0056), and every later card is named with the code:
 `<CODE>-F-01`, `<CODE>-G-01`, with numbers from 01 for each letter. Each such card carries the
 label `game:<slug>` and sits in a milestone "<Name>: <phase>", made when its first card needs it.
-The tracking card gains the `game:<slug>` label and moves to the game's own tracker page.
+The tracking card gains the `game:<slug>` label and moves to the game's own tracker page: its
+row moves from Pinfold's line file to the game's (`docs/line/README.md`).
 
 **A card of the core is never the game's.** A part the core lacks (a board shape, a way to pick a
 move, a kind of opponent, a kit part: the codes of [`shared-core.md`](shared-core.md), "The places
@@ -201,8 +202,8 @@ the model.
      in `games/<slug>/docs/decisions/` (its own number line, decision 0054).
    - `<CODE>-F-01` makes the folder and the process around it: `games/<slug>/docs/` with the start
      page's sections (the appendix below), the empty asset register, `games/<slug>/CLAUDE.md`
-     (decision 0056), the label, the milestones, the game's tracker page, and the tracking card's
-     new label. **Mechanical** (F-29).
+     (decision 0056), the label, the milestones, the game's tracker page (its line file and artifact,
+     `docs/line/README.md`), and the tracking card's new label. **Mechanical** (F-29).
 4. **The concept and its review** (`<CODE>-P-01`, `<CODE>-P-02`).
    - The concept is the start page, written in the series' terms from the first line: pen on
      paper, the core's screens and flows, the money rules, no Notebook. It fills the appendix's

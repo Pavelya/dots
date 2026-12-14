@@ -350,6 +350,7 @@ Counted as Pinfold's, they bring core and kit down to 18,058 lines (56%). The tr
 | `docs/design/canvas/draw.py` | Pinfold only | Pinfold's canvas frames |
 | `docs/design/motion/draw.py` | Pinfold only | Pinfold's motion mock-ups |
 | `docs/design/pieces/draw.py`, `star_chart.py`, `neon_arcade.py`, `cosmetics.py`, `simulate.py` | Pinfold only | Pinfold's pieces and their colour-blindness check |
+| `docs/line/build.py`, `docs/line/test_build.py` | Core | Builds every game's tracker page from its line file and GitHub (F-30) |
 | `docs/store/draw.py`, `docs/store/video/make.py` | Kit | Store images and the video, made from a game's screenshots |
 
 ## Documents and other files
@@ -366,6 +367,7 @@ Counted as Pinfold's, they bring core and kit down to 18,058 lines (56%). The tr
 | `docs/release.md` | Core and Pinfold only | How to release is the series'; Pinfold's accounts, IDs and answers are Pinfold's |
 | `docs/assets.md` | Core and Pinfold only | The register's rules and the core's rows; every row today is Pinfold's and moves to its own register. One check reads every register (decision 0058) |
 | `docs/licences` | Core and Pinfold only | Suno's and OpenAI's terms are kept once, in the core; the OFL copy with Caveat's and Nunito's lines is Pinfold's (decision 0058) |
+| `docs/line` | Core and each game | The tracker page's design (`page.html`) and how it is built are the series'; each game's line file (`pinfold.md`, `sixthstone.md`) is that game's |
 | `docs/images` | Pinfold only | Diagrams of Pinfold's plan and campaign |
 | `docs/store` | Pinfold only | Pinfold's listing text, images and video |
 | `docs/decisions` | Pinfold only | Pinfold's records, among them the series and kit records decision 0054 adopts by number. See [Decisions](#decisions) |
