@@ -53,8 +53,10 @@ set by [decision 0049](decisions/0049-series-kinds-of-paper-game.md).
 The fit test is a short list of questions about a game's rules, set by
 [decision 0050](decisions/0050-series-fit-test.md). Anyone can answer them from the rules and
 the core's list of parts, without knowing the core's code. It is run on every game before any work
-on it starts, and its answer goes on the game's first card (the task template's "Fit test"
-section), measured against the core on the day the card is opened.
+on it starts, and its answer goes on the game's first card, its tracking card from the "New game"
+template (`.github/ISSUE_TEMPLATE/game.md`), measured against the core on the day the card is
+opened. The fit test is the first step of the playbook for a new game, [`new-game.md`](new-game.md),
+which goes on from there to the game's launch.
 
 **What the core holds today.** The answers are measured against the core after the move: the
 shared parts of [`shared-core.md`](shared-core.md), plus the parts Pinfold and Sixth Stone bring.
