@@ -27,34 +27,10 @@ labels: []
      stage of the playbook, for example:
      - `new-world.md`: Stage 2, materials (D-49)
      and follows that stage's questions, outputs and checks.
+     A card of a new game lists its stage of the series' playbook, for example
+     - `docs/series/new-game.md`: Stage D, game design
      The files are in docs/design/. Delete this section if the player sees and hears no change. -->
 -
-
-**Fit test** (a new game's first card only)
-<!-- Answer decision 0050's nine questions from the game's rules and the core's list of parts
-     (`core/README.md`; until it exists, `docs/series/games.md`, "What the core holds today").
-     The questions and the answers that fit are in `games.md`, "The fit test". Delete this section
-     on any other card. -->
-| # | Question | The game's answer | Fits? |
-| --- | --- | --- | --- |
-| 1 | Players | | |
-| 2 | Turns | | |
-| 3 | Sight | | |
-| 4 | Board | | |
-| 5 | Moves | | |
-| 6 | Chance | | |
-| 7 | Words | | |
-| 8 | The computer | | |
-| 9 | End | | |
-
-**Answer:** <!-- Go, go by adding, or no-go. For go by adding, the codes of the parts it adds
-     (B3, I3, O3, K1: `docs/series/shared-core.md`, "The places for additions"); each addition is
-     its own card, and its pull request carries the `addition` label. A no-go game gets no more
-     cards. -->
-
-**Its own app** (decision 0051): <!-- Its campaign (worlds and levels), its look (paper, inks,
-     medium, cast, board frame, music) and its store listing (name, icon, screenshots, video). A game
-     without all three doesn't ship as its own app: it waits, or becomes content inside another game. -->
 
 **Steps**
 -

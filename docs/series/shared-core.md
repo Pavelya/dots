@@ -15,6 +15,10 @@ Three pages make up the write-up:
 - [`inventory.md`](inventory.md): every part of Pinfold sorted into core, kit or Pinfold only, and
   every decision record. [`check_inventory.sh`](check_inventory.sh) shows nothing is missing.
 
+How a new game is made on the core, from picking the paper game to its launch, is the playbook
+[`new-game.md`](new-game.md). Every new game starts in this repository
+([decision 0062](decisions/0062-series-new-games-start-here.md)).
+
 The series' decision records are in [`decisions/`](decisions/) (see [Series decisions](#series-decisions)).
 
 **Checked against** Pinfold at commit
@@ -473,15 +477,15 @@ moves to the core in that game's card.
 
 **Decision records.** A series record goes in `docs/series/decisions/`. A Pinfold record goes in
 Pinfold's folder: `docs/decisions/` now, `games/pinfold/docs/decisions/` after F-26. Both take
-numbers from one line (decision 0054), so the next record is 0062, whoever owns it.
+numbers from one line (decision 0054), so the next record is 0063, whoever owns it.
 `DecisionRecordsTest` (in `:cli:test`) fails if two records on the line share a number. Pinfold's
 series and kit records, the two tables of decision 0054, stay in Pinfold's folder and move with
 it. Every other game has its own line, from 0001, in `games/<slug>/docs/decisions/`.
 
 | Now | Owner | After the move | Card |
 | --- | --- | --- | --- |
-| `docs/series/`: `shared-core.md`, `games.md`, `inventory.md`, `check_inventory.sh` | Series | Stays | |
-| `docs/series/decisions/`: 0049 to 0060 | Series | Stays | F-16 |
+| `docs/series/`: `shared-core.md`, `games.md`, `inventory.md`, `check_inventory.sh`, `new-game.md` | Series | Stays | |
+| `docs/series/decisions/`: 0049 to 0060, and 0062 | Series | Stays | F-16 |
 | `docs/decisions/`: 0001 to 0048 and 0061 | Pinfold, with the series and kit records decision 0054 adopts | `games/pinfold/docs/decisions/` | F-26 |
 | `docs/plan.md` | Pinfold | `games/pinfold/docs/plan.md` | F-26 |
 | `docs/poc/` | Pinfold | `games/pinfold/docs/poc/`. The rules in `architecture.md` that every game follows go to `core/README.md` | F-26 |
@@ -617,6 +621,7 @@ Each is a decision card, settled before any code moves, and each record is in
 | F-17 | Licences and the asset register for several games | Decided in decision 0058: a register and a licence folder per owner, the core or a game; Suno's and OpenAI's terms kept once in the core, since neither limits output to one app; each game's Credits lists the core's entries and its own; one register check over the whole repository, in the core's CI job |
 | R-16 | Privacy policy and terms for several games | Decided in decision 0059: a privacy policy and a terms page for each game, at `/dots/<slug>/privacy/` and `/terms/`; Pinfold's addresses stay. Each game's checks read its own pages; AdMob's two consent messages serve every game |
 | R-17 | Accounts and keys for each game | Decided in decision 0060: the accounts are shared (Play, Google Cloud and its service account, Google Analytics, AdMob, the support email); each game has its own Play app, signing keys, Firebase project, Analytics property and AdMob app. R-20 holds the checklist |
+| F-28 | Where a new game starts, and how it is made | Decided in decision 0062: every new game starts in this repository, in `games/<slug>/`, from its first card, after F-23; its code starts after Sixth Stone's launch (R-22). The playbook is [`new-game.md`](new-game.md), with the "New game" tracking card |
 | Q-17 | The series' test plan | Decided in decision 0057: three layers (the core's tests with its test game, a shared test kit of eleven checks, each game's tests); every pull request runs every test; a pull request's CI under 10 minutes; planted bugs in each shared part and weekly mutation testing of the core's engine |
 
 ## Risks

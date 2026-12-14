@@ -32,6 +32,9 @@ from a commit before the level files.
 
 In this page, N is the new world's number: World 5 is the first after the launch.
 
+**Every game of the series** makes its worlds after its launch this way. How a game is made up to
+its launch is [`docs/series/new-game.md`](../series/new-game.md).
+
 ## What a world is made of
 
 Every part of World 4, what made it, and the check that proves it. A new world needs each part,

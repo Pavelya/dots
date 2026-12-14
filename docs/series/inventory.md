@@ -369,7 +369,7 @@ Counted as Pinfold's, they bring core and kit down to 18,058 lines (56%). The tr
 | `docs/images` | Pinfold only | Diagrams of Pinfold's plan and campaign |
 | `docs/store` | Pinfold only | Pinfold's listing text, images and video |
 | `docs/decisions` | Pinfold only | Pinfold's records, among them the series and kit records decision 0054 adopts by number. See [Decisions](#decisions) |
-| `docs/series` | Core | This write-up, the kinds and the fit test, and the series' own decision records in `docs/series/decisions` |
+| `docs/series` | Core | This write-up, the kinds and the fit test, the playbook for a new game (`new-game.md`), and the series' own decision records in `docs/series/decisions` |
 | `site` | Core | The series' site and its workflow. The pages in it are each game's: Pinfold's at the root, a later game's under its slug (decision 0059) |
 | `docs/design/flows.md`, `game-screens.md` | Core | The screens and flows every game follows |
 | `docs/design/motion.md` | Core and Pinfold only | Its rules for all motion are the series'; its moments are Pinfold's |
@@ -387,7 +387,7 @@ Counted as Pinfold's, they bring core and kit down to 18,058 lines (56%). The tr
 
 Each decision record: **series** (every game follows it), **kit** (games with that part follow it),
 or **Pinfold only**. Decision 0054 adopts the series and kit records by number and says which part
-of each every game follows. Records 0049 to 0060 were written for the series and are in
+of each every game follows. Records 0049 to 0060 and 0062 were written for the series and are in
 [`decisions/`](decisions/); the rest are in Pinfold's `docs/decisions/`. Both folders take numbers
 from one line, and `DecisionRecordsTest` (`:cli:test`) fails if two records share a number.
 
@@ -454,6 +454,7 @@ from one line, and `DecisionRecordsTest` (`:cli:test`) fails if two records shar
 | `0059-series-privacy-and-terms-per-game` | Series | A privacy policy and a terms page for each game, their addresses, each game's checks, and one set of AdMob consent messages |
 | `0060-series-accounts-and-keys-per-game` | Series | Which accounts, keys and secrets each game has of its own and which it shares: one Play account, AdMob account and service account; per game its Play app, signing keys, Firebase project, Analytics property and AdMob app |
 | `0061-poc-go-without-the-test-week` | Pinfold only | Pinfold's POC gate |
+| `0062-series-new-games-start-here` | Series | Every new game starts in this repository, in `games/<slug>/`, from its first card, after F-23, and follows `new-game.md`; its first code waits for Sixth Stone's launch |
 
 ## Merged since 2026-11-21
 
