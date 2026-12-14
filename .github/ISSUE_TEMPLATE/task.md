@@ -11,7 +11,10 @@ labels: []
 
 **Place in the line:** <!-- the tracker page's section and the task this one runs after, for
      example "v1.2.0: World 5, after G-42". Above the launch line only if it changes nothing in the
-     app or the launch needs it. CLAUDE.md, "The line". -->
+     app or the launch needs it. The page reads this line and shows the card there until the line
+     file (docs/line/<game>.md) has its row; the pull request that opens the card adds that row.
+     "Depends on" above is the only list of what the card waits for: the page reads its first
+     sentence, without the words in brackets. CLAUDE.md, "The line". -->
 
 **Design inputs** (open each before writing code)
 <!-- For a task that changes what the player sees or hears: each piece of design work to build

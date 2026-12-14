@@ -493,6 +493,9 @@ it. Every other game has its own line, from 0001, in `games/<slug>/docs/decision
 | `docs/assets.md` | Core and Pinfold | The rules and the core's rows stay. Pinfold's rows go to `games/pinfold/docs/assets.md` (decision 0058) | F-21 |
 | `docs/licences/` | Core and Pinfold | Suno's and OpenAI's terms stay. The OFL copy goes to `games/pinfold/docs/licences/` (decision 0058) | F-21 |
 | `docs/images/` | Pinfold | `games/pinfold/docs/images/` | F-26 |
+| `docs/line/`: `build.py`, `page.html`, `README.md`, `test_build.py` | Core | Stays | |
+| `docs/line/pinfold.md` | Pinfold | `games/pinfold/docs/line.md` | F-26 |
+| `docs/line/sixthstone.md` | Sixth Stone | `games/sixthstone/docs/line.md` | F-23 |
 | `docs/store/` | Pinfold; its two scripts are kit | `games/pinfold/docs/store/` | F-26 |
 | `docs/design/flows.md`, `game-screens.md` | Core | Stay in `docs/design/`. A part only Pinfold has goes to `games/pinfold/docs/design/` | F-26 |
 | `docs/design/money.md` | Core and Pinfold | The money rules stay; Pinfold's catalogue goes to `games/pinfold/docs/design/money.md` | F-26 |

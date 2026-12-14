@@ -45,6 +45,14 @@ jobs:
       - name: inventory.md names every part
         run: sh docs/series/check_inventory.sh
 
+  line:
+    # The tracker pages' builder (docs/line/build.py, F-30): its tests, on made-up issues.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: The line builder's tests
+        run: python3 -m unittest discover -s docs/line -v
+
   test:
     runs-on: ubuntu-latest
     steps:
