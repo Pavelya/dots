@@ -17,10 +17,7 @@ Work in this repository. None of it needs the core.
 When: No release: Sixth Stone has no app before the move.
 What: The plan lined up, the core table checked, the design approved, the music and pictures made, and the engine ready to move.
 
-### The engine for Worlds 6 and 7
-
-after launch in the game, but any time before the move: the engine moves in one piece, with its history
-
+- F-06
 
 ## Waiting for Pinfold
 
