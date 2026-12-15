@@ -20,6 +20,7 @@ explains the rules and how the computer opponent works.
 | `docs/decisions/` | Pinfold's decision records, one file per settled decision, `NNNN-short-title.md`. |
 | `docs/series/` | The series of paper games: the shared core and where each doc lives (`shared-core.md`), the kinds of game and the fit test (`games.md`), how a new game is made, from picking it to its launch (`new-game.md`), Pinfold sorted into core, kit and Pinfold only (`inventory.md`, checked by `check_inventory.sh`), and the series' decision records (`decisions/`). |
 | `docs/line/` | The tracker pages: each game's line file (the order of its tasks), the builder that reads GitHub, and the page (`README.md`). |
+| `docs/mac/` | Moving the owner's work to a new Mac: Claude's memory and settings, git and gh, both game repositories and the material folders (`README.md`, `move.py`). |
 | `docs/store/` | The Google Play listing: its text, alt texts and video plan (`README.md`), and the images `draw.py` makes from the app's screenshots. |
 | `docs/release.md` | Store releases: the `v*` tag, version numbers, signing keys. "What is set up" lists what exists in Play Console and Google Cloud and every account's rights; a task that changes them updates it. |
 

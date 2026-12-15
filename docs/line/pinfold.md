@@ -33,6 +33,7 @@ in this order: the closed test runs its 14 days (v0.9.12, with the lock notes, i
 docs, designs and decisions only: none changes the app or holds back the launch, so each can run in any gap, in this order
 
 - F-30
+- F-31
 
 ## v1.1.0: the update note
 
