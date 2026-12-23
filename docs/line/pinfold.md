@@ -15,7 +15,7 @@ Lede: Every open task, in the order to run them: the number is the order. **The 
 Everything here is safe now. The launch path runs in order; the rest are docs, designs and decisions that change nothing in the app.
 
 Tag: v1.0.0
-When: Tag v1.0.0 once Google grants production access (R-07), on the commit R-13 checked.
+When: Tag v1.0.0 once Google grants production access (R-07), on the last v0.9.x the testers played, after the bundle search of R-13 on that commit.
 What: Production access, then a staged rollout: 10%, 50%, 100% over about a week.
 Who: Everyone on Google Play.
 Red line: The launch
@@ -23,9 +23,11 @@ Red line note: Above the line: safe to do now. Below it: after the launch.
 
 ### The launch path
 
-in this order: the closed test runs its 14 days (v0.9.12, with the lock notes, is the testers’ build; v0.9.13, the commit R-13 checked, comes next), then R-07
+in this order: Google asked on 22 December for 14 more days of testing; the testers’ fixes A-63 and A-64 go to them as v0.9.14, then R-07
 
-- R-06 · who: you + 12 testers, 14 days
+- R-06 · who: you + 12 testers, 14 more days
+- A-63
+- A-64
 - R-07
 
 ### Safe now, beside the launch path
@@ -34,6 +36,7 @@ docs, designs and decisions only: none changes the app or holds back the launch,
 
 - F-30
 - F-31
+- D-54
 
 ## v1.1.0: the update note
 
