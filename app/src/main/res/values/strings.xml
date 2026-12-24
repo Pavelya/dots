@@ -61,7 +61,11 @@
     <string name="chest_kept">Kept</string>
     <!-- The player's title on Stats (the wireframes' Stats). -->
     <string name="stats_your_title">YOUR TITLE</string>
-    <string name="stats_title_next">%1$s next</string>
+    <!-- Under the bar: the stars still missing for the next title, which %2$s names. -->
+    <plurals name="stats_title_next">
+        <item quantity="one">%1$d more star to %2$s</item>
+        <item quantity="other">%1$d more stars to %2$s</item>
+    </plurals>
     <string name="stats_title_top">The highest title</string>
     <string name="stats_title_description">Your title: %1$s. Stars: %2$d. %4$s at %3$d.</string>
     <string name="stats_title_description_top">Your title: %1$s, the highest.</string>

@@ -281,7 +281,7 @@ Counted as Pinfold's, they bring core and kit down to 18,058 lines (56%). The tr
 | `StatsScreen.kt` | 150 | Core | Stats; its totals are each game's |
 | `StopViews.kt` | 252 | Pinfold only | Stop and Done, rules of Dots |
 | `ThemeScreen.kt` | 90 | Core | Choosing a board theme |
-| `TitleCard.kt` | 74 | Core | The title and the bar to the next one |
+| `TitleCard.kt` | 85 | Core | The title, the bar and the stars to the next one |
 | `TutorialNote.kt` | 167 | Core | The tutorial's step note |
 
 ### `app/src/main/kotlin/io/github/pavelya/dots/ui/theme`
