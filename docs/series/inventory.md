@@ -129,17 +129,18 @@ Counted as Pinfold's, they bring core and kit down to 18,058 lines (56%). The tr
 
 | File | Lines | Group | Why |
 | --- | --- | --- | --- |
-| `DotsApplication.kt` | 366 | Core | The app-wide objects; which game they serve is Pinfold's wiring |
-| `MainActivity.kt` | 34 | Core | The one activity |
+| `DotsApplication.kt` | 382 | Core | The app-wide objects; which game they serve is Pinfold's wiring |
+| `MainActivity.kt` | 46 | Core | The one activity |
 | `ReviewPrompt.kt` | 25 | Core | Google Play's review prompt |
 
 ### `app/src/main/kotlin/io/github/pavelya/dots/ads`
 
 | File | Lines | Group | Why |
 | --- | --- | --- | --- |
-| `AdMobAds.kt` | 188 | Core | AdMob and the consent form (decision 0041) |
+| `AdMobAds.kt` | 215 | Core | AdMob and the consent form (decision 0041) |
 | `AdOffers.kt` | 163 | Core | The two places an ad is offered and its limits (money.md) |
-| `Ads.kt` | 79 | Core | What rewarded ads can do now |
+| `Ads.kt` | 82 | Core | What rewarded ads can do now |
+| `ConsentWait.kt` | 85 | Core | Holds the loading screen until the consent form is settled |
 | `RestrictedProcessing.kt` | 37 | Core | Non-personalised ads (decision 0044) |
 
 ### `app/src/main/kotlin/io/github/pavelya/dots/age`
@@ -183,6 +184,7 @@ Counted as Pinfold's, they bring core and kit down to 18,058 lines (56%). The tr
 | `ShopData.kt` | 68 | Core | Purchases Google Play confirmed, outside the backup |
 | `StatsRepository.kt` | 73 | Core | Stats' totals, kept with the progress; which totals is each game's |
 | `StoredAdLog.kt` | 48 | Core | The ad limits' record |
+| `StoredConsent.kt` | 29 | Core | Whether the consent form is settled, for the next start |
 | `ThemeChoice.kt` | 160 | Kit | The board theme, piece style and ring effect in use; the catalogue is Pinfold's |
 
 ### `app/src/main/kotlin/io/github/pavelya/dots/game`

@@ -119,6 +119,7 @@ import io.github.pavelya.dots.ui.screen.Unlock
 import io.github.pavelya.dots.ui.theme.DotsTheme
 import io.github.pavelya.dots.ui.theme.GameTheme
 import io.github.pavelya.dots.ads.AdPlaces
+import io.github.pavelya.dots.ads.ConsentWait
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -300,14 +301,21 @@ fun DotsApp(navController: NavHostController = rememberNavController()) {
                         var drawn by remember { mutableStateOf(false) }
                         LoadingScreen(tips[tip], onDrawn = { drawn = true }, outside = ScaffoldDefaults.contentWindowInsets)
                         LaunchedEffect(Unit) {
+                            val limit = launch {
+                                delay(ConsentWait.LIMIT_MILLIS)
+                                app.consentWait.limitPassed()
+                            }
                             val progress = app.progress.progress.first()
                             app.games.loaded.first { it }
+                            snapshotFlow { drawn }.first { it }
+                            // Google's consent form comes before Level 1 or the map, never over them (flows.md, "First launch").
+                            app.consentWait.leave()
+                            limit.cancel()
                             val opening = openingRoute(progress, app.games.saved(GameMode.CAMPAIGN))
                             if (opening != Routes.MAP && app.games.saved(GameMode.CAMPAIGN) == null) {
                                 val settings = app.settings.settings.first()
                                 app.journal.start(levelGame(Campaign.levels.first(), settings.threatHighlight, now = System.currentTimeMillis(), progress = progress))
                             }
-                            snapshotFlow { drawn }.first { it }
                             if (opening == Routes.MAP) arrive()
                             navController.navigate(opening) { popUpTo(Routes.LOADING) { inclusive = true } }
                         }
@@ -827,7 +835,7 @@ fun DotsApp(navController: NavHostController = rememberNavController()) {
                                 ads = app.debugBuild,
                                 adsInEu = appSettings?.adsInEu ?: false,
                                 onAdsInEu = { on -> appScope.launch { app.settings.update { it.copy(adsInEu = on) } } },
-                                onForgetConsent = { app.ads.forgetConsent() },
+                                onForgetConsent = { app.forgetConsent() },
                                 age = age,
                                 fakeAge = fakeAge,
                                 onFakeAge = { fake ->

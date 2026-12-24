@@ -154,7 +154,7 @@ over the map or the board, which stay visible around it.
 
 | Screen | Opens from | What the player sees and does | Built in |
 | --- | --- | --- | --- |
-| Loading | App start | The app icon on paper, as on Android's own start-up screen, with its red ring drawing itself as the game loads, and a one-line tip. No buttons. Then the map; until Level 1 is finished, Level 1 instead. | A-01, A-06, A-18 |
+| Loading | App start | The app icon on paper, as on Android's own start-up screen, with its red ring drawing itself as the game loads, and a one-line tip. No buttons. Google's consent form, where it is needed, opens over it ([First launch](#first-launch)). Then the map; until Level 1 is finished, Level 1 instead. | A-01, A-06, A-18 |
 | World map (home) | Loading; Back from Rules, Stats, Shop or Settings; leaving a game | One scrolling map with a section per world. Finished levels with their stars, the next level circled and marked "next", boss levels as fortresses, a chest every 10 levels, locked worlds with the stars they need. No Play buttons: a level opens its Level card. Today's puzzle as a note pinned to the top of the page; 1 vs 1 as a note pinned to the bottom right corner, "the computer or a friend, no levels, any board" ([game-screens.md, "1 vs 1"](game-screens.md#1-vs-1-games-outside-the-levels)); small labelled icons in the margin for Shop, Stats and How to play; Settings at the top; the player's title and stars. | A-01, A-02, A-04, A-44 |
 | Level card | A level on the map, Next on Result | Over the map: the mission in one line, a small picture of the board, the computer's face for its strength, its head start and, where it has more dots than the player, how many ("has 28 dots"), allowed boosters with how many are left for the level (a level's own booster, once used, is gone for good, decision 0040; a kind used up shows ×0 in grey; three or more share one row under the picture, like the tool bar) and star targets, which name the dots or moves to use ("Using 3 dots or fewer"; [game-screens.md, "Star targets"](game-screens.md#star-targets)). A rescue adds how a dot is saved, under its mission. A boss level adds the boss's name, face and rule. One button: Start, or Resume when the level's game is saved. Tapping a booster opens Boosters. | A-03 |
 | Lock note | A locked level, a locked world's banner or a chest still ahead, on the map | Over the map, a taped note: what is locked, what opens it, and one button, Go to level 1-7, to the level that leads there, which opens its Level card. A tap around it, or Back, closes it ([game-screens.md, "Lock notes"](game-screens.md#lock-notes)). | A-62 |
@@ -350,9 +350,15 @@ the developer menu are left out.
 
 The first tap a new player makes is a move on the board.
 
-1. The loading screen, then straight into Level 1: no map and no Level card. Once ads ship,
-   players in the EU and the UK first see Google's consent form (C-03). No sign-in is needed for
-   anything offline.
+1. The loading screen, then straight into Level 1: no map and no Level card. No sign-in is needed
+   for anything offline. Players in the EU, the EEA and the UK first answer Google's consent form,
+   always over the loading screen, never over the map or a game:
+   - The loading screen waits, looking the same, until the form is answered, Google says none is
+     needed, or Google can't be reached. A player under 13 gets no ads, so no form.
+   - It waits at most 5 seconds from the moment it opens. A form that is already open has no limit.
+   - If the 5 seconds pass, the game opens and no form comes in that start. The next start asks
+     again. Until there is an answer, the game asks for no ads and Analytics collects nothing.
+   - A returning player whose answer stands, or who needs no form, doesn't wait.
 2. Level 1 starts with guided steps (A-06). Levels 1 to 3 teach placing, linking and capturing,
    one step at a time, with threat highlights on. Level 1 teaches placing a dot by drag and says
    that two taps can be chosen in Settings (decision 0026).

@@ -27,8 +27,9 @@ import kotlinx.coroutines.flow.asStateFlow
  * (UMP), as set up in AdMob (docs/release.md, AdMob). Every call is made on the main thread.
  *
  * - **Consent.** Each start asks Google whether the player must answer the form (the EU, the EEA,
- *   the UK) and shows it if so. Ads are asked for only once Google allows it. UMP also passes the
- *   answer to Google Analytics for Firebase (consent mode).
+ *   the UK) and shows it if so, over the loading screen and never later ([ConsentWait]). Ads are
+ *   asked for only once Google allows it. UMP also passes the answer to Google Analytics for
+ *   Firebase (consent mode).
  * - **No IDs and nothing for adults only.** The app has no advertising ID permission
  *   (AndroidManifest.xml), and every ad is limited to content rated PG: the game's players are
  *   teens and adults (R-04), and no age is asked.
@@ -67,10 +68,21 @@ class AdMobAds(
         update()
     }
 
-    override fun start(activity: Activity, answered: () -> Unit) {
-        if (!age().ads) return
-        // An answer from an earlier start lets ads be asked for at once, before Google is asked again.
-        if (consent.canRequestAds()) begin()
+    override fun start(activity: Activity, wait: ConsentWait, answered: () -> Unit) {
+        if (!age().ads) return wait.over()
+
+        // The phone was turned, or the game closed: this activity can show nothing, and the next one asks again.
+        fun left() = activity.isFinishing || activity.isDestroyed
+
+        /** Google has said what it can: the answer, or that none is needed, or the form failed or came too late. */
+        fun over() {
+            update()
+            if (consent.canRequestAds()) begin()
+            val status = consent.consentStatus
+            if (status == ConsentInformation.ConsentStatus.OBTAINED || status == ConsentInformation.ConsentStatus.NOT_REQUIRED) answered()
+            if (!left()) wait.over(stands = consent.canRequestAds())
+        }
+
         val parameters = ConsentRequestParameters.Builder().apply {
             if (testRegion()) {
                 setConsentDebugSettings(
@@ -85,15 +97,30 @@ class AdMobAds(
             activity,
             parameters,
             {
-                UserMessagingPlatform.loadAndShowConsentFormIfRequired(activity) {
-                    update()
-                    if (consent.canRequestAds()) begin()
-                    val status = consent.consentStatus
-                    if (status == ConsentInformation.ConsentStatus.OBTAINED || status == ConsentInformation.ConsentStatus.NOT_REQUIRED) answered()
+                // Loaded and shown in two steps, not with loadAndShowConsentFormIfRequired: the game
+                // may have opened while the form was on its way, and the form must not cover it.
+                if (consent.canRequestAds() || left() || wait.tooLate) {
+                    over()
+                } else {
+                    UserMessagingPlatform.loadConsentForm(
+                        activity,
+                        { form -> if (!left() && wait.formMayOpen()) form.show(activity) { over() } else over() },
+                        { over() },
+                    )
                 }
             },
-            { update() }, // offline: an answer from an earlier start still holds
+            {
+                // Offline: an answer from an earlier start still holds.
+                update()
+                if (!left()) wait.over()
+            },
         )
+        // An answer from an earlier start lets ads be asked for at once, before Google's new answer.
+        // Google's library gives it only once the question above has been asked.
+        if (consent.canRequestAds()) {
+            begin()
+            wait.answerStands()
+        }
     }
 
     /** Starts the Mobile Ads SDK once, on a background thread, as Google advises. */

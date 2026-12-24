@@ -8,6 +8,7 @@ import io.github.pavelya.dots.MainActivity
 import io.github.pavelya.dots.ReviewPrompt
 import io.github.pavelya.dots.ads.Ads
 import io.github.pavelya.dots.ads.AdsState
+import io.github.pavelya.dots.ads.ConsentWait
 import io.github.pavelya.dots.ads.RestrictedProcessing
 import io.github.pavelya.dots.analytics.Analytics
 import io.github.pavelya.dots.analytics.AnalyticsEvent
@@ -58,9 +59,10 @@ class AgeAtStartTest(private val case: Case) {
         @Volatile
         var starts = 0
 
-        override fun start(activity: Activity, answered: () -> Unit) {
+        override fun start(activity: Activity, wait: ConsentWait, answered: () -> Unit) {
             starts++
             answered()
+            wait.over(stands = true)
         }
 
         override fun load() = Unit

@@ -37,7 +37,7 @@ class AdOffersTest {
         var shows = 0
         private var events: Triple<() -> Unit, () -> Unit, () -> Unit>? = null
 
-        override fun start(activity: Activity, answered: () -> Unit) = Unit
+        override fun start(activity: Activity, wait: ConsentWait, answered: () -> Unit) = Unit
 
         override fun load() {
             loads++

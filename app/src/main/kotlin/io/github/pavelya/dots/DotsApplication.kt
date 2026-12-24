@@ -15,6 +15,7 @@ import io.github.pavelya.dots.ads.AdLog
 import io.github.pavelya.dots.ads.AdMobAds
 import io.github.pavelya.dots.ads.AdOffers
 import io.github.pavelya.dots.ads.Ads
+import io.github.pavelya.dots.ads.ConsentWait
 import io.github.pavelya.dots.ads.NoAds
 import io.github.pavelya.dots.ads.RestrictedProcessing
 import io.github.pavelya.dots.age.AgeRule
@@ -39,6 +40,7 @@ import io.github.pavelya.dots.data.ThemeRepository
 import io.github.pavelya.dots.data.CosmeticRule
 import io.github.pavelya.dots.data.ShopMarks
 import io.github.pavelya.dots.data.StoredAdLog
+import io.github.pavelya.dots.data.StoredConsent
 import io.github.pavelya.dots.data.StoredPurchases
 import io.github.pavelya.dots.data.preferencesStore
 import io.github.pavelya.dots.haptics.AndroidHaptics
@@ -82,7 +84,7 @@ class DotsApplication : Application() {
     /** The purchases Google Play last confirmed; not in the progress store, and not backed up. */
     private val purchasesStore by lazy { store(StoredPurchases.NAME) }
 
-    /** The rewarded ads watched today and the last purchase, for the ad limits; not backed up. */
+    /** The rewarded ads watched today and the last purchase, for the ad limits, and whether the consent form is settled; not backed up. */
     private val adsStore by lazy { store(StoredAdLog.NAME) }
 
     val settings: SettingsRepository by lazy { SettingsRepository(settingsStore) }
@@ -218,6 +220,20 @@ class DotsApplication : Application() {
         ageNow.value = rule
         adsNow.value?.ageChanged()
         switchAnalytics()
+    }
+
+    private val storedConsent by lazy { StoredConsent(adsStore) }
+
+    /** Holds the loading screen until Google's consent form is settled, so it never opens over a game (A-64). */
+    val consentWait = ConsentWait { stands -> progressScope.launch { storedConsent.keep(stands) } }
+
+    /** Whether the consent form was settled when the game last heard from Google. */
+    suspend fun consentStands(): Boolean = storedConsent.stands()
+
+    /** Forgets the consent answer, so the form shows again on the next start: the developer menu only. */
+    fun forgetConsent() {
+        ads.forgetConsent()
+        progressScope.launch { storedConsent.keep(false) }
     }
 
     /** True once Google's consent form has the player's answer, or has said none is needed (C-03). */
