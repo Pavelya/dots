@@ -1,20 +1,27 @@
 package io.github.pavelya.dots.ui.screen
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
 import dots.campaign.Campaign
 import dots.campaign.Progress
+import dots.campaign.Title
 import dots.log.PlayerStats
 import io.github.pavelya.dots.ui.theme.DotsTheme
 import io.github.pavelya.dots.ui.theme.GameTheme
@@ -92,6 +99,21 @@ class StatsScreenTest {
         compose.onNodeWithContentDescription("Your title: Novice. Stars: 0. Apprentice at 10.").assertIsDisplayed()
         compose.onNodeWithContentDescription("games played: 0").assertIsDisplayed()
         compose.onNodeWithContentDescription("stars: 0").assertIsDisplayed()
+        capture("stats_new_player")
+    }
+
+    @Test
+    fun `a new player's Stats, dark`() {
+        show(dark = true, stats = PlayerStats.NONE, longestStreak = 0, progress = Progress.NONE)
+        capture("stats_new_player_dark")
+    }
+
+    @Test
+    fun `Stats at the highest title`() {
+        show(progress = Progress(Campaign.levels.associate { it.code to 3 }))
+
+        compose.onNodeWithContentDescription("Your title: Grandmaster, the highest.").assertIsDisplayed()
+        capture("stats_highest_title")
     }
 
     @Test
@@ -116,5 +138,25 @@ class StatsScreenTest {
         show()
         compose.onNodeWithContentDescription("Back to the map").assertIsDisplayed()
         capture("stats_small_phone")
+    }
+
+    @Test
+    @Config(qualifiers = "w320dp-h568dp-xhdpi")
+    fun `the longest title stays on one line on a small phone with the largest text`() {
+        compose.setContent {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = 2f)) {
+                DotsTheme(GameTheme.NOTEBOOK, false) {
+                    // The card's width on Stats: 64 dp are left free on the left and 16 dp on the right.
+                    Surface {
+                        Column(Modifier.width(240.dp).padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                            TitleCard(Title.GRANDMASTER.stars - 80)
+                            TitleCard(Title.GRANDMASTER.stars)
+                        }
+                    }
+                }
+            }
+        }
+        capture("stats_title_large_text")
     }
 }
