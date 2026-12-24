@@ -48,7 +48,7 @@ fun TitleCard(stars: Int, modifier: Modifier = Modifier) {
         stringResource(R.string.stats_title_description, name, stars, next.stars, nextName)
     }
     Column(
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
         modifier = modifier
             .rotate(-1f)
             .fillMaxWidth()
@@ -65,7 +65,7 @@ fun TitleCard(stars: Int, modifier: Modifier = Modifier) {
         // A long title shrinks on a small phone with large text; it never breaks in two.
         BasicText(
             name,
-            style = NoteText.title.copy(lineHeight = 34.sp, fontWeight = FontWeight.ExtraBold, color = style.red),
+            style = NoteText.title.copy(lineHeight = 30.sp, fontWeight = FontWeight.ExtraBold, color = style.red),
             maxLines = 1,
             autoSize = TextAutoSize.StepBased(minFontSize = 16.sp, maxFontSize = 28.sp),
         )
