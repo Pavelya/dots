@@ -37,8 +37,11 @@ interface Ads {
      * so, then lets ads be asked for. [answered] runs once Google has the player's answer, or has
      * said none is needed. It does not run when Google can't be reached; an answer from an earlier
      * time still holds then.
+     *
+     * The loading screen is held by [wait]: the form opens only if [ConsentWait.formMayOpen] says
+     * so, and [ConsentWait.over] is told when nothing more will come, whatever the outcome.
      */
-    fun start(activity: Activity, answered: () -> Unit)
+    fun start(activity: Activity, wait: ConsentWait, answered: () -> Unit)
 
     /** Loads an ad for an offer that may come, if ads are allowed and none is loaded or loading. */
     fun load()
@@ -67,7 +70,7 @@ interface Ads {
 object NoAds : Ads {
     override val state: StateFlow<AdsState> = MutableStateFlow(AdsState()).asStateFlow()
 
-    override fun start(activity: Activity, answered: () -> Unit) = Unit
+    override fun start(activity: Activity, wait: ConsentWait, answered: () -> Unit) = wait.over()
 
     override fun load() = Unit
 

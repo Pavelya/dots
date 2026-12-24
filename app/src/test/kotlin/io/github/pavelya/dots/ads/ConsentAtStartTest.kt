@@ -7,6 +7,8 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.test.core.app.ActivityScenario
+import com.google.android.gms.tasks.TaskCompletionSource
+import com.google.android.play.agesignals.AgeSignalsManager
 import dots.campaign.Progress
 import io.github.pavelya.dots.DotsApplication
 import io.github.pavelya.dots.MainActivity
@@ -46,23 +48,26 @@ class ConsentAtStartTest {
 
         /** The activities that asked, one for each question. */
         val asked = mutableListOf<Activity>()
+        private var wait: ConsentWait? = null
         private var answered: () -> Unit = {}
 
-        override fun start(activity: Activity, answered: () -> Unit) {
+        override fun start(activity: Activity, wait: ConsentWait, answered: () -> Unit) {
             asked += activity
+            this.wait = wait
             this.answered = answered
         }
 
         /** The form has downloaded: true if it opens. */
-        fun formArrives(): Boolean = true // loadAndShowConsentFormIfRequired shows it wherever the player is
+        fun formArrives(): Boolean = checkNotNull(wait).formMayOpen()
 
         /** The player has answered the form, or none is needed. */
         fun over() {
             answered()
+            checkNotNull(wait).over(stands = true)
         }
 
         /** Google can't be reached. */
-        fun fails() = Unit
+        fun fails() = checkNotNull(wait).over()
 
         override fun load() = Unit
 
@@ -162,12 +167,13 @@ class ConsentAtStartTest {
         google { over() }
         until("the game opens once the form is answered") { shows(next) }
         assertFalse("no second form over the game", formOpens())
+        until("remembered for the next start") { runBlocking { app.consentStands() } }
     }
 
     /** Google never answers: [next] shows after the limit, not before, and no form comes over it. */
     private fun noAnswer(next: SemanticsMatcher) {
         waitsForGoogleOnly()
-        pass(5_000L - 200 - sinceOpened)
+        pass(ConsentWait.LIMIT_MILLIS - 200 - sinceOpened)
         onlyLoading("just before the limit")
         pass(400)
         until("the game opens after the limit") { shows(next) }
@@ -200,6 +206,92 @@ class ConsentAtStartTest {
         open(LEVEL_1_PASSED)
         noAnswer(next = map)
     }
+
+    @Test
+    fun `where no form is needed the game opens as soon as Google says so`() {
+        open()
+        waitsForGoogleOnly()
+        pass(1_000)
+        onlyLoading("before Google's answer")
+        google { over() }
+        until("Level 1 opens") { shows(board) }
+        assertBeforeLimit()
+    }
+
+    @Test
+    fun `when Google can't be reached the game opens at once and the next start asks again`() {
+        open()
+        waitsForGoogleOnly()
+        google { fails() }
+        until("Level 1 opens") { shows(board) }
+        assertBeforeLimit()
+        assertFalse(runBlocking { app.consentStands() })
+    }
+
+    @Test
+    fun `a player under 13 is not held and is never asked`() {
+        app.ageSignals = { FakeAge.AGE_0_12.manager() }
+        open()
+        until("Level 1 opens") { shows(board) }
+        assertBeforeLimit()
+        assertEquals(AgeRule.CHILD, app.age.value)
+        assertEquals("Google is not asked", 0, ads.asked.size)
+    }
+
+    @Test
+    fun `a returning player whose answer stands is not held`() {
+        returning()
+        app.ageSignals = { silentPlay() }
+        open(LEVEL_1_PASSED)
+        until("the map opens") { shows(map) }
+        assertBeforeLimit()
+        assertEquals("Google Play has not answered yet", AgeRule.ASKING, app.age.value)
+    }
+
+    @Test
+    fun `a returning player's new form doesn't come over the map`() {
+        returning()
+        open(LEVEL_1_PASSED)
+        until("the map opens") { shows(map) }
+        until("Google is asked") { ads.asked.isNotEmpty() }
+        assertFalse(formOpens())
+    }
+
+    @Test
+    fun `turning the phone while the form is awaited asks again for the new screen`() {
+        open()
+        waitsForGoogleOnly()
+        turn()
+        onlyLoading("after the turn")
+        assertTrue(formOpens())
+        // Turned with the form open: Google's form closes with the old screen, and comes again.
+        turn()
+        onlyLoading("after the second turn")
+        assertTrue(formOpens())
+        google { over() }
+        until("Level 1 opens") { shows(board) }
+    }
+
+    /** Turns the phone, and waits until Google is asked for the new activity. */
+    private fun turn() {
+        val before = ads.asked.size
+        scenario!!.recreate()
+        until("asked again") { ads.asked.size > before }
+        assertFalse("for the activity now on the screen", ads.asked.last().isDestroyed)
+    }
+
+    /** Google Play, never answering a question about the player's age. */
+    private fun silentPlay() = Proxy.newProxyInstance(AgeSignalsManager::class.java.classLoader, arrayOf(AgeSignalsManager::class.java)) { _, _, _ ->
+        TaskCompletionSource<Any>().task
+    } as AgeSignalsManager
+
+    /** The answer was given in an earlier start. */
+    private fun returning() {
+        app.consentWait.over(stands = true)
+        until("remembered") { runBlocking { app.consentStands() } }
+    }
+
+    private fun assertBeforeLimit() = assertTrue("opened after $sinceOpened ms, before the limit", sinceOpened < ConsentWait.LIMIT_MILLIS)
 
     private companion object {
         val LEVEL_1_PASSED = Progress(mapOf("1-1" to 1))

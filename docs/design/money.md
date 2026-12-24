@@ -178,8 +178,9 @@ ad early or an ad that fails to load never blocks play; an offer whose ad isn't 
 not shown. An ad closed early still counts toward the day's 3.
 
 **Consent and age** (decisions 0041 and 0044). Players in the EU, the EEA and the UK first answer
-Google's consent form, when the app opens; Settings > Privacy > Ad choices opens it again. No ad is
-asked for before the answer. Players in US states with privacy laws can opt out of personalised ads
+Google's consent form, when the app opens, over the loading screen and never over a game
+(`flows.md`, "First launch"); Settings > Privacy > Ad choices opens it again. No ad is asked for
+before the answer. Players in US states with privacy laws can opt out of personalised ads
 in the same place: Ad choices shows for them once AdMob's US state regulations message is published
 (`docs/release.md`, "Every step, in order"). The game never asks the player's age itself: its
 audience on Google Play is teens and adults (R-04), and every ad is limited to content rated PG, so

@@ -220,7 +220,10 @@ CI run.
 
 1. Settings > tap the version line 7 times > developer menu > **Ads as in the EU** on > **Forget
    the consent answer**. Close the game (swipe it away) and open it. *Worked when:* Google's
-   consent form opens over the loading screen.
+   consent form opens over the loading screen, and the map or Level 1 comes only after the answer.
+   If Google takes longer than 5 seconds, the game opens without the form, and the next start asks
+   again. To see it as a new player does, also choose Campaign progress > **A new player**; clearing
+   the app's data would turn **Ads as in the EU** off.
 2. Answer it. Settings > Privacy. *Worked when:* **Ad choices** is listed, opens the same form, and
    **Show ad offers** is on.
 3. Developer menu > Campaign progress > **Halfway through World 2**. Lose a level of World 2. *Worked when:*
