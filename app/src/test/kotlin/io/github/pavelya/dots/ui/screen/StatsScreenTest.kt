@@ -92,6 +92,21 @@ class StatsScreenTest {
         compose.onNodeWithContentDescription("Your title: Novice. Stars: 0. Apprentice at 10.").assertIsDisplayed()
         compose.onNodeWithContentDescription("games played: 0").assertIsDisplayed()
         compose.onNodeWithContentDescription("stars: 0").assertIsDisplayed()
+        capture("stats_new_player")
+    }
+
+    @Test
+    fun `a new player's Stats, dark`() {
+        show(dark = true, stats = PlayerStats.NONE, longestStreak = 0, progress = Progress.NONE)
+        capture("stats_new_player_dark")
+    }
+
+    @Test
+    fun `Stats at the highest title`() {
+        show(progress = Progress(Campaign.levels.associate { it.code to 3 }))
+
+        compose.onNodeWithContentDescription("Your title: Grandmaster, the highest.").assertIsDisplayed()
+        capture("stats_highest_title")
     }
 
     @Test
