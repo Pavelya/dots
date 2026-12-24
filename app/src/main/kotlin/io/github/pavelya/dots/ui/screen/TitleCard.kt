@@ -30,9 +30,8 @@ import io.github.pavelya.dots.ui.theme.Palette
 
 /**
  * The player's title on Stats (the wireframes' Stats, its first card): "Your title", the title in
- * red, a bar of the [stars] earned towards the next title, and under it how many more bring it
- * ([StatsScreen]). The title is in the text font, as on the map: in the handwriting "Novice" reads
- * as "Notice" (A-63).
+ * red handwriting, a bar of the [stars] earned towards the next title, and under it how many more
+ * bring it ([StatsScreen]).
  */
 @Composable
 fun TitleCard(stars: Int, modifier: Modifier = Modifier) {
@@ -62,12 +61,12 @@ fun TitleCard(stars: Int, modifier: Modifier = Modifier) {
             style = NoteText.small.copy(fontWeight = FontWeight.ExtraBold, letterSpacing = 0.7.sp),
             color = style.graphite,
         )
-        // A long title shrinks on a small phone with large text; it never breaks in two.
+        // A long title shrinks to stay on one line, never below the 24 sp that Caveat needs.
         BasicText(
             name,
-            style = NoteText.title.copy(lineHeight = 30.sp, fontWeight = FontWeight.ExtraBold, color = style.red),
+            style = NoteText.display.copy(lineHeight = 30.sp, color = style.red),
             maxLines = 1,
-            autoSize = TextAutoSize.StepBased(minFontSize = 16.sp, maxFontSize = 28.sp),
+            autoSize = TextAutoSize.StepBased(minFontSize = 24.sp, maxFontSize = 34.sp),
         )
         Box(Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)).background(style.bluePale)) {
             if (share > 0f) Box(Modifier.fillMaxWidth(share.coerceIn(0f, 1f)).height(8.dp).background(style.red))

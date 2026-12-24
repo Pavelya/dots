@@ -304,8 +304,7 @@ Text sizes are in sp: they are dp at the phone's normal font size and grow when 
 larger text. Board sizes are in dp and don't grow with the font size.
 
 Caveat appears only at 24 sp and above, and never for numbers, buttons or anything a player has
-to read quickly. The player's title is one of those: in Caveat "Novice" reads as "Notice", so Stats
-writes it in Nunito 800 at 28 sp, and the map in Label.
+to read quickly.
 
 ## Interface colours
 

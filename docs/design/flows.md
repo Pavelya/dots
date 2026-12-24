@@ -169,7 +169,7 @@ over the map or the board, which stay visible around it.
 | Today's puzzle | The puzzle's note on the map | Over the map: the date, the mission, the streak, whether a freeze is left this week, and the time to the next puzzle. Play, Resume or View result. | A-07 |
 | 1 vs 1 | The 1 vs 1 note on the map | Over the map, under the title 1 vs 1, in two steps. First two big cards, Against the computer (free play) and Two players (two people on one phone), each with the board and length it starts with, or "resume your game". A card opens its mode's step: its setup, board size and game length, with Start; or, when a game of that mode is saved, the game with Resume and a small New game. Each mode remembers its own setup ([game-screens.md, "1 vs 1: who plays, then the board"](game-screens.md#1-vs-1-who-plays-then-the-board)). The computer plays at the strength reached in the campaign; two players use the pure rules. | A-08, A-44, A-45 |
 | Rules | How to play on the map or in Pause | Placing, capturing, empty rings, the border, how a game ends, rocks and pearls, and holes, with small board pictures. Play tutorial. | A-06 |
-| Stats | Stats on the map | Games played and won, captures, best capture, longest streak, stars per world, the player's title. The title card says YOUR TITLE, the title, a bar, and under it the stars still missing for the next one, "10 more stars to Apprentice"; at Grandmaster, "The highest title". The title is in the text font (Nunito) here and on the map: in the handwriting "Novice" reads as "Notice". TalkBack reads it all as one sentence, "Your title: Novice. Stars: 0. Apprentice at 10." | A-11, A-63 |
+| Stats | Stats on the map | Games played and won, captures, best capture, longest streak, stars per world, the player's title. The title card says YOUR TITLE, the title, a bar, and under it the stars still missing for the next one, "10 more stars to Apprentice"; at Grandmaster, "The highest title". TalkBack reads it all as one sentence, "Your title: Novice. Stars: 0. Apprentice at 10." | A-11, A-63 |
 | Shop | Shop on the map | Themes, piece styles and ring effects, each on a small board, with its price, or how to earn it where Google Play can't sell; owned items marked. Restore purchases. The catalogue and prices are in [`money.md`](money.md). | C-02 |
 | Cosmetic preview | An item in Shop | The item on a sample board, its price and how to earn it, and whether it is owned or in use. Buy or Use. Where Google Play can't sell, only how to earn it. | C-02 |
 | Settings | Settings on the map | The controls listed under [Settings](#settings). | A-09 |
@@ -583,9 +583,8 @@ people the owner has shared it with.
   and Rings (a debug build or after the Shop opens, the theme in use, and the item in use), Invite
   and Ranked.
 - **Screens Google draws.** The Android screens are drawn by Google, so they have no frames.
-- **The title on Stats.** The Stats frame writes the title in Caveat, with "Strategist next" beside
-  the bar. The app writes it in Nunito, with "24 more stars to Strategist" under the bar (the Stats
-  row above).
+- **The title on Stats.** The Stats frame has "Strategist next" beside the bar. The app has "24 more
+  stars to Strategist" under it (the Stats row above).
 - **Frames the app leaves out.** The Stats frame shows Leaderboards and Achievements, with the
   sign-in question over Stats; the Settings and Settings details frames show a Play Games backup
   row; the after-launch row has Ranked. Decision 0047 dropped all of them, so the app does not
