@@ -40,6 +40,7 @@ docs, designs and decisions only: none changes the app or holds back the launch,
 - F-30
 - F-31
 - D-54
+- F-34
 
 ## v1.1.0: the update note
 

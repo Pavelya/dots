@@ -58,7 +58,7 @@ Claude trims, cleans and normalises every effect and saves it in the app as `sfx
 records which take of each was kept and how it was cut. It makes the files and checks them:
 
 ```sh
-python3 docs/design/sound/make_effects.py --sources <folder with fx_*.wav>   # every effect
+python3 docs/design/sound/make_effects.py --sources ~/school25-sources/pinfold/audio/sounds   # every effect
 python3 docs/design/sound/make_effects.py           # only those made in code: Notebook's 14 and the themes' 22 files
 python3 docs/design/sound/make_effects.py --check   # the set, the loudness and the peaks of all 41 files
 ```
@@ -71,7 +71,7 @@ the loops from the owner's full-length tracks, sets them all to the same loudnes
 records where each loop was cut and why:
 
 ```sh
-python3 docs/design/sound/make_music.py --sources <folder with music_*.wav or .mp3>   # all 6 loops
+python3 docs/design/sound/make_music.py --sources ~/school25-sources/pinfold/audio/music   # all 6 loops
 python3 docs/design/sound/make_music.py --check     # the set, the lengths, the loudness and the peaks
 ```
 
@@ -656,10 +656,11 @@ fx_pen_tap_1.wav
 
 ## Handing the files over
 
-The files are made outside the repository, in one folder that the owner backs up and keeps:
+The files are kept outside this repository, in the private sources repository
+(CLAUDE.md, "Source files"), committed and pushed as soon as they are kept:
 
 ```
-Pinfold-audio/
+~/school25-sources/pinfold/audio/
   audio_log.txt
   sounds/     fx_*.wav (Suno Sounds) or fx_*.m4a (phone)
   music/      music_*.wav or music_*.mp3, full length
@@ -677,7 +678,7 @@ from the `dots-debug-apk` that CI builds. If a sound needs changing, its recipe 
 changes with it.
 
 To bring them in, the owner starts a session with, for example, "Work on V-09, files in
-~/Pinfold-audio". In that session Claude cuts and converts the files, puts them in the app, adds
+~/school25-sources/pinfold/audio". In that session Claude cuts and converts the files, puts them in the app, adds
 their rows to the [asset register](../assets.md) and the licence copies, and opens the pull
 request. The owner listens and merges. V-08 does the same for the effects, and V-10 makes the app
 play them.

@@ -388,8 +388,8 @@ put both in the pull request. Google reports that each extra 6 MB costs about 1%
    "Before the first track or sound").
 2. **The owner makes each picture** in a new ChatGPT chat with the prompt as written, and rejects
    any with letters, a logo, a signature or a known character. Then **each track** in Suno: 2 to 4
-   versions, no voice anywhere, no familiar melody, no Shazam match. Everything goes in one folder
-   outside the repository (`illustrations.md`, "Making the pictures"; `sound.md`, "Handing the
+   versions, no voice anywhere, no familiar melody, no Shazam match. Everything goes in the private
+   sources repository, `~/school25-sources/pinfold/` (`illustrations.md`, "Making the pictures"; `sound.md`, "Handing the
    files over").
 3. **Claude brings them in:** `make_pictures.py` cuts the sheets, makes the dark versions and the
    faces in each theme's inks, and adds the register rows. `make_music.py` cuts the loop within the

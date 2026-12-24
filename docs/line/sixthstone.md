@@ -18,6 +18,7 @@ When: No release: Sixth Stone has no app before the move.
 What: The plan lined up, the core table checked, the design approved, the music and pictures made, and the engine ready to move.
 
 - F-06
+- F-07
 
 ## Waiting for Pinfold
 

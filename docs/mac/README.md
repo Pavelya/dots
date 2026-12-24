@@ -1,10 +1,10 @@
 # Moving to a new Mac
 
 Most of what a session needs comes back with a clone: `CLAUDE.md`, `.claude/settings.json`, the
-docs and the scripts. A few things live only on the Mac: Claude's memory, Claude's settings, git's
-and gh's settings, and the folders of source pictures and sounds that the design docs point to.
-`move.py` packs them on the old Mac and puts each in its place on the new one. It covers both game
-repositories, `dots` (Pinfold and the series) and `Gnome-Grove` (Sixth Stone), and every other
+docs and the scripts. A few things live only on the Mac: Claude's memory, Claude's settings, and git's
+and gh's settings. `move.py` packs them on the old Mac and puts each in its place on the new one.
+It covers both game repositories, `dots` (Pinfold and the series) and `Gnome-Grove` (Sixth Stone),
+the private sources repository `school25-sources` (CLAUDE.md, "Source files"), and every other
 project that has memory.
 
 ## In short
@@ -28,11 +28,11 @@ project that has memory.
 | git's global settings and ignore list | `~/.gitconfig`, `~/.gitignore_global` | `restore` |
 | gh's settings and aliases (not the login) | `~/.config/gh/config.yml` | `restore`. If gh already made its own, the aliases are added to it |
 | VS Code's settings, keyboard shortcuts and extensions | `~/Library/Application Support/Code/User/` | `restore` copies the two files if the new Mac has none yet, and installs the missing extensions. VS Code's Settings Sync does the same |
-| Sixth Stone's sheets and sound masters | `~/Sixth Stone art/`, `~/Sixth Stone audio/` | `restore`. Sixth Stone's `illustrations.md` and `sound.md` expect them there |
-| Source files for Pinfold's tasks | `~/Downloads/dots/` | `restore` |
+| Both games' picture sheets and sound masters | `~/school25-sources`, a private repository | `restore` clones it. It is private, so sign in with `gh auth login` first (step 4 below) |
 | Old sessions, only if you want `/resume` to open them | the rest of `~/.claude/projects/` | `pack --transcripts`. About 1.5 GB |
 
-Add any other folder in the home folder with `pack --extra "<folder>"`.
+Any other folder in the home folder moves only if you name it: `pack --extra "<folder>"`. A
+source file belongs in `school25-sources`, not in a loose folder.
 
 **Why a memory folder's name matters.** Claude finds a project's memory by the project's path:
 every character that is not a letter or a digit becomes `-`, so `/Users/me/dots` reads
@@ -87,7 +87,7 @@ These steps need a person. Do them in this order:
    ```
 
    It installs the tools below with Homebrew, clones the repositories and sets their git name and
-   email, puts memory and settings in place, copies the folders, and ends with the check. It is
+   email, puts memory and settings in place, copies any `--extra` folders, and ends with the check. It is
    safe to run again: it changes only what is missing. A file that already exists and differs
    stays as it is; the old copy goes to `~/old-mac-leftovers/` for you to compare.
 6. **Check** until it says "Everything is in place":

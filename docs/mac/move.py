@@ -33,10 +33,10 @@ from pathlib import Path
 BUNDLE = "mac-move"
 LEFTOVERS = "old-mac-leftovers"
 
-# Folders outside the repositories that the docs point to, relative to the home folder.
-# Sixth Stone's sheets and sound masters (Gnome-Grove's illustrations.md and sound.md), and the
-# owner's source files for Pinfold's tasks.
-DEFAULT_EXTRAS = ["Sixth Stone art", "Sixth Stone audio", "Downloads/dots"]
+# Repositories in the home folder that move even when Claude keeps no memory for them: the
+# private sources repository with every game's sheets and sound masters (CLAUDE.md, "Source
+# files"). Other folders move only when named with --extra.
+SOURCE_REPOS = ["school25-sources"]
 
 # Claude Code's own files that a person writes; the rest of ~/.claude is logs and caches.
 CLAUDE_FILES = ["settings.json", "CLAUDE.md", "keybindings.json", "agents", "commands",
@@ -344,6 +344,23 @@ def pack(args: argparse.Namespace) -> int:
             if entry["memory"] or entry["repo"] or entry["transcripts"]:
                 manifest["projects"].append(entry)
 
+        # Repositories with no memory that must move too.
+        recorded = {p["path"] for p in manifest["projects"]}
+        for rel in SOURCE_REPOS:
+            path = str(home / rel)
+            origin = git(path, "remote", "get-url", "origin") \
+                if os.path.exists(os.path.join(path, ".git")) else ""
+            if path in recorded or not origin:
+                continue
+            manifest["projects"].append({
+                "name": encode(path), "path": path, "memory": False, "exists": True,
+                "transcripts": False, "local_files": [],
+                "repo": {"origin": origin,
+                         "user_name": git(path, "config", "--local", "user.name"),
+                         "user_email": git(path, "config", "--local", "user.email")}})
+            lines.append(f"repository: {path} <- {origin}")
+            warnings.extend(f"{path}: {w}" for w in repo_warnings(path))
+
         # git and gh.
         gitconfig = home / ".gitconfig"
         if gitconfig.is_file():
@@ -378,8 +395,7 @@ def pack(args: argparse.Namespace) -> int:
                 lines.append(f"VS Code: {len(listed.splitlines())} extensions (the list)")
 
         # Material folders outside the repositories.
-        extras = [] if args.no_extras else list(DEFAULT_EXTRAS)
-        for rel in extras + (args.extra or []):
+        for rel in args.extra or []:
             rel = os.path.relpath(os.path.expanduser(rel), home) if rel.startswith(("~", "/")) \
                 else rel
             src = home / rel
@@ -389,7 +405,7 @@ def pack(args: argparse.Namespace) -> int:
                 add(src, f"extras/{rel}")
                 manifest["extras"].append(rel)
                 lines.append(f"folder: ~/{rel} ({human(size(src))})")
-            elif rel not in DEFAULT_EXTRAS:
+            else:
                 warnings.append(f"--extra ~/{rel} does not exist")
 
         data = json.dumps(manifest, indent=2).encode()
@@ -815,8 +831,6 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--out", help="the archive to write (default ~/Desktop/mac-move-<date>.tar.gz)")
     p.add_argument("--extra", action="append", metavar="FOLDER",
                    help="another folder in the home folder to take along (repeatable)")
-    p.add_argument("--no-extras", action="store_true",
-                   help=f"leave out the usual folders: {', '.join(DEFAULT_EXTRAS)}")
     p.add_argument("--transcripts", action="store_true",
                    help="also the old sessions, so /resume can open them (large)")
     p.set_defaults(func=pack)
