@@ -113,11 +113,15 @@ class ConsentAtStartTest {
 
     private fun shows(what: SemanticsMatcher) = compose.onAllNodes(what).fetchSemanticsNodes().isNotEmpty()
 
-    /** Lets the game run for [millis] on the clock the loading screen waits on, and its files be read meanwhile. */
+    /**
+     * Lets the game run for [millis] on the clock the loading screen waits on, and its files be read
+     * meanwhile. The clock moves in whole frames, so it is read each time, not counted.
+     */
     private fun pass(millis: Long) {
-        repeat((millis / 100).toInt()) {
-            compose.mainClock.advanceTimeBy(100)
-            Thread.sleep(10)
+        val end = compose.mainClock.currentTime + millis
+        while (compose.mainClock.currentTime < end) {
+            compose.mainClock.advanceTimeBy(minOf(100, end - compose.mainClock.currentTime))
+            Thread.sleep(5)
             compose.waitForIdle()
         }
     }

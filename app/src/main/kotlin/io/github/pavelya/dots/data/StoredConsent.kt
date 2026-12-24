@@ -4,7 +4,9 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
 
 /**
  * Whether Google's consent form is settled for this player: answered, or not needed where they are.
@@ -14,7 +16,8 @@ import kotlinx.coroutines.flow.first
  * so it is not backed up: a new phone waits for Google once.
  */
 class StoredConsent(private val store: DataStore<Preferences>) {
-    suspend fun stands(): Boolean = store.data.first()[STANDS] ?: false
+    /** Read off the main thread: DataStore opens a file on its caller's thread, and the ad limits' first read waits for that. */
+    suspend fun stands(): Boolean = withContext(Dispatchers.IO) { store.data.first()[STANDS] ?: false }
 
     suspend fun keep(stands: Boolean) {
         store.edit { it[STANDS] = stands }

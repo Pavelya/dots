@@ -156,9 +156,10 @@ only after Q-19, and only with your go after R-08’s monthly numbers (X-28)
 
 ### On demand
 
-each waits for a reason: G-20 if a world’s brief needs a boss puzzle, G-46 if 1 vs 1 players ask for taller boards, X-09 once the game takes off
+each waits for a reason: G-20 if a world’s brief needs a boss puzzle, G-46 if 1 vs 1 players ask for taller boards, X-09 once the game takes off, A-65 when you pick its release
 
 - G-20
 - G-46 · unblocks also: its D-, G- and A- tasks, if yes
 - X-09
+- A-65
 

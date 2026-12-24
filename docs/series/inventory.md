@@ -184,7 +184,7 @@ Counted as Pinfold's, they bring core and kit down to 18,058 lines (56%). The tr
 | `ShopData.kt` | 68 | Core | Purchases Google Play confirmed, outside the backup |
 | `StatsRepository.kt` | 73 | Core | Stats' totals, kept with the progress; which totals is each game's |
 | `StoredAdLog.kt` | 48 | Core | The ad limits' record |
-| `StoredConsent.kt` | 26 | Core | Whether the consent form is settled, for the next start |
+| `StoredConsent.kt` | 29 | Core | Whether the consent form is settled, for the next start |
 | `ThemeChoice.kt` | 160 | Kit | The board theme, piece style and ring effect in use; the catalogue is Pinfold's |
 
 ### `app/src/main/kotlin/io/github/pavelya/dots/game`
