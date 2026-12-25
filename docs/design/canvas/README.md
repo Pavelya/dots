@@ -395,6 +395,26 @@ after the `update-*` frames.
 | **A notice under the Apache License, open.** Activity's Maven file gives only the licence's address, so its card says where the text is. | <img src="licences-notice-apache-light.png" width="180" alt="Light: the Activity row open, Under the Apache License 2.0, printed in full above"> | <img src="licences-notice-apache-dark.png" width="180" alt="Dark: the Activity row open"> |
 | **Protocol Buffers' notice, open.** The BSD 3-Clause licence with Google's copyright line. | <img src="licences-notice-bsd-light.png" width="180" alt="Light: the Protocol Buffers row open, its BSD notice starting Copyright 2008, Google Inc."> | <img src="licences-notice-bsd-dark.png" width="180" alt="Dark: Protocol Buffers' notice open"> |
 
+## The first start
+
+The title page a new player sees once, between the loading screen and Level 1
+([first-start.md](../first-start.md); the times are in
+[motion.md, "The first start"](../motion.md#the-first-start)). On the canvas they sit after the
+`licences-*` and `lock-*` frames.
+
+**The picture** is a capture on squares of 52 dp, Level 1's own size to within 1 dp, with the dots, the
+ring and the hatching as the board draws them at that size. The dots stand where Level 1 has them.
+**The name** is Caveat bold 76 sp in Pencil, its middle where the loading screen has it, so it only
+grows. **The line** is Caveat 28 sp in Graphite, on two lines.
+
+| Frame | Light | Dark |
+| --- | --- | --- |
+| **The last dot is missing.** 1100 ms: three red dots round a blue one. | <img src="first-closing-light.png" width="180" alt="Light: three red dots round a blue one on squared paper, Pinfold under them"> | <img src="first-closing-dark.png" width="180" alt="Dark: three red dots round a blue one on squared paper, Pinfold under them"> |
+| **The finished page.** From 2300 to 3500 ms, and the whole time with animations removed. | <img src="first-title-light.png" width="180" alt="Light: the ring closed, Pinfold, Ring their dots before they ring yours"> | <img src="first-title-dark.png" width="180" alt="Dark: the ring closed, Pinfold, Ring their dots before they ring yours"> |
+| **Level 1.** What follows, as the app has it: the same three dots, and the hand at the point that closes the ring. | <img src="first-level-1-light.png" width="180" alt="Light: Level 1's first guided step"> | <img src="first-level-1-dark.png" width="180" alt="Dark: Level 1's first guided step"> |
+| **On a small phone,** 320 x 568 dp: squares of 40 dp, the name 64 sp. | <img src="small-first-title-light.png" width="160" alt="Light: the finished page on a small phone"> | <img src="small-first-title-dark.png" width="160" alt="Dark: the finished page on a small phone"> |
+| **Held sideways,** 800 x 360 dp: the picture left, the words right. | <img src="wide-first-title-light.png" width="300" alt="Light: the finished page on a phone held sideways"> | <img src="wide-first-title-dark.png" width="300" alt="Dark: the finished page on a phone held sideways"> |
+
 ## Star chart
 
 Gold stars for you, ice-blue comets for the computer, on a chart with a small point at every
@@ -578,10 +598,11 @@ python3 docs/design/canvas/draw.py --only world         # a world opens: its tit
 python3 docs/design/canvas/draw.py --only update        # the note that says a new version is ready
 python3 docs/design/canvas/draw.py --only licences      # the Licences page's notices from the libraries
 python3 docs/design/canvas/draw.py --only lock          # the lock notes of a level, a chest and a world
+python3 docs/design/canvas/draw.py --only first         # the first start: the title page, and Level 1
 ```
 
 It needs Python 3, Google Chrome and a network connection (the fonts come from Google Fonts). The
-`fit-*`, `count-*`, `stars-*`, `level-note-*`, `pearls-*` and `wide-*` frames take their faces from the app's pictures in `app/src/main/res/drawable-nodpi/`,
+`fit-*`, `count-*`, `stars-*`, `level-note-*`, `pearls-*`, `wide-*` and `first-level-1` frames take their faces from the app's pictures in `app/src/main/res/drawable-nodpi/`,
 and the `world-*` and `lock-*` frames the map pictures, placed where the app's
 [`MapPage.kt`](../../../app/src/main/kotlin/io/github/pavelya/dots/ui/screen/MapPage.kt) puts them. The
 canvas does not take pictures written into a page, so before those canvas files go up, each

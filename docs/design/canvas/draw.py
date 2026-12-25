@@ -4543,6 +4543,180 @@ LOCK_FRAMES = [  # file stem, canvas name, title, key
 ]
 
 
+# ------------------------------------------------------------ the first start ----
+# The title page a new player sees once, between the loading screen and Level 1 (D-54, first-start.md): the
+# capture that Level 1 is about to ask for, played by the game itself on a page of the notebook, the name, and
+# one line that says the goal. The dots land in the places Level 1 has them, the closing one last.
+
+TITLE_SP = 52                       # the squares of the title page: Level 1's board has 51 dp
+TITLE_LINES = ("Ring their dots", "before they ring yours.")
+TITLE_RED = [(0, -1), (-1, 0), (1, 0), (0, 1)]  # from the blue dot, in the order they land; the last closes the ring
+TITLE_RING = [(0, 1), (-1, 0), (0, -1), (1, 0)]  # drawn from the closing dot
+LOADING_TILE = 148
+LOADING_NAME, TITLE_NAME = 48, 76   # the name's size, sp: on the loading screen, and on the title page
+
+
+def title_place(w, h):
+    """Where the title page puts things: the picture's middle, the name's middle, the first line's top, the squares.
+    On a short screen the squares shrink. The name keeps the loading screen's place, its middle 116 dp under the
+    window's; on a low screen (a phone held sideways) the picture goes left and the words right of it."""
+    sp = TITLE_SP if h >= 640 else 40
+    name_y = h / 2 + LOADING_TILE / 2 + 14 + 28
+    if h < 480:
+        return dict(sp=sp, x=w / 2 - 150, y=h / 2, name_x=w / 2 + 130, name_y=h / 2 - 42, lines=h / 2 + 12)
+    return dict(sp=sp, x=w / 2, y=name_y - 48 - 2.5 * sp, name_x=w / 2, name_y=name_y, lines=name_y + 58)
+
+
+def loading_tile(t, w, h, ring=1.0, opacity=1.0):
+    """The loading screen's icon (LoadingScreen.kt, res/drawable/loading_icon.xml), its red ring drawn so far."""
+    red, blue = "#C0392B", "#1F4E9C"
+    grid = "M41 33V75 M33 41H75 M54 33V75 M33 54H75 M67 33V75 M33 67H75"
+    dots = [(54, 41), (67, 54), (54, 67)]
+    last = min(1.0, max(0.0, (ring - 0.75) / 0.25))
+    body = (el("rect", x=18, y=18, width=72, height=72, rx=13, fill=blue) +
+            el("path", d="M33 30H67L78 41V75A3 3 0 0 1 75 78H33A3 3 0 0 1 30 75V33A3 3 0 0 1 33 30Z", fill="#FBF8F1") +
+            el("path", d=grid, stroke="#BCCBEA", stroke_width=1.25, stroke_linecap="round") +
+            el("path", d="M67 30V39.5A1.5 1.5 0 0 0 68.5 41H78Z", fill="#DCE4F4", stroke=blue, stroke_width=1.5,
+               stroke_linejoin="round") +
+            el("path", d="M54 41L67 54L54 67L41 54Z", fill="none", stroke="#ECBEB7", stroke_width=2.75, stroke_dasharray="2 3") +
+            (el("path", d="M54 41L67 54L54 67L41 54Z", fill="none", stroke=red, stroke_width=2.75, stroke_linecap="round",
+                stroke_linejoin="round", pathLength=1, stroke_dasharray=f"{f(ring)} 2") if ring > 0 else "") +
+            "".join(el("circle", cx=x, cy=y, r=4.25, fill=red) for x, y in dots) +
+            (el("circle", cx=41, cy=54, r=f(4.25 * last), fill=red) if last > 0 else "") +
+            el("circle", cx=54, cy=54, r=3.75, fill=blue))
+    return svg(LOADING_TILE, LOADING_TILE, body, view="18 18 72 72",
+               style=f"position: absolute; left: {f(w / 2 - 74)}px; top: {f(h / 2 - 74)}px; opacity: {f(opacity)}")
+
+
+def pinfold_name(t, w, y, size=LOADING_NAME, write=1.0, opacity=1.0, shift=0.0):
+    clip = f"; clip-path: inset(-12px {f(100 - 100 * write)}% -12px -12px)" if write < 1 else ""
+    return (f'<div style="position: absolute; left: {f(shift)}px; width: {w}px; top: {f(y)}px; display: flex; justify-content: center; '
+            f'opacity: {f(opacity)}"><span style="font-family: Caveat, cursive; font-weight: 700; font-size: {f(size)}px; '
+            f'line-height: 0; padding: 0 8px; white-space: nowrap; color: {t["pencil"]}"><span style="display: inline-block; '
+            f'line-height: 1.2; transform: translateY(0){clip}">Pinfold</span></span></div>')
+
+
+def loading_words(t, w, h, tip, opacity=1.0):
+    return (f'<div style="position: absolute; left: 32px; right: 32px; bottom: 56px; text-align: center; {BODY}; '
+            f'color: {t["graphite"]}; opacity: {f(opacity)}">{tip}</div>') if tip else ""
+
+
+def loading_frame(t, uid, w=W, h=H, ring=1.0, words=1.0, tip=None, write=1.0):
+    name_y = h / 2 + LOADING_TILE / 2 + 14 + 28
+    return root(t, loading_tile(t, w, h, ring) + pinfold_name(t, w, name_y - 28.8, write=write, opacity=words) +
+                loading_words(t, w, h, tip, words), w=w, h=h)
+
+
+def title_picture(t, uid, sp, ink=1.0, dots=(1, 1, 1, 1, 1), ring=1.0, fill=1.0, cut=1.0):
+    """The title page's capture: ink is how far the squares have been drawn; dots how far the blue dot and then the
+    four red ones have grown; ring, fill and cut the capture's steps (motion.md, Capture)."""
+    half = 3 * sp
+    c = lambda p: (half + p[0] * sp, half + p[1] * sp)  # noqa: E731
+    dot, w = theme_dot(sp), theme_ring(sp) / 2
+    pts = [c(p) for p in TITLE_RING]
+    segs, outline = bowed_segments(pts, seed="title")
+    reach = 2.5 * sp * ink
+    defs = (f'<pattern id="h{uid}" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">' +
+            el("rect", width=5, height=5, fill=t["red_wash"]) +
+            el("line", x1=0, y1=2.5, x2=5, y2=2.5, stroke=t["red_pale"], stroke_width=1) + "</pattern>" +
+            f'<clipPath id="k{uid}">' + el("circle", cx=f(pts[0][0]), cy=f(pts[0][1]), r=f(2.1 * sp * fill)) + "</clipPath>")
+    body = [f"<defs>{defs}</defs>"]
+    if fill > 0:
+        body.append(el("path", d=outline, fill=f"url(#h{uid})", clip_path=f"url(#k{uid})"))
+    if ink > 0:
+        for i in range(-2, 3):
+            at = half + i * sp
+            for a, b in (((at, half - reach), (at, half + reach)), ((half - reach, at), (half + reach, at))):
+                body.append(el("line", x1=f(a[0]), y1=f(a[1]), x2=f(b[0]), y2=f(b[1]), stroke=t["grid"], stroke_width=1.25,
+                               stroke_linecap="round"))
+    for j, (d, width) in enumerate(segs):
+        part = min(1.0, max(0.0, ring * 4 - j))
+        if part > 0:
+            body.append(el("path", d=d, fill="none", stroke=t["red"], stroke_width=f(width * w), stroke_linecap="round",
+                           pathLength=1 if part < 1 else None, stroke_dasharray=f"{f(part)} 2" if part < 1 else None))
+    r = dot * 7 / 12 * dots[0]
+    if r > 0.1:
+        body.append(el("path", d=f"M{half} {f(half - r)}L{f(half + r)} {half}L{half} {f(half + r)}L{f(half - r)} {half}Z",
+                       fill=t["blue"]))
+    if cut > 0:
+        s = dot * 0.75 / math.sqrt(2)
+        body.append(el("path", d=f"M{f(half - s)} {f(half + s)}L{f(half - s + 2 * s * cut)} {f(half + s - 2 * s * cut)}",
+                       stroke=t["red_wash"], stroke_width=f(dot / 6), fill="none"))
+    for p, k in zip(TITLE_RED, dots[1:]):
+        if k > 0.01:
+            body.append(el("circle", cx=f(c(p)[0]), cy=f(c(p)[1]), r=f(dot / 2 * k), fill=t["red"]))
+    return svg(6 * sp, 6 * sp, "".join(body))
+
+
+def title_page(t, uid, w=W, h=H, leave=1.0, line=1.0, opacity=1.0, tip=None, **picture):
+    """The title page at one moment. leave: how far the loading screen has given way (its icon and tip gone, its name
+    grown to the title's); line: how far the line under the name has written in."""
+    at = title_place(w, h)
+    size = LOADING_NAME + ((TITLE_NAME if h >= 640 else 64) - LOADING_NAME) * leave
+    parts = [f'<div style="position: absolute; left: {f(at["x"] - 3 * at["sp"])}px; top: {f(at["y"] - 3 * at["sp"])}px">'
+             f'{title_picture(t, uid, at["sp"], **picture)}</div>']
+    if leave < 1:  # the icon goes over the squares, so they show only as it fades
+        parts += [loading_tile(t, w, h, 1.0, 1 - leave), loading_words(t, w, h, tip, 1 - leave)]
+    start = h / 2 + LOADING_TILE / 2 + 14 + 28  # the name's middle on the loading screen
+    parts.append(pinfold_name(t, w, start + (at["name_y"] - start) * leave - 0.6 * size, size,
+                              shift=(at["name_x"] - w / 2) * leave))
+    if line > 0:
+        whole = sum(map(len, TITLE_LINES))
+        done = 0
+        for i, words in enumerate(TITLE_LINES):
+            k = min(1.0, max(0.0, (line * whole - done) / len(words)))
+            done += len(words)
+            if k > 0:
+                clip = f"; clip-path: inset(-8px {f(100 - 100 * k)}% -8px -8px)" if k < 1 else ""
+                parts.append(f'<div style="position: absolute; left: {f(at["name_x"] - w / 2)}px; width: {w}px; top: {f(at["lines"] + 34 * i)}px; display: flex; '
+                             f'justify-content: center"><span style="{HEADLINE}; line-height: 34px; color: {t["graphite"]}; '
+                             f'white-space: nowrap{clip}">{words}</span></div>')
+    inner = "".join(parts)
+    if opacity < 1:
+        inner = f'<div style="opacity: {f(opacity)}">{inner}</div>'
+    return root(t, inner, w=w, h=h)
+
+
+def level_one_frame(t, uid, w=W, h=H):
+    """Level 1's first guided step, as the app shows it today (its reference screenshot tutorial_placing)."""
+    sp, n = 51, 7
+    left, top = (w - n * sp) / 2, 375
+    c = lambda p: (left + sp / 2 + p[0] * sp, top + sp / 2 + p[1] * sp)  # noqa: E731
+    pos = level_position("1-01")
+    marks = "".join(el("circle", cx=f(c(p)[0]), cy=f(c(p)[1]), r=r, fill="none", stroke=ink, stroke_width=width)
+                    for p, r, ink, width in (((3, 3), 21.5, t["hi"], 2), ((3, 4), 23.5, t["red"], 2.5), ((3, 4), 8.5, t["red"], 1.5)))
+    step = (f'<div style="position: absolute; left: 14px; right: 14px; top: 270px; height: 100px; box-sizing: border-box; '
+            f'padding: 12px 8px 8px 14px; display: flex; align-items: center; {note_style(t, -1)}"><div style="flex: 1">'
+            f'<div style="font-weight: 800; font-size: 11px; line-height: 14px; letter-spacing: 0.06em; color: {t["graphite"]}">'
+            f'STEP 1 OF 3 · PLACING</div><div style="{HAND24}; color: {t["pencil"]}">Drag to the circled point.</div>'
+            f'<div style="{SMALL}; color: {t["graphite"]}">Rather tap twice than drag? Choose it in Settings.</div></div>'
+            f'<span style="{LABEL}; padding: 0 10px; color: {t["graphite"]}; text-decoration: underline">Skip</span></div>')
+    photo = (f'<div style="position: absolute; left: 64px; top: 95px; width: 124px; height: 124px; box-sizing: border-box; '
+             f'padding: 8px; {note_style(t, -3)}">{tape(t, 36, -9, 52, 4)}{face_picture(t, "opponent_moods_happy", 108)}</div>')
+    k = dict(opp=0, opp_left=3, to_move="red")
+    hx, hy = c((3, 4))
+    parts = [touches_at(t, 1, w, 87, floor=225), f'<div style="position: absolute; left: 4px; top: 28px">{icon_button(t, "pause", "Pause", isize=30)}</div>',
+             f'<div style="position: absolute; left: 0; right: 0; top: 42px; text-align: center; {LABEL}; color: {t["graphite"]}">Level 1</div>',
+             photo, bubble(t, "Good luck!", 198, 127), opponent_line(t, k, 16, 227), step,
+             f'<div style="position: absolute; left: {f(left)}px; top: {top}px">'
+             f'{theme_board_svg(dict(t, style="notebook"), pos, uid, size=n * sp, sp=sp)}</div>',
+             svg(w, h, marks, style="position: absolute; left: 0; top: 0"),
+             pointing_hand(t, style=f"position: absolute; left: {f(hx - 5)}px; top: {f(hy + 5)}px"),
+             f'<div style="position: absolute; left: 16px; right: 16px; top: 732px; height: 56px; display: flex; align-items: center; '
+             f'justify-content: space-between">{side_row(t, "red", "You", 0, True, "flex-start")}{dots_left(t, "red", 3)}</div>']
+    return root(t, "".join(parts), w=w, h=h)
+
+
+FIRST_FRAMES = [  # file stem, canvas name, title, drawer, size
+    ("first-closing", "FirstClosing", "The first start: the title page, the last dot about to close the ring",
+     lambda t, u: title_page(t, u, line=0, dots=(1, 1, 1, 1, 0), ring=0, fill=0, cut=0), (W, H)),
+    ("first-title", "FirstTitle", "The first start: the title page, finished", lambda t, u: title_page(t, u), (W, H)),
+    ("first-level-1", "FirstLevel1", "The first start: Level 1, the move the title page showed", lambda t, u: level_one_frame(t, u), (W, H)),
+    ("small-first-title", "SmallFirstTitle", "The first start on a small phone", lambda t, u: title_page(t, u, *SMALL_PHONE), SMALL_PHONE),
+    ("wide-first-title", "WideFirstTitle", "The first start on a phone held sideways", lambda t, u: title_page(t, u, *PHONE_WIDE), PHONE_WIDE),
+]
+
+
 def jobs(only=None):
     """Every frame to draw: (file stem, canvas file name, title, drawer, size, theme colours, uid)."""
     out = []
@@ -4668,6 +4842,11 @@ def jobs(only=None):
             for version, t in THEMES.items():
                 out.append((f"{stem}-{version}", name + ("" if version == "light" else "Dark"), f"{title}, {version}",
                             lambda t, u, key=key: lock_frame(t, u, key), (W, H), t, f"{name}{version[0]}"))
+    if only in (None, "first"):
+        for stem, name, title, draw, size in FIRST_FRAMES:
+            for version, t in THEMES.items():
+                out.append((f"{stem}-{version}", name + ("" if version == "light" else "Dark"), f"{title}, {version}",
+                            draw, size, t, f"{name}{version[0]}"))
     return out
 
 

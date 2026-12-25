@@ -151,7 +151,8 @@ These moments have no sound on purpose:
 | On the map: a doodle moving once as it scrolls into view | It plays on almost every scroll; a sound each time would nag. |
 | Buttons, switches, and notes or cards sliding in and out | Interface sounds are what players find most annoying. |
 | The update note arriving on the map and leaving | It is news the player may ignore, not a reward or a warning. It comes when the map is at rest, often just after the app opens, and the app often opens in public places. |
-| The loading screen | The app often opens in public places. |
+| The loading screen | The app often opens in public places. On the very first start the title page follows it, with sound: it is the game's opening, and Level 1's music would start at that moment anyway. |
+| The title page of the first start: the squares drawn, the name growing, the line writing in, Level 1 fading in | The music and the capture's own sounds carry it. |
 | Scrolling the map | It happens all the time. |
 | A streak lost | No sound for a loss the player did not watch happen. |
 | Google Play screens (purchase, ads, consent, the update question and the update's install page) | Not ours; they bring their own. |
@@ -182,6 +183,7 @@ Every moment on the [motion page](motion.md) has a sound or a deliberate silence
 | Star reveal | `sfx_win`, `sfx_lose` or `sfx_draw` at 0 ms; `sfx_star` as each earned star lands |
 | Level unlock | silent |
 | A world opens | `sfx_world_open` from 300 ms of the page turn; it plays on under the title; the title and "new!" silent |
+| The first start | `music_notebook` from 0 ms, on into Level 1 without a break; `sfx_place_*` at 550, 700, 850 and 1150 ms for the red dots, and at 85% speed at 300 ms for the blue one; `sfx_ring_draw` at 1300 ms, `sfx_ring_close` at 1700 ms; the rest silent |
 | Level opening | silent |
 | Notes and cards | silent |
 | The update note | silent |
@@ -212,6 +214,9 @@ The app plays each effect on its step of the motion storyboard, from the times t
 - **Fades.** A new screen's track fades in over 1 s while the one before fades out over 0.8 s. The
   track before stays paused, so going back to it carries on where it was. Leaving the screen, coming
   back, a change of volume, and the drop under the result's sounds each take 0.3 s.
+- **The first start.** World 1's track starts with the title page and is Level 1's track too, so it
+  runs on as the board fades in. A tap that skips the title stops its effects, not the music. With
+  animations removed only the music plays.
 - **Rules** keeps the music of where it was opened from: the map's, or the board's from Pause.
 - **Removed animations.** With the phone's animations removed, the areas lighting up and the stars
   being stamped make no sound, since nothing moves; a new world's sound plays at once. Every other
@@ -445,7 +450,7 @@ fade from the map into a level without a jolt.
 | File to save | Plays on | Loop length | Key, speed | Mood |
 | --- | --- | --- | --- | --- |
 | `music_map.wav` | The map and everything over it: Level card, chest, Today's puzzle, 1 vs 1, Rules, Stats, Shop, Settings | 68 s | C major, 90 BPM | warm, playful, inviting |
-| `music_notebook.wav` | Boards of World 1, the tutorial included | 80 s | F major, 108 BPM | bright, bouncy jazz-pop, clever and cheerful |
+| `music_notebook.wav` | Boards of World 1, the tutorial included, and the title page of the first start | 80 s | F major, 108 BPM | bright, bouncy jazz-pop, clever and cheerful |
 | `music_garden.wav` | Boards of World 2 | 73 s | D major, 118 BPM | joyful, bouncy highlife-pop, sunny |
 | `music_night_sky.wav` | Boards of World 3 | 84 s | D major, 100 BPM | smooth, playful jazz-funk, cool and curious |
 | `music_sea.wav` | Boards of World 4 | 56 s | G major, 103 BPM | sunny, swaying calypso-pop |

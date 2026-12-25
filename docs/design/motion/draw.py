@@ -1925,6 +1925,38 @@ def scene_world(theme, T, uid):
     return html, cap
 
 
+# --------------------------------------------------------- the first start ----
+# D-54 (motion.md, "The first start"): the loading screen as it is today, then the title page, then Level 1. 0 ms is
+# the moment the loading screen gives way, 800 ms into the GIF.
+
+FIRST_AT = 800
+FIRST = dict(leave=(0, 300), blue=300, reds=(550, 700, 850), closing=1150, line=(1900, 2300), sit=3500, end=3800)
+
+
+def scene_first(theme, T, uid):
+    t = LOOKS[theme]
+    u = T - FIRST_AT
+    if u < 0:
+        return (cd.loading_frame(t, uid, ring=prog(T, 0, 600, EASE_IN_OUT), words=prog(T, 0, 200)),
+                ("The loading screen, as today", ""))
+    if u >= FIRST["end"]:
+        return cd.level_one_frame(t, uid), ("Level 1: the player closes the same ring", f"{u} ms")
+    if u >= FIRST["sit"]:
+        q = prog(u, FIRST["sit"], FIRST["end"], linear)
+        page = cd.title_page(t, uid)
+        level = f'<div style="position: absolute; inset: 0; opacity: {f(q)}">{cd.level_one_frame(t, uid + "l")}</div>'
+        return f'<div style="position: relative">{page}{level}</div>', ("Level 1 fades in", f"{u} ms")
+    at = FIRST["closing"]
+    dots = [pop(u, s) if u >= s else 0 for s in (FIRST["blue"], *FIRST["reds"], at)]
+    html = cd.title_page(t, uid, leave=prog(u, *FIRST["leave"], EASE_IN_OUT), ink=prog(u, *FIRST["leave"]), dots=dots,
+                         ring=prog(u, at + 150, at + 550, EASE_IN_OUT), fill=prog(u, at + 500, at + 800),
+                         cut=prog(u, at + 600, at + 700, linear), line=prog(u, *FIRST["line"], linear))
+    say = ("The icon gives way to a page; music starts" if u < 300 else "One blue dot" if u < 550 else
+           "Three red dots round it" if u < at else "The last dot closes the ring" if u < at + 800 else
+           "The goal, in one line" if u < FIRST["line"][1] else "The title sits")
+    return html, (say, f"{u} ms")
+
+
 # ------------------------------------------------------------------ output ----
 
 _taken = set(TR) | set(TB) | {(5, 7)}
@@ -1947,6 +1979,7 @@ SCENES = {  # name: (drawer, length in ms, crop x, y, w, h)
     "alive-tap": (scene_alive_tap, 7400, FULL),
     "alive-arrive": (scene_alive_arrive, 9100, FULL),
     "world": (scene_world, WORLD_AT + 4200 + 1000, FULL),
+    "first": (scene_first, FIRST_AT + FIRST["end"] + 1400, FULL),
 }
 
 
@@ -1978,6 +2011,8 @@ STRIPS = {  # name: (scene, crop, scale, [(T, label)])
     "unlock": ("unlock", FULL, 1, [(T, f"{T - 400} ms") for T in (400, 700, 1050, 1400, 1800, 2500)]),
     "world": ("world", FULL, 1, [(WORLD_AT + u, f"{u} ms" if u == 300 else str(u)) for u in
                                  (300, 1100, 1550, 2200, 2600 + cd.SHRINK_HALF_MS, 3100, 3500, 4200)]),
+    "first": ("first", FULL, 1, [(FIRST_AT + u, "loading" if u < 0 else f"{u} ms" if u == 100 else str(u)) for u in
+                                 (-20, 100, 500, 1100, 1500, 2050, 2300, 3800)]),
 }
 
 
