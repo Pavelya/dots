@@ -30,6 +30,7 @@ in this order: Google asked on 22 December for 14 more days of testing; the test
 - A-64
 - A-66
 - A-65
+- D-54
 - A-67
 - R-25
 - R-07
@@ -40,7 +41,6 @@ docs, designs and decisions only: none changes the app or holds back the launch,
 
 - F-30
 - F-31
-- D-54
 - F-34
 
 ## v1.1.0: the update note
