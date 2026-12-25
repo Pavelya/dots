@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.first
  * - The wait has a limit, [LIMIT_MILLIS]. A form that is open has none: the player takes the time
  *   they need.
  * - Once the loading screen has gone, no form opens until the app is opened again.
+ * - A game restored in a new process has no loading screen, so no form opens there either ([restored]).
  * - A player whose answer stands from an earlier start is not held ([answerStands]).
  *
  * [remember] keeps for the next start whether the answer stands. Everything here runs on the main
@@ -43,6 +44,11 @@ class ConsentWait(private val remember: (Boolean) -> Unit) {
     /** The app opens and will ask Google: the loading screen waits from here on. */
     fun begin() {
         step.value = Step.ASKING
+    }
+
+    /** Android brought the player back to the screen they left, in a new process: no form may open until the app is opened again. */
+    fun restored() {
+        step.value = Step.GONE
     }
 
     /** An answer from an earlier start stands, or none was needed: the loading screen need not wait. */

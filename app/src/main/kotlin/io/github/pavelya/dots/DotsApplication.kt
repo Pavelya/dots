@@ -178,7 +178,8 @@ class DotsApplication : Application() {
 
     /**
      * Google Play's age rule for this run of the app (decision 0044), asked each time the app opens
-     * ([askAge]). Kept in memory only: never in a file, and never sent anywhere.
+     * or is restored in a new process ([askAge]). Kept in memory only: never in a file, and never
+     * sent anywhere.
      */
     val age: StateFlow<AgeRule> = ageNow.asStateFlow()
 
@@ -198,6 +199,18 @@ class DotsApplication : Application() {
 
     /** Counts the questions to Google Play, so only the latest one's answer counts. */
     private var asked = 0
+
+    /**
+     * Whether this process has asked Google Play for the age range. A screen restored from a saved
+     * state asks if not: Android ended the process that asked. Main thread only.
+     */
+    val ageAsked: Boolean get() = asked > 0
+
+    /**
+     * Whether the ads have been started since the app opened ([Ads.start]). They wait for the age
+     * rule, and a phone turned meanwhile has a new activity to start them. Main thread only.
+     */
+    var adsAsked = false
 
     /**
      * Asks Google Play for the player's age range ([PlayAge]) and applies the answer to the ads
