@@ -98,7 +98,8 @@ resized or recoloured), or if a studio, game or app already uses a boxed 25 as i
 
 All five prompts start with the same paragraph, so the drafts differ only in the idea. Only the
 pick, draft 2, is kept in `drafts/`; the owner dropped the other four on sight, so they were never
-added.
+added. Its full-size original is `school25/brand/studio-draft-2-full.png` in the private sources
+repository (CLAUDE.md, "Source files").
 
 ### 1. Twenty-five strokes
 

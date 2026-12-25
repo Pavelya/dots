@@ -92,6 +92,18 @@ class EndToEndTest(unittest.TestCase):
         sh("git", "-C", str(repo), "config", "user.name", "Pavelya")
         sh("git", "-C", str(repo), "config", "user.email", "1+P@users.noreply.github.com")
 
+        # The sources repository: no Claude memory, but it must move too.
+        sources_origin = self.root / "sources.git"
+        sh("git", "init", "-q", "--bare", str(sources_origin))
+        sources = self.old / "school25-sources"
+        sh("git", "clone", "-q", str(sources_origin), str(sources))
+        (sources / "README.md").write_text("sheets\n")
+        sh("git", "-C", str(sources), "add", ".")
+        sh("git", "-C", str(sources), "-c", "user.name=t", "-c", "user.email=t@t", "commit",
+           "-qm", "x")
+        sh("git", "-C", str(sources), "push", "-q", "origin", "HEAD")
+        sh("git", "-C", str(sources), "config", "user.email", "1+P@users.noreply.github.com")
+
         # Claude's files.
         claude = self.old / ".claude"
         memory = claude / "projects" / move.encode(str(repo)) / "memory"
@@ -114,7 +126,7 @@ class EndToEndTest(unittest.TestCase):
         self.bundle = self.root / "bundle.tar.gz"
         os.environ["HOME"] = str(self.old)
         with contextlib.redirect_stdout(io.StringIO()):
-            move.pack(Namespace(out=str(self.bundle), extra=None, no_extras=False,
+            move.pack(Namespace(out=str(self.bundle), extra=["Sixth Stone art"],
                                 transcripts=False))
 
     def tearDown(self):
@@ -154,6 +166,7 @@ class EndToEndTest(unittest.TestCase):
         self.assertEqual(email, "1+P@users.noreply.github.com")
         gone = new / ".claude" / "projects" / move.encode(str(new / "gone")) / "memory"
         self.assertTrue((gone / "MEMORY.md").is_file())
+        self.assertTrue((new / "school25-sources" / "README.md").is_file())
 
         manifest_rows = self.rows(new)
         self.assertIn((True, f"memory for {new}/dots"), manifest_rows)
@@ -161,6 +174,8 @@ class EndToEndTest(unittest.TestCase):
                       manifest_rows)
         self.assertTrue(any(ok is None and "gone" in text for ok, text in manifest_rows))
         self.assertIn((True, "folder ~/Sixth Stone art"), manifest_rows)
+        self.assertIn((True, f"repository {new}/school25-sources: commits as "
+                             "1+P@users.noreply.github.com"), manifest_rows)
 
         self.assertIn("nothing to change", self.restore(new))  # a second run changes nothing
 

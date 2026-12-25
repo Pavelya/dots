@@ -38,8 +38,9 @@ clear on a bright cyan. The map pages keep the Notebook inks in every theme.
    someone would recognise, and ask again (up to two more tries). If a prompt keeps failing, say
    so: the prompt changes on this page, not the rules.
 3. Save the picture you keep as a PNG named after its prompt, for example `opponent-moods.png`,
-   in one folder outside the repository, and note the date.
-4. Give Claude the folder. Claude cuts each sheet into single pictures, makes the dark versions,
+   in `~/school25-sources/pinfold/art/sheets/`, the private sources repository (CLAUDE.md,
+   "Source files"). Commit and push it there, and note the date.
+4. Tell Claude which sheets are new. Claude cuts each sheet into single pictures, makes the dark versions,
    puts them on the canvas in place of the doodles, adds them to the asset register
    ([`docs/assets.md`](../assets.md)) and opens the pull request. For a new map page, Claude also
    gives each picture its move from the doodles' table in
