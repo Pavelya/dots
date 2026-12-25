@@ -22,6 +22,7 @@ import io.github.pavelya.dots.age.FakeAge
 import io.github.pavelya.dots.ui.screen.BOARD_TAG
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -104,6 +105,7 @@ class RestoredGameTest {
     private var ageQuestions = 0
 
     private val loading get() = hasContentDescription(app.getString(R.string.loading))
+    private val title get() = hasContentDescription(app.getString(R.string.title_spoken))
     private val board = hasTestTag(BOARD_TAG)
     private val map = hasText("Today’s puzzle")
 
@@ -235,6 +237,22 @@ class RestoredGameTest {
         until("Google is asked again") { ads.starts.size == 2 }
         assertTrue("the loading screen waits", shows(loading))
         assertTrue("the form opens", ads.formArrives())
+    }
+
+    @Test
+    fun `a first start restored during the title page opens Level 1 with no title`() {
+        compose.mainClock.autoAdvance = false
+        app.reviews = ReviewPrompt { }
+        open()
+        until("the title page shows") { shows(title) }
+        until("Level 1 and the title are saved") {
+            File(app.filesDir, "games/saved-campaign.json").exists() && runBlocking { app.settings.settings.first() }.titleShown
+        }
+        restoreInNewProcess(FakeAge.NOT_IN_A_STATE.manager())
+        until("Level 1 is there") {
+            assertFalse("no title page", shows(title))
+            shows(board)
+        }
     }
 
     @Test

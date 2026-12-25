@@ -110,5 +110,9 @@ then Level 1 fades in.
 - **The look** is always Notebook's, light or dark with the phone: a new player has no other theme.
 - **Every screen size.** On a short phone the squares shrink from 52 to 40 dp and the name from 76
   to 64 sp. On a phone held sideways the picture goes left and the words right of it.
+- **Large text.** The words grow only as far as the page has room for them.
+- **A phone turned during it** draws the page the other way round, and it plays on from where it was.
+- **To see it again** on a debug build: Settings, the developer menu, **Show the first start again**.
+  The campaign progress and the saved level go, as for a new player.
 
 **Card:** A-67 builds it.

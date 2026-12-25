@@ -90,6 +90,17 @@ object Cues {
         if (human != null && moment.by == human && OpponentLook.bossTurn(state, human.opponent)) add(Cue(Effect.BOSS_TURN, Placing.SETTLED))
     }
 
+    /**
+     * The title page's sounds (sound.md, "The first start"): each dot as it lands, the ring drawn and
+     * closed. The rest is silent, and so is a page with animations [still].
+     */
+    fun firstStart(still: Boolean): List<Cue> = if (still) emptyList() else buildList {
+        add(place(0, Player.BLUE).copy(at = FirstStart.BLUE))
+        FirstStart.REDS.forEachIndexed { i, at -> add(place(i + 1, Player.RED).copy(at = at)) }
+        add(Cue(Effect.RING_DRAW, FirstStart.ringStart))
+        add(Cue(Effect.RING_CLOSE, FirstStart.ringEnd))
+    }
+
     /** The sounds of a booster the player has just used, from the tap on Confirm. */
     fun booster(used: BoosterMoment): List<Cue> = when (used.booster) {
         Booster.WALL -> listOf(Cue(Effect.RING_DRAW, 0f))

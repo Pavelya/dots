@@ -655,10 +655,14 @@ private fun DrawScope.drawPosition(
  * from the closing dot as a growing circle, kept inside the ring.
  */
 private fun DrawScope.drawSpreadingArea(area: Area, stroke: RingStroke, capture: Capture, frame: Frame, geometry: BoardGeometry, style: BoardStyle, wash: Color) {
-    val spread = frame.timing!!.wash(frame.t)
+    drawSpreadingArea(area, stroke, capture.closing, frame.timing!!.wash(frame.t), geometry, style, wash)
+}
+
+/** [area], its wash and hatching [spread] from 0 to 1 out of its [closing] dot. */
+internal fun DrawScope.drawSpreadingArea(area: Area, stroke: RingStroke, closing: Pos, spread: Float, geometry: BoardGeometry, style: BoardStyle, wash: Color = style.palette.wash(area.by)) {
     if (spread <= 0f) return
     if (spread >= 1f) return drawArea(area.by, stroke, style, wash)
-    val from = geometry.center(capture.closing)
+    val from = geometry.center(closing)
     val reach = area.ring.maxOf { val c = geometry.center(it); hypot(c.x - from.x, c.y - from.y) } + geometry.spacing
     val circle = Path().apply { addOval(Rect(from, reach * spread)) }
     clipPath(circle) { drawArea(area.by, stroke, style, wash) }
@@ -769,7 +773,7 @@ internal class RingStroke(
  * [area]'s ring at [scale] times its size about the middle of its dots: 1 is its place on the
  * board. Its sides bow the same way at every size.
  */
-private fun DrawScope.ringStroke(area: Area, geometry: BoardGeometry, look: BoardLook, scale: Float = 1f): RingStroke {
+internal fun DrawScope.ringStroke(area: Area, geometry: BoardGeometry, look: BoardLook, scale: Float = 1f): RingStroke {
     val first = area.region.first()
     val random = Random(31 * (31 * area.by.ordinal + first.x) + first.y)
     val centres = area.ring.map(geometry::center)
@@ -1394,23 +1398,27 @@ private fun DrawScope.drawDots(state: GameState, geometry: BoardGeometry, style:
     val dot = look.dot.px(geometry.spacing, density)
     for (y in 0 until state.height) for (x in 0 until state.width) {
         val owner = state.ownerAt(x, y) ?: continue
-        val color = style.color(owner)
-        val center = geometry.center(x, y)
-        val scale = frame.pieceScale(x, y, look)
-        if (scale <= 0f) continue
-        val piece = style.piece(owner).let { if (scale == 1f) it else it.copy(across = it.across * scale) }
         // A dot being captured keeps its ink until its cut is drawn across it; Undo takes the cut back.
         val cut = if (state.isCaptured(x, y)) frame.cutOn(Pos(x, y)) else frame.cutLeft(Pos(x, y))
-        drawPiece(piece, center, dot, if (cut > 0f) color.copy(alpha = look.capturedAlpha) else color)
-        if (cut > 0f && look.cut > 0f) {
-            val captor = owner.opponent
-            // Half the cut's length along each axis, at 45°; it is drawn from its lower-left end.
-            val d = dot * look.cutLength / 2 / sqrt(2f)
-            val dy = if (captor == Player.RED) -d else d
-            val start = Offset(center.x - d, center.y - dy)
-            val end = Offset(center.x + d, center.y + dy)
-            drawLine(style.palette.wash(captor), start, Offset(start.x + (end.x - start.x) * cut, start.y + (end.y - start.y) * cut), dot * look.cut)
-        }
+        drawDot(owner, geometry.center(x, y), dot, frame.pieceScale(x, y, look), cut, style)
+    }
+}
+
+/** [owner]'s piece on [center] at [scale] times its size for a dot of [dot] pixels, with [cut] of the captor's cut drawn across it. */
+internal fun DrawScope.drawDot(owner: Player, center: Offset, dot: Float, scale: Float, cut: Float, style: BoardStyle) {
+    if (scale <= 0f) return
+    val look = style.look
+    val color = style.color(owner)
+    val piece = style.piece(owner).let { if (scale == 1f) it else it.copy(across = it.across * scale) }
+    drawPiece(piece, center, dot, if (cut > 0f) color.copy(alpha = look.capturedAlpha) else color)
+    if (cut > 0f && look.cut > 0f) {
+        val captor = owner.opponent
+        // Half the cut's length along each axis, at 45°; it is drawn from its lower-left end.
+        val d = dot * look.cutLength / 2 / sqrt(2f)
+        val dy = if (captor == Player.RED) -d else d
+        val start = Offset(center.x - d, center.y - dy)
+        val end = Offset(center.x + d, center.y + dy)
+        drawLine(style.palette.wash(captor), start, Offset(start.x + (end.x - start.x) * cut, start.y + (end.y - start.y) * cut), dot * look.cut)
     }
 }
 

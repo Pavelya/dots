@@ -675,6 +675,35 @@ class MotionTimesTest {
     }
 
     @Test
+    fun `the first start's title page gives way at 300 ms, plays one capture, writes its line and brings Level 1 at 3800 ms`() {
+        // motion.md, "The first start".
+        assertEquals(0f, FirstStart.leave(0f))
+        near(300f, ends { FirstStart.leave(it) })
+        near(300f, ends { FirstStart.squares(it) })
+        assertTrue("the squares ease out", FirstStart.squares(150f) > FirstStart.leave(150f))
+        near(300f, starts { FirstStart.blue(it) })
+        assertEquals(1f, FirstStart.blue(500f), 0.001f)
+        for ((i, lands) in listOf(550f, 700f, 850f, 1150f).withIndex()) {
+            near(lands, starts { FirstStart.red(it, i) })
+            assertEquals(1f, FirstStart.red(lands + 200f, i), 0.001f)
+        }
+        near(1300f, starts { FirstStart.ring(it) })
+        near(1700f, ends { FirstStart.ring(it) })
+        near(1650f, starts { FirstStart.wash(it) })
+        near(1950f, ends { FirstStart.wash(it) })
+        near(1750f, starts { FirstStart.cut(it) })
+        near(1850f, ends { FirstStart.cut(it) })
+        near(1900f, starts { FirstStart.line(it) })
+        near(2300f, ends { FirstStart.line(it) })
+        assertEquals(3500f, FirstStart.SITS)
+        assertEquals(3800f, FirstStart.LEVEL)
+        assertEquals(3500f, FirstStart.stays(still = false, talkBack = false))
+        assertEquals(2000f, FirstStart.stays(still = true, talkBack = false))
+        assertEquals(5000f, FirstStart.stays(still = false, talkBack = true))
+        assertEquals(5000f, FirstStart.stays(still = true, talkBack = true))
+    }
+
+    @Test
     fun `the Level card after an unlock comes up from 1800 to 2100 ms`() {
         near(1800f, Unlocking(worldOpens = false).card)
         near(2100f, Unlocking(worldOpens = false).card + NoteSlide.IN)

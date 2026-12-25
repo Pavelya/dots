@@ -212,6 +212,16 @@ class GameStoreTest {
     }
 
     /** A finished game, told apart from the others by when it started. */
+    @Test
+    fun `a forgotten game is gone for good and not logged`() {
+        val store = openStore()
+        store.start(newGame())
+        store.forget(GameMode.FREE_PLAY)
+        assertNull(store.saved(GameMode.FREE_PLAY))
+        assertNull(openStore().saved(GameMode.FREE_PLAY))
+        assertEquals(0, store.loggedGames.value)
+    }
+
     private fun finished(startedAt: Long) = newGame().copy(startedAt = startedAt, outcome = Outcome.FINISHED)
 
     /** When each game in the log started, oldest first; every line must read as a whole game. */

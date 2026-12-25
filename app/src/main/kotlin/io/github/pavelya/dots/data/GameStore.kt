@@ -146,6 +146,12 @@ class GameStore(
         }
     }
 
+    /** Drops the saved game of [mode] without logging it: the developer menu's first start. */
+    fun forget(mode: GameMode) {
+        _saved.update { it - mode }
+        io.execute { savedFile(mode).delete() }
+    }
+
     /**
      * Before each mode had its own saved game, one file held the only one, whatever its mode. It
      * becomes the saved game of its mode.

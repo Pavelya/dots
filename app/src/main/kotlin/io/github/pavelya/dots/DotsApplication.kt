@@ -213,6 +213,13 @@ class DotsApplication : Application() {
     var adsAsked = false
 
     /**
+     * Whether the title page is playing, from the loading screen's end to Level 1. In memory only: a
+     * phone turned meanwhile finds it true, and the page plays on; a game Android restores in a new
+     * process finds it false, and has no title (docs/design/first-start.md). Main thread only.
+     */
+    var titlePlays = false
+
+    /**
      * Asks Google Play for the player's age range ([PlayAge]) and applies the answer to the ads
      * and Analytics. An answer that hasn't come within [AGE_WAIT_MILLIS] counts as none, as when
      * Google Play can't be reached; a late answer still applies when it comes. Main thread only.

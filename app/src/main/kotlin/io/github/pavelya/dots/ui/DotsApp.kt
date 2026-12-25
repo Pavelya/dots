@@ -9,6 +9,9 @@ import android.os.Build
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -113,6 +116,8 @@ import io.github.pavelya.dots.ui.screen.ShopView
 import io.github.pavelya.dots.ui.screen.tab
 import io.github.pavelya.dots.ui.screen.StatsScreen
 import io.github.pavelya.dots.ui.screen.ThemeScreen
+import io.github.pavelya.dots.ui.screen.TitleLeaving
+import io.github.pavelya.dots.ui.screen.TitlePage
 import io.github.pavelya.dots.ui.screen.PiecesScreen
 import io.github.pavelya.dots.ui.screen.RingsScreen
 import io.github.pavelya.dots.ui.screen.Unlock
@@ -138,6 +143,9 @@ object Routes {
      * passed ([openingRoute]).
      */
     const val LOADING = "loading"
+
+    /** The title page of the very first start, between the loading screen and Level 1 (docs/design/first-start.md). Back leaves the app. */
+    const val TITLE = "title"
 
     /** Home. Back here leaves the app. */
     const val MAP = "map"
@@ -191,7 +199,7 @@ object Routes {
     /** The POC's test settings; opens from the version line in Settings. */
     const val DEVELOPER = "developer"
 
-    val ALL = listOf(LOADING, MAP, LEVEL, BOOSTERS, CHEST, DAILY, PLAY, GAME, RULES, STATS, SHOP, COSMETIC, SETTINGS, SETTINGS_DETAILS, THEME, PIECES, RINGS, DEVELOPER)
+    val ALL = listOf(LOADING, TITLE, MAP, LEVEL, BOOSTERS, CHEST, DAILY, PLAY, GAME, RULES, STATS, SHOP, COSMETIC, SETTINGS, SETTINGS_DETAILS, THEME, PIECES, RINGS, DEVELOPER)
 }
 
 @Composable
@@ -234,7 +242,9 @@ fun DotsApp(navController: NavHostController = rememberNavController()) {
         appSettings?.let { app.clock.shiftDays = if (it.dailyAhead) PuzzleClock.YEAR_AHEAD_DAYS else 0 }
     }
     val top by navController.currentBackStackEntryAsState()
-    val starting = top == null || top?.destination?.route == Routes.LOADING
+    val starting = top?.destination?.route.let { it == null || it == Routes.LOADING || it == Routes.TITLE }
+    // The title page has sat, and Level 1 fades in under it.
+    var titleLeaves by remember { mutableStateOf(false) }
     // The phone's "Remove animations" (motion.md, rule 5), read again each time the app comes back.
     val reduceMotion = remember { mutableStateOf(animationsRemoved(app)) }
     LifecycleResumeEffect(Unit) {
@@ -295,11 +305,17 @@ fun DotsApp(navController: NavHostController = rememberNavController()) {
                     startDestination = Routes.LOADING,
                     modifier = Modifier.padding(insets),
                 ) {
-                    composable(Routes.LOADING) {
+                    composable(
+                        Routes.LOADING,
+                        // The title page starts as this screen looks at its end.
+                        exitTransition = { if (targetState.destination.route == Routes.TITLE) ExitTransition.None else null },
+                    ) {
                         val tips = stringArrayResource(R.array.loading_tips)
                         val tip = rememberSaveable { tips.indices.random() }
                         var drawn by remember { mutableStateOf(false) }
-                        LoadingScreen(tips[tip], onDrawn = { drawn = true }, outside = ScaffoldDefaults.contentWindowInsets)
+                        // Null until the saved game is read. The very first start has no tip: the title page's line takes its place.
+                        var titleNext by remember { mutableStateOf<Boolean?>(null) }
+                        LoadingScreen(tips[tip].takeIf { titleNext == false }, onDrawn = { drawn = true }, outside = ScaffoldDefaults.contentWindowInsets)
                         LaunchedEffect(Unit) {
                             val limit = launch {
                                 delay(ConsentWait.LIMIT_MILLIS)
@@ -307,6 +323,8 @@ fun DotsApp(navController: NavHostController = rememberNavController()) {
                             }
                             val progress = app.progress.progress.first()
                             app.games.loaded.first { it }
+                            val title = titleComesFirst(progress, app.games.saved(GameMode.CAMPAIGN), app.settings.settings.first().titleShown)
+                            titleNext = title
                             snapshotFlow { drawn }.first { it }
                             // Google's consent form comes before Level 1 or the map, never over them (flows.md, "First launch").
                             app.consentWait.leave()
@@ -317,7 +335,27 @@ fun DotsApp(navController: NavHostController = rememberNavController()) {
                                 app.journal.start(levelGame(Campaign.levels.first(), settings.threatHighlight, now = System.currentTimeMillis(), progress = progress))
                             }
                             if (opening == Routes.MAP) arrive()
-                            navController.navigate(opening) { popUpTo(Routes.LOADING) { inclusive = true } }
+                            // Saved before it starts, so closing the game part-way counts.
+                            if (title) app.settings.update { it.copy(titleShown = true) }
+                            app.titlePlays = title
+                            navController.navigate(if (title) Routes.TITLE else opening) { popUpTo(Routes.LOADING) { inclusive = true } }
+                        }
+                    }
+                    composable(Routes.TITLE, enterTransition = { EnterTransition.None }, exitTransition = { ExitTransition.None }) {
+                        val toLevel1 = { fades: Boolean ->
+                            // Once: a tap may come in the very frame the page's time is up.
+                            if (navController.currentDestination?.route == Routes.TITLE) {
+                                app.titlePlays = false
+                                titleLeaves = fades
+                                navController.navigate(Routes.game(GameMode.CAMPAIGN)) { popUpTo(Routes.TITLE) { inclusive = true } }
+                            }
+                        }
+                        val plays = remember { app.titlePlays }
+                        if (plays) {
+                            TitlePage(onOver = { skipped -> toLevel1(!skipped && !reduceMotion.value) }, outside = ScaffoldDefaults.contentWindowInsets)
+                        } else {
+                            // Android ended the game during the title and brings the player back: Level 1, with no title.
+                            LaunchedEffect(Unit) { toLevel1(false) }
                         }
                     }
                     composable(Routes.MAP) {
@@ -552,7 +590,12 @@ fun DotsApp(navController: NavHostController = rememberNavController()) {
                             }
                         }
                     }
-                    composable(Routes.GAME, arguments = listOf(navArgument("mode") { type = NavType.StringType })) { entry ->
+                    composable(
+                        Routes.GAME,
+                        arguments = listOf(navArgument("mode") { type = NavType.StringType }),
+                        // After the title page: at once, under the page that fades out over it (TitleLeaving).
+                        enterTransition = { if (initialState.destination.route == Routes.TITLE) EnterTransition.None else null },
+                    ) { entry ->
                         val mode = GameMode.of(entry.arguments?.getString("mode")) ?: GameMode.CAMPAIGN
                         val loaded by app.games.loaded.collectAsStateWithLifecycle()
                         if (loaded) {
@@ -829,6 +872,14 @@ fun DotsApp(navController: NavHostController = rememberNavController()) {
                             var fakeAge by remember { mutableStateOf(app.fakeAge) }
                             DeveloperScreen(
                                 onProgress = { progress -> scope.launch { app.progress.replace(progress) } },
+                                onFirstStart = {
+                                    appScope.launch {
+                                        app.progress.replace(Progress.NONE)
+                                        app.games.forget(GameMode.CAMPAIGN)
+                                        app.settings.update { it.copy(titleShown = false, tutorialSkipped = false) }
+                                        navController.navigate(Routes.LOADING) { popUpTo(navController.graph.id) { inclusive = true } }
+                                    }
+                                },
                                 dailyAhead = appSettings?.dailyAhead ?: false,
                                 onDailyAhead = { on -> appScope.launch { app.settings.update { it.copy(dailyAhead = on) } } },
                                 onClearDaily = { appScope.launch { app.daily.clear() } },
@@ -849,6 +900,9 @@ fun DotsApp(navController: NavHostController = rememberNavController()) {
                             )
                         }
                     }
+                }
+                if (titleLeaves) {
+                    Box(Modifier.padding(insets)) { TitleLeaving(onGone = { titleLeaves = false }, outside = ScaffoldDefaults.contentWindowInsets) }
                 }
             }
         }
@@ -914,6 +968,13 @@ internal fun openingRoute(progress: Progress, saved: GameLogEntry?): String {
         else -> Routes.MAP
     }
 }
+
+/**
+ * Whether the title page comes between the loading screen and Level 1 (docs/design/first-start.md): only
+ * when the app would open Level 1, no campaign game is [saved], and the page has never been [shown].
+ */
+internal fun titleComesFirst(progress: Progress, saved: GameLogEntry?, shown: Boolean): Boolean =
+    !shown && saved == null && openingRoute(progress, saved) != Routes.MAP
 
 /**
  * The level of a saved campaign game, as its code (`1-7`); null for any other game. A practice

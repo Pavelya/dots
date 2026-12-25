@@ -35,6 +35,7 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
             prefs[PLACING] = next.placing.name
             prefs.remove(OLD_PLACING)
             prefs[TUTORIAL_SKIPPED] = next.tutorialSkipped
+            prefs[TITLE_SHOWN] = next.titleShown
             prefs[LEVEL_NOTE_OPENED] = next.levelNoteOpened
             prefs[MEETINGS_SKIPPED] = next.meetingsSkipped.map { it.name }.toSet()
             prefs[DAILY_AHEAD] = next.dailyAhead
@@ -78,6 +79,7 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
             links = prefs[LINKS] ?: defaults.links,
             placing = enumOrNull<PlacingMethod>(prefs[PLACING]) ?: defaults.placing,
             tutorialSkipped = prefs[TUTORIAL_SKIPPED] ?: defaults.tutorialSkipped,
+            titleShown = prefs[TITLE_SHOWN] ?: defaults.titleShown,
             levelNoteOpened = prefs[LEVEL_NOTE_OPENED] ?: defaults.levelNoteOpened,
             meetingsSkipped = prefs[MEETINGS_SKIPPED]?.mapNotNull { enumOrNull<FirstMeeting>(it) }?.toSet() ?: defaults.meetingsSkipped,
             dailyAhead = prefs[DAILY_AHEAD] ?: defaults.dailyAhead,
@@ -119,6 +121,7 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
         val PLACING = stringPreferencesKey("placing_method")
         val OLD_PLACING = stringPreferencesKey("placing")
         val TUTORIAL_SKIPPED = booleanPreferencesKey("tutorial_skipped")
+        val TITLE_SHOWN = booleanPreferencesKey("title_shown")
         val LEVEL_NOTE_OPENED = booleanPreferencesKey("level_note_opened")
         val MEETINGS_SKIPPED = stringSetPreferencesKey("meetings_skipped")
         val DAILY_AHEAD = booleanPreferencesKey("developer_daily_ahead")

@@ -329,6 +329,70 @@ object NeonLight {
     }
 }
 
+/**
+ * The title page of the first start (motion.md, "The first start"): 0 ms is the moment the loading
+ * screen leaves. One capture plays on it, on the beats of [Placing] and [Capturing].
+ */
+object FirstStart {
+    /** The loading screen's icon fades out, the squares are drawn and the name grows by this time. */
+    const val PAGE = 300f
+
+    /** The blue dot lands. */
+    const val BLUE = 300f
+
+    /** The red dots land around it: top, left and right, then the bottom one, which closes the ring. */
+    val REDS = floatArrayOf(550f, 700f, 850f, 1150f)
+
+    /** The line under the name writes in between these times. */
+    const val LINE_FROM = 1900f
+    const val LINE_TO = 2300f
+
+    /** The page has sat, and Level 1 starts to fade in over it. */
+    const val SITS = 3500f
+
+    /** Level 1 is there. */
+    const val LEVEL = 3800f
+
+    /** With animations removed the finished page stays this long, and Level 1 replaces it. */
+    const val STILL = 2000f
+
+    /** With TalkBack on the page stays this long, so its words can be read to the end. */
+    const val READ = 5000f
+
+    private val closing = REDS.last()
+    private val capture = Capturing(big = false)
+
+    /** The ring starts to be drawn, and closes: the beats of its sounds. */
+    val ringStart = closing + capture.ringStart
+    val ringEnd = closing + capture.ringEnd
+
+    /** How far the loading screen has given way: its icon gone, its name grown to the title's. */
+    fun leave(t: Float): Float = phase(t, 0f, PAGE, Ease.IN_OUT)
+
+    /** How far the squares have been drawn, from the middle outwards. */
+    fun squares(t: Float): Float = phase(t, 0f, PAGE, Ease.OUT)
+
+    fun blue(t: Float): Float = Placing.dotScale(t - BLUE)
+
+    /** Red dot [i]'s size, in the order they land. */
+    fun red(t: Float, i: Int): Float = Placing.dotScale(t - REDS[i])
+
+    fun ring(t: Float): Float = capture.ring(t - closing)
+
+    fun wash(t: Float): Float = capture.wash(t - closing)
+
+    fun cut(t: Float): Float = capture.cut(t - closing, 0)
+
+    fun line(t: Float): Float = phase(t, LINE_FROM, LINE_TO)
+
+    /** How long the page stays before Level 1 comes. */
+    fun stays(still: Boolean, talkBack: Boolean): Float = when {
+        talkBack -> READ
+        still -> STILL
+        else -> SITS
+    }
+}
+
 /** The threat pulse (motion.md): 0 ms is [DELAY] after the dot that makes the threat lands. */
 object Threat {
     const val DELAY = 200f

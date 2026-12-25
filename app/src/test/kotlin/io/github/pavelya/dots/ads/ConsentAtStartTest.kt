@@ -1,6 +1,7 @@
 package io.github.pavelya.dots.ads
 
 import android.app.Activity
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
@@ -36,8 +37,8 @@ import org.robolectric.RuntimeEnvironment
 import java.lang.reflect.Proxy
 
 /**
- * Google's consent form comes over the loading screen, before Level 1 or the map, and never over
- * them (docs/design/flows.md, "First launch"), however late Google answers. The whole game opens
+ * Google's consent form comes over the loading screen, before the title page of a first start,
+ * Level 1 or the map, and never over them (docs/design/flows.md, "First launch"), however late Google answers. The whole game opens
  * here, with a made-up Google that answers when the test says so.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -90,6 +91,7 @@ class ConsentAtStartTest {
     private val sinceOpened get() = compose.mainClock.currentTime - openedAt
 
     private val loading get() = hasContentDescription(app.getString(R.string.loading))
+    private val title get() = hasContentDescription(app.getString(R.string.title_spoken))
     private val board = hasTestTag(BOARD_TAG)
     private val map = hasText("Today’s puzzle")
 
@@ -97,6 +99,8 @@ class ConsentAtStartTest {
     fun `a made-up Google`() {
         app.reviews = ReviewPrompt { }
         app.ads = ads
+        // The title page plays only as far as a test steps the clock.
+        compose.mainClock.autoAdvance = false
     }
 
     @After
@@ -120,6 +124,7 @@ class ConsentAtStartTest {
     private fun pass(millis: Long) {
         val end = compose.mainClock.currentTime + millis
         while (compose.mainClock.currentTime < end) {
+            compose.runOnUiThread { Snapshot.sendApplyNotifications() }
             compose.mainClock.advanceTimeBy(minOf(100, end - compose.mainClock.currentTime))
             Thread.sleep(5)
             compose.waitForIdle()
@@ -131,6 +136,7 @@ class ConsentAtStartTest {
         repeat(240) {
             if (done()) return
             Thread.sleep(20)
+            compose.runOnUiThread { Snapshot.sendApplyNotifications() }
             compose.mainClock.advanceTimeByFrame()
             compose.waitForIdle()
         }
@@ -144,6 +150,7 @@ class ConsentAtStartTest {
 
     private fun onlyLoading(moment: String) {
         assertTrue("$moment: the loading screen shows", shows(loading))
+        assertFalse("$moment: no title page", shows(title))
         assertFalse("$moment: no board", shows(board))
         assertFalse("$moment: no map", shows(map))
     }
@@ -187,9 +194,11 @@ class ConsentAtStartTest {
     }
 
     @Test
-    fun `a late form comes before Level 1`() {
+    fun `a late form comes before the title page and Level 1`() {
         open()
-        lateForm(next = board)
+        lateForm(next = title)
+        until("Level 1 follows the title page") { shows(board) }
+        assertFalse("no form over Level 1", formOpens())
         assertNotNull(app.games.saved(GameMode.CAMPAIGN))
     }
 
@@ -200,9 +209,11 @@ class ConsentAtStartTest {
     }
 
     @Test
-    fun `with no answer Level 1 opens after the limit and no form comes over it`() {
+    fun `with no answer the title page opens after the limit and no form comes over it or Level 1`() {
         open()
-        noAnswer(next = board)
+        noAnswer(next = title)
+        until("Level 1 follows the title page") { shows(board) }
+        assertFalse("no form over Level 1", formOpens())
     }
 
     @Test
@@ -218,7 +229,7 @@ class ConsentAtStartTest {
         pass(1_000)
         onlyLoading("before Google's answer")
         google { over() }
-        until("Level 1 opens") { shows(board) }
+        until("the first start goes on") { shows(title) }
         assertBeforeLimit()
     }
 
@@ -227,7 +238,7 @@ class ConsentAtStartTest {
         open()
         waitsForGoogleOnly()
         google { fails() }
-        until("Level 1 opens") { shows(board) }
+        until("the first start goes on") { shows(title) }
         assertBeforeLimit()
         assertFalse(runBlocking { app.consentStands() })
     }
@@ -236,7 +247,7 @@ class ConsentAtStartTest {
     fun `a player under 13 is not held and is never asked`() {
         app.ageSignals = { FakeAge.AGE_0_12.manager() }
         open()
-        until("Level 1 opens") { shows(board) }
+        until("the first start goes on") { shows(title) }
         assertBeforeLimit()
         assertEquals(AgeRule.CHILD, app.age.value)
         assertEquals("Google is not asked", 0, ads.asked.size)
@@ -273,7 +284,7 @@ class ConsentAtStartTest {
         onlyLoading("after the second turn")
         assertTrue(formOpens())
         google { over() }
-        until("Level 1 opens") { shows(board) }
+        until("the first start goes on") { shows(title) }
     }
 
     /** Turns the phone, and waits until Google is asked for the new activity. */
