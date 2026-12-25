@@ -17,6 +17,7 @@ import dots.campaign.Campaign
 import dots.campaign.Progress
 import dots.engine.Player
 import dots.engine.Pos
+import dots.engine.areas
 import io.github.pavelya.dots.DotsApplication
 import io.github.pavelya.dots.MainActivity
 import io.github.pavelya.dots.R
