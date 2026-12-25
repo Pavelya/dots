@@ -185,92 +185,98 @@ fun DeveloperScreen(
     onShareLog: () -> Unit,
     onBack: () -> Unit,
 ) {
-    Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        ScreenHeader(R.string.developer_title, onBack)
-        Text(stringResource(R.string.developer_note), style = MaterialTheme.typography.bodyMedium)
+    Column(Modifier.fillMaxSize()) {
+        PageHeader(stringResource(R.string.developer_title), onBack, stringResource(R.string.back))
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(stringResource(R.string.developer_note), style = MaterialTheme.typography.bodyMedium)
 
-        Section(R.string.developer_progress)
-        Text(stringResource(R.string.developer_progress_note), style = MaterialTheme.typography.bodyMedium)
-        for ((label, progress) in listOf(
-            R.string.developer_progress_none to { Progress.NONE },
-            R.string.developer_progress_world_needs_stars to { SampleProgress.worldNeedsStars },
-            R.string.developer_progress_mid_world to { SampleProgress.midWorld },
-            R.string.developer_progress_everything to { SampleProgress.everything },
-        )) {
-            OutlinedButton(onClick = { onProgress(progress()) }, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(label))
-            }
-        }
-
-        HorizontalDivider(Modifier.padding(vertical = 8.dp))
-        Section(R.string.developer_daily)
-        Text(stringResource(R.string.developer_daily_note), style = MaterialTheme.typography.bodyMedium)
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.developer_daily_ahead), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-            Switch(checked = dailyAhead, onCheckedChange = onDailyAhead)
-        }
-        OutlinedButton(onClick = onClearDaily, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.developer_daily_clear))
-        }
-
-        if (ads) {
-            HorizontalDivider(Modifier.padding(vertical = 8.dp))
-            Section(R.string.developer_ads)
-            Text(stringResource(R.string.developer_ads_note), style = MaterialTheme.typography.bodyMedium)
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.developer_ads_in_eu), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-                Switch(checked = adsInEu, onCheckedChange = onAdsInEu)
-            }
-            OutlinedButton(onClick = onForgetConsent, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.developer_ads_forget))
-            }
-
-            HorizontalDivider(Modifier.padding(vertical = 8.dp))
-            Section(R.string.developer_age)
-            Text(stringResource(R.string.developer_age_note), style = MaterialTheme.typography.bodyMedium)
-            Column(Modifier.selectableGroup()) {
-                for (choice in listOf<FakeAge?>(null) + FakeAge.entries) {
-                    val selected = choice == fakeAge
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 48.dp)
-                            .selectable(selected = selected, role = Role.RadioButton, onClick = { onFakeAge(choice) }),
-                    ) {
-                        RadioButton(selected = selected, onClick = null)
-                        Text(
-                            stringResource(choice?.label ?: R.string.developer_age_google_play),
-                            style = MaterialTheme.typography.bodyLarge,
-                            modifier = Modifier.padding(start = 8.dp),
-                        )
-                    }
+            Section(R.string.developer_progress)
+            Text(stringResource(R.string.developer_progress_note), style = MaterialTheme.typography.bodyMedium)
+            for ((label, progress) in listOf(
+                R.string.developer_progress_none to { Progress.NONE },
+                R.string.developer_progress_world_needs_stars to { SampleProgress.worldNeedsStars },
+                R.string.developer_progress_mid_world to { SampleProgress.midWorld },
+                R.string.developer_progress_everything to { SampleProgress.everything },
+            )) {
+                OutlinedButton(onClick = { onProgress(progress()) }, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(label))
                 }
             }
+
+            HorizontalDivider(Modifier.padding(vertical = 8.dp))
+            Section(R.string.developer_daily)
+            Text(stringResource(R.string.developer_daily_note), style = MaterialTheme.typography.bodyMedium)
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.developer_daily_ahead), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                Switch(checked = dailyAhead, onCheckedChange = onDailyAhead)
+            }
+            OutlinedButton(onClick = onClearDaily, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.developer_daily_clear))
+            }
+
+            if (ads) {
+                HorizontalDivider(Modifier.padding(vertical = 8.dp))
+                Section(R.string.developer_ads)
+                Text(stringResource(R.string.developer_ads_note), style = MaterialTheme.typography.bodyMedium)
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.developer_ads_in_eu), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                    Switch(checked = adsInEu, onCheckedChange = onAdsInEu)
+                }
+                OutlinedButton(onClick = onForgetConsent, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.developer_ads_forget))
+                }
+
+                HorizontalDivider(Modifier.padding(vertical = 8.dp))
+                Section(R.string.developer_age)
+                Text(stringResource(R.string.developer_age_note), style = MaterialTheme.typography.bodyMedium)
+                Column(Modifier.selectableGroup()) {
+                    for (choice in listOf<FakeAge?>(null) + FakeAge.entries) {
+                        val selected = choice == fakeAge
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp)
+                                .selectable(selected = selected, role = Role.RadioButton, onClick = { onFakeAge(choice) }),
+                        ) {
+                            RadioButton(selected = selected, onClick = null)
+                            Text(
+                                stringResource(choice?.label ?: R.string.developer_age_google_play),
+                                style = MaterialTheme.typography.bodyLarge,
+                                modifier = Modifier.padding(start = 8.dp),
+                            )
+                        }
+                    }
+                }
+                Text(
+                    stringResource(
+                        when (age) {
+                            AgeRule.ASKING -> R.string.developer_age_now_asking
+                            AgeRule.NO_LIMIT -> R.string.developer_age_now_no_limit
+                            AgeRule.TEEN -> R.string.developer_age_now_teen
+                            AgeRule.CHILD -> R.string.developer_age_now_child
+                        },
+                    ),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+
+            HorizontalDivider(Modifier.padding(vertical = 8.dp))
+            Section(R.string.log_title)
             Text(
-                stringResource(
-                    when (age) {
-                        AgeRule.ASKING -> R.string.developer_age_now_asking
-                        AgeRule.NO_LIMIT -> R.string.developer_age_now_no_limit
-                        AgeRule.TEEN -> R.string.developer_age_now_teen
-                        AgeRule.CHILD -> R.string.developer_age_now_child
-                    },
-                ),
+                if (loggedGames == 0) stringResource(R.string.log_empty) else pluralStringResource(R.plurals.log_detail, loggedGames, loggedGames),
                 style = MaterialTheme.typography.bodyMedium,
             )
-        }
-
-        HorizontalDivider(Modifier.padding(vertical = 8.dp))
-        Section(R.string.log_title)
-        Text(
-            if (loggedGames == 0) stringResource(R.string.log_empty) else pluralStringResource(R.plurals.log_detail, loggedGames, loggedGames),
-            style = MaterialTheme.typography.bodyMedium,
-        )
-        OutlinedButton(onClick = onShareLog, enabled = loggedGames > 0, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.log_share))
+            OutlinedButton(onClick = onShareLog, enabled = loggedGames > 0, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.log_share))
+            }
         }
     }
 }

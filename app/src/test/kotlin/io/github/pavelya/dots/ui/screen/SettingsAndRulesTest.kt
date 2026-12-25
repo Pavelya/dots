@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -213,6 +214,31 @@ class SettingsAndRulesTest {
         compose.onNodeWithText("Licenses are only provided in build variants", substring = true).assertExists()
         compose.onNodeWithText(Notices.DEBUG_ENTRY).performClick()
         compose.onNodeWithText("Licenses are only provided in build variants", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun `How to play has the header of every page`() {
+        var backs = 0
+        compose.setContent { DotsTheme { RulesScreen(onBack = { backs++ }, onPlayTutorial = {}) } }
+        header("How to play")
+        assertEquals(1, backs)
+    }
+
+    @Test
+    fun `the developer menu has the header of every page`() {
+        var backs = 0
+        compose.setContent { DotsTheme { DeveloperScreen(onProgress = {}, loggedGames = 0, onShareLog = {}, onBack = { backs++ }) } }
+        header("Developer menu")
+        assertEquals(1, backs)
+    }
+
+    /** TalkBack reads the chevron as the button "Back", no text says it, and [title] is a heading. Taps Back once. */
+    private fun header(title: String) {
+        compose.onNodeWithText(title).assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading))
+        compose.onNodeWithText("Back").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Back")
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
+            .performClick()
     }
 
     @Test

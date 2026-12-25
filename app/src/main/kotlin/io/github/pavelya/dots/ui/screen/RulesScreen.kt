@@ -123,7 +123,7 @@ fun RulesScreen(onBack: () -> Unit, onPlayTutorial: () -> Unit) {
     val style = Palette.current
     val boardStyle = BoardStyle.current
     Column(Modifier.fillMaxSize().squaredPaper(style, margin = false).padding(bottom = 16.dp)) {
-        Column(Modifier.padding(horizontal = 16.dp)) { ScreenHeader(R.string.rules_title, onBack) }
+        PageHeader(stringResource(R.string.rules_title), onBack, stringResource(R.string.back))
         Column(
             verticalArrangement = Arrangement.spacedBy(14.dp),
             modifier = Modifier
