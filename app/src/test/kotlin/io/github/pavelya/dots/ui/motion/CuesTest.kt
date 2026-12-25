@@ -47,6 +47,17 @@ class CuesTest {
     }
 
     @Test
+    fun `the title page of the first start sounds as the board does, blue lower, and is silent with animations removed`() {
+        val cues = Cues.firstStart(still = false)
+        assertEquals(listOf(300f, 550f, 700f, 850f, 1150f, 1300f, 1700f), cues.map { it.at })
+        assertTrue(cues.take(5).all { it.effect in Effect.PLACE })
+        assertEquals(Cues.BLUE, cues.first().rate, 0.0001f)
+        assertTrue(cues.subList(1, 5).all { it.rate in 0.95f..1.05f })
+        assertEquals(listOf(Effect.RING_DRAW, Effect.RING_CLOSE), cues.drop(5).effects())
+        assertEquals(emptyList<Cue>(), Cues.firstStart(still = true))
+    }
+
+    @Test
     fun `the player's capture draws its ring and closes it, on the motion's beats`() {
         val cues = Cues.moment(moment(Player.RED, captured = 2), board, human = Player.RED, dotsLowHeard = false)
         assertEquals(listOf(Effect.PLACE[1], Effect.RING_DRAW, Effect.RING_CLOSE), cues.effects())

@@ -89,6 +89,11 @@ data class AppSettings(
     /** True once the player skipped the tutorial's guided steps; replaying the tutorial shows them again (A-06). */
     val tutorialSkipped: Boolean = false,
     /**
+     * True once the title page has begun to play, so it shows once in the game's life
+     * (docs/design/first-start.md). Closing the game part-way counts.
+     */
+    val titleShown: Boolean = false,
+    /**
      * True once the player has opened the level note, by a tap on the mission note. Until then the
      * level opening ends with a line saying the note brings it back (game-screens.md, "The level note").
      */

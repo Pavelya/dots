@@ -12,7 +12,7 @@ import org.junit.Test
 class MusicTest {
     @Test
     fun `the map and everything over it play the map's track, the loading screen none`() {
-        for (route in Routes.ALL - setOf(Routes.LOADING, Routes.GAME, Routes.RULES)) {
+        for (route in Routes.ALL - setOf(Routes.LOADING, Routes.TITLE, Routes.GAME, Routes.RULES)) {
             assertEquals(route, Track.MAP, musicFor(route, game = Track.SEA, playing = null))
         }
         assertNull(musicFor(Routes.LOADING, game = null, playing = null))
@@ -24,6 +24,13 @@ class MusicTest {
         assertEquals(Track.BOSS, musicFor(Routes.GAME, game = Track.BOSS, playing = Track.MAP))
         assertEquals(Track.BOSS, musicFor(Routes.RULES, game = null, playing = Track.BOSS))
         assertEquals(Track.MAP, musicFor(Routes.RULES, game = null, playing = Track.MAP))
+    }
+
+    @Test
+    fun `the title page plays Level 1's track, which runs on until the board names its own`() {
+        assertEquals(Track.NOTEBOOK, musicFor(Routes.TITLE, game = null, playing = null))
+        assertEquals(Track.NOTEBOOK, musicFor(Routes.GAME, game = null, playing = Track.NOTEBOOK))
+        assertEquals(Track.NOTEBOOK, gameMusic(Campaign.levels.first(), vsComputer = true, map = null))
     }
 
     @Test

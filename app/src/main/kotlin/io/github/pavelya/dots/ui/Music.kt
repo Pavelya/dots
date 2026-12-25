@@ -7,11 +7,14 @@ import io.github.pavelya.dots.audio.Track
 /**
  * The music of the screen at [route] (docs/design/sound.md, "Music"): the map's track on the map
  * and everything over it, the game's own ([game]) on the board, none on the loading screen. Rules
- * opens over the map or over a game, and keeps the music that was [playing].
+ * opens over the map or over a game, and keeps the music that was [playing]. The title page of the
+ * first start has Level 1's track. A board that has not named its track yet keeps what was playing
+ * too, so the title's music runs on into Level 1 without a break.
  */
 internal fun musicFor(route: String?, game: Track?, playing: Track?): Track? = when (route) {
     null, Routes.LOADING -> null
-    Routes.GAME -> game
+    Routes.TITLE -> Track.NOTEBOOK
+    Routes.GAME -> game ?: playing
     Routes.RULES -> playing
     else -> Track.MAP
 }

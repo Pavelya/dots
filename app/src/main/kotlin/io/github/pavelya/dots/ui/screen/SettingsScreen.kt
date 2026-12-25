@@ -172,6 +172,7 @@ fun SettingsScreen(
 fun DeveloperScreen(
     onProgress: (Progress) -> Unit,
     loggedGames: Int,
+    onFirstStart: () -> Unit = {},
     dailyAhead: Boolean = false,
     onDailyAhead: (Boolean) -> Unit = {},
     onClearDaily: () -> Unit = {},
@@ -208,6 +209,13 @@ fun DeveloperScreen(
                 OutlinedButton(onClick = { onProgress(progress()) }, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(label))
                 }
+            }
+
+            HorizontalDivider(Modifier.padding(vertical = 8.dp))
+            Section(R.string.developer_first)
+            Text(stringResource(R.string.developer_first_note), style = MaterialTheme.typography.bodyMedium)
+            OutlinedButton(onClick = onFirstStart, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.developer_first_again))
             }
 
             HorizontalDivider(Modifier.padding(vertical = 8.dp))

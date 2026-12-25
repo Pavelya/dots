@@ -129,7 +129,7 @@ Counted as Pinfold's, they bring core and kit down to 18,058 lines (56%). The tr
 
 | File | Lines | Group | Why |
 | --- | --- | --- | --- |
-| `DotsApplication.kt` | 382 | Core | The app-wide objects; which game they serve is Pinfold's wiring |
+| `DotsApplication.kt` | 402 | Core | The app-wide objects; which game they serve is Pinfold's wiring |
 | `MainActivity.kt` | 46 | Core | The one activity |
 | `ReviewPrompt.kt` | 25 | Core | Google Play's review prompt |
 
@@ -171,16 +171,16 @@ Counted as Pinfold's, they bring core and kit down to 18,058 lines (56%). The tr
 
 | File | Lines | Group | Why |
 | --- | --- | --- | --- |
-| `AppSettings.kt` | 133 | Core | Settings every game has (sound, vibration, placing method); the free game's board size and length are Pinfold's |
+| `AppSettings.kt` | 138 | Core | Settings every game has (sound, vibration, placing method); the free game's board size and length are Pinfold's |
 | `CampaignJournal.kt` | 62 | Core | How a level's game ended, once saved |
 | `Credits.kt` | 188 | Core | Credits and their check against the app's files; the list is Pinfold's |
 | `Notices.kt` | 65 | Core | The open-source notices the build carries (A-61), read from the oss-licenses plugin's files; which licence or text a notice shows is in `Credits` |
 | `DailyRepository.kt` | 159 | Core | The daily puzzle's clock and saved attempts |
-| `GameStore.kt` | 211 | Core | A saved game per mode, and the game log |
+| `GameStore.kt` | 217 | Core | A saved game per mode, and the game log |
 | `PreferencesStore.kt` | 20 | Core | Opens a store, replacing a damaged one |
 | `ProgressRepository.kt` | 254 | Core | The campaign progress, backed up |
 | `ReviewRule.kt` | 30 | Core | When to ask for a review |
-| `SettingsRepository.kt` | 131 | Core | Settings kept on the phone |
+| `SettingsRepository.kt` | 134 | Core | Settings kept on the phone |
 | `ShopData.kt` | 68 | Core | Purchases Google Play confirmed, outside the backup |
 | `StatsRepository.kt` | 73 | Core | Stats' totals, kept with the progress; which totals is each game's |
 | `StoredAdLog.kt` | 48 | Core | The ad limits' record |
@@ -217,8 +217,8 @@ Counted as Pinfold's, they bring core and kit down to 18,058 lines (56%). The tr
 
 | File | Lines | Group | Why |
 | --- | --- | --- | --- |
-| `DotsApp.kt` | 1045 | Core | Every route of flows.md; Notebook is fixed here (line 287) |
-| `Music.kt` | 29 | Core | Which music plays on which screen; the tracks are Pinfold's |
+| `DotsApp.kt` | 1104 | Core | Every route of flows.md; Notebook is fixed here (line 287) |
+| `Music.kt` | 32 | Core | Which music plays on which screen; the tracks are Pinfold's |
 
 ### `app/src/main/kotlin/io/github/pavelya/dots/ui/board`
 
@@ -226,20 +226,21 @@ Counted as Pinfold's, they bring core and kit down to 18,058 lines (56%). The tr
 | --- | --- | --- | --- |
 | `BoardGeometry.kt` | 27 | Kit | Points of a square grid in an area, and which a touch means (B1) |
 | `BoardStyle.kt` | 239 | Pinfold only | Dots's board inks and sizes, from the theme |
-| `BoardView.kt` | 1625 | Pinfold only | Draws a Dots position: rings, hatching, pieces, marks |
+| `BoardView.kt` | 1633 | Pinfold only | Draws a Dots position: rings, hatching, pieces, marks |
 | `PlayableBoard.kt` | 176 | Kit | Touches to tap, aim and release events (I1) |
 | `RingEffectDrawing.kt` | 158 | Pinfold only | Ring effects, a Pinfold cosmetic |
 | `StyleShapes.kt` | 184 | Pinfold only | Piece style outlines |
+| `TitleCapture.kt` | 59 | Pinfold only | The capture that plays on the title page |
 
 ### `app/src/main/kotlin/io/github/pavelya/dots/ui/motion`
 
 | File | Lines | Group | Why |
 | --- | --- | --- | --- |
-| `Cues.kt` | 219 | Core | Effects started at a time in a moment; the cue lists are Pinfold's |
+| `Cues.kt` | 230 | Core | Effects started at a time in a moment; the cue lists are Pinfold's |
 | `Moments.kt` | 47 | Pinfold only | How a capture plays |
 | `Motion.kt` | 155 | Core | Remove animations shows each end state |
 | `Notes.kt` | 103 | Core | Notes and cards sliding in and out |
-| `Times.kt` | 1041 | Core | The clocks and the timing rules; the times of Dots's moments are Pinfold's |
+| `Times.kt` | 1105 | Core | The clocks and the timing rules; the times of Dots's moments are Pinfold's |
 
 ### `app/src/main/kotlin/io/github/pavelya/dots/ui/screen`
 
@@ -262,7 +263,7 @@ Counted as Pinfold's, they bring core and kit down to 18,058 lines (56%). The tr
 | `LevelNote.kt` | 158 | Core | The level's rules during play |
 | `LevelOnBoard.kt` | 310 | Core | The mission note on the board; its Dots missions are Pinfold's |
 | `LevelText.kt` | 223 | Pinfold only | A Dots mission in words |
-| `LoadingScreen.kt` | 196 | Core | The loading screen; its icon and colours come from the look |
+| `LoadingScreen.kt` | 230 | Core | The loading screen; its icon and colours come from the look |
 | `LockNote.kt` | 305 | Core | The taped note for a locked level, world or chest; every game's map has levels, worlds and chests |
 | `LookScreens.kt` | 179 | Kit | Piece style and ring names, for games with those cosmetics |
 | `MapCalls.kt` | 116 | Core | The map's calls on arrival |
@@ -276,13 +277,14 @@ Counted as Pinfold's, they bring core and kit down to 18,058 lines (56%). The tr
 | `ResultNote.kt` | 560 | Core | One result note for every mode |
 | `RulesScreen.kt` | 171 | Pinfold only | How to play Dots, with real positions; the page's frame is the core's |
 | `SettingsDetails.kt` | 216 | Core | Privacy, Credits, licences and the notices from the libraries |
-| `SettingsScreen.kt` | 287 | Core | Settings and the developer menu's door |
+| `SettingsScreen.kt` | 295 | Core | Settings and the developer menu's door |
 | `ShopScreen.kt` | 604 | Core | The Shop; its tabs are each game's cosmetics |
 | `SpecialPoints.kt` | 127 | Pinfold only | Holes, rocks and pearls |
 | `StatsScreen.kt` | 150 | Core | Stats; its totals are each game's |
 | `StopViews.kt` | 252 | Pinfold only | Stop and Done, rules of Dots |
 | `ThemeScreen.kt` | 90 | Core | Choosing a board theme |
 | `TitleCard.kt` | 84 | Core | The title, the bar and the stars to the next one |
+| `TitlePage.kt` | 262 | Core | The first start's title page; what plays on it and its words are each game's |
 | `TutorialNote.kt` | 167 | Core | The tutorial's step note |
 
 ### `app/src/main/kotlin/io/github/pavelya/dots/ui/theme`

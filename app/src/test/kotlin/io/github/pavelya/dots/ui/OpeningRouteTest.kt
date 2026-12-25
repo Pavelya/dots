@@ -5,6 +5,8 @@ import dots.campaign.Progress
 import io.github.pavelya.dots.data.GameMode
 import io.github.pavelya.dots.game.levelGame
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** Where the app opens after loading (docs/design/flows.md, First launch and Returning player). */
@@ -20,6 +22,15 @@ class OpeningRouteTest {
         val level1Board = Routes.game(GameMode.CAMPAIGN)
         assertEquals(level1Board, openingRoute(Progress.NONE, saved = null))
         assertEquals(level1Board, openingRoute(Progress.NONE, saved = level1Game))
+    }
+
+    @Test
+    fun `the title page comes only before a new Level 1, and only once`() {
+        assertTrue(titleComesFirst(Progress.NONE, saved = null, shown = false))
+        assertFalse("shown before", titleComesFirst(Progress.NONE, saved = null, shown = true))
+        assertFalse("Level 1 is saved", titleComesFirst(Progress.NONE, saved = level1Game, shown = false))
+        assertFalse("another level is saved", titleComesFirst(Progress.NONE, saved = level2Game, shown = false))
+        assertFalse("past Level 1", titleComesFirst(passed, saved = null, shown = false))
     }
 
     @Test

@@ -12,6 +12,11 @@
         <item>Inside a ring is out of play.</item>
         <item>Whoever captures more wins.</item>
     </string-array>
+    <!-- The title page of the very first start: one line on two rows, then all of it as TalkBack reads it. -->
+    <string name="title_line_1">Ring their dots</string>
+    <string name="title_line_2">before they ring yours.</string>
+    <string name="title_spoken">Pinfold. Ring their dots before they ring yours.</string>
+    <string name="title_skip">Skip</string>
     <string name="map_level">Level %1$s</string>
     <string name="map_world_number">World %1$d</string>
     <string name="map_world_stars_short">%1$d of %2$d</string>
@@ -471,6 +476,9 @@
     <string name="daily_next_in">Next puzzle in %1$s</string>
     <string name="daily_share">Share</string>
     <string name="daily_share_title">Share your result</string>
+    <string name="developer_first">First start</string>
+    <string name="developer_first_note">Opens the game as a new player does: the loading screen, the title page, Level 1. The campaign progress and the saved level go.</string>
+    <string name="developer_first_again">Show the first start again</string>
     <string name="developer_daily">Daily puzzle</string>
     <string name="developer_daily_note">The puzzles start on 1 January 2027. A year ahead moves the puzzle’s clock 365 days on, to try them now.</string>
     <string name="developer_daily_ahead">A year ahead</string>

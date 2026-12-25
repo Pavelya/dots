@@ -138,7 +138,8 @@ class NavigationTest {
      * transition over. Only then does Back reach it.
      */
     private fun at(route: String) {
-        compose.waitUntil(timeoutMillis = 5_000) { nav.currentDestination?.route == route }
+        // Longer than the title page plays, a frame at a time.
+        compose.waitUntil(timeoutMillis = 15_000) { nav.currentDestination?.route == route }
         compose.waitForIdle()
     }
 
@@ -258,6 +259,13 @@ class NavigationTest {
         compose.onNodeWithContentDescription("Pause").performClick()
         tap("To the map")
         at(Routes.MAP)
+
+        // The developer menu's first start: the loading screen, the title page and a new Level 1.
+        openDeveloperMenu()
+        compose.onNodeWithText("Show the first start again").performScrollTo().performClick()
+        at(Routes.GAME)
+        waitFor("Drag to the circled point.")
+        assertEquals("1-1", savedLevel)
 
         // Every route.
         assertEquals(Routes.ALL.toSet(), visited)
@@ -678,8 +686,8 @@ class NavigationTest {
         compose.waitUntil(timeoutMillis = 5_000) { runBlocking { app.progress.progress.first() }.stars["1-1"] == 3 }
         waitFor("Level 1-2 is open")
         compose.onNodeWithContentDescription("3 of 3 stars").assertExists()
-        // No map and no Level card on the way.
-        assertEquals(setOf(Routes.LOADING, Routes.GAME), visited)
+        // The title page, but no map and no Level card on the way.
+        assertEquals(setOf(Routes.LOADING, Routes.TITLE, Routes.GAME), visited)
 
         tap("Next")
         at(Routes.LEVEL)
