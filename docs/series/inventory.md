@@ -380,6 +380,7 @@ Counted as Pinfold's, they bring core and kit down to 18,058 lines (56%). The tr
 | `docs/design/motion.md` | Core and Pinfold only | Its rules for all motion are the series'; its moments are Pinfold's |
 | `docs/design/sound.md` | Core and Pinfold only | Its rules for all sound are the series'; its effects and tracks are Pinfold's |
 | `docs/design/money.md` | Core | The money rules every game follows; the catalogue is Pinfold's |
+| `docs/design/first-start.md` | Pinfold only | What a new player sees before Level 1; each game makes its own title moment |
 | `docs/design/new-world.md`, `world-news.md` | Kit | How a world is made and announced, for games with a campaign |
 | `docs/design/theme-notebook.md`, `theme-star-chart.md`, `theme-neon-arcade.md`, `theme-notebook.svg`, `theme-star-chart.svg`, `theme-neon-arcade.svg`, `pieces.md`, `cosmetics.md`, `rocks-and-pearls.md` | Pinfold only | Pinfold's look, pieces and special points |
 | `docs/design/illustrations.md` | Core and Pinfold only | "The look of every picture" and "Making the pictures" are the series'; the cast is Pinfold's |

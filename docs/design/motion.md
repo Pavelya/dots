@@ -79,6 +79,7 @@ does while the animation runs.
 | [Star reveal](#star-reveal) | the result note has settled | 1100 ms | 0: the buttons work at once | finishes it | the stars at once |
 | [Level unlock](#level-unlock) | the map shows after Next | 2100 ms | 0 | jumps to the Level card | the new state and the card at once |
 | [A world opens](#a-world-opens) | the map shows after Next, when a world opens; or the first map after an update that adds one | 4200 ms after the boss, 3000 ms after a replay, 2500 ms after an update | 0 | jumps to the end, with the Level card up after the boss or a replay | the new page, the title in the header and the card at once |
+| [The first start](#the-first-start) | the loading screen leaves, on the very first start only | 3800 ms to Level 1 | – (no board yet) | shows Level 1; not a move | the finished page at once, for 2000 ms |
 | [Level opening](#level-opening-notes-and-cards) | the board shows | 1500 ms | 0 | finishes it and counts | the corner note at once |
 | [Notes and cards](#level-opening-notes-and-cards) | a note is opened or closed | 300 ms in, 200 ms out | 0: the buttons work at once | counts as usual | the note at once |
 | [The update note](#level-opening-notes-and-cards) | a new version has downloaded and the map has been at rest for 1 s | 300 ms in, 200 ms out | 0: the buttons work at once | counts as usual | the note at once |
@@ -578,6 +579,35 @@ or closing the app part-way counts as played.
 circled and, after the boss or a replay, its card up. With animations removed the end shows at
 once, and `sfx_world_open` plays at once.
 
+## The first start
+
+The title page a new player sees once, between the loading screen and Level 1
+([`first-start.md`](first-start.md) says why). It plays the capture Level 1 asks for next. 0 ms is
+the moment the loading screen leaves: its ring is drawn, the game has loaded and Google's consent
+form, where there is one, is answered.
+
+<img src="motion/strip-first.png" width="720" alt="Key frames: the loading screen, its icon fading into a page of squares, a blue dot, three red dots round it, the ring being drawn from the fourth, the captured area with the line Ring their dots before they ring yours writing in under Pinfold, the finished page, Level 1">
+
+<img src="motion/first-light.gif" width="270" alt="Animation: the loading screen, the title page and Level 1">
+
+[Same in the dark version](motion/first-dark.gif)
+
+| Time | What moves | Easing |
+| --- | --- | --- |
+| 0 to 300 | The icon fades out where it is. The page's squares are drawn from the middle outwards. "Pinfold" grows from 48 to 76 sp in its place. World 1's music fades in over 1 s. | squares ease out; the rest ease in-out |
+| 300 to 500 | The blue dot lands. | as placing |
+| 550 to 1050 | Three red dots land around it, 150 ms apart: top, left, right. | as placing |
+| 1150 to 1350 | The fourth lands at the bottom and closes the ring. | as placing |
+| 1300 to 1700 | The ring is drawn from the closing dot, as in a capture. | ease in-out |
+| 1650 to 1950 | The wash and the hatching spread; the blue dot's cut is drawn from 1750 to 1850. | as a capture |
+| 1900 to 2300 | "Ring their dots before they ring yours." writes in, left to right, on two lines. | linear |
+| 2300 to 3500 | The page sits. | |
+| 3500 to 3800 | Level 1 fades in over it. | linear |
+
+There is no +N: the title keeps no score. **A tap** at any time shows Level 1 at once and is not a
+move. **With animations removed** the finished page shows at once, stays 2000 ms, and Level 1
+replaces it. **With TalkBack** the page stays 5000 ms. No vibration: the player has touched nothing.
+
 ## Level opening, notes and cards
 
 These have no GIF. The canvas frame "Game: the level opens" shows the opening.
@@ -1008,6 +1038,7 @@ These looks are new here. They are proposals for the owner to accept or change:
 - A world opens (D-51): the world's title written in on a taped note over its new page, then
   shrinking into the header; the replay's and the update's openings; "new!" beside a locked world
   that an update added.
+- The first start (D-54): the title page playing one capture between the loading screen and Level 1.
 - The map (D-43): doodles that move once as they come into view and answer a tap, light things
   moving and heavy things only giving; the next level circled again on arrival and twice when the
   map sits still; the ready chest rattling; Today's puzzle lifting once a day; the opponent's photo
@@ -1021,7 +1052,8 @@ These looks are new here. They are proposals for the owner to accept or change:
 [`motion/draw.py`](motion/draw.py) draws every GIF and strip on this page from the times above,
 using the canvas drawing ([`canvas/draw.py`](canvas/draw.py)). The map's `alive-*` GIFs draw the
 app's own map pictures from `app/src/main/res/drawable-nodpi/` in place of the canvas's stand-ins, and
-the `world` GIFs draw the map as the app lays it out, with World 3's and World 4's pictures. It draws 25 frames a second;
+the `world` GIFs draw the map as the app lays it out, with World 3's and World 4's pictures. The
+`first` GIFs end on Level 1 with the app's own face. It draws 25 frames a second;
 Google Chrome renders them and ffmpeg makes the GIFs.
 
 ```sh
@@ -1030,6 +1062,7 @@ python3 docs/design/motion/draw.py capture       # only the ones named
 python3 docs/design/motion/draw.py star-chart    # only one board theme's: star-chart or neon-arcade
 python3 docs/design/motion/draw.py alive-tap alive-arrive   # the map that comes alive (D-43)
 python3 docs/design/motion/draw.py world         # a world opens after its boss (D-52)
+python3 docs/design/motion/draw.py first         # the first start: the title page (D-54)
 ```
 
 A board theme's GIFs are named `<moment>-<theme>-<light|dark>.gif` and its strips

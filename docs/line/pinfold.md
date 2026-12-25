@@ -23,13 +23,14 @@ Red line note: Above the line: safe to do now. Below it: after the launch.
 
 ### The launch path
 
-in this order: Google asked on 22 December for 14 more days of testing; the testers’ fixes A-63 and A-64 go to them as v0.9.14, then A-66 and A-65 as the next v0.9.x; R-25 checks the last of them again, then R-07
+in this order: Google asked on 22 December for 14 more days of testing; the testers’ fixes A-63 and A-64 go to them as v0.9.14, then A-66, A-65 and A-67 as the next v0.9.x; R-25 checks the last of them again, then R-07
 
 - R-06 · who: you + 12 testers, 14 more days
 - A-63
 - A-64
 - A-66
 - A-65
+- A-67
 - R-25
 - R-07
 

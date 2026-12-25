@@ -36,6 +36,7 @@ parked, and there are no leaderboards, achievements or ranked games (decision 00
 flowchart TD
     start(["App start"])
     loading["Loading"]
+    title["Title page"]
     map(["World map (home)"])
     card["Level card"]
     boosters["Boosters"]
@@ -54,7 +55,8 @@ flowchart TD
 
     start --> loading
     loading --> map
-    loading -->|"very first start"| board
+    loading -->|"very first start"| title
+    title -->|"by itself, or a tap"| board
     map -->|"a level"| card
     map -->|"Today's puzzle"| daily
     map -->|"1 vs 1"| play
@@ -154,7 +156,8 @@ over the map or the board, which stay visible around it.
 
 | Screen | Opens from | What the player sees and does | Built in |
 | --- | --- | --- | --- |
-| Loading | App start | The app icon on paper, as on Android's own start-up screen, with its red ring drawing itself as the game loads, and a one-line tip. No buttons. Google's consent form, where it is needed, opens over it ([First launch](#first-launch)). Then the map; until Level 1 is finished, Level 1 instead. | A-01, A-06, A-18 |
+| Loading | App start | The app icon on paper, as on Android's own start-up screen, with its red ring drawing itself as the game loads, and a one-line tip. No buttons. Google's consent form, where it is needed, opens over it ([First launch](#first-launch)). Then the map; until Level 1 is finished, Level 1 instead. On the very first start it has no tip, and the title page follows. | A-01, A-06, A-18 |
+| Title page | Loading, on the very first start only | The game plays one capture on a page of the notebook, with "Pinfold" big under it and "Ring their dots before they ring yours." Then Level 1, by itself or at a tap ([first-start.md](first-start.md)). | A-67 |
 | World map (home) | Loading; Back from Rules, Stats, Shop or Settings; leaving a game | One scrolling map with a section per world. Finished levels with their stars, the next level circled and marked "next", boss levels as fortresses, a chest every 10 levels, locked worlds with the stars they need. No Play buttons: a level opens its Level card. Today's puzzle as a note pinned to the top of the page; 1 vs 1 as a note pinned to the bottom right corner, "the computer or a friend, no levels, any board" ([game-screens.md, "1 vs 1"](game-screens.md#1-vs-1-games-outside-the-levels)); small labelled icons in the margin for Shop, Stats and How to play; Settings at the top; the player's title and stars. | A-01, A-02, A-04, A-44 |
 | Level card | A level on the map, Next on Result | Over the map: the mission in one line, a small picture of the board, the computer's face for its strength, its head start and, where it has more dots than the player, how many ("has 28 dots"), allowed boosters with how many are left for the level (a level's own booster, once used, is gone for good, decision 0040; a kind used up shows ×0 in grey; three or more share one row under the picture, like the tool bar) and star targets, which name the dots or moves to use ("Using 3 dots or fewer"; [game-screens.md, "Star targets"](game-screens.md#star-targets)). A rescue adds how a dot is saved, under its mission. A boss level adds the boss's name, face and rule. One button: Start, or Resume when the level's game is saved. Tapping a booster opens Boosters. | A-03 |
 | Lock note | A locked level, a locked world's banner or a chest still ahead, on the map | Over the map, a taped note: what is locked, what opens it, and one button, Go to level 1-7, to the level that leads there, which opens its Level card. A tap around it, or Back, closes it ([game-screens.md, "Lock notes"](game-screens.md#lock-notes)). | A-62 |
@@ -348,9 +351,9 @@ the developer menu are left out.
 
 ## First launch
 
-The first tap a new player makes is a move on the board.
+The first tap the game asks a new player for is a move on the board.
 
-1. The loading screen, then straight into Level 1: no map and no Level card. No sign-in is needed
+1. The loading screen, the title page, then Level 1: no map and no Level card. No sign-in is needed
    for anything offline. Players in the EU, the EEA and the UK first answer Google's consent form,
    always over the loading screen, never over the map or a game:
    - The loading screen waits, looking the same, until the form is answered, Google says none is
@@ -361,14 +364,18 @@ The first tap a new player makes is a move on the board.
    - A returning player whose answer stands, or who needs no form, doesn't wait.
    - When Android has ended the game in the background, the player comes back to the screen they
      left, with no loading screen. No form comes there; the next start asks.
-2. Level 1 starts with guided steps (A-06). Levels 1 to 3 teach placing, linking and capturing,
+2. The title page shows once in the game's life, for 3.8 s: one capture plays, the same one Level 1
+   asks for next, over the name and the goal in one line. It asks for nothing; a tap skips it and is
+   not a move. It starts once the loading screen may leave, so the consent form is never over it.
+   [`first-start.md`](first-start.md) says why and gives every case.
+3. Level 1 starts with guided steps (A-06). Levels 1 to 3 teach placing, linking and capturing,
    one step at a time, with threat highlights on. Level 1 teaches placing a dot by drag and says
    that two taps can be chosen in Settings (decision 0026).
-3. Result shows the stars over the final board. Next opens the map for the first time: the stars
+4. Result shows the stars over the final board. Next opens the map for the first time: the stars
    fly to Level 1, and the Level card of Level 2 opens. Retry plays Level 1 again.
-4. Until Level 1 is finished, the app opens straight into it, where the player left off. To the
+5. Until Level 1 is finished, the app opens straight into it, where the player left off. To the
    map in Pause shows the map early; Level 1 is circled there.
-5. Level 4, the first after the tutorial, adds one more step on its first turn: the hand points at
+6. Level 4, the first after the tutorial, adds one more step on its first turn: the hand points at
    the mission note, and the player taps it to see the level's rules again in the level note.
    Resume ends the step. A player who places a dot instead sees the step again on the next
    level's first turn, until they open the note once; Skip hides it, as it hides the tutorial's
@@ -655,7 +662,7 @@ On the prototype (D-10), and later on the app:
 - [Android settings design](https://developer.android.com/design/ui/mobile/guides/patterns/settings):
   the Settings layout.
 - [Apple: onboarding for games](https://developer.apple.com/app-store/onboarding-for-games/):
-  teaching by playing.
+  teaching by playing. More on how games start: [`first-start.md`](first-start.md#how-other-games-start).
 - [Play Billing](https://developer.android.com/google/play/billing/integrate),
   [AdMob rewarded ads](https://developers.google.com/admob/android/rewarded)
   and [AdMob privacy choices](https://developers.google.com/admob/android/privacy):
