@@ -335,6 +335,27 @@ class NavigationTest {
     }
 
     @Test
+    fun `the chevron on How to play returns to the map, or to Pause`() {
+        launch()
+        tap("Rules")
+        at(Routes.RULES)
+        tap("Back")
+        at(Routes.MAP)
+
+        tap(VS_NOTE)
+        tap("Two players")
+        tap("Start")
+        at(Routes.GAME)
+        waitForSide("Red, score 0, to move")
+        compose.onNodeWithContentDescription("Pause").performClick()
+        tap("How to play")
+        at(Routes.RULES)
+        tap("Back")
+        at(Routes.GAME)
+        waitFor("Resume")
+    }
+
+    @Test
     fun `Play the tutorial on How to play starts Level 1 as practice, which changes no progress, and Next plays Level 2`() {
         launch()
         visited.clear()

@@ -275,7 +275,6 @@ Counted as Pinfold's, they bring core and kit down to 18,058 lines (56%). The tr
 | `PlayAGame.kt` | 1016 | Core | Free play and 1 vs 1 setup; Dots's board sizes and game length are Pinfold's |
 | `ResultNote.kt` | 560 | Core | One result note for every mode |
 | `RulesScreen.kt` | 171 | Pinfold only | How to play Dots, with real positions; the page's frame is the core's |
-| `ScreenHeader.kt` | 22 | Core | Back and the title |
 | `SettingsDetails.kt` | 216 | Core | Privacy, Credits, licences and the notices from the libraries |
 | `SettingsScreen.kt` | 287 | Core | Settings and the developer menu's door |
 | `ShopScreen.kt` | 604 | Core | The Shop; its tabs are each game's cosmetics |

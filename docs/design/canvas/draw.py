@@ -2230,12 +2230,9 @@ def rules_frame(t, uid, keys=("border", "end", "rocks-and-pearls")):
         f'<div style="display: flex; flex-direction: column; gap: 2px">'
         f'<div style="{HEADLINE}; font-weight: 700; color: {t["pencil"]}">{title}</div>'
         f'<div style="{BODY}">{text}</div></div></div>' for key, title, text in RULES if key in keys)
-    return root(t, f'<div style="position: absolute; left: 16px; right: 16px; top: 0; height: 64px; display: flex; '
-                   f'align-items: center; gap: 16px; background: {t["paper"]}; z-index: 1">'
-                   f'<span style="{LABEL}; color: {t["blue"]}">Back</span>'
-                   f'<span style="{HEADLINE}; font-size: 32px; color: {t["pencil"]}">How to play</span></div>'
+    return root(t, f'<div style="position: absolute; left: 0; right: 0; top: 80px; bottom: 0; overflow: hidden">'
                    f'<div style="position: absolute; left: 16px; right: 16px; bottom: 100px; display: flex; '
-                   f'flex-direction: column; gap: 14px">{entries}</div>'
+                   f'flex-direction: column; gap: 14px">{entries}</div></div>{page_head(t, "How to play")}'
                    f'<div style="position: absolute; left: 16px; right: 16px; bottom: 16px">'
                    f'{main_button(t, "Play the tutorial")}</div>', grid=True)
 
@@ -3628,17 +3625,22 @@ PLAY_CORE_END = ("Google may make changes to these terms at any time with notice
 CHEVRON = "M9 5l7 7-7 7"  # the app's Doodles.CHEVRON, pointing right; turned down for a shut row and up for an open one
 
 
-def paper_page(t, title, body, top):
-    """The app's PaperPage: the status bar's 24 dp, Back and the title in a 56 dp row, then the column, scrolled so
-    that its content starts at top (dp from the top of the screen); the column is clipped under the title row."""
-    head = (f'<div style="position: absolute; left: 0; right: 0; top: 24px; height: 56px; display: flex; '
+def page_head(t, title):
+    """The app's PageHeader, the top of every full-screen page: under the status bar's 24 dp, Back and the title in a
+    56 dp row."""
+    return (f'<div style="position: absolute; left: 0; right: 0; top: 24px; height: 56px; display: flex; '
             f'align-items: center; gap: 8px; padding-left: 4px">'
             f'{icon_button(t, "left", "Back", t["blue"], isize=26)}'
             f'<h1 style="margin: 0; {DISPLAY}; font-size: 34px; line-height: 40px; color: {t["blue"]}; '
             f'white-space: nowrap">{title}</h1></div>')
+
+
+def paper_page(t, title, body, top):
+    """The app's PaperPage: its header (page_head), then the column, scrolled so that its content starts at top (dp
+    from the top of the screen); the column is clipped under the title row."""
     column = (f'<div style="position: absolute; left: 64px; right: 16px; top: {top}px">{body}</div>')
     return root(t, f'<div style="position: absolute; left: 0; right: 0; top: 80px; bottom: 0; overflow: hidden">'
-                   f'<div style="position: absolute; left: 0; right: 0; top: -80px">{column}</div></div>{head}',
+                   f'<div style="position: absolute; left: 0; right: 0; top: -80px">{column}</div></div>{page_head(t, title)}',
                 grid=True, margin=True)
 
 
