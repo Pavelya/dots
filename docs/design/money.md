@@ -187,8 +187,9 @@ audience on Google Play is teens and adults (R-04), and every ad is limited to c
 no player sees an ad meant for adults. The game sends no advertising ID.
 
 In US states with app store age laws, Google Play tells the game the player's age range. The game
-asks for it each time it opens, before the ads start. It keeps the answer in memory only, never in
-a file, and sends it nowhere: not to Analytics, Crashlytics or ads.
+asks for it each time it opens, and when Android brings it back after ending it in the background,
+before the ads start. It keeps the answer in memory only, never in a file, and sends it nowhere:
+not to Analytics, Crashlytics or ads.
 
 | Google Play's answer | Ads | Analytics |
 | --- | --- | --- |

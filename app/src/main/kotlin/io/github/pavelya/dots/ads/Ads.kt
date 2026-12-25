@@ -32,9 +32,9 @@ interface Ads {
     val state: StateFlow<AdsState>
 
     /**
-     * Each time the app opens, once Google Play's age rule allows ads: asks Google whether this
-     * player must answer the consent form (the EU, the EEA, the UK), shows it over [activity] if
-     * so, then lets ads be asked for. [answered] runs once Google has the player's answer, or has
+     * Each time the app opens or is restored in a new process, once Google Play's age rule allows
+     * ads: asks Google whether this player must answer the consent form (the EU, the EEA, the UK),
+     * shows it over [activity] if so, then lets ads be asked for. [answered] runs once Google has the player's answer, or has
      * said none is needed. It does not run when Google can't be reached; an answer from an earlier
      * time still holds then.
      *

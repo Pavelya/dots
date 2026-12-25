@@ -359,6 +359,8 @@ The first tap a new player makes is a move on the board.
    - If the 5 seconds pass, the game opens and no form comes in that start. The next start asks
      again. Until there is an answer, the game asks for no ads and Analytics collects nothing.
    - A returning player whose answer stands, or who needs no form, doesn't wait.
+   - When Android has ended the game in the background, the player comes back to the screen they
+     left, with no loading screen. No form comes there; the next start asks.
 2. Level 1 starts with guided steps (A-06). Levels 1 to 3 teach placing, linking and capturing,
    one step at a time, with threat highlights on. Level 1 teaches placing a dot by drag and says
    that two taps can be chosen in Settings (decision 0026).
